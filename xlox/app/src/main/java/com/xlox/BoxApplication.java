@@ -71,6 +71,13 @@ public class BoxApplication extends Application
             // Exception, and would otherwise kill the process at startup.
             Log.e(TAG, "Activation Error", e);
         }
+        try {
+            // lv10 engine: writes mundo's own crashes (activation, native init,
+            // vprocess) to files retrievable via MetaCore.obtainAllCrashLogs().
+            MetaCore.enableCrashReport();
+        } catch (Throwable t) {
+            Log.w(TAG, "Engine crash reporting unavailable", t);
+        }
         // Activation may hook the main handler after attachBaseContext: re-chain
         // the config guard so it survives whatever the container installed.
         ConfigGuard.install(this);

@@ -432,8 +432,7 @@ jobs:
           if [ "$PRE_RELEASE" = true ]; then
             printf '\n%s\n' \
               '**Phone validation pending — this is a non-latest prerelease, not a confirmed runtime fix.**' \
-              'The web-login candidate uses the original Mundo AAR and keeps game web-login navigation inside the loader. Provider authentication still needs a real-device test. It does not change live panel selections.' \
-              'This candidate deliberately retains versionCode 21 for an in-place return to 2.4.3 without uninstalling or clearing container data.' >> /tmp/release-notes.md
+              'This candidate swaps the container engine to the mundo lv10 build (offline activation, engine-level crash reporting). Validate BGMI and BGMI Air on a real device before promoting. It does not change live panel selections.' >> /tmp/release-notes.md
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             TARGET=$(gh release view "$RELEASE_TAG" --json targetCommitish --jq .targetCommitish)

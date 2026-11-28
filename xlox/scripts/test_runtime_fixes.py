@@ -28,10 +28,13 @@ MANIFEST = ROOT / 'app/src/main/AndroidManifest.xml'
 
 
 class AndroidWiring(unittest.TestCase):
-    def test_original_mundo_is_still_the_normal_dependency(self):
+    def test_lv10_mundo_is_the_pinned_dependency(self):
+        # The engine was deliberately swapped to the cracked lv10 build
+        # (offline activation + built-in crash reporting). Pin its hash so
+        # any accidental re-swap is caught loudly.
         original = ROOT / 'app/libs/mundo-release.aar'
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),
-                         '368293d93076aea5db252d307614ba10a23bae84eb298830e6dab42aa3f90ba0')
+                         '404536acf645805c4843aefce5061b43d32c82e6e4bd6d32219bb43047c67473')
         gradle = (ROOT / 'app/build.gradle').read_text()
         self.assertIn("implementation fileTree(dir: 'libs', includes: ['*.aar'])", gradle)
         self.assertNotIn('test-inputs', gradle)
@@ -112,13 +115,14 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('inGame.setComponent(new ComponentName(info.packageName, info.name))', routing)
         self.assertNotIn('setAccessible', routing)
 
-    def test_original_sdk_supports_the_exact_outbound_hook_api_and_method_hashes(self):
+    def test_lv10_engine_supports_the_exact_outbound_hook_api_and_method_hashes(self):
         with ZipFile(ROOT / 'app/libs/mundo-release.aar') as aar:
             with ZipFile(BytesIO(aar.read('classes.jar'))) as jar:
                 core = jar.read('net_62v/external/MetaCore.class')
                 self.assertIn(b'addServiceInterpreter', core)
                 self.assertIn(b'(Ljava/lang/String;Ljava/lang/String;Ljava/lang/reflect/InvocationHandler;)Ljava/lang/reflect/InvocationHandler;', core)
-                start = jar.read('top/bienvenido/date_24323/a4.class')
+                # lv10 re-obfuscated the hook dispatcher: a4.class is now 模型.class
+                start = jar.read('top/bienvenido/date_24323/模型.class')
                 for name in ('startActivity', 'startActivityAsUser', 'startActivityAndWait', 'startActivityWithConfig',
                              'startActivityAsCaller', 'startActivityWithFeature', 'startActivityAsUserWithFeature'):
                     value = 0
