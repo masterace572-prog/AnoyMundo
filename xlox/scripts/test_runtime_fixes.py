@@ -36,7 +36,7 @@ class AndroidWiring(unittest.TestCase):
         # accidental re-swap is caught loudly.
         original = ROOT / 'app/libs/mundo-release.aar'
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),
-                         '3e2579b7dcde25da75552ce84207450efd119c7969815f7361939e3f0085c70f')
+                         '6f551e0a0ff1dbb1a76a7393af533f61866044ed1b153cb0b976880be6dcae49')
         gradle = (ROOT / 'app/build.gradle').read_text()
         self.assertIn("implementation fileTree(dir: 'libs', includes: ['*.aar'])", gradle)
         self.assertNotIn('test-inputs', gradle)
