@@ -87,6 +87,9 @@ android {
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // Owner-requested replacement 2.4.3 (21): BGMI Air + sliding Home/Settings.
         // Existing code-21 installations require a manual same-signer APK update.
+        // 2.6.0-lv10-test (27): storage-ready check is more patient with
+        //        lv10's slower engine boot (10x700ms) and reports the engine's
+        //        raw storage answer in the error for diagnosis.
         // 2.6.0-lv10-test (26): lv10 engine's NightWatch anti-tamper trap
         //        (守夜.查 -> Parcel.unmarshall SIGSEGV after activation) patched
         //        to a no-op at bytecode level; crashes hit Android 15 AND 17.
@@ -101,7 +104,7 @@ android {
         // stack). Prerelease only; production stays on 2.4.3/2.5.0.
         // (The literal "-test" in the name is what keeps the release a
         // non-latest prerelease in the publish workflow.)
-        versionCode 26
+        versionCode 27
         versionName '2.6.0-lv10-test'
 
         vectorDrawables {

@@ -47,8 +47,8 @@ public final class AppManager {
 
     private static final String TAG = "AppManager";
     /** Container storage may not be set up on the very first call: retry this often. */
-    private static final int CONTAINER_DIR_ATTEMPTS = 5;
-    private static final long CONTAINER_DIR_RETRY_MS = 600L;
+    private static final int CONTAINER_DIR_ATTEMPTS = 10;
+    private static final long CONTAINER_DIR_RETRY_MS = 700L;
     private static final long SPACE_MARGIN = 32L * 1024L * 1024L;
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
@@ -158,9 +158,11 @@ public final class AppManager {
         //    virtual storage; BGMI Air dies at launch when that never ran,
         //    even with no OBB files to copy (the 25be3c6 copy did it as a
         //    side effect, the needsObb skip dropped it and crashed).
-        File destDir = readyContainerObbDir(pkg);
+        String[] storageDiag = {null};
+        File destDir = readyContainerObbDir(pkg, storageDiag);
         if (destDir == null) {
-            error[0] = ctx.getString(R.string.obb_container_not_ready);
+            error[0] = ctx.getString(R.string.obb_container_not_ready)
+                    + (storageDiag[0] != null ? " [" + storageDiag[0] + "]" : "");
             return false;
         }
         Log.d(TAG, "Destination " + destDir);
@@ -340,25 +342,32 @@ public final class AppManager {
 
     // ------------------------------------------------------- container side
 
-    private static File containerObbDir(String pkg) {
+    private static File containerObbDir(String pkg, String[] diag) {
         String root;
         try {
             root = MetaStorageManager.obtainAppExternalStorageDir(pkg);
         } catch (Throwable t) {
             Log.w(TAG, "Container storage unavailable", t);
+            if (diag != null) diag[0] = "engine threw " + t.getClass().getSimpleName();
             return null;
         }
-        if (TextUtils.isEmpty(root)) return null;
-        return new File(root + "/Android/obb", pkg);
+        if (TextUtils.isEmpty(root)) {
+            if (diag != null) diag[0] = root == null ? "engine returned null" : "engine returned empty";
+            return null;
+        }
+        File dir = new File(root + "/Android/obb", pkg);
+        if (diag != null) diag[0] = "root=" + root
+                + (isHostFolder(dir, pkg) ? " (that is the DEVICE folder)" : "");
+        return dir;
     }
 
     /**
      * The container's OBB folder, retried while the container storage is not
      * set up yet (no path, or a path that is really the device folder).
      */
-    private static File readyContainerObbDir(String pkg) {
+    private static File readyContainerObbDir(String pkg, String[] diag) {
         for (int attempt = 1; attempt <= CONTAINER_DIR_ATTEMPTS; attempt++) {
-            File dir = containerObbDir(pkg);
+            File dir = containerObbDir(pkg, diag);
             if (dir != null && !isHostFolder(dir, pkg)) return dir;
             Log.w(TAG, "Container storage not ready (attempt " + attempt + "): " + dir);
             if (attempt < CONTAINER_DIR_ATTEMPTS) SystemClock.sleep(CONTAINER_DIR_RETRY_MS);

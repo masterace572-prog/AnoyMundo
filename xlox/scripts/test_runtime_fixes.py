@@ -243,7 +243,7 @@ class AndroidWiring(unittest.TestCase):
         # side effect whose absence crashed Air (cbc4e3d).
         appmanager = (JAVA / 'utils/AppManager.java').read_text()
         prep = appmanager.split('private boolean prepareObb', 1)[1]
-        self.assertLess(prep.index('readyContainerObbDir(pkg)'), prep.index('findSource(pkg, error)'))
+        self.assertLess(prep.index('readyContainerObbDir(pkg, storageDiag)'), prep.index('findSource(pkg, error)'))
         self.assertIn('if (game != null && game.optionalObb())', prep)
         # The needsObb skip (dropping Air's copy entirely) was the crash regression.
         self.assertNotIn('needsObb', target)
