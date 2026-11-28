@@ -30,11 +30,13 @@ MANIFEST = ROOT / 'app/src/main/AndroidManifest.xml'
 class AndroidWiring(unittest.TestCase):
     def test_lv10_mundo_is_the_pinned_dependency(self):
         # The engine was deliberately swapped to the cracked lv10 build
-        # (offline activation + built-in crash reporting). Pin its hash so
-        # any accidental re-swap is caught loudly.
+        # (offline activation + built-in crash reporting). Its AAR metadata
+        # demanded compileSdk 37; we compile with 36 and use no API-37 symbol,
+        # so the metadata was relaxed to 36. Pin the patched hash so any
+        # accidental re-swap is caught loudly.
         original = ROOT / 'app/libs/mundo-release.aar'
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),
-                         '404536acf645805c4843aefce5061b43d32c82e6e4bd6d32219bb43047c67473')
+                         '3e2579b7dcde25da75552ce84207450efd119c7969815f7361939e3f0085c70f')
         gradle = (ROOT / 'app/build.gradle').read_text()
         self.assertIn("implementation fileTree(dir: 'libs', includes: ['*.aar'])", gradle)
         self.assertNotIn('test-inputs', gradle)
