@@ -135,6 +135,10 @@ public class LogAct extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Ui.edgeToEdge(this);
         setContentView(R.layout.activity_login);
+        // A startup crash can kill the process again within a second — faster
+        // than any dialog button. Offer (and auto-copy) the pending report
+        // FIRST; pasting from the clipboard works even after the process dies.
+        showPendingCrashReport();
         prefs = new Prefs(this);
 
         keyInput = findViewById(R.id.userkey);
@@ -210,10 +214,6 @@ public class LogAct extends AppCompatActivity {
             gate = UpdateGate.qaPreview(this, qaGate, this::onGatePassed);
             return;
         }
-        // A previous boot that died natively (engine fault) leaves only a
-        // breadcrumb behind: offer it here, on the screen the user actually
-        // reaches, before this boot overwrites the milestone below.
-        showPendingCrashReport();
         CrashLogger.noteAction(this, "boot: login screen shown");
         // Startup is complete once the login screen has idled a few seconds;
         // the breadcrumb from this boot is then stale and would only nag.
@@ -244,7 +244,7 @@ public class LogAct extends AppCompatActivity {
         }
         if (report != null && !report.trim().isEmpty()) {
             CrashLogger.clearAction(this); // the Java trace supersedes the breadcrumb
-            showCrashReportDialog(getString(R.string.crash_report_title), report);
+            autoCopyAndShow(getString(R.string.crash_report_title), report);
             return;
         }
         String action;
@@ -271,7 +271,28 @@ public class LogAct extends AppCompatActivity {
             exit = null;
         }
         text.append("\n\n").append(exit != null ? exit : "Native exit: none recorded");
-        showCrashReportDialog(getString(R.string.crash_action_title), text.toString());
+        autoCopyAndShow(getString(R.string.crash_action_title), text.toString());
+    }
+
+    /**
+     * Copies the report to the clipboard immediately — the crash being reported
+     * can kill this process again at any moment — then shows it as confirmation.
+     */
+    private void autoCopyAndShow(String title, final String report) {
+        boolean copied = false;
+        try {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText(title, report));
+                copied = true;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Crash report: clipboard unavailable", t);
+        }
+        String note = copied
+                ? "The full report is already on your clipboard — paste it anywhere to send it.\n\n"
+                : "Clipboard unavailable; use Copy report.\n\n";
+        showCrashReportDialog(title, note + report);
     }
 
     private void showCrashReportDialog(String title, final String report) {
