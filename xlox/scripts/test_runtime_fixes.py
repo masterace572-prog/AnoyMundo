@@ -28,15 +28,10 @@ MANIFEST = ROOT / 'app/src/main/AndroidManifest.xml'
 
 
 class AndroidWiring(unittest.TestCase):
-    def test_lv10_mundo_is_the_pinned_dependency(self):
-        # The engine was deliberately swapped to the cracked lv10 build
-        # (offline activation + built-in crash reporting). Its AAR metadata
-        # demanded compileSdk 37; we compile with 36 and use no API-37 symbol,
-        # so the metadata was relaxed to 36. Pin the patched hash so any
-        # accidental re-swap is caught loudly.
+    def test_original_mundo_is_still_the_normal_dependency(self):
         original = ROOT / 'app/libs/mundo-release.aar'
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),
-                         '6f551e0a0ff1dbb1a76a7393af533f61866044ed1b153cb0b976880be6dcae49')
+                         '368293d93076aea5db252d307614ba10a23bae84eb298830e6dab42aa3f90ba0')
         gradle = (ROOT / 'app/build.gradle').read_text()
         self.assertIn("implementation fileTree(dir: 'libs', includes: ['*.aar'])", gradle)
         self.assertNotIn('test-inputs', gradle)
@@ -117,14 +112,13 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('inGame.setComponent(new ComponentName(info.packageName, info.name))', routing)
         self.assertNotIn('setAccessible', routing)
 
-    def test_lv10_engine_supports_the_exact_outbound_hook_api_and_method_hashes(self):
+    def test_original_sdk_supports_the_exact_outbound_hook_api_and_method_hashes(self):
         with ZipFile(ROOT / 'app/libs/mundo-release.aar') as aar:
             with ZipFile(BytesIO(aar.read('classes.jar'))) as jar:
                 core = jar.read('net_62v/external/MetaCore.class')
                 self.assertIn(b'addServiceInterpreter', core)
                 self.assertIn(b'(Ljava/lang/String;Ljava/lang/String;Ljava/lang/reflect/InvocationHandler;)Ljava/lang/reflect/InvocationHandler;', core)
-                # lv10 re-obfuscated the hook dispatcher: a4.class is now 模型.class
-                start = jar.read('top/bienvenido/date_24323/模型.class')
+                start = jar.read('top/bienvenido/date_24323/a4.class')
                 for name in ('startActivity', 'startActivityAsUser', 'startActivityAndWait', 'startActivityWithConfig',
                              'startActivityAsCaller', 'startActivityWithFeature', 'startActivityAsUserWithFeature'):
                     value = 0
@@ -243,7 +237,7 @@ class AndroidWiring(unittest.TestCase):
         # side effect whose absence crashed Air (cbc4e3d).
         appmanager = (JAVA / 'utils/AppManager.java').read_text()
         prep = appmanager.split('private boolean prepareObb', 1)[1]
-        self.assertLess(prep.index('readyContainerObbDir(pkg, storageDiag)'), prep.index('findSource(pkg, error)'))
+        self.assertLess(prep.index('readyContainerObbDir(pkg)'), prep.index('findSource(pkg, error)'))
         self.assertIn('if (game != null && game.optionalObb())', prep)
         # The needsObb skip (dropping Air's copy entirely) was the crash regression.
         self.assertNotIn('needsObb', target)

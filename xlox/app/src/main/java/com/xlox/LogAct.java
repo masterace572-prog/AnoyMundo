@@ -34,7 +34,6 @@ import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
-import com.xlox.utils.CrashLogger;
 
 import java.util.HashSet;
 import java.util.Locale;
@@ -135,10 +134,6 @@ public class LogAct extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Ui.edgeToEdge(this);
         setContentView(R.layout.activity_login);
-        // A startup crash can kill the process again within a second — faster
-        // than any dialog button. Offer (and auto-copy) the pending report
-        // FIRST; pasting from the clipboard works even after the process dies.
-        showPendingCrashReport();
         prefs = new Prefs(this);
 
         keyInput = findViewById(R.id.userkey);
@@ -214,111 +209,9 @@ public class LogAct extends AppCompatActivity {
             gate = UpdateGate.qaPreview(this, qaGate, this::onGatePassed);
             return;
         }
-        CrashLogger.noteAction(this, "boot: login screen shown");
-        // Startup is complete once the login screen has idled a few seconds;
-        // the breadcrumb from this boot is then stale and would only nag.
-        new Handler(android.os.Looper.getMainLooper())
-                .postDelayed(() -> CrashLogger.clearAction(this), 8000L);
-
         // Every launch: check the library first. Sign in stays disabled until
         // the gate reports the library is current.
         gate = UpdateGate.start(this, this::onGatePassed);
-    }
-
-    private boolean crashReportShown;
-
-    /**
-     * Offers the previous run's crash (Java trace, or native breadcrumb +
-     * tombstone) as a copyable report. This lives on the login screen because
-     * a startup crash never lets the app reach Home, where the report normally
-     * surfaces.
-     */
-    private void showPendingCrashReport() {
-        if (crashReportShown) return;
-        crashReportShown = true;
-        String report;
-        try {
-            report = CrashLogger.read(this);
-        } catch (Throwable t) {
-            report = null;
-        }
-        if (report != null && !report.trim().isEmpty()) {
-            CrashLogger.clearAction(this); // the Java trace supersedes the breadcrumb
-            autoCopyAndShow(getString(R.string.crash_report_title), report);
-            return;
-        }
-        String action;
-        try {
-            action = CrashLogger.pendingAction(this);
-        } catch (Throwable t) {
-            return;
-        }
-        if (action == null || action.trim().isEmpty()) return;
-        String exit;
-        try {
-            exit = CrashLogger.readNativeExit(this);
-        } catch (Throwable t) {
-            exit = null;
-        }
-        if (action.startsWith("boot:") && exit == null) {
-            // Stale milestone: the user swiped the app away inside the boot
-            // window. No tombstone, no crash — just clear it silently.
-            CrashLogger.clearAction(this);
-            return;
-        }
-        CrashLogger.clearAction(this);
-        StringBuilder text = new StringBuilder()
-                .append("Anoy ").append(BuildConfig.VERSION_NAME).append(" (")
-                .append(BuildConfig.VERSION_CODE).append(")\n")
-                .append("Android ").append(android.os.Build.VERSION.RELEASE)
-                .append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")\n")
-                .append("Device: ").append(android.os.Build.MANUFACTURER)
-                .append(' ').append(android.os.Build.MODEL).append("\n\n")
-                .append("The process died without a Java error (a native crash inside the container).\n\n")
-                .append("Last action: ").append(action);
-        text.append("\n\n").append(exit != null ? exit : "Native exit: none recorded");
-        autoCopyAndShow(getString(R.string.crash_action_title), text.toString());
-    }
-
-    /**
-     * Copies the report to the clipboard immediately — the crash being reported
-     * can kill this process again at any moment — then shows it as confirmation.
-     */
-    private void autoCopyAndShow(String title, final String report) {
-        boolean copied = false;
-        try {
-            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            if (clipboard != null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText(title, report));
-                copied = true;
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "Crash report: clipboard unavailable", t);
-        }
-        String note = copied
-                ? "The full report is already on your clipboard — paste it anywhere to send it.\n\n"
-                : "Clipboard unavailable; use Copy report.\n\n";
-        showCrashReportDialog(title, note + report);
-    }
-
-    private void showCrashReportDialog(String title, final String report) {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle(title)
-                .setMessage(report)
-                .setPositiveButton(R.string.crash_report_copy, (d, w) -> {
-                    try {
-                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                        if (clipboard != null) {
-                            clipboard.setPrimaryClip(ClipData.newPlainText(
-                                    getString(R.string.crash_report_title), report));
-                        }
-                    } catch (RuntimeException e) {
-                        Log.w(TAG, "Crash report: clipboard unavailable", e);
-                    }
-                    CrashLogger.clear(this);
-                })
-                .setNegativeButton(R.string.crash_report_dismiss, (d, w) -> CrashLogger.clear(this))
-                .show();
     }
 
     /** Status bar on top; navigation bar or keyboard (whichever is taller) below. */

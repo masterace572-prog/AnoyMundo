@@ -87,29 +87,15 @@ android {
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // Owner-requested replacement 2.4.3 (21): BGMI Air + sliding Home/Settings.
         // Existing code-21 installations require a manual same-signer APK update.
-        // 2.6.0-lv10-test (28): storage error now carries the engine exception
-        //        MESSAGE (a NoClassDefFoundError message names the missing
-        //        class); stale boot breadcrumbs no longer masquerade as
-        //        native crashes on the login screen.
-        // 2.6.0-lv10-test (27): storage-ready check is more patient with
-        //        lv10's slower engine boot (10x700ms) and reports the engine's
-        //        raw storage answer in the error for diagnosis.
-        // 2.6.0-lv10-test (26): lv10 engine's NightWatch anti-tamper trap
-        //        (守夜.查 -> Parcel.unmarshall SIGSEGV after activation) patched
-        //        to a no-op at bytecode level; crashes hit Android 15 AND 17.
-        // 2.6.0-lv10-test (25): the pending crash report auto-copies to the
-        //        clipboard the instant the login screen opens (the Android-16
-        //        crash kills the process faster than a dialog tap).
-        // 2.6.0-lv10-test (24): login screen surfaces the previous run's crash
-        //        report (Java trace / native breadcrumb + tombstone) so the
-        //        Android-16 login-open crash can be captured without a PC.
-        // 2.6.0-lv10-test (23): TEST CANDIDATE — mundo engine swapped to the
-        // lv10 build (offline activation, built-in crash reporting, proxy
-        // stack). Prerelease only; production stays on 2.4.3/2.5.0.
-        // (The literal "-test" in the name is what keeps the release a
-        // non-latest prerelease in the publish workflow.)
-        versionCode 28
-        versionName '2.6.0-lv10-test'
+        // 2.5.0 (22): latching Google-login switch (phone GMS only), BGMI Air
+        // launches without game files, no in-app Play Store or microG.
+        // 2.5.1-test (29): same content as 2.5.0 — the lv10 engine experiment
+        // was abandoned (its anti-tamper trap kills the process on every
+        // Android version). This tag exists so CI republishes the reverted
+        // tree as a non-latest prerelease instead of erroring on the
+        // existing 2.5.0-22 release. Production remains on 2.4.3.
+        versionCode 29
+        versionName '2.5.1-test'
 
         vectorDrawables {
             useSupportLibrary true

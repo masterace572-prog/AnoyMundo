@@ -64,10 +64,6 @@ public class BoxApplication extends Application
         super.onCreate();
         gApp = this;
         Log.i(TAG, "Loader diagnostics: " + LibManager.diagnostics(this));
-        // Boot milestones: a native engine death bypasses the Java crash
-        // handler, so the last breadcrumb written before the gap names the
-        // stage that killed the process (surfaced on the login screen).
-        CrashLogger.noteAction(this, "boot: engine activation");
         try {
             MetaActivationManager.activateSdk(getSdkKey());
         } catch (Throwable e) {
@@ -75,19 +71,6 @@ public class BoxApplication extends Application
             // Exception, and would otherwise kill the process at startup.
             Log.e(TAG, "Activation Error", e);
         }
-        try {
-            // lv10 engine: writes mundo's own crashes (activation, native init,
-            // vprocess) to files retrievable via MetaCore.obtainAllCrashLogs().
-            MetaCore.enableCrashReport();
-            File[] engineCrashes = MetaCore.obtainAllCrashLogs();
-            if (engineCrashes != null && engineCrashes.length > 0) {
-                Log.w(TAG, "Engine recorded " + engineCrashes.length
-                        + " crash log(s) from earlier runs");
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "Engine crash reporting unavailable", t);
-        }
-        CrashLogger.noteAction(this, "boot: engine activated");
         // Activation may hook the main handler after attachBaseContext: re-chain
         // the config guard so it survives whatever the container installed.
         ConfigGuard.install(this);
