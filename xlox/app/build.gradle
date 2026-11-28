@@ -87,12 +87,15 @@ android {
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // Owner-requested replacement 2.4.3 (21): BGMI Air + sliding Home/Settings.
         // Existing code-21 installations require a manual same-signer APK update.
+        // 2.6.0-lv10-test (24): login screen surfaces the previous run's crash
+        //        report (Java trace / native breadcrumb + tombstone) so the
+        //        Android-16 login-open crash can be captured without a PC.
         // 2.6.0-lv10-test (23): TEST CANDIDATE — mundo engine swapped to the
         // lv10 build (offline activation, built-in crash reporting, proxy
         // stack). Prerelease only; production stays on 2.4.3/2.5.0.
         // (The literal "-test" in the name is what keeps the release a
         // non-latest prerelease in the publish workflow.)
-        versionCode 23
+        versionCode 24
         versionName '2.6.0-lv10-test'
 
         vectorDrawables {

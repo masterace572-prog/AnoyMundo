@@ -34,6 +34,7 @@ import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
+import com.xlox.utils.CrashLogger;
 
 import java.util.HashSet;
 import java.util.Locale;
@@ -209,9 +210,88 @@ public class LogAct extends AppCompatActivity {
             gate = UpdateGate.qaPreview(this, qaGate, this::onGatePassed);
             return;
         }
+        // A previous boot that died natively (engine fault) leaves only a
+        // breadcrumb behind: offer it here, on the screen the user actually
+        // reaches, before this boot overwrites the milestone below.
+        showPendingCrashReport();
+        CrashLogger.noteAction(this, "boot: login screen shown");
+        // Startup is complete once the login screen has idled a few seconds;
+        // the breadcrumb from this boot is then stale and would only nag.
+        new Handler(android.os.Looper.getMainLooper())
+                .postDelayed(() -> CrashLogger.clearAction(this), 8000L);
+
         // Every launch: check the library first. Sign in stays disabled until
         // the gate reports the library is current.
         gate = UpdateGate.start(this, this::onGatePassed);
+    }
+
+    private boolean crashReportShown;
+
+    /**
+     * Offers the previous run's crash (Java trace, or native breadcrumb +
+     * tombstone) as a copyable report. This lives on the login screen because
+     * a startup crash never lets the app reach Home, where the report normally
+     * surfaces.
+     */
+    private void showPendingCrashReport() {
+        if (crashReportShown) return;
+        crashReportShown = true;
+        String report;
+        try {
+            report = CrashLogger.read(this);
+        } catch (Throwable t) {
+            report = null;
+        }
+        if (report != null && !report.trim().isEmpty()) {
+            CrashLogger.clearAction(this); // the Java trace supersedes the breadcrumb
+            showCrashReportDialog(getString(R.string.crash_report_title), report);
+            return;
+        }
+        String action;
+        try {
+            action = CrashLogger.pendingAction(this);
+        } catch (Throwable t) {
+            return;
+        }
+        if (action == null || action.trim().isEmpty()) return;
+        CrashLogger.clearAction(this);
+        StringBuilder text = new StringBuilder()
+                .append("Anoy ").append(BuildConfig.VERSION_NAME).append(" (")
+                .append(BuildConfig.VERSION_CODE).append(")\n")
+                .append("Android ").append(android.os.Build.VERSION.RELEASE)
+                .append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")\n")
+                .append("Device: ").append(android.os.Build.MANUFACTURER)
+                .append(' ').append(android.os.Build.MODEL).append("\n\n")
+                .append("The process died without a Java error (a native crash inside the container).\n\n")
+                .append("Last action: ").append(action);
+        String exit;
+        try {
+            exit = CrashLogger.readNativeExit(this);
+        } catch (Throwable t) {
+            exit = null;
+        }
+        text.append("\n\n").append(exit != null ? exit : "Native exit: none recorded");
+        showCrashReportDialog(getString(R.string.crash_action_title), text.toString());
+    }
+
+    private void showCrashReportDialog(String title, final String report) {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(report)
+                .setPositiveButton(R.string.crash_report_copy, (d, w) -> {
+                    try {
+                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (clipboard != null) {
+                            clipboard.setPrimaryClip(ClipData.newPlainText(
+                                    getString(R.string.crash_report_title), report));
+                        }
+                    } catch (RuntimeException e) {
+                        Log.w(TAG, "Crash report: clipboard unavailable", e);
+                    }
+                    CrashLogger.clear(this);
+                })
+                .setNegativeButton(R.string.crash_report_dismiss, (d, w) -> CrashLogger.clear(this))
+                .show();
     }
 
     /** Status bar on top; navigation bar or keyboard (whichever is taller) below. */
