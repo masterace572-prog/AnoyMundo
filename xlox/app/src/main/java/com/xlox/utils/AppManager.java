@@ -138,7 +138,7 @@ public final class AppManager {
         try {
             Source source = findSource(pkg, new String[1]);
             if (source == null) return false;
-            File destDir = containerObbDir(pkg);
+            File destDir = containerObbDir(pkg, null);
             if (destDir == null || isHostFolder(destDir, pkg)) return false;
             for (File file : source.files()) {
                 if (!isCurrent(file, new File(destDir, file.getName()), destDir)) return false;
