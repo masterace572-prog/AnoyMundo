@@ -75,6 +75,11 @@ public class BoxApplication extends Application
             // lv10 engine: writes mundo's own crashes (activation, native init,
             // vprocess) to files retrievable via MetaCore.obtainAllCrashLogs().
             MetaCore.enableCrashReport();
+            File[] engineCrashes = MetaCore.obtainAllCrashLogs();
+            if (engineCrashes != null && engineCrashes.length > 0) {
+                Log.w(TAG, "Engine recorded " + engineCrashes.length
+                        + " crash log(s) from earlier runs");
+            }
         } catch (Throwable t) {
             Log.w(TAG, "Engine crash reporting unavailable", t);
         }
