@@ -254,6 +254,18 @@ public class LogAct extends AppCompatActivity {
             return;
         }
         if (action == null || action.trim().isEmpty()) return;
+        String exit;
+        try {
+            exit = CrashLogger.readNativeExit(this);
+        } catch (Throwable t) {
+            exit = null;
+        }
+        if (action.startsWith("boot:") && exit == null) {
+            // Stale milestone: the user swiped the app away inside the boot
+            // window. No tombstone, no crash — just clear it silently.
+            CrashLogger.clearAction(this);
+            return;
+        }
         CrashLogger.clearAction(this);
         StringBuilder text = new StringBuilder()
                 .append("Anoy ").append(BuildConfig.VERSION_NAME).append(" (")
@@ -264,12 +276,6 @@ public class LogAct extends AppCompatActivity {
                 .append(' ').append(android.os.Build.MODEL).append("\n\n")
                 .append("The process died without a Java error (a native crash inside the container).\n\n")
                 .append("Last action: ").append(action);
-        String exit;
-        try {
-            exit = CrashLogger.readNativeExit(this);
-        } catch (Throwable t) {
-            exit = null;
-        }
         text.append("\n\n").append(exit != null ? exit : "Native exit: none recorded");
         autoCopyAndShow(getString(R.string.crash_action_title), text.toString());
     }

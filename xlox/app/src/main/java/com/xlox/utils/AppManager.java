@@ -348,7 +348,13 @@ public final class AppManager {
             root = MetaStorageManager.obtainAppExternalStorageDir(pkg);
         } catch (Throwable t) {
             Log.w(TAG, "Container storage unavailable", t);
-            if (diag != null) diag[0] = "engine threw " + t.getClass().getSimpleName();
+            if (diag != null) {
+                // The message of a NoClassDefFoundError names the missing class —
+                // that name is the whole diagnosis, so keep it.
+                String msg = t.getMessage();
+                diag[0] = "engine threw " + t.getClass().getSimpleName()
+                        + (msg != null && msg.length() < 120 ? ": " + msg : "");
+            }
             return null;
         }
         if (TextUtils.isEmpty(root)) {

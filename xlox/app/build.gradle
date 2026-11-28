@@ -87,6 +87,10 @@ android {
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // Owner-requested replacement 2.4.3 (21): BGMI Air + sliding Home/Settings.
         // Existing code-21 installations require a manual same-signer APK update.
+        // 2.6.0-lv10-test (28): storage error now carries the engine exception
+        //        MESSAGE (a NoClassDefFoundError message names the missing
+        //        class); stale boot breadcrumbs no longer masquerade as
+        //        native crashes on the login screen.
         // 2.6.0-lv10-test (27): storage-ready check is more patient with
         //        lv10's slower engine boot (10x700ms) and reports the engine's
         //        raw storage answer in the error for diagnosis.
@@ -104,7 +108,7 @@ android {
         // stack). Prerelease only; production stays on 2.4.3/2.5.0.
         // (The literal "-test" in the name is what keeps the release a
         // non-latest prerelease in the publish workflow.)
-        versionCode 27
+        versionCode 28
         versionName '2.6.0-lv10-test'
 
         vectorDrawables {
