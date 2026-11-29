@@ -41,13 +41,13 @@ final class GlassFrameProbe implements Window.OnFrameMetricsAvailableListener {
             return;
         }
         window = activity.getWindow();
-        window.addFrameMetricsListener(activity, this, handler);
+        window.addOnFrameMetricsAvailableListener(this, handler);
     }
 
     void stop(Activity activity) {
         if (window != null && Build.VERSION.SDK_INT >= 24) {
             try {
-                window.removeFrameMetricsListener(this);
+                window.removeOnFrameMetricsAvailableListener(this);
             } catch (IllegalArgumentException ignored) {
                 // Listener was already gone; nothing to do.
             }
