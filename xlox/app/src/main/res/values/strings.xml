@@ -335,4 +335,15 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="navigation_home">Home</string>
+    <!-- Liquid Glass Lab (Stage 1 spike; row is hidden outside glass builds) -->
+    <string name="glass_lab_entry">Liquid Glass Lab</string>
+    <string name="glass_lab_title">Liquid Glass</string>
+    <string name="glass_lab_hint">Scroll the list and drag the glass pill. Frame stats update live.</string>
+    <string name="glass_lab_stats_wait">Measuring frames…</string>
+    <string name="glass_lab_tier_auto">Tier: auto (tap to cycle)</string>
+    <string name="glass_lab_probe_unavailable">Frame probe needs API 24+</string>
+    <string name="glass_lab_copy">Copy stats</string>
+    <string name="glass_lab_copied">Copied</string>
+    <string name="glass_lab_back">Back</string>
+    <string name="glass_lab_lens_desc">Draggable glass preview</string>
 </resources>

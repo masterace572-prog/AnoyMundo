@@ -51,6 +51,16 @@
     <color name="ripple_none">#00000000</color>
     <color name="transparent">#00000000</color>
 
+    <!-- Liquid Glass (Stage 1 spike). Tint/rim/shade alpha values are part of
+         the look; GlassTokens holds the geometry and motion values. -->
+    <color name="glass_tint">#12FFFFFF</color>
+    <color name="glass_rim_bright">#8CFFFFFF</color>
+    <color name="glass_rim_soft">#1FFFFFFF</color>
+    <color name="glass_edge_shade">#4D000000</color>
+    <color name="glass_shadow">#FF000000</color>
+    <color name="glass_fallback_fill">#B31C1C1F</color>
+    <color name="glass_fallback_stroke">#40FFFFFF</color>
+
     <!-- Fixed names the build checks and the white vector glyphs rely on. -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

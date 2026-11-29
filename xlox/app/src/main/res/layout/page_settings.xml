@@ -370,6 +370,26 @@
                             style="@style/RowGlyph"
                             app:srcCompat="@drawable/ic_chevron_right" />
                     </LinearLayout>
+                    <View
+                        android:id="@+id/glassLabDivider"
+                        style="@style/RowDivider"
+                        android:visibility="gone" />
+                    <LinearLayout
+                        android:id="@+id/glassLabRow"
+                        style="@style/Row.Dashboard"
+                        android:visibility="gone"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <TextView
+                            style="@style/Text.Dashboard.RowLabel"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/glass_lab_entry" />
+                        <ImageView
+                            style="@style/RowGlyph"
+                            app:srcCompat="@drawable/ic_chevron_right" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.button.MaterialButton

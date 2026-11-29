@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Liquid Glass Lab (Stage 1 spike). One content layer, one sampling lens.
+  Z-order: content (sampled) -> glass lens -> header overlay (not sampled).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/glassLabRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black">
+
+    <com.xlox.glass.GlassContentLayer
+        android:id="@+id/glassContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ScrollView
+            android:id="@+id/glassScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/glassRows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/space_16"
+                android:paddingTop="180dp"
+                android:paddingEnd="@dimen/space_16"
+                android:paddingBottom="220dp" />
+        </ScrollView>
+    </com.xlox.glass.GlassContentLayer>
+
+    <com.xlox.glass.GlassLensView
+        android:id="@+id/glassLens"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="@string/glass_lab_lens_desc" />
+
+    <LinearLayout
+        android:id="@+id/glassHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_16">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/glassBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_icon_press"
+                android:contentDescription="@string/glass_lab_back"
+                android:rotation="180"
+                app:srcCompat="@drawable/ic_chevron_right" />
+
+            <TextView
+                android:id="@+id/glassLabTitle"
+                style="@style/Text.Dashboard.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_12"
+                android:layout_weight="1"
+                android:text="@string/glass_lab_title" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/glassHint"
+            style="@style/Text.Dashboard.Meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:text="@string/glass_lab_hint" />
+
+        <TextView
+            android:id="@+id/glassTierBadge"
+            style="@style/Text.Dashboard.Meta.Medium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:text="@string/glass_lab_tier_auto" />
+
+        <TextView
+            android:id="@+id/glassStats"
+            style="@style/Text.Mono"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:text="@string/glass_lab_stats_wait" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/glassCopyStats"
+            style="@style/Widget.Anoy.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_marginTop="@dimen/space_8"
+            android:text="@string/glass_lab_copy" />
+    </LinearLayout>
+</FrameLayout>

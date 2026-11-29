@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Liquid Glass Stage 1 spike pins (2.7.0-glass-test).
+
+Locks the agreed Stage 1 constraints so later edits can't quietly regress them:
+  - single GlassTokens source for glass values
+  - GPU-only sampling (no CPU pixel copies in the glass package)
+  - the fixed tier matrix (33+ lens / 31-32 blur / <31 or low-end solid)
+  - low-end = isLowRamDevice OR power-save (no RenderScript)
+  - the lab is a hidden, non-exported screen gated on the version name
+"""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+GLASS = ROOT / 'app/src/main/java/com/xlox/glass'
+MAIN = ROOT / 'app/src/main'
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding='utf-8')
+
+
+class GlassSpike(unittest.TestCase):
+
+    def test_tokens_hold_every_glass_value(self):
+        tokens = read(GLASS / 'GlassTokens.java')
+        for name in ('BLUR_RADIUS_DP', 'BLUR_RADIUS_MAX_PX', 'SATURATION',
+                     'LENS_WIDTH_DP', 'LENS_HEIGHT_DP', 'LENS_CORNER_DP',
+                     'REFRACT_MAGNIFY', 'REFRACT_CHROMA',
+                     'EDGE_BAND_START', 'EDGE_BAND_DARKEN',
+                     'RIM_WIDTH_DP', 'SHADOW_ELEVATION_DP',
+                     'PROBE_WINDOW', 'JANK_MS', 'MAX_GLASS_PER_SCREEN'):
+            self.assertIn(name, tokens, name)
+
+    def test_sampling_is_gpu_only(self):
+        for f in GLASS.glob('*.java'):
+            src = read(f)
+            self.assertNotIn('PixelCopy', src, f.name)
+            self.assertNotIn('createBitmap', src, f.name)
+            self.assertNotIn('copyPixelsToBuffer', src, f.name)
+
+    def test_tier_matrix_is_fixed(self):
+        cap = read(GLASS / 'GlassCapability.java')
+        self.assertIn('Build.VERSION.SDK_INT < 31', cap)
+        self.assertIn('Build.VERSION.SDK_INT >= 33', cap)
+        self.assertIn('isLowRamDevice()', cap)
+        self.assertIn('isPowerSaveMode()', cap)
+        self.assertNotIn('RenderScript', cap)
+        # Low-end always forces the solid tier.
+        self.assertRegex(cap, r'isLowEnd\(context\)\) return TIER_SOLID')
+
+    def test_engine_chains_blur_saturation_then_refraction(self):
+        engine = read(GLASS / 'GpuGlassEngine.java')
+        self.assertIn('createBlurEffect', engine)
+        self.assertIn('createColorFilterEffect', engine)
+        self.assertIn('createRuntimeShaderEffect', engine)
+        self.assertIn('createChainEffect', engine)
+        self.assertIn('setSaturation', engine)
+        # Refraction is guarded to API 33+.
+        self.assertRegex(engine, r'Build\.VERSION\.SDK_INT >= 33')
+
+    def test_lab_is_hidden_and_never_exported(self):
+        manifest = read(MAIN / 'AndroidManifest.xml')
+        block = re.search(r'<activity[^>]*glass\.GlassLabActivity[^>]*/>', manifest, re.S)
+        self.assertIsNotNone(block)
+        self.assertIn('android:exported="false"', block.group(0))
+        settings = read(MAIN / 'res/layout/page_settings.xml')
+        self.assertIn('@+id/glassLabRow', settings)
+        self.assertIn('android:visibility="gone"', settings)
+        mact = read(MAIN / 'java/com/xlox/MAct.java')
+        self.assertIn('VERSION_NAME.contains("glass")', mact)
+
+    def test_version_is_the_glass_spike(self):
+        gradle = read(ROOT / 'app/build.gradle')
+        self.assertIn("versionName '2.7.0-glass-test'", gradle)
+        self.assertIn('versionCode 30', gradle)
+
+
+if __name__ == '__main__':
+    unittest.main()

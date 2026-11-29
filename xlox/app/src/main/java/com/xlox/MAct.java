@@ -2415,6 +2415,17 @@ public class MAct extends AppCompatActivity {
             Ui.tap(v);
             Ui.openUrl(this, getString(R.string.telegram_url));
         });
+        if (BuildConfig.VERSION_NAME.contains("glass")) {
+            View labDivider = findViewById(R.id.glassLabDivider);
+            View labRow = findViewById(R.id.glassLabRow);
+            labDivider.setVisibility(View.VISIBLE);
+            labRow.setVisibility(View.VISIBLE);
+            labRow.setOnClickListener(v -> {
+                Ui.tap(v);
+                startActivity(new android.content.Intent(this,
+                        com.xlox.glass.GlassLabActivity.class));
+            });
+        }
         findViewById(R.id.settingsCopySupport).setOnClickListener(v -> {
             Ui.tap(v);
             showSupportInfo();
