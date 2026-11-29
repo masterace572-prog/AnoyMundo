@@ -2773,9 +2773,13 @@ public class MAct extends AppCompatActivity {
                 + " lowRam+powerSave=" + GlassCapability.isLowEnd(this);
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("glass-stats",
-                    glassProbe != null ? glassProbe.summary(device, tierLine)
-                            : device + "\n" + tierLine));
+            String body;
+            if (Build.VERSION.SDK_INT >= 24 && glassProbe != null) {
+                body = glassProbe.summary(device, tierLine);
+            } else {
+                body = device + "\n" + tierLine;
+            }
+            cm.setPrimaryClip(ClipData.newPlainText("glass-stats", body));
         }
         Ui.tap(glassStatsOverlay);
     }
