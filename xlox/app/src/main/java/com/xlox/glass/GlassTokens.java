@@ -7,7 +7,7 @@ package com.xlox.glass;
  * generic spacing scale.
  *
  * Stage 1 spike: one lens over scrolling content, GPU-only sampling.
- * (CI retrigger: previous run died on a Maven Central 429, not on code.)
+ * (CI retriggers: Maven Central 429 flakes, not code.)
  */
 public final class GlassTokens {
 
