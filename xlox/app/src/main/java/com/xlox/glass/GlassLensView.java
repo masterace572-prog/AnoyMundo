@@ -121,7 +121,8 @@ public final class GlassLensView extends View {
         if (w == 0 || h == 0) return;
 
         boolean sampled = false;
-        if (engine != null && contentLayer != null && contentLayer.recordedNode() != null) {
+        if (Build.VERSION.SDK_INT >= 31 && engine != null
+                && contentLayer != null && contentLayer.recordedNode() != null) {
             canvas.save();
             canvas.clipPath(pillPath);
             engine.render(canvas, contentLayer.recordedNode(),

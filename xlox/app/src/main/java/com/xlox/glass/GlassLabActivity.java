@@ -79,7 +79,7 @@ public final class GlassLabActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (probe != null) probe.stop(this);
+        if (Build.VERSION.SDK_INT >= 24 && probe != null) probe.stop(this);
         super.onDestroy();
     }
 
@@ -131,9 +131,13 @@ public final class GlassLabActivity extends AppCompatActivity {
                 + " lowRam+powerSave=" + GlassCapability.isLowEnd(this);
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("glass-lab",
-                    probe != null ? probe.summary(device, tierLine)
-                            : device + "\n" + tierLine + "\nprobe unavailable (API < 24)"));
+            String body;
+            if (Build.VERSION.SDK_INT >= 24 && probe != null) {
+                body = probe.summary(device, tierLine);
+            } else {
+                body = device + "\n" + tierLine + "\nprobe unavailable (API < 24)";
+            }
+            cm.setPrimaryClip(ClipData.newPlainText("glass-lab", body));
         }
         copyButton.setText(R.string.glass_lab_copied);
         copyButton.postDelayed(() -> copyButton.setText(R.string.glass_lab_copy), 1500);
