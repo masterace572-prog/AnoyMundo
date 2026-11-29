@@ -113,9 +113,12 @@ public abstract class GlassSurfaceView extends View {
         pillRect.set(0, 0, w, h);
         pillPath.reset();
         pillPath.addRoundRect(pillRect, cornerRadiusPx(), cornerRadiusPx(), Path.Direction.CW);
-        rimPaint.setShader(new LinearGradient(0, 0, w * 0.65f, h,
-                ContextCompat.getColor(getContext(), R.color.glass_rim_bright),
-                ContextCompat.getColor(getContext(), R.color.glass_rim_soft),
+        rimPaint.setShader(new LinearGradient(0, 0, w * 0.75f, h,
+                new int[]{
+                        ContextCompat.getColor(getContext(), R.color.glass_rim_bright),
+                        ContextCompat.getColor(getContext(), R.color.glass_rim_mid),
+                        ContextCompat.getColor(getContext(), R.color.glass_rim_soft)},
+                new float[]{0f, 0.42f, 1f},
                 Shader.TileMode.CLAMP));
     }
 

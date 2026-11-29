@@ -154,6 +154,18 @@ public final class GlassLabActivity extends AppCompatActivity {
         int[] swatches = {
                 R.color.accent, R.color.success, R.color.warning, R.color.danger,
                 R.color.surface_3, R.color.notice_icon, R.color.text_secondary};
+        // Bright full-width backdrop blocks first: the glass proof screenshot
+        // needs saturated colour behind the lens, not just black.
+        int[] bright = {R.color.accent, R.color.success, R.color.warning, R.color.danger};
+        for (int i = 0; i < bright.length; i++) {
+            View block = new View(this);
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, (int) (150 * density + 0.5f));
+            bp.setMargins(0, 0, 0, pad);
+            block.setLayoutParams(bp);
+            block.setBackgroundColor(ContextCompat.getColor(this, bright[i]));
+            rows.addView(block);
+        }
         for (int i = 0; i < ROW_COUNT; i++) {
             LinearLayout row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);

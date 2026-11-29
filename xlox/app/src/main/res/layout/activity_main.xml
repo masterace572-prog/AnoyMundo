@@ -65,6 +65,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:baselineAligned="false"
+                android:elevation="@dimen/nav_labels_elevation"
                 android:orientation="horizontal">
 
                 <TextView
@@ -103,4 +104,16 @@
             </LinearLayout>
         </com.xlox.ui.CapsuleNavigation>
     </FrameLayout>
+
+    <!-- Glass-build diagnostics: live frame stats over the real screen.
+         Hidden in every production versionName; long-press copies a summary. -->
+    <TextView
+        android:id="@+id/glassStatsOverlay"
+        style="@style/Text.Mono"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="@dimen/space_8"
+        android:visibility="gone"
+        android:text="@string/glass_lab_stats_wait" />
 </FrameLayout>

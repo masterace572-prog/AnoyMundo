@@ -20,9 +20,9 @@ import java.util.Locale;
  * Pure observer — it never touches the rendering path.
  */
 @RequiresApi(24)
-final class GlassFrameProbe implements Window.OnFrameMetricsAvailableListener {
+public final class GlassFrameProbe implements Window.OnFrameMetricsAvailableListener {
 
-    interface Listener {
+    public interface Listener {
         void onStats(String line);
     }
 
@@ -34,7 +34,7 @@ final class GlassFrameProbe implements Window.OnFrameMetricsAvailableListener {
     private Window window;
     private Listener listener;
 
-    void start(Activity activity, Listener listener) {
+    public void start(Activity activity, Listener listener) {
         this.listener = listener;
         if (Build.VERSION.SDK_INT < 24) {
             listener.onStats("Frame probe needs API 24+");
@@ -44,7 +44,7 @@ final class GlassFrameProbe implements Window.OnFrameMetricsAvailableListener {
         window.addOnFrameMetricsAvailableListener(this, handler);
     }
 
-    void stop(Activity activity) {
+    public void stop(Activity activity) {
         if (window != null && Build.VERSION.SDK_INT >= 24) {
             try {
                 window.removeOnFrameMetricsAvailableListener(this);
@@ -92,7 +92,7 @@ final class GlassFrameProbe implements Window.OnFrameMetricsAvailableListener {
     }
 
     /** Full copyable summary for the spike report. */
-    String summary(String deviceLine, String tierLine) {
+    public String summary(String deviceLine, String tierLine) {
         double[] ms = sortedMs();
         double sum = 0;
         int janky = 0;

@@ -71,10 +71,21 @@ class GlassSpike(unittest.TestCase):
         mact = read(MAIN / 'java/com/xlox/MAct.java')
         self.assertIn('VERSION_NAME.contains("glass")', mact)
 
+    def test_release_builds_are_not_debuggable(self):
+        manifest = read(MAIN / 'AndroidManifest.xml')
+        self.assertNotIn('android:debuggable="true"', manifest)
+        gradle = read(ROOT / 'app/build.gradle')
+        release = re.search(r'release \{(.*?)\n    \}', gradle, re.S).group(0)
+        self.assertNotIn('debuggable', release)
+
+    def test_labels_draw_above_the_lens(self):
+        main = read(MAIN / 'res/layout/activity_main.xml')
+        self.assertIn('@dimen/nav_labels_elevation', main)
+
     def test_version_is_the_glass_spike(self):
         gradle = read(ROOT / 'app/build.gradle')
         self.assertIn("versionName '2.7.0-glass-test'", gradle)
-        self.assertIn('versionCode 31', gradle)
+        self.assertIn('versionCode 32', gradle)
 
     def test_stage2_nav_indicator_is_glass(self):
         main = read(MAIN / 'res/layout/activity_main.xml')
@@ -99,7 +110,7 @@ class GlassSpike(unittest.TestCase):
         for page in ('page_home.xml', 'page_settings.xml'):
             self.assertIn('@dimen/content_bottom_clearance', read(MAIN / f'res/layout/{page}'))
         home = read(MAIN / 'res/layout/page_home.xml')
-        self.assertIn('@drawable/bg_home_glow', home)
+        self.assertIn('com.xlox.glass.GlowView', home)
         mact = read(MAIN / 'java/com/xlox/MAct.java')
         self.assertIn('mainContentLayer', mact)
         self.assertIn('refreshGlassTier', mact)

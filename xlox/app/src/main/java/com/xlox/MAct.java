@@ -30,6 +30,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import com.xlox.glass.GlassCapability;
 import com.xlox.glass.GlassContentLayer;
+import com.xlox.glass.GlassFrameProbe;
 import com.xlox.glass.GlassNavIndicator;
 import com.xlox.ui.Ui;
 import com.xlox.ui.StatusText;
@@ -198,6 +199,8 @@ public class MAct extends AppCompatActivity {
     private GlassContentLayer glassLayer;
     private GlassNavIndicator glassIndicator;
     private int glassTier = -1;
+    private GlassFrameProbe glassProbe;
+    private TextView glassStatsOverlay;
     private boolean homeStarted;
     private TextView gameTitle;
     private OnBackPressedCallback settingsBack;
@@ -735,6 +738,7 @@ public class MAct extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (Build.VERSION.SDK_INT >= 24 && glassProbe != null) glassProbe.stop(this);
         main.removeCallbacksAndMessages(null);
         licenceExecutor.shutdown();
         ioExecutor.shutdownNow();
@@ -2745,6 +2749,35 @@ public class MAct extends AppCompatActivity {
         layer.setRecording(GlassCapability.samplesBackdrop(glassTier));
         indicator.attach(layer, glassTier);
         layer.setContentListener(indicator::onContentChanged);
+        // Diagnostics ship only in *-glass-* versionNames; production never
+        // shows the overlay or pays for the probe.
+        if (BuildConfig.VERSION_NAME.contains("glass")
+                && Build.VERSION.SDK_INT >= 24) {
+            glassStatsOverlay = findViewById(R.id.glassStatsOverlay);
+            glassStatsOverlay.setVisibility(View.VISIBLE);
+            glassStatsOverlay.setOnLongClickListener(v -> {
+                copyGlassStats();
+                return true;
+            });
+            glassProbe = new GlassFrameProbe();
+            glassProbe.start(this, line -> glassStatsOverlay.setText(line));
+        }
+    }
+
+    private void copyGlassStats() {
+        String device = Build.MANUFACTURER + " " + Build.MODEL
+                + " · Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
+                + " · " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")";
+        String tierLine = "tier=" + GlassCapability.tierName(glassTier)
+                + (GlassCapability.debugOverride() == -1 ? " (auto)" : " (forced)")
+                + " lowRam+powerSave=" + GlassCapability.isLowEnd(this);
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("glass-stats",
+                    glassProbe != null ? glassProbe.summary(device, tierLine)
+                            : device + "\n" + tierLine));
+        }
+        Ui.tap(glassStatsOverlay);
     }
 
     /** Battery saver / low-power state can change while we run. */

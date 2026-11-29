@@ -31,13 +31,13 @@ public final class GlassTokens {
 
     // ---- Refraction (AGSL runtime shader, API 33+ only) ----
     /** Centre magnification factor added on top of 1.0. */
-    public static final float REFRACT_MAGNIFY = 0.14f;
+    public static final float REFRACT_MAGNIFY = 0.18f;
     /** Chromatic split strength, grows toward the rim. */
-    public static final float REFRACT_CHROMA = 0.012f;
+    public static final float REFRACT_CHROMA = 0.016f;
     /** Normalised |y| where the dark refraction band starts (0..1). */
     public static final float EDGE_BAND_START = 0.72f;
     /** How dark the top/bottom refraction bands get (0..1). */
-    public static final float EDGE_BAND_DARKEN = 0.20f;
+    public static final float EDGE_BAND_DARKEN = 0.30f;
 
     // ---- Rim & inner shade ----
     public static final float RIM_WIDTH_DP = 1f;

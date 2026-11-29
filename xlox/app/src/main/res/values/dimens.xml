@@ -101,6 +101,10 @@
     <!-- Keeps the last row of each page resting above the floating capsule;
          pages scroll through it (clipToPadding=false). -->
     <dimen name="content_bottom_clearance">104dp</dimen>
+    <!-- Labels draw above the glass lens: lens elevation is 10dp (its soft
+         shadow); elevated children paint after siblings, so the labels need
+         the higher z. No shadow: the container has no background outline. -->
+    <dimen name="nav_labels_elevation">12dp</dimen>
     <dimen name="nav_capsule_radius">28dp</dimen>
     <!-- Visual inset only: the two navigation targets remain at least 48dp. -->
     <dimen name="nav_indicator_inset">2dp</dimen>
