@@ -7,6 +7,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/black">
+    <View
+        android:id="@+id/homeGlow"
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_home_glow"
+        android:importantForAccessibility="no" />
     <ScrollView
         android:id="@+id/mainScroll"
         style="@style/Scroll"
@@ -21,7 +28,7 @@
             android:paddingStart="@dimen/screen_padding"
             android:paddingTop="@dimen/space_16"
             android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="@dimen/space_24">
+            android:paddingBottom="@dimen/content_bottom_clearance">
             <LinearLayout
                 android:id="@+id/mainHeader"
                 android:layout_width="match_parent"

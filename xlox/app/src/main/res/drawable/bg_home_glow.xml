@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Subtle light well at the bottom of Home: gives the floating glass lens
+     something to refract on an otherwise flat black page. Purely decorative. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="90"
+        android:startColor="@color/transparent"
+        android:endColor="@color/glow_accent" />
+</shape>

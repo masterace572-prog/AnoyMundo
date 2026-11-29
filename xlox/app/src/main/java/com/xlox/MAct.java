@@ -28,6 +28,9 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
+import com.xlox.glass.GlassCapability;
+import com.xlox.glass.GlassContentLayer;
+import com.xlox.glass.GlassNavIndicator;
 import com.xlox.ui.Ui;
 import com.xlox.ui.StatusText;
 import com.xlox.ui.HomeSettingsPager;
@@ -192,6 +195,9 @@ public class MAct extends AppCompatActivity {
     private TextView gameStateValue;
     /** Retained Home / Settings pages; only Home owns the two game controls. */
     private HomeSettingsNavigation navigation;
+    private GlassContentLayer glassLayer;
+    private GlassNavIndicator glassIndicator;
+    private int glassTier = -1;
     private boolean homeStarted;
     private TextView gameTitle;
     private OnBackPressedCallback settingsBack;
@@ -545,6 +551,7 @@ public class MAct extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (primaryAction == null) return;
+        refreshGlassTier();
         refreshGameState();
         // A launch reported as failed, but the game is up after all: drop the stale error.
         if (launchErrorShown && containerRunning()) onGameLaunched(false);
@@ -2725,6 +2732,29 @@ public class MAct extends AppCompatActivity {
         settingsBack.setEnabled(navigation.currentPage() == HomeSettingsPager.SETTINGS);
         maskLicenceKey();
         refreshLibraryVersion();
+        attachGlass();
+    }
+
+    /** Liquid Glass: the capsule indicator samples the page content layer. */
+    private void attachGlass() {
+        GlassContentLayer layer = findViewById(R.id.mainContentLayer);
+        GlassNavIndicator indicator = (GlassNavIndicator) findViewById(R.id.navigationIndicator);
+        glassLayer = layer;
+        glassIndicator = indicator;
+        glassTier = GlassCapability.tier(this);
+        layer.setRecording(GlassCapability.samplesBackdrop(glassTier));
+        indicator.attach(layer, glassTier);
+        layer.setContentListener(indicator::onContentChanged);
+    }
+
+    /** Battery saver / low-power state can change while we run. */
+    private void refreshGlassTier() {
+        if (glassLayer == null || glassIndicator == null) return;
+        int tier = GlassCapability.tier(this);
+        if (tier == glassTier) return;
+        glassTier = tier;
+        glassLayer.setRecording(GlassCapability.samplesBackdrop(tier));
+        glassIndicator.attach(glassLayer, tier);
     }
 
     private void maskLicenceKey() {

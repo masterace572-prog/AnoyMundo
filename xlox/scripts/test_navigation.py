@@ -20,13 +20,18 @@ def ids(layout):
 class NavigationWiring(unittest.TestCase):
     def test_home_and_settings_are_sibling_pages_above_a_persistent_capsule(self):
         root = ET.parse(RES / 'layout/activity_main.xml').getroot()
-        self.assertEqual(root.tag, 'LinearLayout')
-        self.assertEqual(root[0].tag, 'com.xlox.ui.HomeSettingsPager')
-        self.assertEqual(root[0].get(A + 'layout_height'), '0dp')
-        self.assertEqual(root[0].get(A + 'layout_weight'), '1')
-        self.assertEqual([e.get('layout') for e in root[0]], ['@layout/page_home', '@layout/page_settings'])
+        self.assertEqual(root.tag, 'FrameLayout')
+        # Glass content layer fills the screen; the pager lives inside it so
+        # page content scrolls edge-to-edge beneath the floating capsule.
+        self.assertEqual(root[0].tag, 'com.xlox.glass.GlassContentLayer')
+        self.assertEqual(root[0].get(A + 'id'), '@+id/mainContentLayer')
+        pager = root[0][0]
+        self.assertEqual(pager.tag, 'com.xlox.ui.HomeSettingsPager')
+        self.assertEqual(pager.get(A + 'layout_height'), 'match_parent')
+        self.assertEqual([e.get('layout') for e in pager], ['@layout/page_home', '@layout/page_settings'])
         self.assertEqual(root[1].get(A + 'id'), '@+id/bottomNavigationHost')
         self.assertEqual(root[1].get(A + 'tag'), 'snackbar_anchor')
+        self.assertEqual(root[1].get(A + 'layout_gravity'), 'bottom')
         nav = ids('activity_main.xml')
         self.assertEqual(nav['@+id/navigationHome'].get(A + 'text'), '@string/navigation_home')
         self.assertEqual(nav['@+id/navigationSettings'].get(A + 'text'), '@string/settings')
@@ -236,7 +241,7 @@ class NavigationWiring(unittest.TestCase):
 
     def test_source_version_and_compatible_runtime_pins(self):
         gradle = (ROOT / 'app/build.gradle').read_text()
-        for value in ("versionName '2.7.0-glass-test'", 'versionCode 30', 'minSdk 21', 'targetSdk 28',
+        for value in ("versionName '2.7.0-glass-test'", 'versionCode 31', 'minSdk 21', 'targetSdk 28',
                       'compileSdk 36', "androidx.viewpager:viewpager:1.0.0", "namespace 'com.xlox'"):
             self.assertIn(value, gradle)
         self.assertIn("testImplementation 'org.robolectric:robolectric:4.14.1'", gradle)

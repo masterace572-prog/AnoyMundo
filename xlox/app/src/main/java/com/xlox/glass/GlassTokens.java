@@ -52,6 +52,18 @@ public final class GlassTokens {
     /** Frames slower than this count as jank (60 Hz budget). */
     public static final double JANK_MS = 16.7;
 
+    // ---- Nav indicator interaction (Stage 2) ----
+    /** Press-expand overshoot of the nav lozenge (x / y scale). */
+    public static final float NAV_EXPAND_X = 1.30f;
+    public static final float NAV_EXPAND_Y = 1.16f;
+    /** Extra horizontal stretch at full drag velocity. */
+    public static final float NAV_STRETCH_MAX = 0.18f;
+    /** Stretch per px/ms of capsule drag velocity. */
+    public static final float NAV_STRETCH_PER_PX_MS = 0.55f;
+    /** iOS-like settle spring: quick with a gentle bounce. */
+    public static final float SPRING_STIFFNESS = 380f;
+    public static final float SPRING_DAMPING = 0.55f;
+
     // ---- Budgets ----
     /** Maximum glass elements sampling the backdrop on one screen. */
     public static final int MAX_GLASS_PER_SCREEN = 3;

@@ -1,30 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Persistent capsule below two full, opaque, horizontally sliding pages. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Persistent capsule floats OVER two full, opaque, horizontally sliding
+     pages (2.7 glass): the content layer fills the screen so page content
+     scrolls edge-to-edge beneath the capsule and the glass lens can sample
+     it. Pages carry bottom clearance so the last row rests above the pill. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
-    android:orientation="vertical">
+    android:background="@color/black">
 
-    <com.xlox.ui.HomeSettingsPager
-        android:id="@+id/homeSettingsPager"
+    <com.xlox.glass.GlassContentLayer
+        android:id="@+id/mainContentLayer"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:overScrollMode="never">
+        android:layout_height="match_parent">
 
-        <include layout="@layout/page_home" />
-        <include layout="@layout/page_settings" />
-    </com.xlox.ui.HomeSettingsPager>
+        <com.xlox.ui.HomeSettingsPager
+            android:id="@+id/homeSettingsPager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never">
 
-    <!-- Floating pill nav: no bar or capsule background, content floats behind. -->
+            <include layout="@layout/page_home" />
+            <include layout="@layout/page_settings" />
+        </com.xlox.ui.HomeSettingsPager>
+    </com.xlox.glass.GlassContentLayer>
+
+    <!-- Floating pill nav: no bar or capsule background, content floats behind.
+         clipChildren is off so the press-expanded lozenge may overshoot the
+         capsule's own bounds. -->
     <FrameLayout
         android:id="@+id/bottomNavigationHost"
         android:tag="snackbar_anchor"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
         android:background="@color/transparent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:paddingStart="@dimen/screen_padding"
         android:paddingTop="@dimen/space_8"
         android:paddingEnd="@dimen/screen_padding"
@@ -36,11 +48,13 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:background="@color/transparent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:layoutDirection="ltr"
             android:minHeight="@dimen/button_height"
             android:padding="@dimen/space_4">
 
-            <View
+            <com.xlox.glass.GlassNavIndicator
                 android:id="@+id/navigationIndicator"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
@@ -89,4 +103,4 @@
             </LinearLayout>
         </com.xlox.ui.CapsuleNavigation>
     </FrameLayout>
-</LinearLayout>
+</FrameLayout>

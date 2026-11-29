@@ -60,6 +60,8 @@
     <color name="glass_shadow">#FF000000</color>
     <color name="glass_fallback_fill">#B31C1C1F</color>
     <color name="glass_fallback_stroke">#40FFFFFF</color>
+    <!-- Home backdrop treatment: a faint accent well the glass can refract. -->
+    <color name="glow_accent">#140A84FF</color>
 
     <!-- Fixed names the build checks and the white vector glyphs rely on. -->
     <color name="black">#FF000000</color>

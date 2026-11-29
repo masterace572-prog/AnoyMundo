@@ -74,7 +74,37 @@ class GlassSpike(unittest.TestCase):
     def test_version_is_the_glass_spike(self):
         gradle = read(ROOT / 'app/build.gradle')
         self.assertIn("versionName '2.7.0-glass-test'", gradle)
-        self.assertIn('versionCode 30', gradle)
+        self.assertIn('versionCode 31', gradle)
+
+    def test_stage2_nav_indicator_is_glass(self):
+        main = read(MAIN / 'res/layout/activity_main.xml')
+        self.assertIn('com.xlox.glass.GlassNavIndicator', main)
+        self.assertIn('@+id/mainContentLayer', main)
+        self.assertIn('com.xlox.glass.GlassContentLayer', main)
+        # The capsule floats over the content and lets the lozenge overshoot.
+        self.assertIn('android:layout_gravity="bottom"', main)
+        self.assertIn('android:clipChildren="false"', main)
+
+    def test_stage2_indicator_interaction_is_spring_based(self):
+        nav = read(GLASS / 'GlassNavIndicator.java')
+        self.assertIn('SpringAnimation', nav)
+        self.assertIn('setExpanded', nav)
+        self.assertIn('setStretch', nav)
+        self.assertIn('reducedMotion', nav)
+        capsule = read(MAIN / 'java/com/xlox/ui/CapsuleNavigation.java')
+        self.assertIn('instanceof GlassNavIndicator', capsule)
+        self.assertIn('setExpanded', capsule)
+
+    def test_stage2_pages_clear_the_floating_pill(self):
+        for page in ('page_home.xml', 'page_settings.xml'):
+            self.assertIn('@dimen/content_bottom_clearance', read(MAIN / f'res/layout/{page}'))
+        home = read(MAIN / 'res/layout/page_home.xml')
+        self.assertIn('@drawable/bg_home_glow', home)
+        mact = read(MAIN / 'java/com/xlox/MAct.java')
+        self.assertIn('mainContentLayer', mact)
+        self.assertIn('refreshGlassTier', mact)
+        gradle = read(ROOT / 'app/build.gradle')
+        self.assertIn('androidx.dynamicanimation:dynamicanimation', gradle)
 
 
 if __name__ == '__main__':

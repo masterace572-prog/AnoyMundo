@@ -659,14 +659,17 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void capsuleFitsNarrowScreensAndDoesNotOverlapThePager() {
+    public void capsuleFitsNarrowScreensAndFloatsOverFullHeightPages() {
         layout(240, 640);
         View capsule = activity.findViewById(R.id.bottomCapsule);
         View host = activity.findViewById(R.id.bottomNavigationHost);
         assertTrue(capsule.getWidth() <= host.getWidth() - host.getPaddingLeft() - host.getPaddingRight());
         assertTrue(activity.findViewById(R.id.navigationHome).getHeight() >= Ui.dp(activity, 48));
         assertTrue(activity.findViewById(R.id.navigationSettings).getHeight() >= Ui.dp(activity, 48));
-        assertEquals(pager.getBottom(), host.getTop());
+        // 2.7 glass: pages fill the screen and the capsule floats over them.
+        assertEquals(root.getHeight(), pager.getHeight());
+        assertTrue("Capsule overlays the pager bottom", host.getTop() < pager.getBottom());
+        assertEquals(root.getHeight(), host.getBottom());
         assertTrue("Decoration cannot consume the page viewport", pager.getHeight() > root.getHeight() / 2);
         assertTrue("Default-scale capsule stays compact", capsule.getHeight() < Ui.dp(activity, 120));
         Rect bounds = new Rect();
