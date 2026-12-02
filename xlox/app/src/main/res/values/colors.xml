@@ -61,6 +61,10 @@
     <color name="glass_shadow">#FF000000</color>
     <color name="glass_fallback_fill">#B31C1C1F</color>
     <color name="glass_fallback_stroke">#40FFFFFF</color>
+    <!-- Matte glass finish for sheets/dialogs (system blur-behind shows
+         through the translucent surface; stroke keeps the edge defined). -->
+    <color name="matte_surface">#D11C1C1F</color>
+    <color name="matte_stroke">#40FFFFFF</color>
     <!-- Home backdrop treatment: a faint accent well the glass can refract. -->
     <color name="glow_accent">#2B0A84FF</color>
 

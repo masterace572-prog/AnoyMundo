@@ -451,6 +451,10 @@ public final class Ui {
         behavior.setDraggable(dismissable);
         behavior.setHideable(dismissable);
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+        // Matte glass finish: system blur-behind + translucent surface on
+        // capable tiers; opaque surface everywhere else. One call covers all
+        // seven sheet sites.
+        com.xlox.glass.GlassSheets.matte(dialog, content);
         return dialog;
     }
 }

@@ -32,6 +32,7 @@ import com.xlox.glass.GlassCapability;
 import com.xlox.glass.GlassContentLayer;
 import com.xlox.glass.GlassFrameProbe;
 import com.xlox.glass.GlassNavIndicator;
+import com.xlox.glass.GlassSheets;
 import com.xlox.ui.Ui;
 import com.xlox.ui.StatusText;
 import com.xlox.ui.HomeSettingsPager;
@@ -2275,7 +2276,8 @@ public class MAct extends AppCompatActivity {
     }
 
     private void showCrashDialog(String title, final String report) {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
+        androidx.appcompat.app.AlertDialog crashDialog
+                = new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(report)
                 .setPositiveButton(R.string.crash_report_copy, (d, w) -> {
@@ -2291,7 +2293,9 @@ public class MAct extends AppCompatActivity {
                     CrashLogger.clear(this);
                 })
                 .setNegativeButton(R.string.crash_report_dismiss, (d, w) -> CrashLogger.clear(this))
-                .show();
+                .create();
+        crashDialog.show();
+        GlassSheets.matte(crashDialog, null);
     }
 
     private void reportLoaderError() {

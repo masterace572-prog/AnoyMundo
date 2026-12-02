@@ -71,6 +71,22 @@ class GlassSpike(unittest.TestCase):
         mact = read(MAIN / 'java/com/xlox/MAct.java')
         self.assertIn('VERSION_NAME.contains("glass")', mact)
 
+    def test_matte_finish_covers_all_sheets_and_dialogs(self):
+        ui = read(MAIN / 'java/com/xlox/ui/Ui.java')
+        self.assertIn('GlassSheets.matte(dialog, content)', ui)
+        sheets = read(GLASS / 'GlassSheets.java')
+        self.assertIn('FLAG_BLUR_BEHIND', sheets)
+        self.assertIn('isCrossWindowBlurEnabled', sheets)
+        self.assertIn('Build.VERSION.SDK_INT < 31', sheets)
+        self.assertIn('bg_sheet_matte', sheets)
+        self.assertIn('bg_dialog_matte', sheets)
+        mact = read(MAIN / 'java/com/xlox/MAct.java')
+        self.assertIn('GlassSheets.matte(crashDialog, null)', mact)
+        for d in ('bg_sheet_matte.xml', 'bg_dialog_matte.xml'):
+            body = read(MAIN / f'res/drawable/{d}')
+            self.assertIn('@color/matte_surface', body)
+            self.assertIn('@color/matte_stroke', body)
+
     def test_release_builds_are_not_debuggable(self):
         manifest = read(MAIN / 'AndroidManifest.xml')
         self.assertNotIn('android:debuggable="true"', manifest)
@@ -85,7 +101,7 @@ class GlassSpike(unittest.TestCase):
     def test_version_is_the_glass_spike(self):
         gradle = read(ROOT / 'app/build.gradle')
         self.assertIn("versionName '2.7.0-glass-test'", gradle)
-        self.assertIn('versionCode 32', gradle)
+        self.assertIn('versionCode 33', gradle)
 
     def test_stage2_nav_indicator_is_glass(self):
         main = read(MAIN / 'res/layout/activity_main.xml')
