@@ -64,7 +64,7 @@ public final class GlassTokens {
     public static final float SPRING_STIFFNESS = 380f;
     public static final float SPRING_DAMPING = 0.55f;
 
-    // ---- Matte sheets/dialogs (system window blur-behind, API 31+) ----
+    // ---- Matte sheets/dialogs (system window blur-behind on API 31+) ----
     public static final float SHEET_BLUR_RADIUS_DP = 26f;
     public static final float SHEET_BLUR_MAX_PX = 80f;
 
