@@ -40,12 +40,12 @@ public final class GlassSheets {
         if (window == null) return;
         // The system turns blur off for battery saver / developer settings.
         if (!window.getWindowManager().isCrossWindowBlurEnabled()) return;
-        WindowManager.LayoutParams attrs = window.getAttributes();
-        attrs.flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
         float density = context.getResources().getDisplayMetrics().density;
-        attrs.blurBehindRadius = (int) Math.min(
+        int radius = (int) Math.min(
                 GlassTokens.SHEET_BLUR_RADIUS_DP * density, GlassTokens.SHEET_BLUR_MAX_PX);
-        window.setAttributes(attrs);
+        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        // The field is hidden API; the setter is the public API 31 accessor.
+        window.getAttributes().setBlurBehindRadius(radius);
         if (content != null) {
             content.setBackgroundResource(R.drawable.bg_sheet_matte);
         } else {
