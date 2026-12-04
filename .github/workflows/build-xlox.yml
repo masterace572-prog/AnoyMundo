@@ -3,8 +3,11 @@ name: Build Anoy and KennyPvt APKs
 # One workflow, two separately installable branded APKs. Publishing an APK to
 # GitHub NEVER changes either owner's panel library or live APK-update choice.
 # No automatic pruning: either channel may still point at an older release/tag.
-# The explicit 2.4.3 backup input / [verify-2.4.3] push archives assets only.
-# That verify-only marker also disables publishing; it never replaces a release.
+# Push and pull_request runs only build, lint, test and archive artifacts; they
+# NEVER create, replace or delete a release. Production publishing requires an
+# explicit manual run: Actions > Build Anoy and KennyPvt APKs > Run workflow
+# with publish_release=true. The explicit 2.4.3 backup input / [verify-2.4.3]
+# push archives prior-release assets only; it never replaces a release.
 on:
   workflow_dispatch:
     inputs:
@@ -403,7 +406,9 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish both APKs in ONE GitHub release (no pruning)
-        if: env.XLOX_SIGNED == 'true' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[verify-2.4.3]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
+        # Explicit release action only: ordinary pushes and pull requests build,
+        # test and archive artifacts but NEVER publish or touch a GitHub release.
+        if: env.XLOX_SIGNED == 'true' && github.event_name == 'workflow_dispatch' && inputs.publish_release
         working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ github.token }}
