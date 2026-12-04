@@ -8,8 +8,6 @@ import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
 
 import com.xlox.R;
-import com.xlox.glass.GlassNavIndicator;
-import com.xlox.glass.GlassTokens;
 
 /** Bounded segmented control. Its decoration is inset; its touch targets stay 48dp. */
 public final class CapsuleNavigation extends FrameLayout {
@@ -29,11 +27,9 @@ public final class CapsuleNavigation extends FrameLayout {
     private float downX;
     private float downY;
     private float lastX;
-    private long lastT;
     private boolean dragging;
     private boolean axisChosen;
     private boolean vertical;
-    private boolean pressActive;
 
     public CapsuleNavigation(Context context) {
         this(context, null);
@@ -93,12 +89,8 @@ public final class CapsuleNavigation extends FrameLayout {
         pointerId = event.getPointerId(0);
         downX = lastX = event.getX();
         downY = event.getY();
-        lastT = event.getEventTime();
         axisChosen = false;
         vertical = false;
-        // Press-to-expand: the glass lozenge grows from the moment the finger
-        // lands, whether this becomes a tap or a drag.
-        navPress(true);
     }
 
     private boolean move(MotionEvent event) {
@@ -121,28 +113,8 @@ public final class CapsuleNavigation extends FrameLayout {
         }
         if (!dragging) return false;
         dragListener.onDrag(x - lastX);
-        // Liquid stretch: the lens elongates with finger velocity while dragging.
-        long now = event.getEventTime();
-        float velocity = Math.abs(x - lastX) / Math.max(1, now - lastT);
-        navStretch(velocity * GlassTokens.NAV_STRETCH_PER_PX_MS);
         lastX = x;
-        lastT = now;
         return true;
-    }
-
-    private void navPress(boolean pressed) {
-        if (pressActive == pressed) return;
-        pressActive = pressed;
-        if (indicator instanceof GlassNavIndicator) {
-            ((GlassNavIndicator) indicator).setExpanded(pressed);
-        }
-        if (!pressed) navStretch(0f);
-    }
-
-    private void navStretch(float value) {
-        if (indicator instanceof GlassNavIndicator) {
-            ((GlassNavIndicator) indicator).setStretch(value);
-        }
     }
 
     @Override
@@ -186,7 +158,6 @@ public final class CapsuleNavigation extends FrameLayout {
                 if (dragging) finishDrag(false);
                 else if (!axisChosen) performClick();
                 pointerId = -1;
-                navPress(false);
                 return true;
             default:
                 return true;
@@ -202,7 +173,6 @@ public final class CapsuleNavigation extends FrameLayout {
         boolean wasDragging = dragging;
         dragging = false;
         pointerId = -1;
-        navPress(false);
         if (wasDragging) {
             if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
             if (dragListener != null) dragListener.onDragEnd(cancelled);

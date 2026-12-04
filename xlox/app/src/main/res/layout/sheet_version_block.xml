@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Blocking version-mismatch notice. Dismissable; Launch simply never starts. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/versionBlockRoot"
+    style="@style/Sheet.Draggable"
+    android:fillViewport="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <View style="@style/SheetHandle" />
+
+        <TextView
+            style="@style/Text.Kicker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/version_block_kicker" />
+
+        <TextView
+            style="@style/Text.TitleM"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/kicker_gap"
+            android:accessibilityHeading="true"
+            android:text="@string/version_block_title" />
+
+        <TextView
+            android:id="@+id/versionBlockMessage"
+            style="@style/Text.BodyS"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/versionBlockOk"
+            style="@style/Widget.Anoy.Button.Sheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:text="@string/version_block_ok" />
+    </LinearLayout>
+</ScrollView>

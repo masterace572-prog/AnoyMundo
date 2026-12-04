@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / 'app/src/main/java/com/xlox'
+RES = ROOT / 'app/src/main/res'
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 TOOLS = '{http://schemas.android.com/tools}'
 MANIFEST = ROOT / 'app/src/main/AndroidManifest.xml'
@@ -182,76 +183,6 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('percent == lastPercent', gate)
         self.assertIn('if (optional) runRedownload();\n            else runCheck();', gate)
 
-    def test_crash_and_split_fix_wiring(self):
-        box = (JAVA / 'BoxApplication.java').read_text()
-        mact = (JAVA / 'MAct.java').read_text()
-        # Crashes are recorded and offered for copying on the next home open.
-        self.assertIn('CrashLogger.install(this)', box)
-        self.assertIn('CrashLogger.read(this)', mact)
-        self.assertTrue((JAVA / 'utils' / 'CrashLogger.java').is_file())
-        # A native container death leaves no Java trace: the breadcrumb written
-        # before a risky action is reported on the next start.
-        crash = (JAVA / 'utils' / 'CrashLogger.java').read_text()
-        self.assertIn('noteAction', crash)
-        self.assertIn('CrashLogger.pendingAction(this)', mact)
-        self.assertIn('Broadcast already finished', crash)
-        self.assertIn('t.getCause()', crash)
-        # Android 16+ split-APK launch NPE: the config guard is installed at
-        # process start and re-armed right before every container launch.
-        self.assertTrue((JAVA / 'utils' / 'ConfigGuard.java').is_file())
-        self.assertIn('ConfigGuard.install(this)', box)
-        self.assertIn('guardContainerLaunch()', mact)
-        # Android 16+ PM slice types: the shim re-wraps ParceledListSlice.
-        self.assertTrue((JAVA / 'utils' / 'PmCompatShim.java').is_file())
-        self.assertIn('PmCompatShim.install()', box)
-        self.assertIn('PmCompatShim.install()', mact)
-        # Android 16+ isolated-split launches: the container never computes the
-        # split dependency table; the fix repairs the ApplicationInfo.
-        self.assertTrue((JAVA / 'utils' / 'SplitDepsFix.java').is_file())
-        self.assertTrue((JAVA / 'utils' / 'SplitDepsTable.java').is_file())
-        self.assertEqual(box.count('SplitDepsFix.install(this)'), 3)
-        self.assertIn('SplitDepsFix.install(this)', mact)
-        self.assertIn('SplitDepsFix.repair(info)', (JAVA / 'utils' / 'PmCompatShim.java').read_text())
-        # Silent in-container account calls are traced into support info.
-        self.assertTrue((JAVA / 'utils' / 'AccountTrace.java').is_file())
-        self.assertIn('AccountTrace.install(this)', box)
-        self.assertIn('AccountTrace.read(this)', mact)
-
-    def test_bgmi_air_obb_is_optional_but_still_copied_when_present(self):
-        target = (JAVA / 'utils/GameTarget.java').read_text()
-        mact = (JAVA / 'MAct.java').read_text()
-        # Air goes through the SAME game-files copy as BGMI when the files exist
-        # (the working 25be3c6 build proves the container needs them), but a
-        # device with NO OBB must not be stopped or asked for files.
-        self.assertIn('BGMI_AIR("com.krafton.bgmilite", "libbgmilite.so", "BGMI Air")', target)
-        # Both games still run the copy step; only its missing-file outcome differs.
-        self.assertIn('copyObbAsync(preparingGame.target.packageName', mact)
-        self.assertIn('main.postDelayed(MAct.this::launchGame, LAUNCH_DELAY_MS);', mact)
-        # The optional-OBB escape: a not-found OBB never blocks or prompts on Air.
-        self.assertIn('optionalObb()', mact)
-        self.assertIn('public boolean optionalObb()', target)
-        self.assertIn('preparingGame.target.optionalObb()', mact)
-        self.assertIn('missingObb', mact)
-        # The container storage is provisioned BEFORE the source lookup, and an
-        # optional-OBB game succeeds with no source: that obtain call is the
-        # side effect whose absence crashed Air (cbc4e3d).
-        appmanager = (JAVA / 'utils/AppManager.java').read_text()
-        prep = appmanager.split('private boolean prepareObb', 1)[1]
-        self.assertLess(prep.index('readyContainerObbDir(pkg)'), prep.index('findSource(pkg, error)'))
-        self.assertIn('if (game != null && game.optionalObb())', prep)
-        # The needsObb skip (dropping Air's copy entirely) was the crash regression.
-        self.assertNotIn('needsObb', target)
-        self.assertNotIn('needsObb', mact)
-        # The staged installFromPhone pre-install (with split filtering) was the
-        # other regression and stays out; no Android-version gate on Air either.
-        self.assertNotIn('ensureGameInContainerThenLaunch', mact)
-        self.assertNotIn('installFromPhone', mact)
-        self.assertNotIn('airUnsupportedOs', mact)
-        self.assertNotIn('game_air_os_unsupported', mact)
-        self.assertFalse((JAVA / 'utils/GoogleServicesInstaller.java').exists())
-        # A native death during launch is still attributed by a breadcrumb.
-        self.assertIn('"launch: "', mact)
-
     def test_one_fresh_manifest_also_updates_the_game_support_notice(self):
         client = (JAVA / 'utils/Downtwo.java').read_text()
         support = (JAVA / 'utils/GameSupport.java').read_text()
@@ -267,6 +198,20 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('lastReported', client)
         self.assertIn('LibManager.saveInstalled', client)
         self.assertIn('MAX_ATTEMPTS = 2', client)
+
+    def test_game_version_mismatch_blocks_launch(self):
+        support = (JAVA / 'utils/GameSupport.java').read_text()
+        home = (JAVA / 'MAct.java').read_text()
+        self.assertIn('public static boolean matches(String installed, String supported)', support)
+        self.assertIn('if (a != b) return false;', support)  # older OR newer: any mismatch refuses
+        self.assertIn('if (supported == null || supported.trim().isEmpty()) return true;', support)
+        self.assertIn('GameSupport.matches(installedGame, supportedGame)', home)
+        self.assertIn('showVersionRestriction(installedGame, supportedGame);', home)
+        self.assertIn('R.layout.sheet_version_block', home)
+        strings = (RES / 'values/strings.xml').read_text()
+        self.assertIn('version_block_message', strings)
+        layout = (RES / 'layout/sheet_version_block.xml').read_text()
+        self.assertIn('@+id/versionBlockOk', layout)
 
 
 def compiled_components(text: str) -> list:
@@ -335,17 +280,15 @@ def main() -> None:
     ecj = os.environ.get('ECJ_JAR')
     if not java or not (javac or ecj):
         raise RuntimeError('A JDK is needed (or JAVA + ECJ_JAR for a JRE-only local environment)')
-    sources = [JAVA / 'utils' / name for name in ('GameLoginRouter.java', 'UpdateRequest.java', 'LibraryHttp.java', 'GameWebPolicy.java', 'GameWebCallRouter.java', 'GameWebNavigator.java', 'SplitDepsTable.java')]
-    sources.extend(ROOT / 'tests/runtime' / name for name in ('RuntimeFixesTest.java', 'GameWebFlowTest.java', 'SplitDepsTableTest.java'))
+    sources = [JAVA / 'utils' / name for name in ('GameLoginRouter.java', 'UpdateRequest.java', 'LibraryHttp.java', 'GameWebPolicy.java', 'GameWebCallRouter.java', 'GameWebNavigator.java')]
+    sources.extend(ROOT / 'tests/runtime' / name for name in ('RuntimeFixesTest.java', 'GameWebFlowTest.java'))
     with tempfile.TemporaryDirectory(prefix='loader-runtime-test-') as output:
         compiler = [javac, '-source', '8', '-target', '8'] if javac else [java, '-jar', ecj, '-8', '-warn:none']
         subprocess.run([*compiler, '-d', output, *map(str, sources)], check=True)
-        for test in ('RuntimeFixesTest', 'GameWebFlowTest', 'SplitDepsTableTest'):
+        for test in ('RuntimeFixesTest', 'GameWebFlowTest'):
             subprocess.run([java, '-ea', '-cp', output, 'com.xlox.tests.' + test], check=True, timeout=30)
     # SDK-free structural checks (host Android UI behavior runs separately in Gradle).
     subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/test_navigation.py')], check=True)
-    # Package/library isolation, warning countdown and restart-target regressions.
-    subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/test_dual_game.py')], check=True)
 
 
 if __name__ == '__main__':

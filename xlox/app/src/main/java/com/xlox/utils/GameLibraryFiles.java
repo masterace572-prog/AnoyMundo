@@ -25,22 +25,21 @@ public final class GameLibraryFiles {
     }
 
     /**
-     * Air is exact-name only. Legacy lib.so / arbitrary-name fallback belongs
-     * exclusively to BGMI and can NEVER promote libbgmilite.so to libbgmi.so.
+     * Legacy lib.so / arbitrary-name fallback belongs exclusively to BGMI and
+     * can NEVER promote libbgmilite.so (BGMI Air) to libbgmi.so.
      */
     public static File find(File root, GameTarget game) {
         if (root == null || game == null || !root.isDirectory()) return null;
         File direct = new File(root, game.libraryName);
         if (isElf(direct)) return direct;
         File named = scan(root, game, 0, game.libraryName);
-        if (named != null || game != GameTarget.BGMI) return named;
+        if (named != null) return named;
         File legacy = new File(root, "lib.so");
         if (isElf(legacy)) return legacy;
         named = scan(root, game, 0, "lib.so");
         if (named != null) return named;
-        // A multi-game bundle must identify its BGMI payload; a dependency
-        // alongside an Air-only payload is not an anonymous BGMI replacement.
-        if (scan(root, GameTarget.BGMI_AIR, 0, GameTarget.BGMI_AIR.libraryName) != null) return null;
+        // A bundle holding only libbgmilite.so has no anonymous BGMI payload.
+        if (scan(root, game, 0, "libbgmilite.so") != null) return null;
         return scan(root, game, 0, null);
     }
 

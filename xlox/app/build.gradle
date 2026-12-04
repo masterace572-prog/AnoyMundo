@@ -85,36 +85,10 @@ android {
         // 2.3.8: Lottie on the splash update check only (login, home, library sheet reverted).
         // 2.4.2: supplied Kenny artwork, rounded/round/adaptive icons and matching startup badge.
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
-        // Owner-requested replacement 2.4.3 (21): BGMI Air + sliding Home/Settings.
-        // Existing code-21 installations require a manual same-signer APK update.
-        // 2.5.0 (22): latching Google-login switch (phone GMS only), BGMI Air
-        // launches without game files, no in-app Play Store or microG.
-        // 2.7.0-glass-test (33): matte glass finish on every floating surface
-        //        — all sheets (single Ui.sheet choke point) and the crash
-        //        dialog get system blur-behind + a translucent matte skin on
-        //        API 31+ (skipped on SOLID tier / blur-disabled, opaque there).
-        // 2.7.0-glass-test (32): Stage 2 fixes — labels draw above the lens
-        //        (elevation z-order: elevated children paint last), the Home
-        //        glow is a tall dithered ease-out fade (no hard edge), the
-        //        glass reads brighter over dark content (lighter tint,
-        //        3-stop specular rim, stronger edge refraction), and glass
-        //        builds get a frame-stats overlay on the main screen.
-        // 2.7.0-glass-test (31): Stage 2 — the capsule indicator is now the
-        //        glass lens: press-to-expand, velocity stretch on drag, spring
-        //        settle; pages scroll edge-to-edge beneath the floating pill
-        //        with bottom clearance; Home gains a faint accent light-well
-        //        so the lens has something to refract. Tier fallbacks kept.
-        // 2.7.0-glass-test (30): Liquid Glass Stage 1 spike — one GPU-sampled
-        //        glass lens over scrolling content (RenderNode + RenderEffect,
-        //        AGSL refraction on 33+), tier matrix (33+ lens / 31-32 blur /
-        //        <31 or low-end solid), frame-time probe, gated Settings entry.
-        // 2.5.1-test (29): same content as 2.5.0 — the lv10 engine experiment
-        // was abandoned (its anti-tamper trap kills the process on every
-        // Android version). This tag exists so CI republishes the reverted
-        // tree as a non-latest prerelease instead of erroring on the
-        // existing 2.5.0-22 release. Production remains on 2.4.3.
-        versionCode 33
-        versionName '2.7.0-glass-test'
+        // 2.4.4: back to the 2.4.3 UI, BGMI only (BGMI Air removed), and the
+        // panel's game_version now gates Launch on a version mismatch.
+        versionCode 34
+        versionName '2.4.4'
 
         vectorDrawables {
             useSupportLibrary true
@@ -218,8 +192,6 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     // Two opaque pages, real touch-driven offset, minSdk-compatible; no Fragment rewrite.
     implementation 'androidx.viewpager:viewpager:1.0.0'
-    // Real spring physics for the glass nav lens (press-expand / settle).
-    implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
     implementation 'com.google.android.material:material:1.13.0'
     // Lottie 6.7.1 (minSdk 16) for the three in-house animations in res/raw.
     implementation 'com.airbnb.android:lottie:6.7.1'

@@ -1,42 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Persistent capsule floats OVER two full, opaque, horizontally sliding
-     pages (2.7 glass): the content layer fills the screen so page content
-     scrolls edge-to-edge beneath the capsule and the glass lens can sample
-     it. Pages carry bottom clearance so the last row rests above the pill. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Persistent capsule below two full, opaque, horizontally sliding pages. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black">
+    android:background="@color/black"
+    android:orientation="vertical">
 
-    <com.xlox.glass.GlassContentLayer
-        android:id="@+id/mainContentLayer"
+    <com.xlox.ui.HomeSettingsPager
+        android:id="@+id/homeSettingsPager"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
 
-        <com.xlox.ui.HomeSettingsPager
-            android:id="@+id/homeSettingsPager"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:overScrollMode="never">
+        <include layout="@layout/page_home" />
+        <include layout="@layout/page_settings" />
+    </com.xlox.ui.HomeSettingsPager>
 
-            <include layout="@layout/page_home" />
-            <include layout="@layout/page_settings" />
-        </com.xlox.ui.HomeSettingsPager>
-    </com.xlox.glass.GlassContentLayer>
-
-    <!-- Floating pill nav: no bar or capsule background, content floats behind.
-         clipChildren is off so the press-expanded lozenge may overshoot the
-         capsule's own bounds. -->
     <FrameLayout
         android:id="@+id/bottomNavigationHost"
         android:tag="snackbar_anchor"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@color/transparent"
-        android:clipChildren="false"
-        android:clipToPadding="false"
+        android:background="@color/black"
         android:paddingStart="@dimen/screen_padding"
         android:paddingTop="@dimen/space_8"
         android:paddingEnd="@dimen/screen_padding"
@@ -47,14 +34,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:background="@color/transparent"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:background="@drawable/bg_nav_capsule"
             android:layoutDirection="ltr"
             android:minHeight="@dimen/button_height"
             android:padding="@dimen/space_4">
 
-            <com.xlox.glass.GlassNavIndicator
+            <View
                 android:id="@+id/navigationIndicator"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
@@ -65,7 +50,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:baselineAligned="false"
-                android:elevation="@dimen/nav_labels_elevation"
                 android:orientation="horizontal">
 
                 <TextView
@@ -104,16 +88,4 @@
             </LinearLayout>
         </com.xlox.ui.CapsuleNavigation>
     </FrameLayout>
-
-    <!-- Glass-build diagnostics: live frame stats over the real screen.
-         Hidden in every production versionName; long-press copies a summary. -->
-    <TextView
-        android:id="@+id/glassStatsOverlay"
-        style="@style/Text.Mono"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="@dimen/space_8"
-        android:visibility="gone"
-        android:text="@string/glass_lab_stats_wait" />
-</FrameLayout>
+</LinearLayout>

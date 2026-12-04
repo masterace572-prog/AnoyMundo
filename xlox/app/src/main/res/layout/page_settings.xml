@@ -23,7 +23,7 @@
             android:paddingStart="@dimen/screen_padding"
             android:paddingTop="@dimen/space_16"
             android:paddingEnd="@dimen/screen_padding"
-            android:paddingBottom="@dimen/content_bottom_clearance">
+            android:paddingBottom="@dimen/space_24">
             <LinearLayout
                 android:id="@+id/settingsHeader"
                 android:layout_width="match_parent"
@@ -366,26 +366,6 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/settings_copy_support" />
-                        <ImageView
-                            style="@style/RowGlyph"
-                            app:srcCompat="@drawable/ic_chevron_right" />
-                    </LinearLayout>
-                    <View
-                        android:id="@+id/glassLabDivider"
-                        style="@style/RowDivider"
-                        android:visibility="gone" />
-                    <LinearLayout
-                        android:id="@+id/glassLabRow"
-                        style="@style/Row.Dashboard"
-                        android:visibility="gone"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <TextView
-                            style="@style/Text.Dashboard.RowLabel"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/glass_lab_entry" />
                         <ImageView
                             style="@style/RowGlyph"
                             app:srcCompat="@drawable/ic_chevron_right" />

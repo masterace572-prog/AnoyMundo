@@ -156,13 +156,6 @@
             android:supportsPictureInPicture="true"
             tools:targetApi="n" />
 
-        <!-- Stage 1 glass spike: hidden dev screen, never exported. -->
-        <activity
-            android:name=".glass.GlassLabActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
         <!-- Opened explicitly by game-process routing only. Not an OS browser
              or a global HTTPS handler; never exported to other apps. -->
         <activity

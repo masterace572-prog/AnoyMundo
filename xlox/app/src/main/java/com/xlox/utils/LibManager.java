@@ -117,7 +117,7 @@ public final class LibManager {
         return GameLibraryFiles.isElf(file);
     }
 
-    /** BGMI retains its legacy aliases; Air is always selected by its own name. */
+    /** BGMI retains its legacy aliases; it is the only supported game. */
     public static File findLib(File root) {
         return findLib(root, GameTarget.BGMI);
     }
@@ -126,24 +126,11 @@ public final class LibManager {
         return GameLibraryFiles.find(root, game);
     }
 
-    /**
-     * Install one bundle. BGMI is required, Air optional. An omitted/invalid
-     * Air payload removes old Air support only after the BGMI install succeeds,
-     * so a later BGMI-only release returns Air to Coming soon.
-     */
+    /** Install one bundle. BGMI is required; any other payload is ignored. */
     public static boolean installRelease(Context context, File extractedRoot) {
         File bgmi = findLib(extractedRoot, GameTarget.BGMI);
         if (bgmi == null) return false;
-        File air = findLib(extractedRoot, GameTarget.BGMI_AIR);
-        if (!installLib(context, bgmi, GameTarget.BGMI)) return false;
-        if (air != null) return installLib(context, air, GameTarget.BGMI_AIR);
-        File oldAir = libFile(context, GameTarget.BGMI_AIR);
-        if (oldAir.exists() && !oldAir.delete()) {
-            Log.e(TAG, "Could not remove the withdrawn BGMI Air library");
-            return false;
-        }
-        clearLoadError(context, GameTarget.BGMI_AIR);
-        return true;
+        return installLib(context, bgmi, GameTarget.BGMI);
     }
 
     /**
@@ -157,8 +144,8 @@ public final class LibManager {
 
     public static boolean installLib(Context context, File found, GameTarget game) {
         if (found == null || !isElf(found)
-                || (game == GameTarget.BGMI_AIR && !game.libraryName.equalsIgnoreCase(found.getName()))
-                || (game == GameTarget.BGMI && GameTarget.BGMI_AIR.libraryName.equalsIgnoreCase(found.getName()))) {
+                // libbgmilite.so (BGMI Air) can never stand in for libbgmi.so.
+                || "libbgmilite.so".equalsIgnoreCase(found.getName())) {
             Log.e(TAG, "Release ZIP did not contain a usable ELF library");
             return false;
         }
@@ -357,7 +344,7 @@ public final class LibManager {
     }
 
     private static File errorFile(Context context, GameTarget game) {
-        return new File(context.getFilesDir(), game == GameTarget.BGMI ? ERROR_FILE : "loader_air_error.txt");
+        return new File(context.getFilesDir(), ERROR_FILE);
     }
 
     public static void recordLoadSuccess(Context context, String path) {
@@ -384,48 +371,6 @@ public final class LibManager {
             Log.w(TAG, "Cannot persist load error: " + e);
         } finally {
             closeQuietly(out);
-        }
-    }
-
-    /** Appends a startup milestone that survives a native death (append-only). */
-    public static void recordMilestone(Context context, GameTarget game, String step) {
-        OutputStream out = null;
-        try {
-            out = new FileOutputStream(new File(context.getFilesDir(),
-                    "milestones_" + (game == GameTarget.BGMI ? "bgmi" : "air") + ".txt"), true);
-            out.write((System.currentTimeMillis() / 1000L + " " + step + "\n").getBytes("UTF-8"));
-            out.flush();
-        } catch (Exception ignored) {
-        } finally {
-            closeQuietly(out);
-        }
-    }
-
-    /** The last few startup milestones for a game, or "" when none. */
-    public static String milestones(Context context, GameTarget game) {
-        File file = new File(context.getFilesDir(),
-                "milestones_" + (game == GameTarget.BGMI ? "bgmi" : "air") + ".txt");
-        if (!file.isFile()) return "";
-        InputStream in = null;
-        try {
-            in = new FileInputStream(file);
-            byte[] buffer = new byte[(int) Math.min(file.length(), 1024)];
-            int read = in.read(buffer);
-            if (read <= 0) return "";
-            String[] lines = new String(buffer, 0, read, "UTF-8").trim().split("\n");
-            StringBuilder out = new StringBuilder();
-            for (int i = Math.max(0, lines.length - 6); i < lines.length; i++) {
-                String step = lines[i].trim();
-                int space = step.indexOf(' ');
-                if (space > 0) step = step.substring(space + 1); // drop the epoch prefix
-                if (out.length() > 0) out.append(" > ");
-                out.append(step);
-            }
-            return out.toString();
-        } catch (Exception e) {
-            return "";
-        } finally {
-            closeQuietly(in);
         }
     }
 

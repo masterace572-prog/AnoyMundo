@@ -4,14 +4,9 @@ import android.app.Application;
 import android.content.Context;
 import android.util.Log;
 
-import com.xlox.utils.ConfigGuard;
-import com.xlox.utils.CrashLogger;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameWebRouting;
-import com.xlox.utils.AccountTrace;
-import com.xlox.utils.PmCompatShim;
-import com.xlox.utils.SplitDepsFix;
 
 import java.io.File;
 
@@ -49,12 +44,6 @@ public class BoxApplication extends Application
 
     @Override
     protected void attachBaseContext(Context base) {
-        // Earliest point of the process: record any later crash for support.
-        CrashLogger.install(this);
-        gApp = this;
-        // Android 16+: the container's process handoff can leave the framework
-        // without an Application; the next config change then NPEs (see ConfigGuard).
-        ConfigGuard.install(this);
         super.attachBaseContext(base);
         MetaCore.setProcessLifecycleCallback(this);
     }
@@ -71,16 +60,6 @@ public class BoxApplication extends Application
             // Exception, and would otherwise kill the process at startup.
             Log.e(TAG, "Activation Error", e);
         }
-        // Activation may hook the main handler after attachBaseContext: re-chain
-        // the config guard so it survives whatever the container installed.
-        ConfigGuard.install(this);
-        // Same for the package manager hook: wrap it with the Android 16+
-        // slice-type shim once the container's proxy is in place.
-        PmCompatShim.install();
-        // Android 16+: virtual apps with isolated splits get no dependency
-        // table from the container; repair it on every incoming launch.
-        SplitDepsFix.install(this);
-        AccountTrace.install(this);
     }
 
     /**
@@ -91,19 +70,6 @@ public class BoxApplication extends Application
     public void onCreate(String processName, String processName2) {
         Log.i(LOAD_TAG, "Virtual process started: " + processName + " / " + processName2
                 + " — " + LibManager.diagnostics(this));
-        // The vprocess is fully hooked when this callback runs: wrap the hooked
-        // package manager before the virtual app's threads first query it
-        // (Android 16+ slice types; the Play Store dies on this otherwise).
-        PmCompatShim.install();
-        SplitDepsFix.install(this);
-        AccountTrace.install(this);
-        // Android 17 NPEs on a null split table in the LoadedApk constructor during
-        // the bind — before any H callback fires. Repair the freshly-bound app's
-        // ApplicationInfo now, and once more shortly after (the container can finish
-        // the bind a beat after this callback returns).
-        SplitDepsFix.repairBoundApp();
-        new android.os.Handler(android.os.Looper.getMainLooper())
-                .postDelayed(SplitDepsFix::repairBoundApp, 120);
         final GameTarget game = GameTarget.forProcess(processName, processName2);
         if (game == null) {
             Log.d(LOAD_TAG, "Ignoring non-game process: " + processName);
@@ -157,10 +123,6 @@ public class BoxApplication extends Application
             System.load(lib.getAbsolutePath());
             Log.i(LOAD_TAG, game.libraryName + " LOADED from " + lib.getAbsolutePath());
             LibManager.recordLoadSuccess(ctx, game, lib.getAbsolutePath());
-            // Milestone AFTER the load: the next thing to die is the game's own
-            // startup or its own .so exec under the Android 16/17 virtual runtime.
-            // Seeing "loaded-ok" with no following milestone pins the crash there.
-            LibManager.recordMilestone(ctx, game, "loaded-ok");
         } catch (UnsatisfiedLinkError e) {
             String message = describeLoadFailure(ctx, game, e);
             Log.e(LOAD_TAG, message, e);
@@ -174,15 +136,6 @@ public class BoxApplication extends Application
 
     @Override
     public void onInitialized() {
-        PmCompatShim.install();
-        SplitDepsFix.install(this);
-        // The game process reached full container init — the game's own code/.so
-        // runs next. If this milestone is present but the process still died, the
-        // fault is inside the game's own native startup under Android 16/17.
-        try {
-            LibManager.recordMilestone(this, GameTarget.BGMI_AIR, "container-init-ok");
-        } catch (Throwable ignored) {
-        }
         if (virtualGameProcess) installGameWebRouting(true);
     }
 

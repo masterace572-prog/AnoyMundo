@@ -20,18 +20,13 @@ def ids(layout):
 class NavigationWiring(unittest.TestCase):
     def test_home_and_settings_are_sibling_pages_above_a_persistent_capsule(self):
         root = ET.parse(RES / 'layout/activity_main.xml').getroot()
-        self.assertEqual(root.tag, 'FrameLayout')
-        # Glass content layer fills the screen; the pager lives inside it so
-        # page content scrolls edge-to-edge beneath the floating capsule.
-        self.assertEqual(root[0].tag, 'com.xlox.glass.GlassContentLayer')
-        self.assertEqual(root[0].get(A + 'id'), '@+id/mainContentLayer')
-        pager = root[0][0]
-        self.assertEqual(pager.tag, 'com.xlox.ui.HomeSettingsPager')
-        self.assertEqual(pager.get(A + 'layout_height'), 'match_parent')
-        self.assertEqual([e.get('layout') for e in pager], ['@layout/page_home', '@layout/page_settings'])
+        self.assertEqual(root.tag, 'LinearLayout')
+        self.assertEqual(root[0].tag, 'com.xlox.ui.HomeSettingsPager')
+        self.assertEqual(root[0].get(A + 'layout_height'), '0dp')
+        self.assertEqual(root[0].get(A + 'layout_weight'), '1')
+        self.assertEqual([e.get('layout') for e in root[0]], ['@layout/page_home', '@layout/page_settings'])
         self.assertEqual(root[1].get(A + 'id'), '@+id/bottomNavigationHost')
         self.assertEqual(root[1].get(A + 'tag'), 'snackbar_anchor')
-        self.assertEqual(root[1].get(A + 'layout_gravity'), 'bottom')
         nav = ids('activity_main.xml')
         self.assertEqual(nav['@+id/navigationHome'].get(A + 'text'), '@string/navigation_home')
         self.assertEqual(nav['@+id/navigationSettings'].get(A + 'text'), '@string/settings')
@@ -45,9 +40,11 @@ class NavigationWiring(unittest.TestCase):
             self.assertNotIn(root.get(A + 'visibility'), ('gone', 'invisible'))
         home = ids('page_home.xml')
         settings = ids('page_settings.xml')
-        for key in ('primaryAction', 'airPrimaryAction', 'gameCard', 'airGameCard'):
+        for key in ('primaryAction', 'gameCard'):
             self.assertIn('@+id/' + key, home)
             self.assertNotIn('@+id/' + key, settings)
+        for key in ('airPrimaryAction', 'airGameCard'):
+            self.assertNotIn('@+id/' + key, home)
         self.assertNotIn('@+id/helpButton', home)
         self.assertNotIn('@+id/settingsButton', home)
         self.assertIn('@+id/helpButton', settings)
@@ -103,8 +100,7 @@ class NavigationWiring(unittest.TestCase):
     def test_game_controls_and_feedback_are_inside_their_own_scrolling_cards(self):
         home = ids('page_home.xml')
         for card, children in (
-                ('gameCard', ('primaryAction', 'gameStateValue', 'statusMessage', 'taskProgress')),
-                ('airGameCard', ('airPrimaryAction', 'airGameStateValue', 'airStatusMessage', 'airTaskProgress'))):
+                ('gameCard', ('primaryAction', 'gameStateValue', 'statusMessage', 'taskProgress')),):
             descendants = {e.get(A + 'id') for e in home['@+id/' + card].iter()}
             for child in children:
                 self.assertIn('@+id/' + child, descendants)
@@ -113,14 +109,16 @@ class NavigationWiring(unittest.TestCase):
             self.assertIn(home['@+id/' + card], list(home['@+id/mainScroll'].iter()))
         self.assertNotIn('@+id/actionBar', home)
         self.assertNotIn('@+id/actionPanel', home)
-        self.assertNotIn('@+id/airComingSoonDetail', home)
         self.assertNotIn('@+id/libraryValue', home)
-        self.assertNotIn('@+id/airLibraryValue', home)
+        # BGMI Air support was removed; only the BGMI card remains.
+        for gone in ('airGameCard', 'airPrimaryAction', 'airGameStateValue',
+                     'airStatusMessage', 'airTaskProgress', 'airComingSoonDetail', 'airLibraryValue'):
+            self.assertNotIn('@+id/' + gone, home)
         strings = {e.get('name'): e.text for e in ET.parse(RES / 'values/strings.xml').getroot()}
         self.assertEqual(strings['home_title'], 'Welcome back')
-        self.assertEqual(strings['game_air_coming_soon_action'], 'Coming soon')
-        self.assertNotIn('game_air_coming_soon_detail', strings)
-        self.assertEqual(home['@+id/airGameStateValue'].get(A + 'visibility'), 'gone')
+        for gone in ('game_air_name', 'game_air_library', 'game_air_coming_soon_action',
+                     'game_air_coming_soon_detail', 'coming_soon'):
+            self.assertNotIn(gone, strings)
 
     def test_expiry_and_global_status_are_in_header_and_active_segment_is_blue(self):
         home = ids('page_home.xml')
@@ -241,7 +239,7 @@ class NavigationWiring(unittest.TestCase):
 
     def test_source_version_and_compatible_runtime_pins(self):
         gradle = (ROOT / 'app/build.gradle').read_text()
-        for value in ("versionName '2.7.0-glass-test'", 'versionCode 33', 'minSdk 21', 'targetSdk 28',
+        for value in ("versionName '2.4.4'", 'versionCode 34', 'minSdk 21', 'targetSdk 28',
                       'compileSdk 36', "androidx.viewpager:viewpager:1.0.0", "namespace 'com.xlox'"):
             self.assertIn(value, gradle)
         self.assertIn("testImplementation 'org.robolectric:robolectric:4.14.1'", gradle)
