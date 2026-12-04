@@ -36,19 +36,12 @@ import com.xlox.ui.PermissionSheet;
 import com.xlox.ui.UpdateGate;
 import com.xlox.utils.AppManager;
 import com.xlox.utils.AppUpdater;
-import com.xlox.utils.GameStatus;
 import com.xlox.utils.GameSupport;
 import com.xlox.utils.GameTarget;
-import com.xlox.utils.GameLoginRouter;
 import com.xlox.utils.GameRunState;
 import com.xlox.utils.ConcurrentLaunchGuard;
-import com.xlox.utils.ConfigGuard;
-import com.xlox.utils.CrashLogger;
-import com.xlox.utils.SplitDepsFix;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
-import com.xlox.utils.AccountTrace;
-import com.xlox.utils.PmCompatShim;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
 import com.xlox.utils.UpdateException;
@@ -144,7 +137,7 @@ public class MAct extends AppCompatActivity {
     /** Duration segment of a licence key: ANOY-7D-XXXXX, ANOY-2H-XXXXX. */
     private static final Pattern KEY_DURATION = Pattern.compile("^[A-Z0-9]+-(\\d{1,4})([HD])-", Pattern.CASE_INSENSITIVE);
 
-    /** Debug builds only (screenshot QA); release builds ignore every qa_* extra. */
+    /** Debug builds only (screenshot QA) - see docs/ui-redesign/README.md. */
     public static final String EXTRA_QA_EXPIRY = "qa_expiry";
     public static final String EXTRA_QA_STATUS = "qa_status";
     public static final String EXTRA_QA_NOTE = "qa_note";
@@ -246,12 +239,12 @@ public class MAct extends AppCompatActivity {
     }
 
     private final GameSession bgmi = new GameSession(GameTarget.BGMI);
-    private final GameSession air = new GameSession(GameTarget.BGMI_AIR);
-    private final GameSession[] games = {bgmi, air};
+    private final GameSession[] games = {bgmi};
     /** Pinned for the whole copy/permission/launch transaction; controls cannot switch it mid-flight. */
     private GameSession launchTarget = bgmi;
     private GameSession qaLaunchTarget = bgmi;
     private BottomSheetDialog concurrentSheet;
+    private BottomSheetDialog versionSheet;
     private Runnable concurrentTick;
     private boolean concurrentLaunchApproved;
 
@@ -385,17 +378,11 @@ public class MAct extends AppCompatActivity {
         serverValue = findViewById(R.id.serverValue);
         bgmi.message = findViewById(R.id.statusMessage);
         bgmi.progress = findViewById(R.id.taskProgress);
-        air.message = findViewById(R.id.airStatusMessage);
-        air.progress = findViewById(R.id.airTaskProgress);
         primaryAction = findViewById(R.id.primaryAction);
         bgmi.action = primaryAction;
         bgmi.title = findViewById(R.id.gameValue);
         bgmi.version = gameVersionText;
         bgmi.state = gameStateValue;
-        air.action = findViewById(R.id.airPrimaryAction);
-        air.title = findViewById(R.id.airGameValue);
-        air.version = findViewById(R.id.airGameVersion);
-        air.state = findViewById(R.id.airGameStateValue);
         if (preview) {
             qaLaunchTarget = sessionFor(GameTarget.fromPackage(getIntent().getStringExtra(EXTRA_QA_GAME)));
             launchTarget = qaLaunchTarget;
@@ -420,7 +407,6 @@ public class MAct extends AppCompatActivity {
             showHelp();
         });
         primaryAction.setOnClickListener(v -> onPrimaryAction(bgmi));
-        air.action.setOnClickListener(v -> onPrimaryAction(air));
 
         if (preview && getIntent().hasExtra(EXTRA_QA_SAVED_KEY)) {
             // Debug: a saved key for the Sign out / Forget this key checks.
@@ -538,6 +524,7 @@ public class MAct extends AppCompatActivity {
         if (storagePromptOpen) leftForStoragePrompt = true;
         // Leaving the warning cancels it. A background timer can never authorize a launch.
         if (concurrentSheet != null) concurrentSheet.dismiss();
+        if (versionSheet != null) versionSheet.dismiss();
         super.onStop();
     }
 
@@ -554,8 +541,6 @@ public class MAct extends AppCompatActivity {
         reportLoaderError();
         maybeRecheckLibrary();
         maybeRefreshLicence(false);
-        showCrashReport();
-        showAirCrashIfPending();
         // Back from the All-files-access page (some phones never send a result).
         if (storagePromptOpen && leftForStoragePrompt) finishStoragePrompt();
     }
@@ -732,6 +717,7 @@ public class MAct extends AppCompatActivity {
         licenceExecutor.shutdown();
         ioExecutor.shutdownNow();
         if (concurrentSheet != null) concurrentSheet.dismiss();
+        if (versionSheet != null) versionSheet.dismiss();
         if (permissionSheet != null) {
             permissionSheet.setOnDismissListener(null);
             permissionSheet.dismiss();
@@ -1322,25 +1308,16 @@ public class MAct extends AppCompatActivity {
             boolean available = libraryAvailable(game);
             if (game.runtime.isRunning()) {
                 setDot(game.state, getString(R.string.state_running), R.color.success, R.color.text_primary);
-            } else if (game == air && !available) {
-                // Its disabled button is the ONLY "Coming soon" copy on Home.
-                game.state.setText("");
-                game.state.setVisibility(View.GONE);
             } else if (!game.installed) {
                 setDot(game.state, getString(R.string.state_not_installed), 0, R.color.text_secondary);
             } else if (!available) {
                 setDot(game.state, getString(R.string.state_library_needed), R.color.warning, R.color.text_secondary);
-            } else if (!GameStatus.isPlayable(this, game.target)) {
-                // Panel-set availability: the owner's message wins, else a short default.
-                String statusMessage = GameStatus.message(this, game.target);
-                setDot(game.state, !statusMessage.isEmpty() ? statusMessage : gameStatusLabel(game),
-                        R.color.warning, R.color.text_secondary);
-            } else if (StorageAccess.firstMissing(this) != null && !game.target.optionalObb()
+            } else if (StorageAccess.firstMissing(this) != null
                     || game.obbState == AppManager.ObbState.ACCESS_REQUIRED) {
                 setDot(game.state, getString(R.string.state_files_access), R.color.warning, R.color.text_secondary);
-            } else if (game.obbState == AppManager.ObbState.MISSING && !game.target.optionalObb()) {
+            } else if (game.obbState == AppManager.ObbState.MISSING) {
                 setDot(game.state, getString(R.string.state_obb_missing), R.color.warning, R.color.text_secondary);
-            } else if (readyToLaunch(game) || game.target.optionalObb()) {
+            } else if (readyToLaunch(game)) {
                 setDot(game.state, getString(R.string.state_ready), R.color.success, R.color.text_primary);
             } else if (game.checkingObb) {
                 setDot(game.state, getString(R.string.state_checking_files), 0, R.color.text_secondary);
@@ -1360,10 +1337,7 @@ public class MAct extends AppCompatActivity {
             final int request = ++game.obbRequest;
             game.checkingObb = false;
             game.obbState = AppManager.ObbState.UNKNOWN;
-            // An optional-OBB game inspects its files even without storage access,
-            // so a missing OBB settles into MISSING (and never blocks launch).
-            if (!game.installed || !libraryAvailable(game)
-                    || StorageAccess.firstMissing(this) != null && !game.target.optionalObb()) continue;
+            if (!game.installed || !libraryAvailable(game) || StorageAccess.firstMissing(this) != null) continue;
             if (preview) {
                 game.obbState = AppManager.ObbState.AVAILABLE;
                 continue;
@@ -1387,17 +1361,11 @@ public class MAct extends AppCompatActivity {
     }
 
     private GameSession sessionFor(GameTarget game) {
-        return game == GameTarget.BGMI_AIR ? air : bgmi;
+        return bgmi; // BGMI is the only supported game.
     }
 
     private String gameName(GameSession game) {
-        return getString(game == air ? R.string.game_air_name : R.string.game_name);
-    }
-
-    /** Short default for a panel-blocked game when the owner left no message. */
-    private String gameStatusLabel(GameSession game) {
-        return getString(GameStatus.MAINTENANCE.equals(GameStatus.status(this, game.target))
-                ? R.string.state_game_maintenance : R.string.state_game_unavailable);
+        return getString(R.string.game_name);
     }
 
     private boolean libraryAvailable(GameSession game) {
@@ -1407,7 +1375,7 @@ public class MAct extends AppCompatActivity {
 
     private boolean controlsBlocked() {
         return busy || launchPending || launchAfterStorage || storagePromptOpen || permissionSheet != null
-                || concurrentSheet != null || (gate != null && gate.isShowing())
+                || concurrentSheet != null || versionSheet != null || (gate != null && gate.isShowing())
                 || (redownloadGate != null && redownloadGate.isShowing());
     }
 
@@ -1425,13 +1393,13 @@ public class MAct extends AppCompatActivity {
         return null;
     }
 
-    // ---------------------------------------- BGMI newer than the library
+    // ---------------------------------------- BGMI version must match the panel
 
-    /** Shows the warning card when BGMI is newer than the library supports. Only a notice: Launch is unchanged. */
+    /** Shows the blocking notice card when the installed BGMI does not match the supported version. */
     private void showGameSupport(String installed) {
         if (gameUpdateCard == null) return;
         String supported = preview ? null : GameSupport.cached(this);
-        if (installed == null || !GameSupport.isNewer(installed, supported)) {
+        if (GameSupport.matches(installed, supported)) {
             gameUpdateCard.setVisibility(View.GONE);
             return;
         }
@@ -1439,6 +1407,24 @@ public class MAct extends AppCompatActivity {
         gameUpdateText.setText(keepLastWordsTogether(text));
         gameUpdateCard.setContentDescription(getString(R.string.game_update_kicker) + ". " + text);
         gameUpdateCard.setVisibility(View.VISIBLE);
+    }
+
+    /** Hard gate: a mismatched BGMI never launches; the sheet explains what to install. */
+    private void showVersionRestriction(String installed, String supported) {
+        if (!Ui.alive(this) || (versionSheet != null && versionSheet.isShowing())) return;
+        View content = LayoutInflater.from(this).inflate(R.layout.sheet_version_block, null, false);
+        ((TextView) content.findViewById(R.id.versionBlockMessage)).setText(
+                getString(R.string.version_block_message, installed, supported));
+        BottomSheetDialog sheet = Ui.sheet(this, content, true);
+        versionSheet = sheet;
+        content.findViewById(R.id.versionBlockOk).setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+        });
+        sheet.setOnDismissListener(d -> {
+            if (versionSheet == sheet) versionSheet = null;
+        });
+        sheet.show();
     }
 
     // ------------------------------------------------------------------ help
@@ -1549,8 +1535,7 @@ public class MAct extends AppCompatActivity {
         b.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         b.append("Device: ").append(deviceName()).append('\n');
         for (GameSession game : games) {
-            b.append(game.target.displayName).append(": ").append(game.state.getVisibility() == View.GONE
-                            ? getString(R.string.coming_soon) : game.state.getText())
+            b.append(game.target.displayName).append(": ").append(game.state.getText())
                     .append("; ").append(game.target.libraryName).append(" ")
                     .append(LibManager.isUsableLib(this, game.target) ? "installed" : "not installed").append('\n');
         }
@@ -1574,28 +1559,6 @@ public class MAct extends AppCompatActivity {
                         .append(redactStatus(game.message.getText().toString()));
             }
         }
-        // Native-crash breadcrumbs (milestones survive a process death; the split
-        // diag names what the container bound). Only present after a crash.
-        try {
-            for (GameTarget t : GameTarget.values()) {
-                String steps = LibManager.milestones(this, t);
-                if (!steps.isEmpty()) b.append("\n").append(t.displayName).append(" last steps: ").append(steps);
-            }
-            String diag = SplitDepsFix.readDiag(this);
-            if (!diag.isEmpty()) b.append('\n').append(diag);
-        } catch (Throwable ignored) {
-        }
-        // Virtual account calls (method names and outcomes only, no secrets):
-        // the Play Store's in-container sign-in fails silently without this.
-        String accountTrace;
-        try {
-            accountTrace = AccountTrace.read(this);
-        } catch (Throwable t) {
-            accountTrace = null;
-        }
-        if (accountTrace != null && !accountTrace.trim().isEmpty()) {
-            b.append("\nAccount calls in Mundo:\n").append(accountTrace.trim());
-        }
         return b.toString();
     }
 
@@ -1614,12 +1577,8 @@ public class MAct extends AppCompatActivity {
 
     /** Read-only readiness hint. Launch still performs the full, verified OBB preparation. */
     private boolean readyToLaunch(GameSession game) {
-        if (!libraryAvailable(game)) return false;
-        // BGMI needs a confirmed OBB and storage access; BGMI Air launches without them.
-        if (!game.target.optionalObb()) {
-            if (game.obbState != AppManager.ObbState.AVAILABLE) return false;
-            if (StorageAccess.firstMissing(this) != null) return false;
-        }
+        if (!libraryAvailable(game) || game.obbState != AppManager.ObbState.AVAILABLE) return false;
+        if (StorageAccess.firstMissing(this) != null) return false;
         if (preview) return true; // The preview is not a native/container integration test.
         try {
             return MetaActivationManager.getActivationStatus();
@@ -1668,22 +1627,17 @@ public class MAct extends AppCompatActivity {
             if (game.action == null) continue;
             if (busy && game == launchTarget) continue; // Keep its live copy/launch label and spinner.
             boolean stop = game.runtime.isRunning(); // Stopping is always allowed, including after expiry.
-            boolean comingSoon = game == air && !libraryAvailable(game) && !stop;
-            // A game the panel marks unavailable/maintenance cannot be launched.
-            boolean off = !stop && game.installed && !GameStatus.isPlayable(this, game.target);
             CharSequence label = stop ? getString(R.string.game_stop_named, gameName(game))
-                    : comingSoon ? getString(R.string.game_air_coming_soon_action)
-                    : off ? gameStatusLabel(game)
                     : expired ? getString(R.string.sign_in_again)
                     : !game.installed ? getString(R.string.game_install_named, gameName(game))
                     : getString(R.string.game_launch_named, gameName(game));
             Ui.setLoading(game.action, false, label);
-            game.action.setEnabled(!blocked && !comingSoon && !off);
+            game.action.setEnabled(!blocked);
             game.action.setBackgroundTintList(ContextCompat.getColorStateList(this,
                     stop ? R.color.tonal_bg_on_black : R.color.button_bg));
             game.action.setTextColor(ContextCompat.getColorStateList(this,
                     stop ? R.color.danger_text : R.color.button_text));
-            boolean play = !comingSoon && !off && !expired && game.installed;
+            boolean play = !expired && game.installed;
             if (stop || play) {
                 game.action.setIconResource(stop ? R.drawable.ic_stop : R.drawable.ic_play);
                 game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.icon_inline));
@@ -1728,8 +1682,6 @@ public class MAct extends AppCompatActivity {
         refreshGameState();
         if (game.runtime.isRunning() || containerRunning(game)) {
             stopGame();
-        } else if (game == air && !libraryAvailable(game)) {
-            refreshPrimary();
         } else if (expired) {
             openLogin();
         } else if (!game.installed) {
@@ -1746,20 +1698,17 @@ public class MAct extends AppCompatActivity {
             openLogin();
             return;
         }
-        // The panel can disable one game at a time (e.g. BGMI unsafe, Air stays up).
-        if (!GameStatus.isPlayable(this, launchTarget.target)) {
-            String statusMessage = GameStatus.message(this, launchTarget.target);
-            showMessage(!statusMessage.isEmpty() ? statusMessage : gameStatusLabel(launchTarget), true);
-            refreshGameState();
-            return;
-        }
-        if (launchTarget == air && !libraryAvailable(air)) {
-            refreshGameState();
-            return;
-        }
         if (!isInstalled(launchTarget.target.packageName)) {
             refreshGameState();
             openStore();
+            return;
+        }
+        // Hard gate: the installed BGMI must match the panel's supported version.
+        String installedGame = preview ? null : installedVersionName(launchTarget.target.packageName);
+        String supportedGame = preview ? null : GameSupport.cached(this);
+        if (!GameSupport.matches(installedGame, supportedGame)) {
+            refreshGameState();
+            showVersionRestriction(installedGame, supportedGame);
             return;
         }
         try {
@@ -1773,17 +1722,11 @@ public class MAct extends AppCompatActivity {
             return;
         }
         if (!LibManager.isUsableLib(this, launchTarget.target)) {
-            // BGMI's existing mandatory gate remains; Air never borrows libbgmi.so.
-            if (launchTarget == bgmi) openGate(false);
-            else refreshGameState();
+            // BGMI's existing mandatory library gate remains.
+            openGate(false);
             return;
         }
-        // BGMI needs storage to reach its OBB. BGMI Air only needs it when there
-        // is an OBB to copy; when its files were already seen as missing, Air
-        // launches untouched instead of asking for access it does not need.
-        if (!StorageAccess.has(this)
-                && !(launchTarget.target.optionalObb()
-                        && launchTarget.obbState == AppManager.ObbState.MISSING)) {
+        if (!StorageAccess.has(this)) {
             requestStorage(true);
             return;
         }
@@ -1887,30 +1830,23 @@ public class MAct extends AppCompatActivity {
                 cancelPrepTimers();
                 preparingGame.obbRequest++;
                 preparingGame.checkingObb = false;
-                // A device with no OBB to copy is fine for an optional-OBB game:
-                // "not found" (and a blocked folder it never asked to read) both
-                // mean "nothing to copy", so launch straight away instead of
-                // showing "Game files not found". BGMI (required) still stops here.
-                boolean missingObb = getString(R.string.main_obb_not_found).equals(error)
-                        || getString(R.string.obb_folder_not_found).equals(error);
-                boolean obbOk = success || (preparingGame.target.optionalObb()
-                        && (missingObb || getString(R.string.obb_folder_blocked).equals(error)));
-                preparingGame.obbState = obbOk ? AppManager.ObbState.AVAILABLE
-                        : missingObb
+                preparingGame.obbState = success ? AppManager.ObbState.AVAILABLE
+                        : getString(R.string.main_obb_not_found).equals(error)
+                                || getString(R.string.obb_folder_not_found).equals(error)
                                 ? AppManager.ObbState.MISSING
                                 : getString(R.string.obb_folder_blocked).equals(error)
                                         ? AppManager.ObbState.ACCESS_REQUIRED : AppManager.ObbState.UNKNOWN;
                 refreshGameState();
-                if (obbOk) new Prefs(MAct.this).setSt(preparedKey, OBB_PREPARED_YES);
+                if (success) new Prefs(MAct.this).setSt(preparedKey, OBB_PREPARED_YES);
                 hideProgress();
-                if (!obbOk && getString(R.string.obb_folder_blocked).equals(error)
+                if (!success && getString(R.string.obb_folder_blocked).equals(error)
                         && StorageAccess.installGrantedThisRun(MAct.this)) {
                     // Install unknown apps was just granted: Android opens the
                     // game-files folder only to a freshly started app.
                     restartForGameFiles();
                     return;
                 }
-                if (!obbOk) {
+                if (!success) {
                     Log.d(TAG, "Launch stopped: game files not ready (" + error + ")");
                     setBusy(false, null);
                     String reason = error == null || error.isEmpty() ? getString(R.string.net_generic) : error;
@@ -1960,12 +1896,6 @@ public class MAct extends AppCompatActivity {
             refreshGameState();
             return;
         }
-        if (launchTarget == air && !libraryAvailable(air)) {
-            setBusy(false, null);
-            hideProgress();
-            refreshGameState();
-            return;
-        }
         // Another package can start while a large OBB is being copied.
         GameSession other = otherRunningGame();
         if (other != null && !concurrentLaunchApproved) {
@@ -1977,16 +1907,13 @@ public class MAct extends AppCompatActivity {
         launchTarget.qaLaunchAt = SystemClock.elapsedRealtime();
         // 1. Launch. Only this block decides whether the game started; the
         //    container call itself is unchanged.
-        guardContainerLaunch();
         boolean started = false;
         Throwable failure = null;
         try {
-            // A native container death during launch leaves no Java trace; the
-            // breadcrumb names the game on the next start. Cleared on success.
-            CrashLogger.noteAction(this, "launch: " + launchTarget.target.packageName);
             Intent intent = obtainLaunchIntent();
             if (intent != null) {
-                started = dispatchLaunch(intent);
+                startActivity(intent);
+                started = true; // startActivity returned normally: the game is launching.
             }
         } catch (Throwable t) {
             failure = t;
@@ -2014,29 +1941,6 @@ public class MAct extends AppCompatActivity {
             }
         }
         return MetaActivityManager.obtainSplashLaunchIntent(launchTarget.target.packageName, this);
-    }
-
-    /**
-     * Sends a game launch into the container. The splash intent's explicit
-     * component goes through the SDK's in-container launcher with an explicit
-     * user (the recipe GameLoginCallbackActivity proves out) — the host
-     * startActivity path is what NPEs on Android 16+'s isolated-split
-     * transaction. Host startActivity remains as the fallback for containers
-     * where launchIntent cannot take the component.
-     */
-    private boolean dispatchLaunch(Intent intent) {
-        try {
-            ComponentName component = intent.getComponent();
-            if (component != null) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                MetaActivityManager.launchIntent(intent, GameLoginRouter.USER);
-                return true; // dispatch returned: the container accepted the launch.
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "In-container launch dispatch failed, trying host startActivity", t);
-        }
-        startActivity(intent);
-        return true; // startActivity returned normally: the game is launching.
     }
 
     /** True when the virtual container reports the game process running. */
@@ -2088,9 +1992,6 @@ public class MAct extends AppCompatActivity {
         launchTarget.runtime.launched(SystemClock.elapsedRealtime());
         concurrentLaunchApproved = false;
         launchErrorShown = false;
-        // The game is up: the launch breadcrumb has served its purpose. A short
-        // delay keeps it alive through the container's fragile first seconds.
-        crashHandler.postDelayed(() -> CrashLogger.clearAction(getApplicationContext()), 15000L);
         try {
             hideMessage();
             if (haptic) Ui.confirm(launchTarget.action);
@@ -2112,7 +2013,6 @@ public class MAct extends AppCompatActivity {
     /** The game truly did not start: log the real cause and say so. */
     private void onLaunchFailed(Throwable cause) {
         concurrentLaunchApproved = false;
-        CrashLogger.clearAction(this);
         Log.e(TAG, "Launch failed: the game did not start", cause != null ? cause
                 : new IllegalStateException("No launch intent and the container reports the game is not running"));
         showMessage(getString(R.string.error_launch), true);
@@ -2180,107 +2080,6 @@ public class MAct extends AppCompatActivity {
             if (!silent) hideMessage();
         };
         gate = silent ? UpdateGate.recheck(this, onReady) : UpdateGate.start(this, onReady);
-    }
-
-    /** After a crash, home offers the saved report once: copy it for support, or dismiss. */
-    private boolean crashReportShown;
-    /** Survives onDestroy (unlike `main`): clears the action breadcrumb on a live process. */
-    private final Handler crashHandler = new Handler(Looper.getMainLooper());
-
-    private void showCrashReport() {
-        if (crashReportShown || preview) return;
-        crashReportShown = true;
-        String report;
-        try {
-            report = CrashLogger.read(this);
-        } catch (Throwable t) {
-            report = null;
-        }
-        if (report != null && !report.trim().isEmpty()) {
-            CrashLogger.clearAction(this); // the Java trace supersedes the breadcrumb
-            showCrashDialog(getString(R.string.crash_report_title), withSplitFixState(report));
-            return;
-        }
-        // No Java trace: a native container crash leaves no exception behind,
-        // only the breadcrumb written before the risky call.
-        String action;
-        try {
-            action = CrashLogger.pendingAction(this);
-        } catch (Throwable t) {
-            return;
-        }
-        if (action == null || action.trim().isEmpty()) return;
-        CrashLogger.clearAction(this);
-        showCrashDialog(getString(R.string.crash_action_title),
-                withSplitFixState("Anoy " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")\n"
-                        + "Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n"
-                        + "Device: " + deviceName() + "\n\n"
-                        + "The process died without a Java error (a native crash inside the container).\n\n"
-                        + "Last action: " + action + "\n\n" + nativeExitSection()));
-    }
-
-    /** The system-recorded native fault (API 30+), or a note that none was found. */
-    private String nativeExitSection() {
-        try {
-            String exit = CrashLogger.readNativeExit(this);
-            return exit != null ? exit : "Native exit: none recorded (the container may run as a system/root process Android does not attribute to this app)";
-        } catch (Throwable t) {
-            return "Native exit: unreadable";
-        }
-    }
-
-    /** Appends the split-repair bookkeeping so a report shows whether the fix fired. */
-    private String withSplitFixState(String report) {
-        try {
-            String diag = SplitDepsFix.readDiag(this);
-            if (!diag.isEmpty()) report += "\n\nSplit bind diag:\n" + diag;
-            String state = SplitDepsFix.readState(this);
-            if (state.isEmpty()) return report + "\n\nSplit repair: never fired";
-            return report + "\n\nSplit repair fired for:\n" + state;
-        } catch (Throwable t) {
-            return report;
-        }
-    }
-
-    /**
-     * Persistent Air crash line on the Air card. A native container death can
-     * restart the app at the splash without ever re-showing this activity, so the
-     * crash dialog never appears. Mirror the report here — it survives restarts and
-     * is always visible on Home. Tap-to-copy stays available via the crash dialog
-     * whenever MAct does come back.
-     */
-    private void showAirCrashIfPending() {
-        try {
-            if (air == null || air.message == null) return;
-            String action = CrashLogger.pendingAction(this);
-            if (action == null || !action.contains(GameTarget.BGMI_AIR.packageName)) return;
-            // The card stays one short line; the full breadcrumbs are in the
-            // support info (Copy support info) for support to read.
-            air.message.setText(R.string.crash_action_title);
-            air.message.setVisibility(View.VISIBLE);
-        } catch (Throwable t) {
-            Log.w(TAG, "Air crash status unavailable", t);
-        }
-    }
-
-    private void showCrashDialog(String title, final String report) {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle(title)
-                .setMessage(report)
-                .setPositiveButton(R.string.crash_report_copy, (d, w) -> {
-                    try {
-                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                        if (clipboard != null) {
-                            clipboard.setPrimaryClip(ClipData.newPlainText(
-                                    getString(R.string.crash_report_title), report));
-                        }
-                    } catch (RuntimeException e) {
-                        Log.w(TAG, "Crash report: clipboard unavailable", e);
-                    }
-                    CrashLogger.clear(this);
-                })
-                .setNegativeButton(R.string.crash_report_dismiss, (d, w) -> CrashLogger.clear(this))
-                .show();
     }
 
     private void reportLoaderError() {
@@ -2667,20 +2466,6 @@ public class MAct extends AppCompatActivity {
             refreshLibrary();
             refreshGameFiles();
         });
-    }
-
-    /** Android 16+ split-APK launch guard: the framework NPEs when the
-     *  container leaves no current Application across the vprocess handoff. */
-    private void guardContainerLaunch() {
-        try {
-            BoxApplication app = BoxApplication.get();
-            if (app == null) return;
-            ConfigGuard.install(app);
-            ConfigGuard.repairNow(app);
-            PmCompatShim.install();
-            SplitDepsFix.install(this);
-        } catch (Throwable ignored) {
-        }
     }
 
     private void setupNavigation(Bundle savedInstanceState) {

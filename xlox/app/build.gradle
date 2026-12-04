@@ -85,12 +85,10 @@ android {
         // 2.3.8: Lottie on the splash update check only (login, home, library sheet reverted).
         // 2.4.2: supplied Kenny artwork, rounded/round/adaptive icons and matching startup badge.
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
-        // Owner-requested replacement 2.4.3 (21): BGMI Air + sliding Home/Settings.
-        // Existing code-21 installations require a manual same-signer APK update.
-        // 2.5.0 (22): latching Google-login switch (phone GMS only), BGMI Air
-        // launches without game files, no in-app Play Store or microG.
-        versionCode 22
-        versionName '2.5.0'
+        // 2.4.4: back to the 2.4.3 UI, BGMI only (BGMI Air removed), and the
+        // panel's game_version now gates Launch on a version mismatch.
+        versionCode 34
+        versionName '2.4.4'
 
         vectorDrawables {
             useSupportLibrary true

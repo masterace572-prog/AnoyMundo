@@ -1,41 +1,27 @@
 # Anoy Loader — changelog
 
+## 2.4.4 — back to the 2.4.3 UI, BGMI only (versionCode 34)
+
+- Liquid Glass experiment fully removed; the app is exactly the 2.4.3 UI again.
+- BGMI Air (`com.krafton.bgmilite`) support removed — BGMI (`com.pubg.imobile`)
+  is the only supported game; the home screen shows a single BGMI card.
+- The panel's `game_version` is now enforced: when the installed BGMI version
+  does not match it, Launch is refused with an explanation sheet (previously it
+  only showed a warning card). An empty/unknown panel value never blocks.
+- The panel's per-game availability (game status) feature was removed from the
+  Server page and from the library manifest.
+
 Screenshots, design notes (`docs/ui-redesign/…`) and the one-off generator
 scripts mentioned below were removed from the tree in the repo cleanup after
 2.3.2; they remain in git history.
 
-## Unreleased — Google login test build (stays 2.4.3 / 21)
-
-- Settings → **Google login**: provider status + a setup sheet that installs
-  Google sign-in support into the container — clone the phone's own Google
-  apps, or download three pinned, checksum-verified microG APKs with progress.
-- Owner-provided installers (`utils/GoogleServicesInstaller`,
-  `utils/MicroGInstaller`), decision layer (`utils/GoogleLoginSetup`) with JVM
-  tests, Robolectric binding checks and wiring guards.
-- Test-only: no version bump, no release publication, no live panel/library/APK
-  changes (`[verify-2.4.3]` CI pushes build APK artifacts only).
-
-## 2.4.3 — owner-requested restoration (versionCode 21)
-
-- Restore the released normal APK + OBB launch/preparation flow for both brands,
-  with the original library-dependent **Coming soon** state for BGMI Air.
-- Remove later split-import/native-copy experiments, injection-isolation mode,
-  and crash/root-report UI and readers. Split installs are not certified working.
-- Keep the released Home/Login/Splash design, original SDK/signer, separate
-  identities, licence/saves and version 2.4.3 (21). No uninstall or data reset.
-- Preserve 20 MiB panel uploads, live library/APK choices and existing public
-  release assets. [Restoration source, boundaries and checks](../docs/RESTORE_2.4.3.md).
-
 ## 2.4.3 — short release changelog (versionCode 21)
 
 [Simple 2.4.2 → 2.4.3 changelog](CHANGELOG-2.4.3.md).
-The [first user-facing 2.4.3 release](https://github.com/masterace572-prog/AnoyMundo/releases/tag/loaders-v2.4.3-21) includes the verified
-loader-UI and announcement follow-ups below. Publication source `f8f5884` /
-[run 45443061179](https://github.com/masterace572-prog/AnoyMundo/actions/runs/45443061179)
-repeated both brands' build/lint/compiled/signature gates and **180/180** host
-checks. App/test inputs are unchanged from accepted source `cfc442e`. Only the
-older internal 2.4.3 GitHub test artifacts were replaced; all four releases
-through 2.4.2 and their exact refs/assets remain unchanged.
+The owner-approved replacement includes the verified loader-UI and announcement
+follow-ups below. APK/test inputs are unchanged from accepted source `cfc442e`;
+publication repeats both brands' build/lint/test/signature gates. Replace only
+the older internal 2.4.3 GitHub test artifacts; preserve 2.4.2 and older releases.
 **2.4.2 (20) is the last version distributed to users.** Earlier 2.4.3 builds were
 internal tests only. Users upgrade normally to **2.4.3 (21)** in place, without
 uninstalling or clearing app/container data.

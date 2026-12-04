@@ -21,53 +21,16 @@ SplashActivity ──► (AppUpdateActivity) ──► LogAct ──► MAct
 | **App update** | `AppUpdateActivity`, `activity_app_update`, `item_changelog` | Changelog, **Update now** (and **Not now** unless mandatory). `AppUpdater` downloads over https (redirects https-only, retries for 5xx/408/429), checks the APK matches the running app's package (`com.xlox` or `com.kennypvt`) with the announced, higher version code, then commits it to a `PackageInstaller` session. Errors are shown inline with **Try again**. |
 | **Library gate** | `ui/UpdateGate`, `dialog_update` (bottom sheet) | Checks `GET /api/lib/manifest`. When a newer library exists, or none is installed, the only action is **Update now**; Back closes the app; sign in stays blocked until the download is verified (size + SHA-256) and installed. Also re-runs silently when the app returns to the foreground, and backs Settings → Re-download library. |
 | **Sign in** | `LogAct`, `activity_login` | Home-matched typography, a fitted single-line key field, clipboard icon and explicit show/hide control. Visibility changes keep the text, selection and keyboard input type; backgrounding masks again. The native code calls `POST /connect` and verifies the token. Readable errors for unknown / expired / blocked keys, device limit, clock, maintenance, offline, timeout, VPN. |
-| **Home** | `MAct`, `activity_main`, `page_home` | Smaller Welcome back greeting; compact top-right expiry with baseline-aligned Active/Safe statuses that wrap when needed (exact IST date in Settings). Each BGMI/BGMI Air card contains its logo, installed game version, readiness/OBB hint and its own Launch/Stop/Install, feedback and progress. No pinned game-action bar or library-filename paragraphs. Unavailable Air shows only **Coming soon** in its disabled button. The persistent blue Home / Settings capsule supports taps and selector dragging; its blue decoration is only 2dp inset, with 48dp label targets. The pages also support horizontal/diagonal swipes over scrollable content/buttons. Launch still verifies/copies only the selected package’s OBB (`utils/AppManager`); a second game requires the 10-second warning and explicit confirmation. |
+| **Home** | `MAct`, `activity_main`, `page_home` | Smaller Welcome back greeting; compact top-right expiry with baseline-aligned Active/Safe statuses that wrap when needed (exact IST date in Settings). The BGMI card contains its logo, installed game version, readiness/OBB hint and its own Launch/Stop/Install, feedback and progress. No pinned game-action bar or library-filename paragraphs. The persistent blue Home / Settings capsule supports taps and selector dragging; its blue decoration is only 2dp inset, with 48dp label targets. The pages also support horizontal/diagonal swipes over scrollable content/buttons. Launch verifies/copies only the BGMI OBB (`utils/AppManager`). Launch is allowed only while the installed BGMI version matches the panel's supported version. |
 | **Settings** | `HomeSettingsNavigation`, `page_settings`, sheets `sheet_*` | Licence (masked key, status, expiry), Updates (check for app updates, re-download library), device, Help (`?`), support info, Telegram report, centered red Sign out / Forget. Permissions are requested through `ui/PermissionSheet` (`sheet_permission`). |
 
-## BGMI Air in 2.4.3 (21)
+## Supported game
 
-The owner-requested [restoration](../docs/RESTORE_2.4.3.md) returns both loaders
-to the released normal APK + OBB flow. Split-import/native-copy experiments and
-root/crash-report diagnostics are removed. This is a rollback, not a new split
-compatibility fix. The original library-dependent Coming soon gate is retained.
-
-- BGMI: `com.pubg.imobile` → `libbgmi.so`.
-- BGMI Air: `com.krafton.bgmilite` → `libbgmilite.so` (not `libbgmiair.so`).
-- Include **both files together at the ZIP root** when enabling Air. Until that
-  bundle is downloaded and installed, Air stays **Coming soon**. Normal game
-  installation, licence, permission and container requirements still apply.
-- Starting a second game is allowed only after ten seconds and **OK, launch
-  anyway**. Cancel/Back/backgrounding never starts it. Stop affects only its game.
-- [Bundle requirements, compatibility boundaries and device QA](BGMI-AIR.md).
-  This is the **2.4.3 / code 21** user release after **2.4.2 / code 20**.
-  Earlier 2.4.3 APKs were internal tests only. Users can upgrade the matching
-  brand in place; live panel/library/APK selections are not changed.
+- BGMI only: `com.pubg.imobile` → `libbgmi.so`. BGMI Air support was removed.
+- The panel's `game_version` is the supported BGMI version. When the installed
+  BGMI version does not match it, Launch is blocked until BGMI is updated.
+  Normal installation, licence, permission and container requirements still apply.
 - [Navigation, release scope and verification](RELEASE-2.4.3.md).
-
-## Google login (test build)
-
-Settings gains a **Google login** section: a live provider status (Not set up /
-Google services / microG / Needs repair) and **Set up Google login**, opening a
-sheet that adds Google sign-in support to the Mundo container so the game's
-Google button can work. Two paths, per phone:
-
-- **Use this phone's Google apps** (`utils/GoogleServicesInstaller`): clones the
-  phone's own GMS + GSF (Play Store / WebView when present) into the container
-  and registers GMS as an internal app. Offered only when the phone actually
-  has the Google apps; nothing on the phone itself is modified.
-- **Download microG instead** (`utils/MicroGInstaller`): three pinned microG
-  release APKs (GmsCore, GsfProxy, FakeStore), each verified against its
-  published size + SHA-256 before install, with determinate progress. For
-  phones without Google services. Afterwards: open microG (Google Software)
-  Settings inside Mundo, sign in to Google, enable device registration, then
-  restart the game.
-
-A microG install that missed its internal registration shows **Needs repair**
-with a one-tap repair. Switching between providers removes the other cleanly
-first. Setup refuses to run while a game is active; decisions live in
-`utils/GoogleLoginSetup` (plain JVM tests in `tests/runtime/GoogleLoginSetupTest`,
-wiring guards in `scripts/test_runtime_fixes.py`). Test-only: the version stays
-2.4.3 (21), and CI push builds use `[verify-2.4.3]` so no release is published.
 
 ## Design
 
@@ -93,9 +56,8 @@ JUnit / Robolectric are host-test-only and are not packaged in either loader.
 [Loader UI follow-up and device QA](LOADER-UI-QA.md) explains the gesture surfaces,
 show/hide semantics, host coverage and the opt-in frame-timing tool. **60Hz is a
 performance target, not a measured phone result from host tests.** Game FPS and
-runtime behavior are unchanged. The verified UI is included in the
-[first user-facing 2.4.3 release](https://github.com/masterace572-prog/AnoyMundo/releases/tag/loaders-v2.4.3-21)
-(source `f8f5884`, 180/180 host checks plus both signed-APK gates).
+runtime behavior are unchanged. The UI was accepted in build-only runs; its
+owner-approved 2.4.3 replacement follows separate backup/publication guards.
 See the [short 2.4.2 → 2.4.3 changelog](CHANGELOG-2.4.3.md) and
 [release scope](RELEASE-2.4.3.md).
 
@@ -171,9 +133,8 @@ loads it inside the `com.pubg.imobile` virtual process.
 ## Publishing a loader library
 
 Upload a raw arm64 `.so` **or** ZIP at **Library** in your signed-in Owner
-panel, up to **20 MiB input and total expanded contents** (20,971,520 bytes
-for each limit). This separate panel limit is retained during the loader rollback.
-Whatever the input's filename, the main installed file is **libbgmi.so**. Valid sibling `.so`
+panel, up to **10 MiB input and expanded contents**. Whatever the input's
+filename, the main installed file is **libbgmi.so**. Valid sibling `.so`
 dependencies in a ZIP are kept. Each Owner can publish only to their own
 immutable channel. For scripted publication:
 

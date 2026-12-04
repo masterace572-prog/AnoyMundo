@@ -3,8 +3,11 @@ name: Build Anoy and KennyPvt APKs
 # One workflow, two separately installable branded APKs. Publishing an APK to
 # GitHub NEVER changes either owner's panel library or live APK-update choice.
 # No automatic pruning: either channel may still point at an older release/tag.
-# The explicit 2.4.3 backup input / [verify-2.4.3] push archives assets only.
-# That verify-only marker also disables publishing; it never replaces a release.
+# Push and pull_request runs only build, lint, test and archive artifacts; they
+# NEVER create, replace or delete a release. Production publishing requires an
+# explicit manual run: Actions > Build Anoy and KennyPvt APKs > Run workflow
+# with publish_release=true. The explicit 2.4.3 backup input / [verify-2.4.3]
+# push archives prior-release assets only; it never replaces a release.
 on:
   workflow_dispatch:
     inputs:
@@ -235,14 +238,14 @@ jobs:
           print(summary)
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
               out.write(summary + '\n')
-          expected = {'com.xlox.ui.HomeSettingsNavigationTest': 54,
+          expected = {'com.xlox.ui.HomeSettingsNavigationTest': 56,
                       'com.xlox.ui.LoginSplashUiTest': 18,
                       'com.xlox.utils.AppManagerObbStateTest': 16}
           for variant in ('testAnoyDebugUnitTest', 'testKennyDebugUnitTest'):
               for name, count in expected.items():
                   actual = suites.get((variant, name))
                   assert actual is not None and actual['tests'] >= count, (variant, name, actual)
-          assert totals['tests'] >= 178, 'Both brands must run all 27 navigation/presentation + 9 login/splash + 8 OBB tests on Android 21 and 28.'
+          assert totals['tests'] >= 180, 'Both brands must run all 28 navigation/presentation + 9 login/splash + 8 OBB tests on Android 21 and 28.'
           assert totals['failures'] == totals['errors'] == totals['skipped'] == 0, summary
           print('::notice title=Android host test totals::' + summary)
           PYNAV
@@ -403,7 +406,9 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish both APKs in ONE GitHub release (no pruning)
-        if: env.XLOX_SIGNED == 'true' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[verify-2.4.3]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
+        # Explicit release action only: ordinary pushes and pull requests build,
+        # test and archive artifacts but NEVER publish or touch a GitHub release.
+        if: env.XLOX_SIGNED == 'true' && github.event_name == 'workflow_dispatch' && inputs.publish_release
         working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -432,8 +437,7 @@ jobs:
           if [ "$PRE_RELEASE" = true ]; then
             printf '\n%s\n' \
               '**Phone validation pending — this is a non-latest prerelease, not a confirmed runtime fix.**' \
-              'The web-login candidate uses the original Mundo AAR and keeps game web-login navigation inside the loader. Provider authentication still needs a real-device test. It does not change live panel selections.' \
-              'This candidate deliberately retains versionCode 21 for an in-place return to 2.4.3 without uninstalling or clearing container data.' >> /tmp/release-notes.md
+              'This candidate returns to the 2.4.3 UI with BGMI only (BGMI Air removed) and blocks Launch when the installed BGMI version does not match the panel game_version. Validate on a real device before promoting. It does not change live panel selections.' >> /tmp/release-notes.md
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             TARGET=$(gh release view "$RELEASE_TAG" --json targetCommitish --jq .targetCommitish)

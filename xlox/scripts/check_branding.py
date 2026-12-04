@@ -142,12 +142,12 @@ gate('app.getPackageName().equals(info.packageName)' in app_client
 gate('BuildConfig.DISPLAY_BRAND' in (java / 'MAct.java').read_text(), 'support info uses the correct display brand')
 game_targets = (java / 'utils/GameTarget.java').read_text()
 lib_manager = (java / 'utils/LibManager.java').read_text()
-gate('BGMI("com.pubg.imobile", "libbgmi.so", "BGMI")' in game_targets
-     and 'BGMI_AIR("com.krafton.bgmilite", "libbgmilite.so", "BGMI Air")' in game_targets
+gate('BGMI("com.pubg.imobile", "libbgmi.so", "BGMI");' in game_targets
+     and 'BGMI_AIR' not in game_targets and 'bgmilite' not in game_targets
      and 'public static final String LIB_NAME = GameTarget.BGMI.libraryName;' in lib_manager
      and 'return libFile(context, GameTarget.BGMI);' in lib_manager
      and 'new File(loaderDir(context), game.libraryName)' in lib_manager,
-     'both brands retain separate BGMI and BGMI Air package/library identities')
+     'both brands retain the BGMI-only package/library identity')
 workflow = (ROOT.parent / '.github/workflows/build-xlox.yml').read_text()
 gate(all(task in workflow for task in (':app:assembleAnoyRelease', ':app:assembleKennyRelease',
                                       'dist/Anoy-XLOX-loader.apk', 'dist/KennyPvt-loader.apk'))

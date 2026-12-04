@@ -114,13 +114,12 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void bothPagesAndBothGameActionsBindBeforeFirstLayout() {
+    public void bothPagesAndGameActionBindBeforeFirstLayout() {
         HomeSettingsPager fresh = new HomeSettingsPager(activity);
         assertNotNull(fresh.findViewById(R.id.primaryAction));
-        assertNotNull(fresh.findViewById(R.id.airPrimaryAction));
         assertNotNull(fresh.findViewById(R.id.licenceKeyValue));
-        assertNotNull(fresh.findViewById(R.id.airStatusMessage));
-        assertNotNull(fresh.findViewById(R.id.airTaskProgress));
+        assertNotNull(fresh.findViewById(R.id.statusMessage));
+        assertNotNull(fresh.findViewById(R.id.taskProgress));
         assertEquals(2, fresh.getAdapter().getCount());
         assertEquals(1, fresh.getOffscreenPageLimit());
     }
@@ -168,7 +167,6 @@ public class HomeSettingsNavigationTest {
     @Test
     public void cancelledPartialDragReturnsHomeWithoutChangingGameControls() {
         View bgmi = activity.findViewById(R.id.primaryAction);
-        View air = activity.findViewById(R.id.airPrimaryAction);
         assertTrue(pager.beginFakeDrag());
         // Stay below the page-change threshold, with zero fake-drag velocity.
         pager.fakeDragBy(-pager.getWidth() / 10f);
@@ -178,8 +176,7 @@ public class HomeSettingsNavigationTest {
         assertEquals(HomeSettingsPager.HOME, activity.navigation.currentPage());
         assertEquals(0, pager.getScrollX());
         assertSame(bgmi, activity.findViewById(R.id.primaryAction));
-        assertSame(air, activity.findViewById(R.id.airPrimaryAction));
-        assertFalse(air.isEnabled());
+        assertTrue(bgmi.isEnabled());
     }
 
     @Test
@@ -449,33 +446,22 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void eachCardOwnsItsActionFeedbackAndOnlyGameSpecificState() {
+    public void gameCardOwnsItsActionFeedbackAndState() {
         View bgmi = activity.findViewById(R.id.gameCard);
-        View air = activity.findViewById(R.id.airGameCard);
         assertNotNull(bgmi.findViewById(R.id.gameTile));
         assertNotNull(bgmi.findViewById(R.id.gameVersion));
         assertNotNull(bgmi.findViewById(R.id.gameStateValue));
         assertNotNull(bgmi.findViewById(R.id.primaryAction));
         assertNotNull(bgmi.findViewById(R.id.statusMessage));
         assertNotNull(bgmi.findViewById(R.id.taskProgress));
-        assertNull(bgmi.findViewById(R.id.airPrimaryAction));
         assertNull(bgmi.findViewById(R.id.serverValue));
         assertNull(bgmi.findViewById(R.id.statusValue));
-        assertNotNull(air.findViewById(R.id.airPrimaryAction));
-        assertNotNull(air.findViewById(R.id.airStatusMessage));
-        assertNotNull(air.findViewById(R.id.airTaskProgress));
-        assertNull(air.findViewById(R.id.primaryAction));
-        assertNull(air.findViewById(R.id.serverValue));
-        assertEquals("Coming soon", activity.<TextView>findViewById(R.id.airPrimaryAction).getText().toString());
-        assertFalse(activity.findViewById(R.id.airPrimaryAction).isEnabled());
-        assertEquals(View.GONE, activity.findViewById(R.id.airGameStateValue).getVisibility());
     }
 
     @Test
     public void announcementMatchesGameCardsAndKeepsBlueAccentsWithAWhiteServerMessage() {
         MaterialCardView note = activity.findViewById(R.id.panelNoteCard);
         MaterialCardView bgmi = activity.findViewById(R.id.gameCard);
-        MaterialCardView air = activity.findViewById(R.id.airGameCard);
         TextView heading = activity.findViewById(R.id.panelNoteKicker);
         TextView message = activity.findViewById(R.id.panelNote);
         ImageView icon = activity.findViewById(R.id.panelNoteIcon);
@@ -486,14 +472,8 @@ public class HomeSettingsNavigationTest {
         layout(360, 800);
         assertEquals(bgmi.getCardBackgroundColor().getDefaultColor(),
                 note.getCardBackgroundColor().getDefaultColor());
-        assertEquals(air.getCardBackgroundColor().getDefaultColor(),
-                note.getCardBackgroundColor().getDefaultColor());
-        // Announcement and game cards share one surface and the same hairline
-        // edge: a single lifted card treatment (depth without slop).
-        int hairline = activity.getResources().getDimensionPixelSize(R.dimen.hairline);
-        assertEquals(hairline, bgmi.getStrokeWidth());
-        assertEquals(hairline, air.getStrokeWidth());
         assertEquals(bgmi.getStrokeWidth(), note.getStrokeWidth());
+        assertEquals(0, note.getStrokeWidth());
         assertEquals(ContextCompat.getColor(activity, R.color.accent), heading.getCurrentTextColor());
         assertNotNull(ImageViewCompat.getImageTintList(icon));
         assertEquals(ContextCompat.getColor(activity, R.color.accent),
@@ -625,11 +605,8 @@ public class HomeSettingsNavigationTest {
         activity.navigation.select(HomeSettingsPager.SETTINGS, false);
         assertEquals(position, scroll.getScrollY());
         View bgmi = activity.findViewById(R.id.primaryAction);
-        View air = activity.findViewById(R.id.airPrimaryAction);
         assertSame(bgmi, activity.findViewById(R.id.gameCard).findViewById(R.id.primaryAction));
-        assertSame(air, activity.findViewById(R.id.airGameCard).findViewById(R.id.airPrimaryAction));
         assertEquals(View.VISIBLE, bgmi.getVisibility());
-        assertEquals(View.VISIBLE, air.getVisibility());
     }
 
     @Test

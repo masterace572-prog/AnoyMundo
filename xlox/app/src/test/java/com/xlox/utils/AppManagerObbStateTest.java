@@ -23,7 +23,7 @@ import java.util.Collections;
 @Config(application = Application.class, sdk = {21, 28})
 public class AppManagerObbStateTest {
     private static final String BGMI = "com.pubg.imobile";
-    private static final String AIR = "com.krafton.bgmilite";
+    private static final String OTHER = "com.example.othergame";
 
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
     private AppManager manager;
@@ -47,7 +47,7 @@ public class AppManagerObbStateTest {
     public void emptyOrAbsentDirectoryIsMissingAndDoesNotCreateAnything() {
         assertEquals(AppManager.ObbState.MISSING, manager.inspectObb(BGMI, Collections.singletonList(source)));
         File absent = new File(source, "absent");
-        assertEquals(AppManager.ObbState.MISSING, manager.inspectObb(AIR, Collections.singletonList(absent)));
+        assertEquals(AppManager.ObbState.MISSING, manager.inspectObb(OTHER, Collections.singletonList(absent)));
         assertFalse(absent.exists());
         assertArrayEquals(new String[0], source.list());
     }
@@ -63,21 +63,21 @@ public class AppManagerObbStateTest {
     }
 
     @Test
-    public void bgmiAndPatchFilesCannotMasqueradeAsAirMain() throws Exception {
+    public void bgmiAndPatchFilesCannotMasqueradeAsOtherMain() throws Exception {
         file("main.123." + BGMI + ".obb", true);
-        file("patch.123." + AIR + ".obb", true);
+        file("patch.123." + OTHER + ".obb", true);
         assertEquals(AppManager.ObbState.AVAILABLE, manager.inspectObb(BGMI, Collections.singletonList(source)));
-        assertEquals(AppManager.ObbState.MISSING, manager.inspectObb(AIR, Collections.singletonList(source)));
-        file("main.123." + AIR + ".obb", true);
-        assertEquals(AppManager.ObbState.AVAILABLE, manager.inspectObb(AIR, Collections.singletonList(source)));
+        assertEquals(AppManager.ObbState.MISSING, manager.inspectObb(OTHER, Collections.singletonList(source)));
+        file("main.123." + OTHER + ".obb", true);
+        assertEquals(AppManager.ObbState.AVAILABLE, manager.inspectObb(OTHER, Collections.singletonList(source)));
     }
 
     @Test
     public void zeroLengthAndIncompleteDownloadsDoNotClaimReadiness() throws Exception {
-        file("main.123." + AIR + ".obb", false);
-        file("main.124." + AIR + ".obb.part", true);
-        file("main.invalid." + AIR + ".obb", true);
-        assertEquals(AppManager.ObbState.MISSING, manager.inspectObb(AIR, Collections.singletonList(source)));
+        file("main.123." + OTHER + ".obb", false);
+        file("main.124." + OTHER + ".obb.part", true);
+        file("main.invalid." + OTHER + ".obb", true);
+        assertEquals(AppManager.ObbState.MISSING, manager.inspectObb(OTHER, Collections.singletonList(source)));
     }
 
     @Test
@@ -95,8 +95,8 @@ public class AppManagerObbStateTest {
             @Override public boolean isDirectory() { return true; }
             @Override public File[] listFiles() { return null; }
         };
-        file("main.10." + AIR + ".obb", true);
-        assertEquals(AppManager.ObbState.AVAILABLE, manager.inspectObb(AIR, Arrays.asList(blocked, source)));
+        file("main.10." + OTHER + ".obb", true);
+        assertEquals(AppManager.ObbState.AVAILABLE, manager.inspectObb(OTHER, Arrays.asList(blocked, source)));
     }
 
     @Test
@@ -104,7 +104,7 @@ public class AppManagerObbStateTest {
         File denied = new File(source, "denied") {
             @Override public boolean isDirectory() { throw new SecurityException("fixture"); }
         };
-        assertEquals(AppManager.ObbState.ACCESS_REQUIRED, manager.inspectObb(AIR, Collections.singletonList(denied)));
+        assertEquals(AppManager.ObbState.ACCESS_REQUIRED, manager.inspectObb(OTHER, Collections.singletonList(denied)));
     }
 
     @Test
@@ -112,6 +112,6 @@ public class AppManagerObbStateTest {
         File broken = new File(source, "broken") {
             @Override public boolean isDirectory() { throw new IllegalStateException("fixture"); }
         };
-        assertEquals(AppManager.ObbState.UNKNOWN, manager.inspectObb(AIR, Collections.singletonList(broken)));
+        assertEquals(AppManager.ObbState.UNKNOWN, manager.inspectObb(OTHER, Collections.singletonList(broken)));
     }
 }

@@ -217,9 +217,12 @@
                             android:layout_width="@dimen/game_tile"
                             android:layout_height="@dimen/game_tile"
                             android:contentDescription="@string/game_icon_description"
+                            android:padding="@dimen/game_icon_inset"
                             android:scaleType="centerCrop"
                             app:shapeAppearanceOverlay="@style/ShapeAppearance.Anoy.GameTile"
-                            app:srcCompat="@drawable/ic_game_bgmi" />
+                            app:srcCompat="@drawable/ic_game_bgmi"
+                            app:strokeColor="@color/hairline"
+                            app:strokeWidth="@dimen/hairline" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -274,87 +277,6 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_16"
                         android:text="@string/game_launch_bgmi" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/airGameCard"
-                style="@style/Widget.Anoy.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/space_16">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-                        <com.google.android.material.imageview.ShapeableImageView
-                            android:id="@+id/airGameTile"
-                            android:layout_width="@dimen/game_tile"
-                            android:layout_height="@dimen/game_tile"
-                            android:contentDescription="@string/game_air_name"
-                            android:scaleType="centerCrop"
-                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Anoy.GameTile"
-                            app:srcCompat="@drawable/ic_game_bgmi_air" />
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_16"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-                            <TextView
-                                android:id="@+id/airGameValue"
-                                style="@style/Text.Dashboard.GameTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/game_air_name" />
-                            <TextView
-                                android:id="@+id/airGameVersion"
-                                style="@style/Text.Dashboard.Meta"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_2"
-                                android:fontFeatureSettings="tnum"
-                                android:visibility="gone" />
-                            <TextView
-                                android:id="@+id/airGameStateValue"
-                                style="@style/Text.Dashboard.Meta.Medium"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_4"
-                                android:drawablePadding="@dimen/space_8"
-                                android:gravity="center_vertical"
-                                android:visibility="gone" />
-                        </LinearLayout>
-                    </LinearLayout>
-                    <TextView
-                        android:id="@+id/airStatusMessage"
-                        style="@style/Text.Dashboard.Meta"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:accessibilityLiveRegion="polite"
-                        android:visibility="gone" />
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/airTaskProgress"
-                        style="@style/Widget.Anoy.Progress"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:importantForAccessibility="no"
-                        android:visibility="gone" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/airPrimaryAction"
-                        style="@style/Widget.Anoy.Button.Dashboard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_16"
-                        android:enabled="false"
-                        android:text="@string/coming_soon" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
