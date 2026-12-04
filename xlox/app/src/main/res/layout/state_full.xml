@@ -1,0 +1,21 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/fullState"
+    style="@style/Scroll" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:background="?attr/monoBackground">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center" android:padding="24dp">
+        <ImageView android:id="@+id/stateIcon" android:layout_width="32dp" android:layout_height="32dp"
+            android:importantForAccessibility="no" app:tint="?attr/monoSecondary"
+            app:srcCompat="@drawable/ic_triangle_alert" />
+        <TextView android:id="@+id/stateTitle" style="@style/Text.TitleM"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:accessibilityHeading="true" android:gravity="center" />
+        <TextView android:id="@+id/stateDetail" style="@style/Text.Body.Secondary"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:maxWidth="400dp" android:gravity="center" android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/stateRetry"
+            style="@style/Widget.Anoy.Button" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minWidth="128dp" android:layout_marginTop="24dp" android:text="@string/splash_retry" />
+    </LinearLayout>
+</ScrollView>

@@ -62,6 +62,9 @@ public final class Motion {
         view.setTag(R.id.tag_lottie_res, rawRes);
         view.cancelAnimation();
         view.setAnimation(rawRes);
+        view.addValueCallback(new com.airbnb.lottie.model.KeyPath("**"),
+                com.airbnb.lottie.LottieProperty.STROKE_COLOR,
+                new com.airbnb.lottie.value.LottieValueCallback<>(Appearance.color(view.getContext(), R.attr.monoSecondary)));
         view.setRepeatCount(loop ? LottieDrawable.INFINITE : 0);
         if (reduced) {
             view.setProgress(loop ? ARC_STILL : 1f);

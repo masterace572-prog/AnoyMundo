@@ -87,8 +87,8 @@ android {
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // 2.4.4: back to the 2.4.3 UI, BGMI only (BGMI Air removed), and the
         // panel's game_version now gates Launch on a version mismatch.
-        versionCode 34
-        versionName '2.4.4'
+        versionCode 35
+        versionName '3.0.0'
 
         vectorDrawables {
             useSupportLibrary true

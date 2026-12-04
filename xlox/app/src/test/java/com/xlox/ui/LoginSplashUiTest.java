@@ -97,7 +97,7 @@ public class LoginSplashUiTest {
     @Test
     public void loginSharesHomeTypographyAndPasteIsAnIconWithAFullTouchTarget() {
         TextView title = activity.findViewById(R.id.loginTitle);
-        assertEquals(ResourcesCompat.getFont(activity, R.font.manrope_semibold), title.getTypeface());
+        assertEquals(ResourcesCompat.getFont(activity, R.font.inter_medium), title.getTypeface());
         assertEquals(28f, title.getTextSize(), .1f);
         assertTrue(activity.findViewById(R.id.pasteKey) instanceof ImageButton);
         ImageButton paste = activity.findViewById(R.id.pasteKey);
@@ -171,7 +171,7 @@ public class LoginSplashUiTest {
         key.setText("LONG-KEY-0123456789-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789-ABCDEFGH");
         new LicenceKeyVisibility(key, largeRoot.findViewById(R.id.toggleKey));
         layout(largeRoot, 320, 640);
-        Rect field = bounds(largeRoot, largeRoot.findViewById(R.id.keyField));
+        Rect field = bounds(largeRoot, largeRoot.findViewById(R.id.keyControls));
         for (int id : new int[] {R.id.userkey, R.id.toggleKey, R.id.pasteKey}) {
             Rect child = bounds(largeRoot, largeRoot.findViewById(id));
             assertTrue(field.contains(child));
@@ -201,20 +201,20 @@ public class LoginSplashUiTest {
     @Test
     public void unchangedStatusRefreshesReuseTextAndTheTintedDot() {
         TextView status = new TextView(activity);
-        StatusText.set(status, "Active", R.color.success, R.color.text_secondary);
+        StatusText.set(status, "Active", R.attr.monoSecondary, R.attr.monoSecondary);
         Drawable dot = status.getCompoundDrawablesRelative()[0];
         CharSequence text = status.getText();
         assertNotNull(dot);
         for (int i = 0; i < 20; i++) {
-            StatusText.set(status, "Active", R.color.success, R.color.text_secondary);
+            StatusText.set(status, "Active", R.attr.monoSecondary, R.attr.monoSecondary);
             assertSame(dot, status.getCompoundDrawablesRelative()[0]);
             assertSame(text, status.getText());
         }
-        StatusText.set(status, "Safe", R.color.success, R.color.text_primary);
+        StatusText.set(status, "Safe", R.attr.monoSecondary, R.attr.monoInk);
         assertSame(dot, status.getCompoundDrawablesRelative()[0]);
-        StatusText.set(status, "Expires soon", R.color.warning, R.color.text_secondary);
+        StatusText.set(status, "Expires soon", R.attr.monoInk, R.attr.monoSecondary);
         assertNotSame(dot, status.getCompoundDrawablesRelative()[0]);
-        StatusText.set(status, "—", 0, R.color.text_tertiary);
+        StatusText.set(status, "—", 0, R.attr.monoMuted);
         assertNull(status.getCompoundDrawablesRelative()[0]);
     }
 
@@ -242,7 +242,7 @@ public class LoginSplashUiTest {
             assertTrue(loader.getTranslationY() < 0f);
             assertTrue(hax.getTranslationY() > 0f);
             assertEquals(ContextCompat.getColor(splash, R.color.accent), hax.getCurrentTextColor());
-            assertEquals(ResourcesCompat.getFont(splash, R.font.manrope_semibold), loader.getTypeface());
+            assertEquals(ResourcesCompat.getFont(splash, R.font.inter_medium), loader.getTypeface());
             int width = name.getWidth();
             int height = name.getHeight();
             // The debug frame uses this same pure function. Exercise a frame
@@ -278,17 +278,13 @@ public class LoginSplashUiTest {
     }
 
     @Test
-    public void reducedMotionSplashHoldsThenCutsToTheFinalWordWithoutContinuousMotion() {
+    public void reducedMotionSplashShowsTheFinalWordImmediately() {
         Settings.Global.putFloat(activity.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 0f);
         ActivityController<SplashActivity> splashController = splash(false, 0f);
         try {
             SplashActivity splash = splashController.get();
             TextView loader = splash.findViewById(R.id.splashLoader);
             TextView hax = splash.findViewById(R.id.splashHax);
-            assertEquals(1f, loader.getAlpha(), 0f);
-            assertEquals(0f, hax.getAlpha(), 0f);
-            assertEquals(0f, splash.findViewById(R.id.splashName).getTranslationY(), 0f);
-            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000));
             assertEquals(0f, loader.getAlpha(), 0f);
             assertEquals(1f, hax.getAlpha(), 0f);
             float x = splash.findViewById(R.id.splashName).getTranslationX();

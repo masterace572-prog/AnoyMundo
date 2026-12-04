@@ -5,7 +5,7 @@
     press 100      press feedback, the "out" half of a text swap, screen exit
     short 180      fades and swaps (the "in" half of a text swap)
     medium 280     screens
-    sheet 320/240  bottom sheets in / out
+    sheet 240/240  bottom sheets in / out
     long 450       the splash only
   Easing: Ui.ENTER (decelerate) / Ui.EXIT (accelerate); linear only for short
   alpha swaps. Reduced motion (animator scale 0) makes every change instant.
@@ -15,6 +15,6 @@
     <integer name="motion_short">180</integer>
     <integer name="motion_medium">280</integer>
     <integer name="motion_long">450</integer>
-    <integer name="motion_sheet_in">320</integer>
+    <integer name="motion_sheet_in">240</integer>
     <integer name="motion_sheet_out">240</integer>
 </resources>

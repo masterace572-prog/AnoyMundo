@@ -28,6 +28,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
+import com.xlox.ui.Appearance;
 import com.xlox.ui.Ui;
 import com.xlox.ui.StatusText;
 import com.xlox.ui.HomeSettingsPager;
@@ -343,6 +344,7 @@ public class MAct extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Appearance.apply(this);
         super.onCreate(savedInstanceState);
 
         String expiry = readNative(NativeField.EXPIRY);
@@ -467,10 +469,8 @@ public class MAct extends AppCompatActivity {
     private void setupInsets() {
         View root = findViewById(R.id.mainRoot);
         Ui.maxWidth(findViewById(R.id.mainContent), 600);
-        View bottomNavigation = findViewById(R.id.bottomNavigationHost);
         Ui.onInsets(root, (bars, bottom, ime) -> {
-            root.setPadding(bars.left, bars.top, bars.right, 0);
-            Ui.padBottom(bottomNavigation, bars.bottom);
+            root.setPadding(bars.left, bars.top, bars.right, bars.bottom);
         });
     }
 
@@ -837,11 +837,11 @@ public class MAct extends AppCompatActivity {
         status = tidyPanelText(status);
         if (status == null || status.isEmpty() || loading) {
             // Unknown (or still loading): a tertiary dash, no dot.
-            setDot(serverValue, getString(R.string.dash), 0, R.color.text_tertiary);
+            setDot(serverValue, getString(R.string.dash), 0, R.attr.monoMuted);
         } else {
             String lower = status.toLowerCase(Locale.US);
             boolean safe = lower.contains("safe") && !lower.contains("unsafe") && !lower.contains("not safe");
-            setDot(serverValue, status, safe ? R.color.success : R.color.warning, R.color.text_primary);
+            setDot(serverValue, status, safe ? R.attr.monoSecondary : R.attr.monoInk, R.attr.monoInk);
         }
         String rawNote = preview ? qaNote() : readNative(NativeField.CREDIT);
         String note = tidyNote(rawNote);
@@ -1051,7 +1051,7 @@ public class MAct extends AppCompatActivity {
         }
         if (expiryMillis <= 0 || loading) {
             // Unknown expiry: a tertiary dash, no dot.
-            showCountdownText(getString(R.string.dash), R.color.text_tertiary);
+            showCountdownText(getString(R.string.dash), R.attr.monoMuted);
             setStatusLook(LOOK_UNKNOWN);
             announce(getString(R.string.licence_a11y_unknown), -2L);
             return;
@@ -1064,7 +1064,7 @@ public class MAct extends AppCompatActivity {
             }
             // Expired: the word in danger on the countdown line; the dot says Expired too.
             setStatusLook(LOOK_EXPIRED);
-            showCountdownText(getString(R.string.expired), R.color.danger);
+            showCountdownText(getString(R.string.expired), R.attr.monoError);
             announce(getString(R.string.licence_a11y_expired, longDate.format(new Date(expiryMillis))), -1L);
             return;
         }
@@ -1075,7 +1075,7 @@ public class MAct extends AppCompatActivity {
         long hours = (total % 86400L) / 3600L;
         long minutes = (total % 3600L) / 60L;
         long seconds = total % 60L;
-        showCountdownText(formatCountdown(days, hours, minutes, seconds), R.color.text_primary);
+        showCountdownText(formatCountdown(days, hours, minutes, seconds), R.attr.monoInk);
         long minute = total / 60L;
         if (minute != lastA11yMinute) {
             StringBuilder left = new StringBuilder();
@@ -1102,7 +1102,7 @@ public class MAct extends AppCompatActivity {
 
     private void showCountdownText(String text, int colourRes) {
         if (!text.contentEquals(timeLeftValue.getText())) timeLeftValue.setText(text);
-        int colour = ContextCompat.getColor(this, colourRes);
+        int colour = Appearance.color(this, colourRes);
         if (timeLeftValue.getCurrentTextColor() != colour) timeLeftValue.setTextColor(colour);
     }
 
@@ -1129,13 +1129,13 @@ public class MAct extends AppCompatActivity {
     /** Home's status and Settings > Licence > Status show the same dot + word. */
     private void applyLook(TextView view, int look) {
         if (look == LOOK_ACTIVE) {
-            setDot(view, getString(R.string.active), R.color.success, R.color.text_secondary);
+            setDot(view, getString(R.string.active), R.attr.monoSecondary, R.attr.monoSecondary);
         } else if (look == LOOK_SOON) {
-            setDot(view, getString(R.string.expires_soon), R.color.warning, R.color.text_secondary);
+            setDot(view, getString(R.string.expires_soon), R.attr.monoInk, R.attr.monoSecondary);
         } else if (look == LOOK_EXPIRED) {
-            setDot(view, getString(R.string.expired), R.color.danger, R.color.text_secondary);
+            setDot(view, getString(R.string.expired), R.attr.monoError, R.attr.monoSecondary);
         } else {
-            setDot(view, getString(R.string.dash), 0, R.color.text_tertiary);
+            setDot(view, getString(R.string.dash), 0, R.attr.monoMuted);
         }
     }
 
@@ -1307,24 +1307,24 @@ public class MAct extends AppCompatActivity {
             if (version != null) game.version.setText(getString(R.string.splash_version, version));
             boolean available = libraryAvailable(game);
             if (game.runtime.isRunning()) {
-                setDot(game.state, getString(R.string.state_running), R.color.success, R.color.text_primary);
+                setDot(game.state, getString(R.string.state_running), R.attr.monoSecondary, R.attr.monoInk);
             } else if (!game.installed) {
-                setDot(game.state, getString(R.string.state_not_installed), 0, R.color.text_secondary);
+                setDot(game.state, getString(R.string.state_not_installed), 0, R.attr.monoSecondary);
             } else if (!available) {
-                setDot(game.state, getString(R.string.state_library_needed), R.color.warning, R.color.text_secondary);
+                setDot(game.state, getString(R.string.state_library_needed), R.attr.monoInk, R.attr.monoSecondary);
             } else if (StorageAccess.firstMissing(this) != null
                     || game.obbState == AppManager.ObbState.ACCESS_REQUIRED) {
-                setDot(game.state, getString(R.string.state_files_access), R.color.warning, R.color.text_secondary);
+                setDot(game.state, getString(R.string.state_files_access), R.attr.monoInk, R.attr.monoSecondary);
             } else if (game.obbState == AppManager.ObbState.MISSING) {
-                setDot(game.state, getString(R.string.state_obb_missing), R.color.warning, R.color.text_secondary);
+                setDot(game.state, getString(R.string.state_obb_missing), R.attr.monoInk, R.attr.monoSecondary);
             } else if (readyToLaunch(game)) {
-                setDot(game.state, getString(R.string.state_ready), R.color.success, R.color.text_primary);
+                setDot(game.state, getString(R.string.state_ready), R.attr.monoSecondary, R.attr.monoInk);
             } else if (game.checkingObb) {
-                setDot(game.state, getString(R.string.state_checking_files), 0, R.color.text_secondary);
+                setDot(game.state, getString(R.string.state_checking_files), 0, R.attr.monoSecondary);
             } else if (game.obbState == AppManager.ObbState.UNKNOWN) {
-                setDot(game.state, getString(R.string.state_check_files), 0, R.color.text_secondary);
+                setDot(game.state, getString(R.string.state_check_files), 0, R.attr.monoSecondary);
             } else {
-                setDot(game.state, getString(R.string.state_installed), 0, R.color.text_secondary);
+                setDot(game.state, getString(R.string.state_installed), 0, R.attr.monoSecondary);
             }
         }
         showGameSupport(installedVersionName(PKG_BGMI));
@@ -1504,7 +1504,7 @@ public class MAct extends AppCompatActivity {
     /** Support block: the "Key:" part of each line in secondary, values in primary. */
     private CharSequence dimKeys(String info) {
         android.text.SpannableString text = new android.text.SpannableString(info);
-        int secondary = ContextCompat.getColor(this, R.color.text_secondary);
+        int secondary = Appearance.color(this, R.attr.monoSecondary);
         int start = 0;
         for (String line : info.split("\n", -1)) {
             int colon = line.indexOf(": ");
@@ -2114,7 +2114,7 @@ public class MAct extends AppCompatActivity {
         game.message.setAlpha(1f);
         game.message.setTag(R.id.tag_swap_text, null);
         game.message.setText(text);
-        game.message.setTextColor(ContextCompat.getColor(this, error ? R.color.danger : R.color.text_secondary));
+        game.message.setTextColor(Appearance.color(this, error ? R.attr.monoError : R.attr.monoSecondary));
         if (error) Ui.rejectHaptic(game.message);
         Ui.fade(game.message, true);
     }
@@ -2170,12 +2170,13 @@ public class MAct extends AppCompatActivity {
 
     /** A smaller greeting; the kicker retains each flavor's wordmark. */
     private void setupHeader() {
-        ((TextView) findViewById(R.id.homeTitle)).setText(R.string.home_title);
     }
 
     // ---------------------------------------------------------------- settings
 
     private void setupSettings() {
+        Appearance.bindSettings(this, () -> !controlsBlocked() && !appCheckRunning);
+
         licenceKeyValue = findViewById(R.id.licenceKeyValue);
         licenceKeyEye = findViewById(R.id.licenceKeyEye);
         licenceStatusValue = findViewById(R.id.licenceStatusValue);
@@ -2257,7 +2258,7 @@ public class MAct extends AppCompatActivity {
         String key = licenceKey();
         boolean has = !key.isEmpty();
         licenceKeyValue.setText(has ? (keyRevealed ? key : maskKey(key)) : getString(R.string.dash));
-        licenceKeyValue.setTextColor(ContextCompat.getColor(this, has ? R.color.text_secondary : R.color.text_tertiary));
+        licenceKeyValue.setTextColor(Appearance.color(this, has ? R.attr.monoSecondary : R.attr.monoMuted));
         licenceKeyEye.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
         licenceKeyEye.setImageResource(keyRevealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
         licenceKeyEye.setContentDescription(getString(keyRevealed ? R.string.licence_key_hide : R.string.licence_key_show));
@@ -2289,7 +2290,7 @@ public class MAct extends AppCompatActivity {
         }
         Log.d(TAG, "Settings: licence key copied");
         licenceKeyValue.setText(R.string.licence_key_copied);
-        licenceKeyValue.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        licenceKeyValue.setTextColor(Appearance.color(this, R.attr.monoInk));
         licenceKeyValue.announceForAccessibility(getString(R.string.licence_key_copied));
         main.removeCallbacks(restoreKey);
         main.postDelayed(restoreKey, preview && getIntent().getBooleanExtra(EXTRA_QA_FREEZE_CLOCK, false)
@@ -2307,8 +2308,11 @@ public class MAct extends AppCompatActivity {
             // Unknown: shown as not installed.
         }
         boolean has = version != null && !version.isEmpty();
+        TextView homeLibrary = findViewById(R.id.homeLibraryVersion);
+        homeLibrary.setVisibility(has ? View.VISIBLE : View.GONE);
+        if (has) homeLibrary.setText(getString(R.string.library_version, version));
         libraryVersionValue.setText(has ? version : getString(R.string.settings_library_none));
-        libraryVersionValue.setTextColor(ContextCompat.getColor(this, has ? R.color.text_secondary : R.color.warning));
+        libraryVersionValue.setTextColor(Appearance.color(this, has ? R.attr.monoSecondary : R.attr.monoInk));
     }
 
     /**
@@ -2413,8 +2417,8 @@ public class MAct extends AppCompatActivity {
         int text = state == APP_CHECK_CHECKING ? R.string.settings_checking
                 : state == APP_CHECK_CURRENT ? R.string.settings_up_to_date : R.string.settings_check_failed;
         checkUpdateValue.setText(text);
-        checkUpdateValue.setTextColor(ContextCompat.getColor(this, state == APP_CHECK_FAILED ? R.color.warning
-                : state == APP_CHECK_CHECKING ? R.color.text_tertiary : R.color.text_secondary));
+        checkUpdateValue.setTextColor(Appearance.color(this, state == APP_CHECK_FAILED ? R.attr.monoInk
+                : state == APP_CHECK_CHECKING ? R.attr.monoMuted : R.attr.monoSecondary));
         checkUpdateValue.setVisibility(View.VISIBLE);
         String spoken = getString(R.string.settings_row_description, getString(R.string.settings_check_updates),
                 getString(text));

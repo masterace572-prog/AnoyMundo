@@ -6,7 +6,7 @@
     android:id="@+id/homePage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black">
+    android:background="?attr/monoBackground">
     <ScrollView
         android:id="@+id/mainScroll"
         style="@style/Scroll"
@@ -28,49 +28,34 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_24"
                 android:baselineAligned="false"
-                android:gravity="top"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/space_12"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <TextView
-                        android:id="@+id/homeKicker"
-                        style="@style/Text.Dashboard.Brand"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/brand_name" />
-                    <TextView
-                        android:id="@+id/homeTitle"
-                        style="@style/Text.Dashboard.Title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_4"
-                        android:accessibilityHeading="true"
-                        android:text="@string/home_title" />
-                </LinearLayout>
+                <TextView android:id="@+id/homeTitle" style="@style/Text.Dashboard.GameTitle"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:accessibilityHeading="true" android:text="@string/brand_name" />
+                <ImageButton android:id="@+id/navigationSettings" style="@style/IconButton.Floating"
+                    android:contentDescription="@string/settings" app:srcCompat="@drawable/ic_settings" />
+            </LinearLayout>
                 <LinearLayout
                     android:id="@+id/headerAccount"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="end"
-                    android:orientation="vertical">
+                    android:layout_marginBottom="20dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
                     <LinearLayout
                         android:id="@+id/licenceSummary"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp" android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:focusable="true"
-                        android:gravity="end"
+                        android:gravity="start"
                         android:orientation="vertical">
                         <TextView
                             android:id="@+id/licenceLabel"
                             style="@style/Text.Dashboard.Meta.Small"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="end"
+                            android:gravity="start"
                             android:importantForAccessibility="no"
                             android:text="@string/licence_expires_in" />
                         <TextView
@@ -79,7 +64,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_2"
-                            android:gravity="end"
+                            android:gravity="start"
                             android:importantForAccessibility="no"
                             android:text="@string/dash" />
                     </LinearLayout>
@@ -87,7 +72,7 @@
                          rows for long panel text or larger accessibility fonts. -->
                     <com.xlox.ui.StatusPairLayout
                         android:id="@+id/headerStatuses"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp" android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_8">
                         <TextView
@@ -109,7 +94,7 @@
                             android:text="@string/dash" />
                     </com.xlox.ui.StatusPairLayout>
                 </LinearLayout>
-            </LinearLayout>
+            <View style="@style/Divider" android:layout_marginBottom="20dp" />
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/panelNoteCard"
                 style="@style/Widget.Anoy.Card.Announcement"
@@ -129,7 +114,7 @@
                         android:layout_height="@dimen/icon_inline"
                         android:importantForAccessibility="no"
                         app:srcCompat="@drawable/ic_megaphone"
-                        app:tint="@color/accent" />
+                        app:tint="?attr/monoAction" />
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -146,7 +131,7 @@
                         <TextView
                             android:id="@+id/panelNote"
                             style="@style/Text.Dashboard.Notice"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/monoInk"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_4"
@@ -172,7 +157,7 @@
                         android:layout_height="@dimen/icon_inline"
                         android:importantForAccessibility="no"
                         app:srcCompat="@drawable/ic_triangle_alert"
-                        app:tint="@color/notice_icon" />
+                        app:tint="?attr/monoSecondary" />
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -192,20 +177,19 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_4"
                             android:importantForAccessibility="no"
-                            android:textColor="@color/notice_text" />
+                            android:textColor="?attr/monoInk" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
                 android:id="@+id/gameCard"
-                style="@style/Widget.Anoy.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="@dimen/space_16">
+                    android:paddingTop="4dp">
                     <LinearLayout
                         android:id="@+id/gameHeader"
                         android:layout_width="match_parent"
@@ -221,7 +205,7 @@
                             android:scaleType="centerCrop"
                             app:shapeAppearanceOverlay="@style/ShapeAppearance.Anoy.GameTile"
                             app:srcCompat="@drawable/ic_game_bgmi"
-                            app:strokeColor="@color/hairline"
+                            app:strokeColor="?attr/monoBorder"
                             app:strokeWidth="@dimen/hairline" />
                         <LinearLayout
                             android:layout_width="0dp"
@@ -243,6 +227,9 @@
                                 android:layout_marginTop="@dimen/space_2"
                                 android:fontFeatureSettings="tnum"
                                 android:visibility="gone" />
+                            <TextView android:id="@+id/homeLibraryVersion" style="@style/Text.Mono.Footer"
+                                android:layout_width="match_parent" android:layout_height="wrap_content"
+                                android:visibility="gone" android:layout_marginTop="4dp" />
                             <TextView
                                 android:id="@+id/gameStateValue"
                                 style="@style/Text.Dashboard.Meta.Medium"
@@ -278,7 +265,7 @@
                         android:layout_marginTop="@dimen/space_16"
                         android:text="@string/game_launch_bgmi" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

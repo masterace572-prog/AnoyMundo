@@ -26,6 +26,7 @@ import androidx.core.content.IntentCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.xlox.ui.Appearance;
 import com.xlox.ui.Ui;
 import com.xlox.utils.AppUpdater;
 import com.xlox.utils.UpdateException;
@@ -131,6 +132,7 @@ public class AppUpdateActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Appearance.apply(this);
         super.onCreate(savedInstanceState);
         release = AppUpdater.Release.from(getIntent());
         preview = BuildConfig.DEBUG && getIntent().getBooleanExtra(EXTRA_QA_PREVIEW, false);
@@ -152,37 +154,21 @@ public class AppUpdateActivity extends AppCompatActivity {
 
         View root = findViewById(R.id.appUpdateRoot);
         View content = findViewById(R.id.appUpdateContent);
-        View bar = findViewById(R.id.appUpdateBar);
-        View panel = findViewById(R.id.appUpdatePanel);
-        View divider = findViewById(R.id.appUpdateDivider);
-        android.widget.ScrollView scroll = findViewById(R.id.appUpdateScroll);
         Ui.maxWidth(content, 600);
-        Ui.maxWidth(panel, 600);
-        // Pinned footer: a hairline only while content runs underneath it.
-        Runnable syncDivider = () -> divider.setVisibility(scroll.canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE);
-        scroll.getViewTreeObserver().addOnScrollChangedListener(syncDivider::run);
-        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(syncDivider));
-        Ui.onInsets(root, (bars, bottom, ime) -> {
-            root.setPadding(bars.left, bars.top, bars.right, 0);
-            Ui.padBottom(panel, bars.bottom);
-        });
-        bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int needed = (b - t) + Ui.dp(this, 24);
-            if (content.getPaddingBottom() != needed) {
-                content.setPadding(content.getPaddingLeft(), content.getPaddingTop(),
-                        content.getPaddingRight(), needed);
-            }
-        });
+        findViewById(R.id.appUpdateDivider).setVisibility(View.VISIBLE);
+        Ui.onInsets(root, (bars, bottom, ime) ->
+                root.setPadding(bars.left, bars.top, bars.right, bars.bottom));
+
 
         kickerText.setText(release.mandatory ? R.string.app_update_title_required : R.string.app_update_title);
         // "2.2.0 → 2.3.0": the installed version tertiary, the new one primary.
         TextView versions = findViewById(R.id.appUpdateSubtitle);
         SpannableStringBuilder line = new SpannableStringBuilder(BuildConfig.VERSION_NAME);
-        line.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_tertiary)),
+        line.setSpan(new ForegroundColorSpan(Appearance.color(this, R.attr.monoMuted)),
                 0, line.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         int arrow = line.length();
         line.append(" \u2192 ");
-        line.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_tertiary)),
+        line.setSpan(new ForegroundColorSpan(Appearance.color(this, R.attr.monoMuted)),
                 arrow, line.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         line.append(release.versionName);
         versions.setText(line);

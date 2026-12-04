@@ -1,60 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  2.3.0 design tokens (UI redesign specification, section 2.1). The only file
-  allowed to hold raw hex colours. Names follow the spec's token names.
--->
 <resources>
-    <!-- Surfaces -->
-    <color name="background">#FF000000</color>
-    <color name="surface_1">#FF151517</color>
-    <color name="surface_2">#FF1C1C1F</color>
-    <color name="surface_3">#FF26262A</color>
-    <!-- Support-info preview block: just under surface-2 (spec 3.8). -->
-    <color name="surface_well">#FF0E0E10</color>
-    <color name="hairline">#FF2C2C30</color>
-    <color name="divider">#FF212125</color>
-    <!-- Sheet drag handle (spec 3.9). -->
-    <color name="handle">#FF3A3A3E</color>
-    <color name="progress_track">#FF26262A</color>
+    <color name="dark_background">#101010</color>
+    <color name="dark_surface">#191919</color>
+    <color name="dark_elevated">#222222</color>
+    <color name="dark_highest">#2A2A2A</color>
+    <color name="dark_sunken">#141414</color>
+    <color name="dark_ink">#F5F5F5</color>
+    <color name="dark_secondary">#B0B0B0</color>
+    <color name="dark_muted">#8A8A8A</color>
+    <color name="dark_border">#303030</color>
+    <color name="dark_border_strong">#4A4A4A</color>
+    <color name="dark_action">#F2F2F2</color>
+    <color name="dark_action_pressed">#D2D2D2</color>
+    <color name="dark_on_action">#101010</color>
+    <color name="dark_error">#E5A9A9</color>
+    <color name="dark_error_surface">#2B2020</color>
+    <color name="light_background">#F8F8F6</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_elevated">#EFEFEC</color>
+    <color name="light_highest">#E4E4E0</color>
+    <color name="light_sunken">#F1F1EE</color>
+    <color name="light_ink">#151515</color>
+    <color name="light_secondary">#5C5C5C</color>
+    <color name="light_muted">#707070</color>
+    <color name="light_border">#DDDDD9</color>
+    <color name="light_border_strong">#C4C4C0</color>
+    <color name="light_action">#151515</color>
+    <color name="light_action_pressed">#383838</color>
+    <color name="light_on_action">#FFFFFF</color>
+    <color name="light_error">#923D3A</color>
+    <color name="light_error_surface">#F8EBEA</color>
+    <color name="amoled_background">#000000</color>
+    <color name="amoled_surface">#0A0A0A</color>
+    <color name="amoled_elevated">#141414</color>
+    <color name="amoled_highest">#1F1F1F</color>
+    <color name="amoled_sunken">#050505</color>
+    <color name="amoled_ink">#FFFFFF</color>
+    <color name="amoled_secondary">#B0B0B0</color>
+    <color name="amoled_muted">#8A8A8A</color>
+    <color name="amoled_border">#2A2A2A</color>
+    <color name="amoled_border_strong">#3A3A3A</color>
+    <color name="amoled_action">#F2F2F2</color>
+    <color name="amoled_action_pressed">#D2D2D2</color>
+    <color name="amoled_on_action">#000000</color>
+    <color name="amoled_error">#E5A9A9</color>
+    <color name="amoled_error_surface">#211919</color>
 
-    <!-- Text -->
-    <color name="text_primary">#FFF5F5F7</color>
-    <color name="text_secondary">#FF9A9AA1</color>
-    <!-- Metadata only (footer versions, placeholders, unit labels).
-         2.3.4: #85858C (was #6C6C72) for contrast on black and surface-1. -->
-    <color name="text_tertiary">#FF85858C</color>
-    <!-- The wordmark itself stays pure white. -->
-    <color name="wordmark">#FFFFFFFF</color>
-
-    <!-- Accent -->
-    <color name="accent">#FF0A84FF</color>
-    <color name="accent_pressed">#FF0974E0</color>
-    <color name="accent_tint">#FF0F2236</color>
-    <color name="accent_border">#FF1D3B59</color>
-    <color name="on_accent">#FFFFFFFF</color>
-
-    <!-- Status -->
-    <color name="success">#FF30D158</color>
-    <color name="warning">#FFFF9F0A</color>
-    <color name="danger">#FFFF453A</color>
-    <color name="danger_tint">#FF2A1210</color>
-
-    <!-- Panel notice (very low-chroma warm) -->
-    <color name="notice_bg">#FF1A160C</color>
-    <color name="notice_stroke">#FF2D2511</color>
-    <color name="notice_text">#FFEDE6D3</color>
-    <color name="notice_icon">#FFFF9F0A</color>
-    <!-- Notice kicker: warning at ~85 %. -->
-    <color name="notice_kicker">#D9FF9F0A</color>
-
-    <!-- Effects -->
-    <color name="scrim">#A3000000</color>
-    <!-- Press feedback is a fill change to surface-3, not a ripple wash. -->
-    <color name="ripple_none">#00000000</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="telegram_blue">#229ED9</color>
     <color name="transparent">#00000000</color>
-
-    <!-- Fixed names the build checks and the white vector glyphs rely on. -->
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="blue">#FF0A84FF</color>
+    <color name="ripple_none">@color/transparent</color>
+    <color name="scrim">#A3000000</color>
+    <color name="background">@color/dark_background</color>
+    <color name="surface_1">@color/dark_surface</color>
+    <color name="surface_2">@color/dark_elevated</color>
+    <color name="surface_3">@color/dark_highest</color>
+    <color name="surface_well">@color/dark_sunken</color>
+    <color name="hairline">@color/dark_border</color>
+    <color name="divider">@color/dark_border</color>
+    <color name="handle">@color/dark_border_strong</color>
+    <color name="progress_track">@color/dark_highest</color>
+    <color name="text_primary">@color/dark_ink</color>
+    <color name="text_secondary">@color/dark_secondary</color>
+    <color name="text_tertiary">@color/dark_muted</color>
+    <color name="wordmark">@color/dark_ink</color>
+    <color name="accent">@color/dark_action</color>
+    <color name="accent_pressed">@color/dark_action_pressed</color>
+    <color name="accent_tint">@color/dark_highest</color>
+    <color name="accent_border">@color/dark_border_strong</color>
+    <color name="on_accent">@color/dark_on_action</color>
+    <color name="success">@color/dark_secondary</color>
+    <color name="warning">@color/dark_ink</color>
+    <color name="danger">@color/dark_error</color>
+    <color name="danger_tint">@color/dark_error_surface</color>
+    <color name="notice_bg">@color/dark_surface</color>
+    <color name="notice_stroke">@color/dark_border</color>
+    <color name="notice_text">@color/dark_ink</color>
+    <color name="notice_icon">@color/dark_secondary</color>
+    <color name="notice_kicker">@color/dark_secondary</color>
 </resources>

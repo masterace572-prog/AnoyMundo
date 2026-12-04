@@ -289,20 +289,23 @@ if colour("black") not in ("#000000", "#FF000000"):
     theme.append(f"@color/black is {colour('black')}")
 if colour("white") not in ("#FFFFFF", "#FFFFFFFF"):
     theme.append(f"@color/white is {colour('white')}")
-if not colour("blue").startswith(("#0A84FF", "#FF0A84FF", "#007AFF")):
-    theme.append(f"@color/blue is {colour('blue')} (expected iOS blue)")
-if not re.search(r'<style name="AppTheme"[^>]*>.*?name="android:windowBackground">@color/black<', styles_src, re.S):
-    theme.append("AppTheme windowBackground is not @color/black")
-if not re.search(r'name="android:textColorPrimary">@color/(white|text_primary)<', styles_src):
-    theme.append("primary text colour is not white")
-if colour("text_primary") and colour("text_primary") not in ("#F5F5F7", "#FFF5F5F7"):
-    theme.append(f"text_primary is {colour('text_primary')}")
+for mode, background, ink, action in (
+        ("dark", "#101010", "#F5F5F5", "#F2F2F2"),
+        ("light", "#F8F8F6", "#151515", "#151515"),
+        ("amoled", "#000000", "#FFFFFF", "#F2F2F2")):
+    for token, expected in (("background", background), ("ink", ink), ("action", action)):
+        if colour(f"{mode}_{token}") != expected:
+            theme.append(f"{mode} {token} must be {expected}")
+if 'name="android:windowBackground">?attr/monoBackground<' not in styles_src:
+    theme.append("Activity window must follow the selected background")
+if 'name="android:textColorPrimary">?attr/monoInk<' not in styles_src:
+    theme.append("Primary text must follow the selected ink")
 m_btn = re.search(r'<style name="Widget.Anoy.Button" [^>]*>(.*?)</style>', styles_src, re.S)
 btn_bg = (RES / "color/button_bg.xml").read_text() if (RES / "color/button_bg.xml").exists() else ""
 if not m_btn or "@color/button_bg" not in m_btn.group(1) or "@dimen/button_radius" not in m_btn.group(1):
     theme.append("Widget.Anoy.Button is not a button_bg tinted pill with button_radius")
-if "@color/blue" not in btn_bg:
-    theme.append("color/button_bg is not blue")
+if "?attr/monoAction" not in btn_bg:
+    theme.append("Primary button must use the action colour")
 if not re.search(r'<dimen name="button_radius">16dp<', (RES / "values/dimens.xml").read_text()):
     theme.append("button_radius must be 16dp (2.3.0 spec)")
 for f in layouts:
@@ -313,10 +316,10 @@ for f in layouts:
     root = minidom.parseString(src.encode()).documentElement
     root_bg = root.getAttribute("android:background")
     # Sheet layouts (dialog_*, sheet_*) inherit the sheet surface.
-    if root_bg and root_bg != "@color/black" and not (
+    if root_bg and root_bg != "?attr/monoBackground" and not (
             f.name.startswith(("sheet_", "dialog_")) and root_bg == "@drawable/bg_sheet"):
         theme.append(f"{rel(f)}: root background {root_bg}")
-gate("Black background, white text, rounded blue buttons", theme)
+gate("Anox Mono theme roles and primary button geometry", theme)
 
 # -------------------------------------------- 7. layouts use resources only
 literals = []

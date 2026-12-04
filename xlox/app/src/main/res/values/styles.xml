@@ -1,79 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Anoy 2.3.0 design system (UI redesign specification). Dark only: there is no
-  values-night. Every Material 3 colour role maps to a token, and dynamic
-  (wallpaper) colour is never applied.
-
-  Type: Inter 400 / 500 / 600 and JetBrains Mono 400 / 500 (res/font, SIL OFL).
-  Line heights use the AppCompat `lineHeight` attribute so they hold on API 21.
--->
+<!-- Shared Anox Mono components. Activity palettes resolve the semantic colour attributes. -->
 <resources>
 
     <!-- ===================================================== Themes -->
     <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/on_accent</item>
-        <item name="colorPrimaryContainer">@color/accent_tint</item>
-        <item name="colorOnPrimaryContainer">@color/text_primary</item>
-        <item name="colorPrimaryInverse">@color/accent</item>
-        <item name="colorPrimaryFixed">@color/accent</item>
-        <item name="colorPrimaryFixedDim">@color/accent_pressed</item>
-        <item name="colorOnPrimaryFixed">@color/on_accent</item>
-        <item name="colorOnPrimaryFixedVariant">@color/on_accent</item>
-        <item name="colorSecondary">@color/text_secondary</item>
-        <item name="colorOnSecondary">@color/background</item>
-        <item name="colorSecondaryContainer">@color/surface_2</item>
-        <item name="colorOnSecondaryContainer">@color/text_primary</item>
-        <item name="colorSecondaryFixed">@color/surface_2</item>
-        <item name="colorSecondaryFixedDim">@color/surface_1</item>
-        <item name="colorOnSecondaryFixed">@color/text_primary</item>
-        <item name="colorOnSecondaryFixedVariant">@color/text_secondary</item>
-        <item name="colorTertiary">@color/accent</item>
-        <item name="colorOnTertiary">@color/on_accent</item>
-        <item name="colorTertiaryContainer">@color/surface_2</item>
-        <item name="colorOnTertiaryContainer">@color/text_primary</item>
-        <item name="colorTertiaryFixed">@color/surface_2</item>
-        <item name="colorTertiaryFixedDim">@color/surface_1</item>
-        <item name="colorOnTertiaryFixed">@color/text_primary</item>
-        <item name="colorOnTertiaryFixedVariant">@color/text_secondary</item>
-        <item name="colorError">@color/danger</item>
-        <item name="colorOnError">@color/on_accent</item>
-        <item name="colorErrorContainer">@color/danger_tint</item>
-        <item name="colorOnErrorContainer">@color/danger</item>
-        <item name="android:colorBackground">@color/black</item>
-        <item name="colorOnBackground">@color/text_primary</item>
-        <item name="colorSurface">@color/surface_1</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceVariant">@color/surface_2</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorSurfaceInverse">@color/surface_2</item>
-        <item name="colorOnSurfaceInverse">@color/text_primary</item>
-        <item name="colorSurfaceBright">@color/surface_2</item>
-        <item name="colorSurfaceDim">@color/background</item>
-        <item name="colorSurfaceContainerLowest">@color/background</item>
-        <item name="colorSurfaceContainerLow">@color/surface_1</item>
-        <item name="colorSurfaceContainer">@color/surface_1</item>
-        <item name="colorSurfaceContainerHigh">@color/surface_2</item>
-        <item name="colorSurfaceContainerHighest">@color/surface_3</item>
-        <item name="colorOutline">@color/hairline</item>
-        <item name="colorOutlineVariant">@color/divider</item>
+        <item name="monoBackground">@color/dark_background</item>
+        <item name="monoSurface">@color/dark_surface</item>
+        <item name="monoElevated">@color/dark_elevated</item>
+        <item name="monoHighest">@color/dark_highest</item>
+        <item name="monoSunken">@color/dark_sunken</item>
+        <item name="monoInk">@color/dark_ink</item>
+        <item name="monoSecondary">@color/dark_secondary</item>
+        <item name="monoMuted">@color/dark_muted</item>
+        <item name="monoBorder">@color/dark_border</item>
+        <item name="monoBorderStrong">@color/dark_border_strong</item>
+        <item name="monoAction">@color/dark_action</item>
+        <item name="monoActionPressed">@color/dark_action_pressed</item>
+        <item name="monoOnAction">@color/dark_on_action</item>
+        <item name="monoError">@color/dark_error</item>
+        <item name="monoErrorSurface">@color/dark_error_surface</item>
+        <item name="colorPrimary">?attr/monoAction</item>
+        <item name="colorOnPrimary">?attr/monoOnAction</item>
+        <item name="colorPrimaryContainer">?attr/monoHighest</item>
+        <item name="colorOnPrimaryContainer">?attr/monoInk</item>
+        <item name="colorPrimaryInverse">?attr/monoAction</item>
+        <item name="colorPrimaryFixed">?attr/monoAction</item>
+        <item name="colorPrimaryFixedDim">?attr/monoActionPressed</item>
+        <item name="colorOnPrimaryFixed">?attr/monoOnAction</item>
+        <item name="colorOnPrimaryFixedVariant">?attr/monoOnAction</item>
+        <item name="colorSecondary">?attr/monoSecondary</item>
+        <item name="colorOnSecondary">?attr/monoBackground</item>
+        <item name="colorSecondaryContainer">?attr/monoElevated</item>
+        <item name="colorOnSecondaryContainer">?attr/monoInk</item>
+        <item name="colorSecondaryFixed">?attr/monoElevated</item>
+        <item name="colorSecondaryFixedDim">?attr/monoSurface</item>
+        <item name="colorOnSecondaryFixed">?attr/monoInk</item>
+        <item name="colorOnSecondaryFixedVariant">?attr/monoSecondary</item>
+        <item name="colorTertiary">?attr/monoAction</item>
+        <item name="colorOnTertiary">?attr/monoOnAction</item>
+        <item name="colorTertiaryContainer">?attr/monoElevated</item>
+        <item name="colorOnTertiaryContainer">?attr/monoInk</item>
+        <item name="colorTertiaryFixed">?attr/monoElevated</item>
+        <item name="colorTertiaryFixedDim">?attr/monoSurface</item>
+        <item name="colorOnTertiaryFixed">?attr/monoInk</item>
+        <item name="colorOnTertiaryFixedVariant">?attr/monoSecondary</item>
+        <item name="colorError">?attr/monoError</item>
+        <item name="colorOnError">?attr/monoOnAction</item>
+        <item name="colorErrorContainer">?attr/monoErrorSurface</item>
+        <item name="colorOnErrorContainer">?attr/monoError</item>
+        <item name="android:colorBackground">?attr/monoBackground</item>
+        <item name="colorOnBackground">?attr/monoInk</item>
+        <item name="colorSurface">?attr/monoSurface</item>
+        <item name="colorOnSurface">?attr/monoInk</item>
+        <item name="colorSurfaceVariant">?attr/monoElevated</item>
+        <item name="colorOnSurfaceVariant">?attr/monoSecondary</item>
+        <item name="colorSurfaceInverse">?attr/monoElevated</item>
+        <item name="colorOnSurfaceInverse">?attr/monoInk</item>
+        <item name="colorSurfaceBright">?attr/monoElevated</item>
+        <item name="colorSurfaceDim">?attr/monoBackground</item>
+        <item name="colorSurfaceContainerLowest">?attr/monoBackground</item>
+        <item name="colorSurfaceContainerLow">?attr/monoSurface</item>
+        <item name="colorSurfaceContainer">?attr/monoSurface</item>
+        <item name="colorSurfaceContainerHigh">?attr/monoElevated</item>
+        <item name="colorSurfaceContainerHighest">?attr/monoHighest</item>
+        <item name="colorOutline">?attr/monoBorder</item>
+        <item name="colorOutlineVariant">?attr/monoBorder</item>
         <item name="elevationOverlayEnabled">false</item>
-        <item name="colorAccent">@color/accent</item>
-        <item name="colorControlNormal">@color/text_secondary</item>
-        <item name="colorControlActivated">@color/accent</item>
+        <item name="colorAccent">?attr/monoAction</item>
+        <item name="colorControlNormal">?attr/monoSecondary</item>
+        <item name="colorControlActivated">?attr/monoAction</item>
         <!-- Press feedback is a fill change (surface-3), never a ripple wash. -->
         <item name="colorControlHighlight">@color/ripple_none</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:textColorTertiary">@color/text_tertiary</item>
-        <item name="android:textColorHint">@color/text_tertiary</item>
-        <item name="android:textColorHighlight">@color/accent_tint</item>
-        <item name="android:textColorLink">@color/accent</item>
+        <item name="android:textColorPrimary">?attr/monoInk</item>
+        <item name="android:textColorSecondary">?attr/monoSecondary</item>
+        <item name="android:textColorTertiary">?attr/monoMuted</item>
+        <item name="android:textColorHint">?attr/monoMuted</item>
+        <item name="android:textColorHighlight">?attr/monoHighest</item>
+        <item name="android:textColorLink">?attr/monoAction</item>
         <item name="android:fontFamily">@font/inter_regular</item>
         <item name="fontFamily">@font/inter_regular</item>
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:statusBarColor">@color/black</item>
-        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:windowBackground">?attr/monoBackground</item>
+        <item name="android:statusBarColor">?attr/monoBackground</item>
+        <item name="android:navigationBarColor">?attr/monoBackground</item>
         <item name="android:windowAnimationStyle">@style/AnoyWindowAnimation</item>
         <item name="materialButtonStyle">@style/Widget.Anoy.Button</item>
         <item name="materialCardViewStyle">@style/Widget.Anoy.Card</item>
@@ -170,7 +178,7 @@
     <style name="Text" parent="">
         <item name="android:fontFamily">@font/inter_regular</item>
         <item name="fontFamily">@font/inter_regular</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/monoInk</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:textSize">@dimen/text_body_l</item>
         <item name="lineHeight">22sp</item>
@@ -179,19 +187,19 @@
 
     <!-- Wordmark: Inter 600 40 / 44, -0.03em, pure white. Fixed dp (brand lockup). -->
     <style name="Text.Wordmark">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_wordmark</item>
         <item name="lineHeight">@dimen/line_wordmark</item>
         <item name="android:letterSpacing">-0.03</item>
-        <item name="android:textColor">@color/wordmark</item>
+        <item name="android:textColor">?attr/monoInk</item>
         <item name="android:maxLines">1</item>
     </style>
 
     <!-- Title L: Inter 600 28 / 34, -0.02em. -->
     <style name="Text.TitleL">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_title_l</item>
         <item name="lineHeight">34sp</item>
         <item name="android:letterSpacing">-0.02</item>
@@ -199,8 +207,8 @@
 
     <!-- Title M: Inter 600 20 / 26, -0.012em. -->
     <style name="Text.TitleM">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_title_m</item>
         <item name="lineHeight">26sp</item>
         <item name="android:letterSpacing">-0.012</item>
@@ -208,12 +216,12 @@
 
     <!-- Licence countdown (home): one line, Inter 600 20 sp, tabular numerals. -->
     <style name="Text.Countdown">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_title_m</item>
         <item name="lineHeight">26sp</item>
         <item name="android:fontFeatureSettings">tnum</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/monoInk</item>
         <item name="android:maxLines">1</item>
     </style>
 
@@ -232,14 +240,14 @@
     </style>
 
     <style name="Text.Body.Secondary">
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <!-- Body S: 14 / 20, secondary explanation. -->
     <style name="Text.BodyS">
         <item name="android:textSize">@dimen/text_body_s</item>
         <item name="lineHeight">20sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <style name="Text.BodyS.Medium">
@@ -251,7 +259,7 @@
     <style name="Text.Caption">
         <item name="android:textSize">@dimen/text_caption</item>
         <item name="lineHeight">18sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <style name="Text.Caption.Medium">
@@ -262,7 +270,7 @@
     <style name="Text.Error">
         <item name="android:textSize">@dimen/text_caption</item>
         <item name="lineHeight">18sp</item>
-        <item name="android:textColor">@color/danger</item>
+        <item name="android:textColor">?attr/monoError</item>
     </style>
 
     <!-- Micro: Inter 500 12 / 16 (unit labels, "State" / "Server"). -->
@@ -271,27 +279,27 @@
         <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_micro</item>
         <item name="lineHeight">16sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <!-- Kicker: Inter 600 11 / 14, uppercase, +0.08em. -->
     <style name="Text.Kicker">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_kicker</item>
         <item name="lineHeight">14sp</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <!-- Notice kicker (ANNOUNCEMENT): the kicker in amber at ~85 %. -->
     <style name="Text.Kicker.Notice">
-        <item name="android:textColor">@color/notice_kicker</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <style name="Text.Kicker.Tertiary">
-        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="android:textColor">?attr/monoMuted</item>
     </style>
 
     <!-- Group kicker: inset 16 dp to line up with the row text, 8 dp above the list. -->
@@ -324,24 +332,24 @@
     <style name="Text.LinkLead">
         <item name="android:textSize">@dimen/text_link</item>
         <item name="lineHeight">20sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <!-- Login brand row: "Anoy Hax", Inter 600 15. -->
     <style name="Text.Brand">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_brand</item>
         <item name="lineHeight">20sp</item>
     </style>
 
     <!-- Help: a typographic "?" (Inter 600 15) inside a 32 dp hairline circle. -->
     <style name="Text.HelpGlyph">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_help_glyph</item>
         <item name="lineHeight">20sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
         <item name="android:gravity">center</item>
     </style>
 
@@ -349,14 +357,14 @@
     <style name="Text.Notice">
         <item name="android:textSize">@dimen/text_body</item>
         <item name="lineHeight">22sp</item>
-        <item name="android:textColor">@color/notice_text</item>
+        <item name="android:textColor">?attr/monoInk</item>
     </style>
 
     <!-- Rows: label Body L primary, value Body L secondary at the end. -->
     <style name="Text.RowLabel" />
 
     <style name="Text.RowValue">
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
         <item name="android:gravity">end|center_vertical</item>
     </style>
 
@@ -376,7 +384,7 @@
         <item name="fontFamily">@font/jetbrains_mono_regular</item>
         <item name="android:textSize">@dimen/text_mono_13</item>
         <item name="lineHeight">18sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <!-- Settings licence key: Mono 15, end-aligned, one line. -->
@@ -391,7 +399,7 @@
 
     <style name="Text.Mono.Footer">
         <item name="android:textSize">@dimen/text_mono</item>
-        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="android:textColor">?attr/monoMuted</item>
     </style>
 
     <!-- Mono key: JetBrains Mono 500 16 / 24, +0.02em. -->
@@ -409,7 +417,7 @@
         <item name="fontFamily">@font/jetbrains_mono_regular</item>
         <item name="android:textSize">@dimen/text_mono_block</item>
         <item name="lineHeight">20sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/monoInk</item>
     </style>
 
     <!-- ===================================================== Buttons -->
@@ -426,7 +434,7 @@
         <item name="rippleColor">@color/ripple_none</item>
         <item name="android:textColor">@color/button_text</item>
         <item name="android:textAppearance">@style/TextAppearance.Anoy.Button</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_button</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">-0.005</item>
@@ -441,8 +449,8 @@
     </style>
 
     <style name="TextAppearance.Anoy.Button" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_button</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">-0.005</item>
@@ -457,6 +465,8 @@
     <style name="Widget.Anoy.Button.Tonal">
         <item name="android:minHeight">@dimen/button_height_sheet</item>
         <item name="backgroundTint">@color/tonal_bg</item>
+        <item name="strokeWidth">@dimen/hairline</item>
+        <item name="strokeColor">?attr/monoBorderStrong</item>
         <item name="android:textColor">@color/tonal_text</item>
         <item name="iconTint">@color/tonal_text</item>
     </style>
@@ -510,7 +520,7 @@
 
     <!-- "Paste" inside the key field: 13 sp 600, accent. -->
     <style name="Widget.Anoy.Button.Text.Paste">
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_paste</item>
         <item name="android:paddingStart">@dimen/space_12</item>
         <item name="android:paddingEnd">@dimen/space_16</item>
@@ -531,10 +541,14 @@
         <item name="android:padding">@dimen/icon_button_padding_inline</item>
     </style>
 
+    <style name="IconButton.Floating" parent="IconButton.Inline">
+        <item name="android:background">@drawable/bg_floating_control</item>
+    </style>
+
     <!-- ===================================================== Surfaces -->
     <!-- Home cards: surface-1, radius 20, fill only (no stroke on black). -->
     <style name="Widget.Anoy.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/surface_1</item>
+        <item name="cardBackgroundColor">?attr/monoSurface</item>
         <item name="strokeWidth">0dp</item>
         <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="cardElevation">0dp</item>
@@ -552,7 +566,7 @@
     <style name="Widget.Anoy.Group" parent="Widget.Material3.CardView.Filled">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="cardBackgroundColor">@color/surface_1</item>
+        <item name="cardBackgroundColor">?attr/monoSurface</item>
         <item name="strokeWidth">0dp</item>
         <item name="cardCornerRadius">@dimen/radius_control</item>
         <item name="cardElevation">0dp</item>
@@ -563,7 +577,7 @@
 
     <!-- The same list inside a sheet: surface-3 on surface-2. -->
     <style name="Widget.Anoy.Group.InSheet">
-        <item name="cardBackgroundColor">@color/surface_3</item>
+        <item name="cardBackgroundColor">?attr/monoHighest</item>
     </style>
 
     <style name="ShapeAppearance.Anoy.Control" parent="">
@@ -577,8 +591,8 @@
 
     <!-- Panel notice: notice-bg, 1 dp notice-stroke, radius 20 like the other cards. -->
     <style name="Widget.Anoy.Card.Notice">
-        <item name="cardBackgroundColor">@color/notice_bg</item>
-        <item name="strokeColor">@color/notice_stroke</item>
+        <item name="cardBackgroundColor">?attr/monoSurface</item>
+        <item name="strokeColor">?attr/monoBorder</item>
         <item name="strokeWidth">@dimen/hairline</item>
     </style>
 
@@ -590,7 +604,7 @@
 
     <!-- Snackbar: surface-2, radius 16. -->
     <style name="Widget.Anoy.Snackbar" parent="Widget.Material3.Snackbar">
-        <item name="backgroundTint">@color/surface_2</item>
+        <item name="backgroundTint">?attr/monoElevated</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Anoy.Control</item>
         <item name="shapeAppearanceOverlay">@null</item>
         <item name="android:layout_margin">@dimen/screen_padding</item>
@@ -598,22 +612,22 @@
     </style>
 
     <style name="Widget.Anoy.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/monoInk</item>
         <item name="android:fontFamily">@font/inter_regular</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:maxLines">4</item>
     </style>
 
     <style name="Widget.Anoy.Snackbar.Action" parent="Widget.Material3.Button.TextButton.Snackbar">
-        <item name="android:textColor">@color/accent</item>
+        <item name="android:textColor">?attr/monoAction</item>
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="android:textAllCaps">false</item>
     </style>
 
     <!-- Progress: 4 dp, pill ends, accent on progress-track. -->
     <style name="Widget.Anoy.Progress" parent="Widget.Material3.LinearProgressIndicator">
-        <item name="indicatorColor">@color/accent</item>
-        <item name="trackColor">@color/progress_track</item>
+        <item name="indicatorColor">?attr/monoAction</item>
+        <item name="trackColor">?attr/monoHighest</item>
         <item name="trackThickness">@dimen/progress_hero</item>
         <item name="trackCornerRadius">2dp</item>
         <item name="trackStopIndicatorSize">0dp</item>
@@ -634,7 +648,7 @@
         <item name="indicatorSize">@dimen/button_progress</item>
         <item name="trackThickness">2dp</item>
         <item name="indicatorInset">0dp</item>
-        <item name="indicatorColor">@color/on_accent</item>
+        <item name="indicatorColor">?attr/monoOnAction</item>
         <item name="trackColor">@color/transparent</item>
         <item name="indicatorTrackGapSize">0dp</item>
         <item name="trackCornerRadius">1dp</item>
@@ -645,24 +659,24 @@
         <item name="indicatorSize">@dimen/status_spinner</item>
         <item name="trackThickness">1.5dp</item>
         <item name="indicatorInset">0dp</item>
-        <item name="indicatorColor">@color/text_secondary</item>
+        <item name="indicatorColor">?attr/monoSecondary</item>
         <item name="trackColor">@color/transparent</item>
         <item name="indicatorTrackGapSize">0dp</item>
         <item name="trackCornerRadius">0.75dp</item>
     </style>
 
-    <!-- Loader screens share static Manrope weights back to Android 21 through
+    <!-- Loader screens share bundled Inter weights back to Android 21 through
          AppCompat. Keys and support previews retain the dedicated monospace face. -->
     <style name="Text.Dashboard" parent="Text">
-        <item name="android:fontFamily">@font/manrope_regular</item>
-        <item name="fontFamily">@font/manrope_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="lineHeight">22sp</item>
     </style>
 
     <style name="Text.Dashboard.Title">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_dashboard_title</item>
         <item name="lineHeight">28sp</item>
         <item name="android:letterSpacing">-0.02</item>
@@ -675,34 +689,34 @@
     </style>
 
     <style name="Text.Dashboard.Brand" parent="Text.Dashboard">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_micro</item>
         <item name="lineHeight">18sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
         <item name="android:letterSpacing">0.04</item>
     </style>
 
     <style name="Text.Dashboard.Meta">
         <item name="android:textSize">@dimen/text_caption</item>
         <item name="lineHeight">18sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
 
     <style name="Text.Dashboard.Meta.Medium">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
     </style>
 
     <style name="Text.Dashboard.Expiry" parent="Text.Dashboard.Meta.Medium">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/monoInk</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
     <style name="Text.Dashboard.Body" parent="Text.Dashboard" />
     <style name="Text.Dashboard.Body.Medium">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
     </style>
 
     <style name="Text.Dashboard.Section" parent="Text.Dashboard.Meta.Medium">
@@ -711,13 +725,13 @@
         <item name="android:paddingStart">@dimen/row_padding</item>
         <item name="android:paddingEnd">@dimen/row_padding</item>
         <item name="android:layout_marginBottom">@dimen/space_8</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
         <item name="android:textAllCaps">false</item>
     </style>
 
     <style name="Text.Dashboard.RowLabel" parent="Text.Dashboard" />
     <style name="Text.Dashboard.RowValue" parent="Text.Dashboard">
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
         <item name="android:gravity">end|center_vertical</item>
     </style>
     <style name="Text.Dashboard.RowValue.SingleLine">
@@ -730,10 +744,10 @@
     </style>
 
     <style name="Text.Dashboard.AnnouncementTitle" parent="Text.Dashboard.Meta.Medium">
-        <item name="android:textColor">@color/accent</item>
+        <item name="android:textColor">?attr/monoAction</item>
     </style>
     <style name="Text.Dashboard.WarningTitle" parent="Text.Dashboard.Meta.Medium">
-        <item name="android:textColor">@color/notice_icon</item>
+        <item name="android:textColor">?attr/monoSecondary</item>
     </style>
     <style name="Text.Dashboard.Notice" parent="Text.Dashboard">
         <item name="android:textSize">@dimen/text_body_s</item>
@@ -748,8 +762,8 @@
     </style>
     <style name="Widget.Anoy.Button.Dashboard" parent="Widget.Anoy.Button">
         <item name="android:minHeight">@dimen/touch_target</item>
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textAppearance">@style/TextAppearance.Anoy.DashboardButton</item>
     </style>
@@ -758,8 +772,8 @@
         <item name="android:textColor">@color/danger_text</item>
     </style>
     <style name="TextAppearance.Anoy.DashboardButton" parent="TextAppearance.Anoy.Button">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_body</item>
     </style>
     <style name="Row.Dashboard" parent="Row">
@@ -770,7 +784,7 @@
         <item name="android:textSize">@dimen/text_micro</item>
     </style>
     <style name="Text.Dashboard.Footer" parent="Text.Dashboard.Meta.Small">
-        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="android:textColor">?attr/monoMuted</item>
     </style>
 
     <!-- Login and Splash extend the Home typography, not the game runtime. -->
@@ -787,18 +801,19 @@
         <item name="android:minHeight">@dimen/button_height</item>
     </style>
     <style name="Widget.Anoy.Button.Text.Auth" parent="Widget.Anoy.Button.Text">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textAppearance">@style/TextAppearance.Anoy.AuthLink</item>
     </style>
     <style name="TextAppearance.Anoy.AuthLink" parent="TextAppearance.Anoy.TextButton">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
     </style>
     <style name="Text.Splash.Wordmark" parent="Text.Wordmark">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">@dimen/text_splash_wordmark</item>
+        <item name="lineHeight">36sp</item>
     </style>
     <style name="Text.Splash.Kicker" parent="Text.Dashboard.Brand">
         <item name="android:letterSpacing">0.08</item>
@@ -836,7 +851,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">@dimen/hairline</item>
         <item name="android:layout_marginStart">@dimen/row_padding</item>
-        <item name="android:background">@color/divider</item>
+        <item name="android:background">?attr/monoBorder</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 
@@ -846,7 +861,7 @@
         <item name="android:layout_height">@dimen/icon_inline</item>
         <item name="android:layout_marginStart">@dimen/space_8</item>
         <item name="android:importantForAccessibility">no</item>
-        <item name="tint">@color/text_tertiary</item>
+        <item name="tint">?attr/monoMuted</item>
     </style>
 
     <!-- 6 dp status dot. Colour set with a tint. -->
@@ -856,14 +871,14 @@
         <item name="android:layout_marginEnd">@dimen/space_8</item>
         <item name="android:src">@drawable/dot</item>
         <item name="android:importantForAccessibility">no</item>
-        <item name="tint">@color/success</item>
+        <item name="tint">?attr/monoSecondary</item>
     </style>
 
     <!-- Plain divider (1 dp, full width). -->
     <style name="Divider" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">@dimen/hairline</item>
-        <item name="android:background">@color/divider</item>
+        <item name="android:background">?attr/monoBorder</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 

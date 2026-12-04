@@ -18,7 +18,7 @@ public final class StatusText {
     public static void set(TextView view, CharSequence text, int dotColor, int textColor) {
         if (view.getVisibility() != View.VISIBLE) view.setVisibility(View.VISIBLE);
         if (!TextUtils.equals(view.getText(), text)) view.setText(text);
-        int color = ContextCompat.getColor(view.getContext(), textColor);
+        int color = Appearance.color(view.getContext(), textColor);
         if (view.getCurrentTextColor() != color) view.setTextColor(color);
         Object previousDot = view.getTag(R.id.tag_status_dot);
         if (previousDot instanceof Integer && (Integer) previousDot == dotColor) return;
@@ -27,7 +27,7 @@ public final class StatusText {
             dot = ContextCompat.getDrawable(view.getContext(), R.drawable.dot);
             if (dot != null) {
                 dot = DrawableCompat.wrap(dot.mutate());
-                DrawableCompat.setTint(dot, ContextCompat.getColor(view.getContext(), dotColor));
+                DrawableCompat.setTint(dot, Appearance.color(view.getContext(), dotColor));
                 int size = view.getResources().getDimensionPixelSize(R.dimen.dot);
                 dot.setBounds(0, 0, size, size);
             }

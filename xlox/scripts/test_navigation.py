@@ -18,25 +18,21 @@ def ids(layout):
 
 
 class NavigationWiring(unittest.TestCase):
-    def test_home_and_settings_are_sibling_pages_above_a_persistent_capsule(self):
+    def test_home_and_settings_are_sibling_pages_with_floating_controls(self):
         root = ET.parse(RES / 'layout/activity_main.xml').getroot()
         self.assertEqual(root.tag, 'LinearLayout')
         self.assertEqual(root[0].tag, 'com.xlox.ui.HomeSettingsPager')
         self.assertEqual(root[0].get(A + 'layout_height'), '0dp')
         self.assertEqual(root[0].get(A + 'layout_weight'), '1')
         self.assertEqual([e.get('layout') for e in root[0]], ['@layout/page_home', '@layout/page_settings'])
-        self.assertEqual(root[1].get(A + 'id'), '@+id/bottomNavigationHost')
-        self.assertEqual(root[1].get(A + 'tag'), 'snackbar_anchor')
-        nav = ids('activity_main.xml')
-        self.assertEqual(nav['@+id/navigationHome'].get(A + 'text'), '@string/navigation_home')
-        self.assertEqual(nav['@+id/navigationSettings'].get(A + 'text'), '@string/settings')
-        # The decoration must not dictate a wrap_content capsule's intrinsic height.
-        self.assertEqual(nav['@+id/navigationIndicator'].get(A + 'layout_height'), '0dp')
+        self.assertEqual(len(root), 1)
+        self.assertEqual(ids('page_home.xml')['@+id/navigationSettings'].get(A + 'contentDescription'), '@string/settings')
+        self.assertEqual(ids('page_settings.xml')['@+id/navigationHome'].get(A + 'contentDescription'), '@string/back_to_home')
 
     def test_pages_are_opaque_and_keep_launch_actions_inside_home(self):
         for layout in ('page_home.xml', 'page_settings.xml'):
             root = ET.parse(RES / 'layout' / layout).getroot()
-            self.assertEqual(root.get(A + 'background'), '@color/black')
+            self.assertEqual(root.get(A + 'background'), '?attr/monoBackground')
             self.assertNotIn(root.get(A + 'visibility'), ('gone', 'invisible'))
         home = ids('page_home.xml')
         settings = ids('page_settings.xml')
@@ -70,8 +66,6 @@ class NavigationWiring(unittest.TestCase):
         self.assertNotIn('.setAlpha(', pager)
         nav = (JAVA / 'ui/HomeSettingsNavigation.java').read_text()
         self.assertIn('pager.setCurrentItem(page, animate && !Ui.reducedMotion', nav)
-        self.assertIn('updateProgress(position + offset)', nav)
-        self.assertIn('capsule.setProgress(progress)', nav)
         self.assertIn('View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS', nav)
 
     def test_back_countdown_and_key_masking_follow_page_state_not_visibility(self):
@@ -90,7 +84,7 @@ class NavigationWiring(unittest.TestCase):
 
     def test_navigation_insets_are_not_added_twice_to_the_pages(self):
         main = (JAVA / 'MAct.java').read_text()
-        self.assertIn('Ui.padBottom(bottomNavigation, bars.bottom)', main)
+        self.assertIn('root.setPadding(bars.left, bars.top, bars.right, bars.bottom)', main)
         self.assertNotIn('Ui.padBottom(settingsContent, bars.bottom)', main)
         self.assertNotIn('Ui.padBottom(actionPanel, bars.bottom)', main)
         self.assertNotIn('R.id.actionBar', main)
@@ -122,16 +116,12 @@ class NavigationWiring(unittest.TestCase):
 
     def test_expiry_and_global_status_are_in_header_and_active_segment_is_blue(self):
         home = ids('page_home.xml')
-        header_ids = {e.get(A + 'id') for e in home['@+id/mainHeader'].iter()}
+        header_ids = {e.get(A + 'id') for e in home['@+id/headerAccount'].iter()}
         for name in ('licenceSummary', 'timeLeftValue', 'statusValue', 'serverValue'):
             self.assertIn('@+id/' + name, header_ids)
         self.assertNotIn('@+id/licenceCard', home)
         self.assertNotIn('@+id/expiresValue', home)
         self.assertIn('@+id/licenceExpiresValue', ids('page_settings.xml'))
-        indicator = ET.parse(RES / 'drawable/bg_nav_indicator.xml').getroot()
-        self.assertEqual(indicator.find('solid').get(A + 'color'), '@color/accent')
-        self.assertIn('R.color.on_accent', (JAVA / 'ui/HomeSettingsNavigation.java').read_text())
-
     def test_announcement_matches_card_surface_with_blue_heading_icon_and_white_message(self):
         home = ids('page_home.xml')
         styles = {e.get('name'): e for e in ET.parse(RES / 'values/styles.xml').getroot().findall('style')}
@@ -141,11 +131,11 @@ class NavigationWiring(unittest.TestCase):
         overrides = {item.get('name'): item.text for item in card}
         for name in ('cardBackgroundColor', 'strokeWidth'):
             self.assertEqual(overrides.get(name, base[name]), base[name])
-        self.assertEqual(home['@+id/panelNote'].get(A + 'textColor'), '@color/white')
+        self.assertEqual(home['@+id/panelNote'].get(A + 'textColor'), '?attr/monoInk')
         heading = styles['Text.Dashboard.AnnouncementTitle']
-        self.assertEqual(next(e.text for e in heading if e.get('name') == 'android:textColor'), '@color/accent')
+        self.assertEqual(next(e.text for e in heading if e.get('name') == 'android:textColor'), '?attr/monoAction')
         icon = home['@+id/panelNoteCard'].find('.//ImageView')
-        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/accent')
+        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '?attr/monoAction')
 
     def test_swipes_arbitrate_actual_events_before_child_scroll_interception(self):
         pager = (JAVA / 'ui/HomeSettingsPager.java').read_text()
@@ -162,20 +152,6 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('diagonalSwipeFromScrolledSettingsContentReachesHome', host)
         self.assertIn('diagonalSwipeStartingOnLaunchCancelsTheButtonAndTapStillWorks', host)
         self.assertIn('verticalSwipeStartingOnGameButtonKeepsItsScrollAndNeverLaunches', host)
-
-    def test_capsule_drags_use_one_tab_pitch_and_keep_visual_insets_separate(self):
-        capsule = (JAVA / 'ui/CapsuleNavigation.java').read_text()
-        nav = (JAVA / 'ui/HomeSettingsNavigation.java').read_text()
-        self.assertIn('onInterceptTouchEvent(MotionEvent event)', capsule)
-        self.assertIn('MotionEvent.ACTION_CANCEL', capsule)
-        self.assertIn('nav_indicator_inset', capsule)
-        self.assertIn('progress * segmentWidth', capsule)
-        self.assertNotIn('progress * indicator.getWidth()', capsule)
-        for required in ('capsule.setDragListener(', 'pager.beginFakeDrag()',
-                         'pager.fakeDragBy(-dx * pager.getWidth() / capsule.getSegmentWidth())',
-                         'pager.endFakeDrag()', 'select(capsuleStartPage, true)',
-                         'capsule.setDragListener(null)'):
-            self.assertIn(required, nav)
 
     def test_login_icon_controls_and_masking_do_not_reset_the_input_type(self):
         login = ids('activity_login.xml')
@@ -204,19 +180,19 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('hax.setTranslationY(', frame)
         self.assertIn('film.removeAllListeners()', splash)
         self.assertIn('film.removeAllUpdateListeners()', splash)
-        self.assertIn('if (!filmDone || hold || handingOff) return false', splash)
+        self.assertIn('if (hold || handingOff) return false', splash)
         self.assertIn('check = Check.FAILED', splash)
         home = ids('page_home.xml')
         self.assertEqual(home['@+id/headerStatuses'].tag, 'com.xlox.ui.StatusPairLayout')
 
     def test_static_dashboard_fonts_are_licensed_pinned_and_not_variable(self):
         fonts = {
-            'regular': (400, '2602c71d1f36c96da0022706f15da7d51102d19d10510b77b5a39bf861122807'),
-            'medium': (500, '729037f5dc28daa949c5ce8e69d945bf14faf2649db737e6eb085c120c778dd0'),
-            'semibold': (600, '2b2ab8c077256d2849465199657f042e36588a7b88d345acd2ab4e5807ebef99'),
+            'regular': (400, '913622a3cceba603ede19f59f227462a2025520c7ed7f362bf66cf0134bfcd87'),
+            'medium': (500, '2d97aaf3baaf885f0897c0bc19c7f477a7ac1161f53d37ec840c61596797c6bd'),
+            'semibold': (600, '6be4b4f246f52fa13471cbb80df1d9c520c269992059abaed894bbe5080aa7a3'),
         }
         for style, (weight, digest) in fonts.items():
-            data = (RES / 'font' / ('manrope_' + style + '.ttf')).read_bytes()
+            data = (RES / 'font' / ('inter_' + style + '.ttf')).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
             self.assertEqual(data[:4], b'\x00\x01\x00\x00')
             count = struct.unpack_from('>H', data, 4)[0]
@@ -229,17 +205,17 @@ class NavigationWiring(unittest.TestCase):
             self.assertEqual(struct.unpack_from('>H', data, tables[b'OS/2'][0] + 4)[0], weight)
             for required in (b'glyf', b'cmap', b'name', b'hmtx'):
                 self.assertIn(required, tables)
-        licence = (ROOT / 'app/src/main/assets/licenses/OFL-Manrope.txt').read_text()
+        licence = (ROOT / 'app/src/main/assets/licenses/OFL-Inter.txt').read_text()
         self.assertIn('SIL OPEN FONT LICENSE Version 1.1', licence)
         styles = (RES / 'values/styles.xml').read_text()
         self.assertIn('<style name="Text.Dashboard" parent="Text">', styles)
-        self.assertIn('@font/manrope_regular', styles)
-        self.assertIn('@font/manrope_medium', styles)
-        self.assertIn('@font/manrope_semibold', styles)
+        self.assertIn('@font/inter_regular', styles)
+        self.assertIn('@font/inter_medium', styles)
+        self.assertIn('@font/jetbrains_mono_regular', styles)
 
     def test_source_version_and_compatible_runtime_pins(self):
         gradle = (ROOT / 'app/build.gradle').read_text()
-        for value in ("versionName '2.4.4'", 'versionCode 34', 'minSdk 21', 'targetSdk 28',
+        for value in ("versionName '3.0.0'", 'versionCode 35', 'minSdk 21', 'targetSdk 28',
                       'compileSdk 36', "androidx.viewpager:viewpager:1.0.0", "namespace 'com.xlox'"):
             self.assertIn(value, gradle)
         self.assertIn("testImplementation 'org.robolectric:robolectric:4.14.1'", gradle)

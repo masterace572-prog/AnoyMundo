@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_8"
             android:accessibilityLiveRegion="polite"
-            android:textColor="@color/danger"
+            android:textColor="?attr/monoError"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
