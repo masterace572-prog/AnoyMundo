@@ -213,6 +213,13 @@
       if (!t) return;
       if (t.closest('[data-nav-open]')) { document.body.classList.add('nav-open'); return; }
       if (t.closest('[data-nav-close]')) { document.body.classList.remove('nav-open'); return; }
+      var signout = t.closest('[data-confirm-signout]');
+      if (signout) {
+        e.preventDefault();
+        confirmDialog('Sign out?', 'End your current session.', 'Sign out', true)
+          .then(function (ok) { if (ok) location.assign(signout.href); });
+        return;
+      }
       var dismiss = t.closest('[data-dismiss]');
       if (dismiss) { var a = dismiss.closest('.alert'); if (a) a.remove(); return; }
       var toggle = t.closest('[data-toggle-password]');
@@ -1083,23 +1090,39 @@
   function initTheme() {
     var root = document.documentElement;
     var controls = $$('[data-theme-toggle]');
-    function apply(theme) {
-      root.dataset.theme = theme;
+    var choices = $$('[data-theme-choice]');
+    var media = window.matchMedia('(prefers-color-scheme: light)');
+    var preference = root.dataset.themePref;
+    function apply(pref, persist) {
+      preference = ['system','light','dark'].indexOf(pref) >= 0 ? pref : 'system';
+      var effective = preference === 'system' ? (media.matches ? 'light' : 'dark') : preference;
+      root.dataset.themePref = preference;
+      root.dataset.theme = effective;
+      if (persist) {
+        try { localStorage.removeItem('anoy.theme'); } catch(e) {}
+        try {
+          document.cookie = 'anoy_theme=' + preference + '; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        } catch(e) {}
+      }
       var meta = $('meta[name="theme-color"]');
-      if (meta) meta.content = theme === 'light' ? '#fafafa' : '#0d0d0d';
+      if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+      choices.forEach(function (c) { c.checked = c.value === preference; });
       controls.forEach(function (b) {
-        b.title = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
-        b.setAttribute('aria-label', 'Switch to ' + (theme === 'light' ? 'dark' : 'light') + ' mode');
+        var label = effective === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+        b.title = label;
+        b.setAttribute('aria-label', label);
       });
     }
-    apply(root.dataset.theme === 'light' ? 'light' : 'dark');
-    controls.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-        try { localStorage.setItem('anoy.theme', theme); } catch (e) {}
-        apply(theme);
-      });
+    apply(preference, false);
+    choices.forEach(function (choice) {
+      choice.addEventListener('change', function () { if (choice.checked) apply(choice.value, true); });
     });
+    controls.forEach(function (b) {
+      b.addEventListener('click', function () { apply(root.dataset.theme === 'light' ? 'dark' : 'light', true); });
+    });
+    function followSystem() { if (preference === 'system') apply('system', false); }
+    if (media.addEventListener) media.addEventListener('change', followSystem);
+    else if (media.addListener) media.addListener(followSystem);
   }
   ready(function () {
     initTheme();

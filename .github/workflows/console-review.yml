@@ -1,7 +1,7 @@
 name: Console review
 on:
   push:
-    branches: [feat/console-maintenance, design/neutral-workspace]
+    branches: [feat/console-maintenance, design/neutral-workspace, design/quiet-dark-prd]
 permissions:
   contents: read
 concurrency:

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{themeChoice}}" data-theme-pref="{{themeChoice}}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0d0d0d">
+    <meta name="theme-color" content="">
     <meta name="color-scheme" content="dark light">
     <meta name="description" content="{{brand}} licence panel">
     <meta name="robots" content="noindex">
@@ -11,7 +11,7 @@
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <title>{{title}} · {{brand}}</title>
     <script>document.documentElement.classList.add('js');</script>
-    <script>try { document.documentElement.dataset.theme = localStorage.getItem('anoy.theme') === 'light' ? 'light' : 'dark'; } catch(e) {}</script>
+    <script>(function(){var r=document.documentElement,p=r.dataset.themePref;try{if(!/(?:^|;\s*)anoy_theme=(?:system|light|dark)(?:;|$)/.test(document.cookie)){var old=localStorage.getItem('anoy.theme');if(old==='light'||old==='dark')p=old;}}catch(e){}if(p!=='light'&&p!=='dark')p='system';r.dataset.themePref=p;r.dataset.theme=p==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;})();</script>
     <link rel="stylesheet" href="/assets/css/ui.css">
 </head>
 <body data-icons="{{iconSprite}}">
@@ -28,7 +28,6 @@
                 {{{content}}}
             </main>
             <footer class="footer">
-                <span>&copy; {{year}} {{brand}}</span>
                 <span>Panel v{{appVersion}}</span>
             </footer>
         </div>
