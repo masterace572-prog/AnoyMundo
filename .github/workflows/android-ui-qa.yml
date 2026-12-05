@@ -37,7 +37,23 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install required Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;34.0.0"
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$RUNNER_TEMP/android-sdk}}"
+          manager="$(command -v sdkmanager || true)"
+          if [ -z "$manager" ]; then
+            manager="$(find "$sdk/cmdline-tools" -name sdkmanager -type f -print -quit 2>/dev/null || true)"
+          fi
+          if [ -z "$manager" ]; then
+            archive="$RUNNER_TEMP/android-commandline-tools.zip"
+            curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$archive"
+            unzip -q "$archive" -d "$RUNNER_TEMP/android-commandline-tools"
+            mkdir -p "$sdk/cmdline-tools"
+            mv "$RUNNER_TEMP/android-commandline-tools/cmdline-tools" "$sdk/cmdline-tools/review"
+            manager="$sdk/cmdline-tools/review/bin/sdkmanager"
+          fi
+          yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null || true
+          "$manager" --sdk_root="$sdk" "platforms;android-36" "build-tools;34.0.0"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
       - name: Build offline review APKs
         working-directory: xlox
         run: ./gradlew --configure-on-demand -PuiReview :review:assembleAnoyDebug :review:assembleKennyDebug --stacktrace
