@@ -1082,7 +1082,7 @@
   }
   function initTheme() {
     var root = document.documentElement;
-    var controls = $('[data-theme-toggle]');
+    var controls = $$('[data-theme-toggle]');
     function apply(theme) {
       root.dataset.theme = theme;
       var meta = $('meta[name="theme-color"]');
