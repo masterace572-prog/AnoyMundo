@@ -28,7 +28,8 @@
 
 <form method="post" action="/keys/generate" class="grid-main" id="generate-form" novalidate data-busy-form
       data-prices="{{priceJson}}" data-prefixes="{{prefixJson}}" data-unlimited="{{#if unlimited}}1{{/if}}"
-      data-saldo="{{user.saldo}}" data-min="{{customMin}}" data-max="{{customMax}}" data-full-custom="1">
+      data-saldo="{{user.saldo}}" data-min="{{customMin}}" data-max="{{customMax}}" data-full-custom="1"
+      data-account-id="{{user.id_users}}" data-order-ref="{{flash.order_ref}}" data-order-outcome="{{flash.order_outcome}}">
     <input type="hidden" name="request_id" id="request_id" value="">
     <input type="hidden" name="game" value="PUBG">
 

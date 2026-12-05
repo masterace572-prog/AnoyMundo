@@ -61,7 +61,10 @@ function missingTable(error) {
 }
 
 export async function currentAppRelease(channel = 'anoy') {
-  const { data, error } = await db().from('app_release').select('*').eq('channel', channel).eq('is_current', true).maybeSingle();
+  let query = db().from('app_release').select('*').eq('channel', channel).eq('is_current', true).maybeSingle();
+  // Bound the production metadata lookup without changing the offline driver.
+  if (!isMemory && typeof query.abortSignal === 'function') query = query.abortSignal(AbortSignal.timeout(6000));
+  const { data, error } = await query;
   if (error) {
     if (missingTable(error)) return null;
     throw error;

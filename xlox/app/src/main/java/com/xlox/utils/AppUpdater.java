@@ -58,9 +58,8 @@ public final class AppUpdater {
 
     private static final int CONNECT_TIMEOUT_MS = 15_000;
     private static final int READ_TIMEOUT_MS = 30_000;
-    /** 2.3.3: the splash check is one quick attempt; Settings keeps the patient one above. */
-    private static final int SPLASH_CONNECT_TIMEOUT_MS = 8_000;
-    private static final int SPLASH_READ_TIMEOUT_MS = 10_000;
+    /** Wall-clock budget for startup, including redirects and response reads. */
+    public static final long SPLASH_DEADLINE_MS = 12_000L;
     /** A successful "no newer version" lets the splash skip the network for this long. */
     static final long UP_TO_DATE_CACHE_MS = 10L * 60L * 1000L;
     /** Prefs keys (UTC epoch milliseconds). Only successful checks are ever written. */
@@ -155,9 +154,31 @@ public final class AppUpdater {
         return check(context, 2, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS);
     }
 
-    /** The splash's check: one attempt, 8 s connect / 10 s read, same rules otherwise. */
+    /** The splash's check: one bounded attempt, with cancellable HTTPS transport. */
     public static Release checkForSplash(Context context) throws UpdateException {
-        return check(context, 1, SPLASH_CONNECT_TIMEOUT_MS, SPLASH_READ_TIMEOUT_MS);
+        return checkForSplash(context, new UpdateRequest());
+    }
+
+    public static Release checkForSplash(Context context, UpdateRequest request) throws UpdateException {
+        Context app = context.getApplicationContext();
+        try (UpdateRequest operation = request) {
+            operation.begin(SPLASH_DEADLINE_MS);
+            if (!Net.isOnline(app)) throw new UpdateException(app.getString(R.string.net_offline), true);
+            HttpURLConnection connection = LibraryHttp.open(checkUrl(), "application/json", USER_AGENT, false, operation);
+            int code = connection.getResponseCode();
+            operation.check();
+            if (code != 200) {
+                throw new UpdateException(code >= 500 ? app.getString(R.string.update_unavailable)
+                        : app.getString(R.string.net_http, code), true);
+            }
+            Release found = parse(app, readBody(connection, 32 * 1024));
+            operation.check();
+            remember(app, found);
+            return found;
+        } catch (IOException e) {
+            Log.w(TAG, "Splash update check failed", e);
+            throw new UpdateException(Net.friendly(app, e), true, e);
+        }
     }
 
     /**

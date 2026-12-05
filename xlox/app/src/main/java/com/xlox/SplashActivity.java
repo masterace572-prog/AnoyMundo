@@ -29,10 +29,12 @@ import com.xlox.ui.Motion;
 import com.xlox.ui.Ui;
 import com.xlox.utils.AppUpdater;
 import com.xlox.utils.UpdateException;
+import com.xlox.utils.UpdateRequest;
 
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Loader-only startup typography on black, sharing Home's Manrope and blue.
@@ -122,7 +124,8 @@ public class SplashActivity extends AppCompatActivity {
     private static final long SWAP_IN_MS = Ui.SWAP_IN;
     /** A check still running this long says so: the status, then the detail line. */
     private static final long SLOW_STATUS_MS = Ui.SLOW_MS;
-    private static final long SLOW_DETAIL_MS = 15_000L;
+    private static final long SLOW_DETAIL_MS = 8_000L;
+    private static final long CHECK_DEADLINE_MS = AppUpdater.SPLASH_DEADLINE_MS + 1_000L;
     /** Debug simulation: how long the fake check takes. */
     private static final long QA_CHECK_MS = 900L;
 
@@ -152,6 +155,8 @@ public class SplashActivity extends AppCompatActivity {
     private AppUpdater.Release release;
     /** Bumped on every (re)check so a stale answer is ignored. */
     private int checkRun;
+    private UpdateRequest activeUpdate;
+    private Future<?> checkFuture;
     private boolean filmDone;
     private boolean handingOff;
     private String qaUpdate;
@@ -337,7 +342,16 @@ public class SplashActivity extends AppCompatActivity {
             return;
         }
         Log.i("SplashActivity", "Checking for an app update");
-        checker.execute(() -> {
+        final UpdateRequest request = new UpdateRequest();
+        activeUpdate = request;
+        // A UI deadline is independent of the worker (including stalled DNS).
+        handler.postDelayed(() -> {
+            if (run != checkRun || check != Check.CHECKING || !Ui.alive(this)) return;
+            request.cancel();
+            if (checkFuture != null) checkFuture.cancel(true);
+            onCheckFailed(run, getString(R.string.net_timeout));
+        }, CHECK_DEADLINE_MS);
+        checkFuture = checker.submit(() -> {
             try {
                 // 2.3.3: up to date less than 10 minutes ago -> no network.
                 if (AppUpdater.recentlyUpToDate(this)) {
@@ -345,7 +359,7 @@ public class SplashActivity extends AppCompatActivity {
                     handler.post(() -> onChecked(run, null));
                     return;
                 }
-                AppUpdater.Release found = AppUpdater.checkForSplash(this);
+                AppUpdater.Release found = AppUpdater.checkForSplash(this, request);
                 handler.post(() -> onChecked(run, found));
             } catch (UpdateException e) {
                 Log.w("SplashActivity", "App update check failed: " + e.getMessage());
@@ -358,7 +372,7 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void onChecked(int run, AppUpdater.Release found) {
-        if (run != checkRun || !Ui.alive(this)) return;
+        if (run != checkRun || check != Check.CHECKING || !Ui.alive(this)) return;
         release = found;
         if (found == null) {
             check = Check.CURRENT;
@@ -377,7 +391,7 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void onCheckFailed(int run, String reason) {
-        if (run != checkRun || !Ui.alive(this)) return;
+        if (run != checkRun || check != Check.CHECKING || !Ui.alive(this)) return;
         check = Check.FAILED;
         setStatus(getString(R.string.splash_status_failed), R.drawable.dot_status, R.color.warning, false,
                 SWAP_OUT_MS, SWAP_IN_MS);
@@ -635,6 +649,8 @@ public class SplashActivity extends AppCompatActivity {
             film.cancel();
         }
         if (statusMark != null) statusMark.cancelAnimation();
+        if (activeUpdate != null) activeUpdate.cancel();
+        if (checkFuture != null) checkFuture.cancel(true);
         checker.shutdownNow();
         setTextLayers(false);
         super.onDestroy();
