@@ -2,7 +2,7 @@ name: Reliability verification (review only)
 
 on:
   push:
-    branches: [fix/request-reliability-m1]
+    branches: [fix/request-reliability-m1, feat/service-maintenance-screen]
   workflow_dispatch:
 
 permissions:
@@ -57,7 +57,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Runtime transport regression checks
-        run: python3 scripts/test_runtime_fixes.py
+        run: |
+          python3 scripts/test_runtime_fixes.py
+          python3 scripts/ui_quality_gate.py
       - name: Prepare SDK
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"

@@ -30,6 +30,7 @@ import com.xlox.ui.Ui;
 import com.xlox.utils.AppUpdater;
 import com.xlox.utils.UpdateException;
 import com.xlox.utils.UpdateRequest;
+import com.xlox.utils.ServiceStatus;
 
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -250,9 +251,9 @@ public class SplashActivity extends AppCompatActivity {
                 }
             });
         } catch (RuntimeException e) {
-            // Never let a cosmetic screen block the app.
+            // A presentation failure must not bypass service availability.
             Log.e("SplashActivity", "Splash layout failed", e);
-            openLogin();
+            finish();
             return;
         }
 
@@ -353,7 +354,12 @@ public class SplashActivity extends AppCompatActivity {
         }, CHECK_DEADLINE_MS);
         checkFuture = checker.submit(() -> {
             try {
-                // 2.3.3: up to date less than 10 minutes ago -> no network.
+                // Always check the live service status, even when APK metadata is cached.
+                ServiceStatus status = ServiceStatus.fetch(this, request);
+                if (status.maintenance) {
+                    handler.post(() -> onMaintenance(run, status));
+                    return;
+                }
                 if (AppUpdater.recentlyUpToDate(this)) {
                     Log.i("SplashActivity", "Up to date (checked within 10 minutes); skipping the network check");
                     handler.post(() -> onChecked(run, null));
@@ -369,6 +375,19 @@ public class SplashActivity extends AppCompatActivity {
                 handler.post(() -> onCheckFailed(run, getString(R.string.update_unavailable)));
             }
         });
+    }
+
+    private void onMaintenance(int run, ServiceStatus status) {
+        if (run != checkRun || check != Check.CHECKING || !Ui.alive(this) || opened) return;
+        opened = true;
+        handingOff = true;
+        ++checkRun;
+        Intent intent = new Intent(this, MaintenanceActivity.class);
+        intent.putExtra(MaintenanceActivity.EXTRA_MESSAGE, status.message);
+        intent.putExtra(MaintenanceActivity.EXTRA_ETA, status.expectedEndLabel);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void onChecked(int run, AppUpdater.Release found) {
@@ -490,6 +509,9 @@ public class SplashActivity extends AppCompatActivity {
         if ("checking".equals(qa)) return;
         handler.postDelayed(() -> {
             switch (qa) {
+                case "maintenance":
+                    onMaintenance(run, new ServiceStatus(true, getString(R.string.maintenance_default_message), "5 Dec 2026, 6:00 PM IST"));
+                    break;
                 case "available":
                 case "mandatory":
                     onChecked(run, sampleRelease("mandatory".equals(qa)));
