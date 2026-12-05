@@ -1,0 +1,37 @@
+<div class="page-head"><div><h1 class="page-title">Manage</h1></div></div>
+{{> msgStatus}}
+<section class="qd-group manage-list" aria-label="Administration">
+    {{#if user.isOwner}}
+    <a class="manage-row" href="/admin/manage-users">
+        <span class="tile">{{icon "users"}}</span>
+        <span class="manage-row-text"><span class="manage-row-name">Users</span><span class="manage-row-cap">{{manageUsers}} total</span></span>
+        {{icon "chevron-right" "chev"}}
+    </a>
+    {{/if}}
+    {{#if user.isAdmin}}
+    <a class="manage-row" href="/server">
+        <span class="tile">{{icon "server"}}</span>
+        <span class="manage-row-text"><span class="manage-row-name">Server</span></span>
+        {{icon "chevron-right" "chev"}}
+    </a>
+    <a class="manage-row" href="/admin/create-referral">
+        <span class="tile">{{icon "ticket"}}</span>
+        <span class="manage-row-text"><span class="manage-row-name">Referral codes</span></span>
+        {{icon "chevron-right" "chev"}}
+    </a>
+    {{/if}}
+    {{#if user.isOwner}}
+    {{#each manageChannels}}
+    <a class="manage-row" href="/app-update?channel={{this}}">
+        <span class="tile">{{icon "circle-arrow-up"}}</span>
+        <span class="manage-row-text"><span class="manage-row-name">App update</span><span class="manage-row-cap">{{this}}</span></span>
+        {{icon "chevron-right" "chev"}}
+    </a>
+    <a class="manage-row" href="/lib?channel={{this}}">
+        <span class="tile">{{icon "package"}}</span>
+        <span class="manage-row-text"><span class="manage-row-name">Library</span><span class="manage-row-cap">{{this}}</span></span>
+        {{icon "chevron-right" "chev"}}
+    </a>
+    {{/each}}
+    {{/if}}
+</section>

@@ -1,33 +1,34 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Keys</h1>
-        <p class="page-sub">{{keyTotal}} {{#if user.isOwner}}keys in total{{else}}keys created by you{{/if}}</p>
     </div>
     <div class="page-actions">
-        <a href="/keys/download" class="btn btn-secondary" download data-no-prefetch>{{icon "download"}}Export</a>
-        <a href="/keys/generate" class="btn btn-primary hide-tab">{{icon "plus"}}Generate keys</a>
+        <button type="button" class="icon-btn lg" id="keys-search-toggle" aria-label="Search keys" aria-expanded="false" title="Search">{{icon "search"}}</button>
+        <a href="/keys/download" class="icon-btn lg" download data-no-prefetch aria-label="Export all keys" title="Export">{{icon "download"}}</a>
+        <button type="button" class="icon-btn lg" id="keys-select" aria-label="Select keys" title="Select">{{icon "list-checks"}}</button>
     </div>
 </div>
 
 {{> msgStatus}}
 
 <section class="card card-flush keys-card" id="keys-card">
-    <!-- Sticky search, the filter below it on a phone, and "Select". -->
-    <div class="keys-bar">
+    <!-- Search expands in place from the app-bar icon and stays sticky. -->
+    <div class="keys-search-row" id="keys-search-row" hidden>
         <div class="input-wrap">
             {{icon "search" "lead"}}
             <input type="search" class="input" id="keys-search" placeholder="Search keys" aria-label="Search keys" autocomplete="off" spellcheck="false">
         </div>
-        <select class="input" id="keys-status" aria-label="Filter by status">
-            <option value="">All keys</option>
-            <option value="unused">Unused</option>
-            <option value="used">Active</option>
-            <option value="expired">Expired</option>
-            <option value="blocked">Banned</option>
-        </select>
-        <span class="spacer"></span>
-        <button type="button" class="btn btn-plain select-toggle" id="keys-select">Select</button>
     </div>
+
+    <!-- Status tabs with live counts replace the dropdown. -->
+    <div class="keys-tabs" id="keys-tabs" role="tablist" aria-label="Filter by status">
+        <button type="button" role="tab" class="active" data-status="" aria-selected="true">All <span class="kt-count" data-count="all"></span></button>
+        <button type="button" role="tab" data-status="used" aria-selected="false">Active <span class="kt-count" data-count="used"></span></button>
+        <button type="button" role="tab" data-status="expired" aria-selected="false">Expired <span class="kt-count" data-count="expired"></span></button>
+        <button type="button" role="tab" data-status="unused" aria-selected="false">Unused <span class="kt-count" data-count="unused"></span></button>
+        <button type="button" role="tab" data-status="blocked" id="keys-tab-blocked" aria-selected="false" hidden>Banned <span class="kt-count" data-count="blocked"></span></button>
+    </div>
+
     <div class="keys-select-head" aria-live="polite">
         <span id="keys-selected-count">0 selected</span>
         <button type="button" class="link-btn" id="keys-select-cancel">Cancel</button>
@@ -50,7 +51,7 @@
     <!-- Empty, no-match and error states. -->
     <div class="keys-state" id="keys-state" aria-live="polite" hidden></div>
 
-    <!-- Phone: one 72 dp row per key. -->
+    <!-- Phone: one 64 px row per key. -->
     <ul class="key-list" id="keys-list" aria-label="Keys">
         <li class="key-row skeleton"><div class="kr-main"><span class="sk" style="width:62%"></span><span class="sk" style="width:80%"></span></div></li>
         <li class="key-row skeleton"><div class="kr-main"><span class="sk" style="width:56%"></span><span class="sk" style="width:74%"></span></div></li>
@@ -60,11 +61,11 @@
         <li class="key-row skeleton"><div class="kr-main"><span class="sk" style="width:58%"></span><span class="sk" style="width:72%"></span></div></li>
     </ul>
 
-    <!-- Desktop: the table, same actions. -->
+    <!-- Desktop (1024 px and up): the table, same actions. -->
     <div class="table-wrap">
         <table id="keys-table" aria-live="polite">
             <thead>
-                <tr><th class="pick-cell"><span class="sr-only">Select</span></th><th>Key</th><th>Duration</th><th>Devices</th><th>Status</th><th>Expires</th>{{#if user.isOwner}}<th>Created by</th>{{/if}}<th class="actions-cell"><span class="sr-only">Actions</span></th></tr>
+                <tr><th class="pick-cell"><span class="sr-only">Select</span></th><th>Key</th><th>Status</th><th>Duration</th><th>Devices</th><th>Expires</th>{{#if user.isOwner}}<th>Owner</th>{{/if}}<th class="actions-cell"><span class="sr-only">Actions</span></th></tr>
             </thead>
             <tbody id="keys-body">
                 <tr class="skeleton"><td colspan="8"><span class="sk" style="width:62%"></span></td></tr>
@@ -76,17 +77,18 @@
             </tbody>
         </table>
     </div>
-    <div class="pager">
-        <span id="keys-range" class="num">&nbsp;</span>
-        <div class="row" style="gap:4px">
-            <button type="button" class="icon-btn" id="keys-prev" aria-label="Previous page" disabled>{{icon "chevron-left"}}</button>
-            <button type="button" class="icon-btn" id="keys-next" aria-label="Next page" disabled>{{icon "chevron-right"}}</button>
-        </div>
+
+    <!-- Infinite scroll: the sentinel loads the next page while it is visible. -->
+    <div class="keys-tail" id="keys-tail" hidden>
+        <span class="spinner" aria-hidden="true"></span>
     </div>
+    <div id="keys-sentinel" aria-hidden="true"></div>
 </section>
-<!-- Select mode: copy or delete the picked keys (each delete is the normal per-key delete + refund). -->
+
+<!-- Select mode: copy, export or delete the picked keys (each delete is the normal per-key delete + refund). -->
 <div class="select-bar" id="keys-select-bar">
-    <button type="button" class="btn btn-secondary" id="keys-copy-selected" disabled>{{icon "copy"}}Copy keys</button>
+    <button type="button" class="btn btn-secondary" id="keys-copy-selected" disabled>{{icon "copy"}}Copy</button>
+    <button type="button" class="btn btn-secondary" id="keys-export-selected" disabled>{{icon "download"}}Export</button>
     <button type="button" class="btn btn-danger" id="keys-delete-selected" disabled>{{icon "trash-2"}}Delete…</button>
 </div>
 

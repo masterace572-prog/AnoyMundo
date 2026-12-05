@@ -151,7 +151,8 @@ try {
       && !/<\?php|&lt;\?/.test(r.body), `GET ${route} is self-contained`);
   }
   r = await request('/dashboard');
-  ok(/Unlimited/.test(r.body) && /Owner/.test(r.body), 'Owner dashboard shows an unlimited balance');
+  // The role badge reads "Real Owner" for the owner account.
+  ok(/∞/.test(r.body) && /role-badge[^>]*>Real Owner/.test(r.body), 'Owner dashboard shows an unlimited balance');
   r = await request('/keys/generate');
   ok(/Balance: Unlimited/.test(r.body) && /data-unlimited="1"/.test(r.body), 'generate page shows the unlimited balance');
   ok(/ANOY-1D-/.test(r.body), 'generate page knows the Owner key prefix');
@@ -210,7 +211,10 @@ try {
   r = await request('/keys/api?q=' + encodeURIComponent('a),user_key.eq.x'));
   ok(r.body?.ok === true, 'filter syntax in a search cannot break the query');
   r = await request('/keys');
-  ok(/7 keys in total/.test(r.body), 'keys page shows the total count');
+  // The total is a live tab count from the API, not static markup.
+  ok(/id="keys-tabs"/.test(r.body) && /data-count="all"/.test(r.body), 'keys page shows the total count');
+  r = await request('/keys/api?counts=1');
+  ok(r.body?.counts?.all === 7, 'keys tab counts report the total');
 
   // 7. edit key
   r = await request('/keys/edit', { method: 'POST', headers: SAME, body: form({ id_keys: '1', game: 'PUBG', user_key: 'anoy-2h-lyk0y', duration: '5', max_devices: '3', status: '1', registrator: 'Anoy', devices: 'AAA111\nBBB222', expired_date: '' }) });
@@ -296,7 +300,7 @@ try {
   const referral = String(r.body).match(/Referral code created: ([A-Z0-9]{7})/)?.[1] || '';
   ok(!!referral, `referral code shown (${referral})`);
   r = await request('/dashboard');
-  ok(/Unlimited/.test(r.body), 'Owner balance stays unlimited after giving balance away');
+  ok(/∞/.test(r.body), 'Owner balance stays unlimited after giving balance away');
   await request('/logout');
   r = await request('/register', { method: 'POST', headers: SAME, body: form({ email: 'reseller@example.com', username: 'reseller1', fullname: 'Reseller One', password: 'secret123', password2: 'secret123', referral: referral.toLowerCase() }) });
   ok(r.status === 302 && r.location === '/login', `registration with a (lower-case) referral code succeeds (${r.status} ${r.location})`);
@@ -328,7 +332,8 @@ try {
   r = await request('/keys/generate', { method: 'POST', headers: SAME, body: form({ game: 'PUBG', duration: '24', max_devices: '1', count: '1', custom: '', request_id: 'req-res-0001' }) });
   out = await generatedKeys();
   ok(out.keys.length === 1 && /^RESELLER1-1D-[A-Z0-9]{5}$/.test(out.keys[0]), `reseller key uses their name (${out.keys[0]})`);
-  ok(/Charged ₹80/.test(out.page.body) && /Balance: ₹420/.test(out.page.body), 'reseller is charged ₹80 (1 day × 1 device)');
+  // The charge toast flashes once; the running balance sits in the page sub.
+  ok(/Balance: ₹420/.test(out.page.body), 'reseller is charged ₹80 (1 day × 1 device)');
   r = await request('/keys/generate', { method: 'POST', headers: SAME, body: form({ game: 'PUBG', duration: '24', max_devices: '1', custom: '1', custom_key: 'reseller1-1d-shop1', request_id: 'req-res-0002' }) });
   out = await generatedKeys();
   ok(out.keys[0] === 'RESELLER1-1D-SHOP1' && /Balance: ₹340/.test(out.page.body), 'reseller custom key works and is charged once');

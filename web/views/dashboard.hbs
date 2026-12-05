@@ -1,40 +1,60 @@
-<div class="page-head">
-    <div><h1 class="page-title">Overview</h1><p class="page-sub">Account summary</p></div>
-</div>
+<div class="page-head"><div><h1 class="page-title">Home</h1></div></div>
 {{> msgStatus}}
-<section class="overview-summary" aria-label="Account summary">
-    <div>
-        <div class="overview-balance-label">Available balance</div>
-        <div class="overview-balance">{{#if unlimited}}Unlimited{{else}}₹{{user.saldoLabel}}{{/if}}</div>
-        <div class="overview-account-name">{{user.displayName}} · {{user.levelName}}</div>
+
+<section class="home-hero" aria-label="Balance">
+    <div class="home-hero-main">
+        <h2 class="qd-kicker">Balance</h2>
+        <div class="home-balance">{{#if unlimited}}∞{{else}}₹{{user.saldoLabel}}{{/if}}</div>
+        {{#if stats.expiryFormatted}}<p class="home-expiry">Ends {{stats.expiryFormatted}}</p>{{/if}}
     </div>
-    <div class="list overview-meta">
-        <div class="list-row"><span class="lr-label">Username</span><span class="lr-value">{{user.username}}</span></div>
-        <div class="list-row wrap stack-sm" id="account-expires"><span class="lr-label">Account expires</span><span class="lr-value">{{#if stats.expiryFormatted}}{{stats.expiryFormatted}}{{else}}Never{{/if}}</span></div>
-    </div>
+    <span class="role-badge">{{user.levelName}}</span>
 </section>
-<section class="overview-metrics" aria-label="Key statistics">
-    <div class="overview-metrics-head"><h2>Activity</h2><a href="/keys">View keys {{icon "chevron-right" "i-sm"}}</a></div>
-    <div class="metric-strip">
-        <div class="metric"><div class="metric-label">Total keys</div><div class="metric-value" data-stat="keys">{{stats.keys}}</div></div>
-        <div class="metric"><div class="metric-label">In use</div><div class="metric-value" data-stat="active">{{stats.active}}</div></div>
-        <div class="metric"><div class="metric-label">Unused</div><div class="metric-value" data-stat="unused">{{stats.inactive}}</div></div>
-        <div class="metric"><div class="metric-label">Expired</div><div class="metric-value" data-stat="expired">{{stats.expired}}</div></div>
+
+<section class="card home-health" aria-label="Key health">
+    <a class="hh-head" href="/keys" aria-label="Open keys">
+        <b class="hh-total">{{stats.keys}}</b>
+        <span class="hh-total-label">{{#if (eq stats.keys 1)}}key{{else}}keys{{/if}}</span>
+        <span class="spacer"></span>
+        {{icon "chevron-right" "chev"}}
+    </a>
+    {{#if stats.keys}}
+    <div class="hh-bar" aria-hidden="true">
+        {{#if stats.pctActive}}<span class="hh-seg hh-active" style="width:{{stats.pctActive}}%"></span>{{/if}}
+        {{#if stats.pctExpired}}<span class="hh-seg hh-expired" style="width:{{stats.pctExpired}}%"></span>{{/if}}
+        {{#if stats.pctUnused}}<span class="hh-seg hh-unused" style="width:{{stats.pctUnused}}%"></span>{{/if}}
     </div>
-</section>
-<section class="overview-account">
-    <div>
-        <h2 class="section-heading">Account</h2>
-        <div class="list">
-            <div class="list-row"><span class="lr-label">Role</span><span class="lr-value">{{user.levelName}}</span></div>
-            {{#if user.isAdmin}}<div class="list-row"><span class="lr-label">{{#if user.isOwner}}Users{{else}}Users you invited{{/if}}</span><span class="lr-value">{{stats.users}}</span></div>{{/if}}
-            <a class="list-row" href="/settings"><span class="lr-label">{{icon "settings" "i-sm"}}Account settings</span>{{icon "chevron-right" "chev"}}</a>
-        </div>
-    </div>
-    {{#if user.isAdmin}}
-    <div><h2 class="section-heading">Administration</h2><div class="list">
-        <a class="list-row" href="/server"><span class="lr-label">{{icon "server" "i-sm"}}Server settings</span>{{icon "chevron-right" "chev"}}</a>
-        {{#if user.isOwner}}<a class="list-row" href="/admin/manage-users"><span class="lr-label">{{icon "users" "i-sm"}}User accounts</span>{{icon "chevron-right" "chev"}}</a>{{/if}}
-    </div></div>
     {{/if}}
+    <div class="hh-stats">
+        <a class="hh-stat" href="/keys?status=used"><b>{{stats.active}}</b><span class="hh-word"><span class="dot active"></span>Active</span></a>
+        <a class="hh-stat" href="/keys?status=expired"><b>{{stats.expired}}</b><span class="hh-word"><span class="dot expired"></span>Expired</span></a>
+        <a class="hh-stat" href="/keys?status=unused"><b>{{stats.inactive}}</b><span class="hh-word"><span class="dot unused"></span>Unused</span></a>
+    </div>
 </section>
+
+{{#if endingSoon}}
+<section class="home-soon" aria-label="Ending soon">
+    <div class="home-soon-head">
+        <h2 class="qd-kicker">Ending soon</h2>
+        <a class="see-all" href="/keys?status=used">See all</a>
+    </div>
+    <ul class="key-list home-soon-list">
+        {{#each endingSoon}}
+        <li class="key-row">
+            <div class="kr-main">
+                <div class="kr-key">{{user_key}}</div>
+                <div class="kr-meta"><span class="status active">Active</span><span>· {{duration}} · {{devices}}/{{max_devices}}</span></div>
+                <div class="kr-sub">{{relative}}</div>
+            </div>
+            <button type="button" class="icon-btn" data-copy-text="{{user_key}}" aria-label="Copy {{user_key}}" title="Copy">{{icon "copy"}}</button>
+        </li>
+        {{/each}}
+    </ul>
+</section>
+{{/if}}
+
+{{#if stats.expired}}
+<section class="home-cleanup" aria-label="Clean up">
+    <span class="hc-count">{{stats.expired}} expired</span>
+    <a class="btn btn-plain" href="/keys?status=expired">Clear</a>
+</section>
+{{/if}}

@@ -134,7 +134,7 @@ test('parallel registration consumes the owner invitation once; neither owner ca
   assert.equal(second.saldo, 0);
   assert.equal(users().filter(u => u.level === 1).length, 2);
   await kenny.login(second.username, 'OpaqueSignal93');
-  assert.match((await kenny.request('/dashboard')).data, /Unlimited/);
+  assert.match((await kenny.request('/dashboard')).data, /∞/);
   const roleSelect = (await anoy.request('/admin/create-referral')).data.match(/<select[^>]+name="accLevel"[^>]*>(.*?)<\/select>/s)?.[1];
   assert.ok(roleSelect && !/value="1"/.test(roleSelect), 'Owner role is never available on the panel');
   for (const actor of [anoy, kenny, admin]) await actor.post('/admin/create-referral', { accLevel: 1 });
@@ -555,13 +555,18 @@ test('Real Owner authority comes only from the fixed identity, not a display nam
 });
 
 test('Real Owner has an explicit two-channel switch; delegated Owner cannot view or select Anoy releases', async () => {
+  // The App update link (with the owner's channel) is on the Manage screen.
+  const manage = await anoy.request('/manage');
+  assert.equal(manage.status, 200);
+  assert.match(manage.data, /href="\/app-update\?channel=kenny"/);
+  assert.match(manage.data, /Real Owner/);
   for (const route of ['/lib', '/app-update']) {
     const selected = await anoy.request(route + '?channel=kenny');
     assert.equal(selected.status, 200);
     assert.match(selected.data, /data-release-channel="kenny"/);
-    assert.match(selected.data, /Real Owner/);
+    // Channel switching stays on the release page itself.
     assert.match(selected.data, /aria-label="Manage release channel"/);
-    assert.match(selected.data, /href="\/app-update\?channel=kenny"/);
+    assert.match(selected.data, /Real Owner/);
     assert.match(selected.data, /var channel = 'kenny'/);
     for (const match of selected.data.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) new Script(match[1]);
     const own = await kenny.request(route);
