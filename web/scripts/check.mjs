@@ -64,9 +64,11 @@ for (const asset of ['public/assets/css/ui.css', 'public/assets/js/app-ui.js', '
 const src = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const uiCss = src('public/assets/css/ui.css');
 if (/gradient\(/.test(uiCss)) errors.push('ui.css contains a gradient');
-// 2.3.4: flat look - no shadows, no press-scale.
+// 2.3.4: flat look - no shadows. The Quiet Dark PRD (§5) allows one standard
+// press feedback: scale 0.98 plus a surface step. Any other scale stays banned.
 if (/box-shadow:\s*(?!none)[^;]*\d/.test(uiCss)) errors.push('ui.css contains a box-shadow');
-if (/:active[^{]*\{[^}]*scale\(/.test(uiCss)) errors.push('ui.css contains a press-scale');
+const badScale = uiCss.match(/:active[^{]*\{[^}]*scale\(([^)]*)\)/);
+if (badScale && !/^0?\.98$/.test(badScale[1].trim())) errors.push('ui.css contains a press-scale other than the PRD 0.98');
 if (!/--bg:\s*#000000/.test(uiCss) || !/--blue:\s*#0a84ff/i.test(uiCss) || !/data-theme="light"/.test(uiCss)) errors.push('ui.css must keep the Quiet Dark palette and light theme');
 
 // ---- views: no CDN, no logo, no PHP, no legacy frameworks -------------------

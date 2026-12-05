@@ -179,6 +179,20 @@ function humanizeDiff(ms) {
   return past ? `${text} ago` : `in ${text}`;
 }
 
+// Compact relative expiry for key rows: "Ends in 6h", "Ended 3d ago" (PRD §7.2).
+export function relativeUntil(value) {
+  if (!value) return '';
+  const diff = new Date(value).getTime() - Date.now();
+  if (Number.isNaN(diff)) return '';
+  const past = diff < 0;
+  const minutes = Math.max(1, Math.round(Math.abs(diff) / 60000));
+  let text;
+  if (minutes < 60) text = `${minutes}m`;
+  else if (minutes < 1440) text = `${Math.round(minutes / 60)}h`;
+  else text = `${Math.round(minutes / 1440)}d`;
+  return past ? `Ended ${text} ago` : `Ends in ${text}`;
+}
+
 /**
  * Renders a converted view. Standalone views (login/register) are complete
  * HTML documents; the rest are wrapped in the original Layout/Starter shell.
@@ -226,6 +240,7 @@ export function renderPage(req, res, name, data = {}) {
     navDashboard: on('/dashboard', true) || currentPath === '/' || currentPath === '/login',
     navKeys: on('/keys') && !on('/keys/generate'),
     navGenerate: on('/keys/generate'),
+    navManage: on('/manage', true),
     navSettings: on('/settings'),
     navServer: on('/server'),
     navUsers: on('/admin/manage-users') || on('/admin/user'),
