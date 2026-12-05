@@ -34,3 +34,24 @@ test('validation feedback remains specific', async () => {
   const ui = client(async () => response({ ok: false, error: 'Invalid field' }, 400));
   await assert.rejects(ui.post('/test', {}), /Invalid field/);
 });
+
+test('PostgREST read deadline respects caller cancellation and leaves writes unchanged', async () => {
+  const { boundedReadFetch } = await import('../src/db.mjs');
+  const controller = new AbortController();
+  let readSignal;
+  const fake = async (url, opts) => { readSignal = opts.signal; return 'ok'; };
+  const url = 'https://example.invalid/rest/v1/users';
+  assert.equal(await boundedReadFetch(url, { signal: controller.signal }, fake, 20), 'ok');
+  controller.abort();
+  assert.equal(readSignal.aborted, true);
+  let writeSignal;
+  await boundedReadFetch(url, { method: 'POST' }, async (_, opts) => { writeSignal = opts.signal; });
+  assert.equal(writeSignal, undefined);
+});
+test('PostgREST read deadline actually aborts a stalled read', async () => {
+  const { boundedReadFetch } = await import('../src/db.mjs');
+  let signal;
+  await boundedReadFetch('https://example.invalid/rest/v1/users', {}, async (_, opts) => { signal = opts.signal; }, 10);
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(signal.aborted, true);
+});

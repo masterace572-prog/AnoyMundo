@@ -323,10 +323,12 @@
         if (form.dataset.submitting === '1') { e.preventDefault(); return; }
         if (e.defaultPrevented) return;
         form.dataset.submitting = '1';
+        var submissionRun = String(Number(form.dataset.submissionRun || 0) + 1);
+        form.dataset.submissionRun = submissionRun;
         var btn = e.submitter || form.querySelector('[type=submit]');
         setBusy(btn, btn && btn.getAttribute('data-busy-label'));
         setTimeout(function () {
-          if (form.dataset.submitting !== '1') return;
+          if (form.dataset.submitting !== '1' || form.dataset.submissionRun !== submissionRun) return;
           clearBusy(btn);
           // A lost response does not cancel a write. Keep the submission locked
           // on this page until the user checks the result / navigates away.
@@ -831,7 +833,7 @@
     var reqId = document.getElementById('request_id');
     if (reqId && !reqId.value) reqId.value = randomId();
     // Store only the opaque order ID in this tab, never the keys or form data.
-    var pendingStorage = 'anoy.pending-key-order';
+    var pendingStorage = 'anoy.pending-key-order:' + form.getAttribute('data-account-id');
     var pendingId = '';
     var recovery = null;
     try { pendingId = sessionStorage.getItem(pendingStorage) || ''; } catch (e) { /* storage off */ }
@@ -855,6 +857,7 @@
       recovery.appendChild(title); recovery.appendChild(detail);
       recovery.appendChild(check); recovery.appendChild(dismiss);
       form.parentNode.insertBefore(recovery, form);
+      update();
       check.addEventListener('click', function () {
         if (!pendingId) return;
         window.stop(); // Stops browser navigation, not a committed server write.
@@ -887,14 +890,24 @@
           .then(function (ok) { if (ok) { window.stop(); clearPending(); } });
       });
     }
-    if (document.getElementById('generated')) clearPending();
+    var orderRef = form.getAttribute('data-order-ref');
+    var orderOutcome = form.getAttribute('data-order-outcome');
+    if (pendingId && orderRef === pendingId && (orderOutcome === 'confirmed' || orderOutcome === 'rejected')) clearPending();
     else if (pendingId) showRecovery();
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      try { pendingId = sessionStorage.getItem(pendingStorage) || ''; } catch (err) { /* storage off */ }
+      if (pendingId) showRecovery();
+      else if (recovery) clearPending();
+      else { form.dataset.submitting = ''; update(); }
+    });
     form.addEventListener('submit', function (e) {
       if (!reqId) return;
       if (pendingId) { e.preventDefault(); showRecovery(); return; }
       pendingId = reqId.value;
       try { sessionStorage.setItem(pendingStorage, pendingId); } catch (err) { /* storage off */ }
-      setTimeout(showRecovery, 12000);
+      var submitted = pendingId;
+      setTimeout(function () { if (pendingId === submitted) showRecovery(); }, 12000);
     }, true);
 
     function isCustom() { var r = form.querySelector('[name=custom]:checked'); return !!(r && r.value === '1'); }
@@ -927,7 +940,7 @@
         ? s.length >= min && s.length <= max && /^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/.test(s)
         : new RegExp('^[A-Z0-9]{' + min + ',' + max + '}$').test(s));
       var validCount = custom || (n >= 1 && n <= 100);
-      submit.disabled = short || !validCustom || !validCount || d < 1 || d > 100;
+      submit.disabled = !!pendingId || short || !validCustom || !validCount || d < 1 || d > 100;
       if (barSubmit && barSubmit.dataset.busy !== '1') barSubmit.disabled = submit.disabled;
     }
     form.addEventListener('input', update);

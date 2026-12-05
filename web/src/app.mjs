@@ -358,6 +358,12 @@ async function doGenerate(req, res, body, user) {
   // The custom toggle posts custom=1 (custominput=custom from older pages).
   const custom = str(body.custom) === '1' || str(body.custominput) === 'custom';
   const customKey = custom ? str(body.custom_key ?? body.cuslicense) : '';
+  const submittedId = str(body.request_id);
+  const orderRef = /^[A-Za-z0-9_-]{8,80}$/.test(submittedId) ? submittedId : '';
+  const rejectOrder = (message, errors, old, confirmed) => redirect(res, '/keys/generate', {
+    msgDanger: message, errors, old, order_ref: orderRef,
+    order_outcome: confirmed ? 'rejected' : 'unknown',
+  });
   // A custom key is always exactly one key. The quantity control is hidden in
   // that mode, so never derive a count from a missing/disabled field.
   const count = custom ? 1 : Math.trunc(num(body.count, 1));
@@ -366,7 +372,7 @@ async function doGenerate(req, res, body, user) {
     count: String(count), custom: custom ? '1' : '', custom_key: customKey,
   };
   if (custom && !customKey) {
-    return fail(req, res, '/keys/generate', 'Enter the custom key.', { custom_key: 'Required.' }, old);
+    return rejectOrder('Enter the custom key.', { custom_key: 'Required.' }, old, true);
   }
   // Panel custom keys are the whole key (HELLO), no USER-7D- prefix.
   const result = await createKeysForUser(user, {
@@ -376,18 +382,20 @@ async function doGenerate(req, res, body, user) {
   if (!result.ok) {
     const errors = result.errors || {};
     if (result.code === 'insufficient_balance') {
-      return fail(req, res, '/keys/generate',
+      return rejectOrder(
         `Not enough balance. This order needs ${inr(result.required || result.price)}; you have ${inr(result.available ?? 0)}.`,
-        errors, old);
+        errors, old, true);
     }
     const first = Object.values(errors)[0];
     const message = result.code === 'invalid_request' && first ? first : result.message;
-    return fail(req, res, '/keys/generate', message, errors, old);
+    const confirmedRejection = ['invalid_request', 'account_inactive', 'account_expired', 'key_exists'].includes(result.code);
+    return rejectOrder(message, errors, old, confirmedRejection);
   }
   const n = result.licenses.length;
   const charged = result.unlimited ? 'No charge (unlimited balance).' : `Charged ${inr(result.price)}.`;
   return redirect(res, '/keys/generate', {
     msgSuccess: `Created ${n} key${n === 1 ? '' : 's'}. ${charged}`,
+    order_ref: orderRef, order_outcome: 'confirmed',
     user_key: result.licenses.join('\n'), game: result.game,
     duration: String(result.duration), max_devices: String(result.max_devices),
     // The clock starts at the first sign-in (unchanged); this is a preview in IST.
@@ -733,41 +741,41 @@ export async function handle(req, res) {
     }
 
     // --------------------------- public endpoints ---------------------------
-    if (lp === '/api/health' || lp === '/health') return handleHealth(res, q.get('rpc') === '1');
+    if (lp === '/api/health' || lp === '/health') return await handleHealth(res, q.get('rpc') === '1');
     const libraryRoute = lp.startsWith('/api/lib/') || ['/version.txt', '/api/version', '/lib/version.txt',
       '/xlox.zip', '/lib.zip', '/onlinelib/lib.so', '/lib.so', '/download/lib.so'].includes(lp);
     if ((libraryRoute || lp === '/api/app/update') && !publicChannel(q)) {
       return sendJson(res, { ok: false, error: 'Unknown release channel.' }, 400);
     }
     if (lp === '/api/lib/version' || lp === '/version.txt' || lp === '/api/version' || lp === '/lib/version.txt') {
-      return handleLibVersion(res, publicChannel(q));
+      return await handleLibVersion(res, publicChannel(q));
     }
     if (lp === '/api/lib/download' || lp === '/xlox.zip' || lp === '/lib.zip' ||
         lp === '/onlinelib/lib.so' || lp === '/lib.so' || lp === '/download/lib.so') {
-      return handleLibDownload(req, res, publicChannel(q));
+      return await handleLibDownload(req, res, publicChannel(q));
     }
-    if (lp === '/api/lib/info') return handleLibInfo(res, publicChannel(q));
-    if (lp === '/api/lib/manifest') return handleLibManifest(res, publicChannel(q));
+    if (lp === '/api/lib/info') return await handleLibInfo(res, publicChannel(q));
+    if (lp === '/api/lib/manifest') return await handleLibManifest(res, publicChannel(q));
     // The Android app's own update (APK), checked on the splash screen.
-    if (lp === '/api/app/update') return handleAppUpdateCheck(res, q);
+    if (lp === '/api/app/update') return await handleAppUpdateCheck(res, q);
     if (lp === '/favicon.ico') { res.statusCode = 301; res.setHeader('Location', '/favicon.svg'); return res.end(); }
     if (lp === '/connect' || lp === '/api/connect') {
-      if (method === 'POST') return handleConnect(req, res, body);
+      if (method === 'POST') return await handleConnect(req, res, body);
       // Some loaders (and deployment checks) use a query-string GET instead
       // of a form POST. Same validation, same JSON contract.
       if (q.has('game') && q.has('user_key') && q.has('serial')) {
-        return handleConnect(req, res, {
+        return await handleConnect(req, res, {
           game: q.get('game'), user_key: q.get('user_key'), serial: q.get('serial'),
         });
       }
-      return handleConnectInfo(res);
+      return await handleConnectInfo(res);
     }
 
     // ------------------------------ auth pages ------------------------------
     if (p === '/' || lp === '/login') {
       const existing = await currentUser(req);
       if (existing) return redirect(res, '/dashboard');
-      if (method === 'POST') return doLogin(req, res, body);
+      if (method === 'POST') return await doLogin(req, res, body);
       return page(req, res, 'login', { title: 'Login', clientIp: getClientIp(req) });
     }
     if (lp === '/register') {
@@ -796,7 +804,7 @@ export async function handle(req, res) {
     if (lp === '/keys') {
       return page(req, res, 'keys_list', { user, title: 'Keys', keyTotal: await countKeys(user) });
     }
-    if (lp === '/keys/api') return keysList(res, user, q);
+    if (lp === '/keys/api') return await keysList(res, user, q);
     if (lp === '/keys/order-status') {
       if (method !== 'GET') return sendJson(res, { ok: false, error: 'Method not allowed.' }, 405);
       const requestId = str(q.get('request_id'));
@@ -812,7 +820,7 @@ export async function handle(req, res) {
       return sendJson(res, { ok: true, state });
     }
     if (lp === '/keys/generate') {
-      if (method === 'POST') return doGenerate(req, res, body, user);
+      if (method === 'POST') return await doGenerate(req, res, body, user);
       const unlimited = isUnlimited(user);
       return page(req, res, 'keys_generate', {
         user, title: 'Generate keys', unlimited,
@@ -833,7 +841,7 @@ export async function handle(req, res) {
         },
       });
     }
-    if (lp === '/keys/edit' && method === 'POST') return doKeyEdit(req, res, body, user);
+    if (lp === '/keys/edit' && method === 'POST') return await doKeyEdit(req, res, body, user);
     if (lp === '/keys/reset' || lp === '/keys/resetall') {
       const userKey = str(body.userkey ?? q.get('userkey'));
       const key = userKey ? await getKeyByUserKey(userKey) : null;
@@ -899,14 +907,14 @@ export async function handle(req, res) {
 
     // ------------------------------- settings ------------------------------
     if (lp === '/settings') {
-      if (method === 'POST') return doSettings(req, res, body, user, '/settings');
+      if (method === 'POST') return await doSettings(req, res, body, user, '/settings');
       return page(req, res, 'settings', { user, title: 'Settings', unlimited: isUnlimited(user), form: { fullname: user.fullname || '' } });
     }
 
     // ---------------------------- server settings --------------------------
     if (lp === '/server') {
       if (!user.isAdmin) return redirect(res, '/dashboard', { msgWarning: 'You do not have access to that page.' });
-      if (method === 'POST') return doServer(req, res, body, user);
+      if (method === 'POST') return await doServer(req, res, body, user);
       const settings = await getSettings();
       return page(req, res, 'server', { user, title: 'Server', ...serverData(settings) });
     }
@@ -980,7 +988,7 @@ export async function handle(req, res) {
     if (userEditMatch) {
       if (!user.isOwner) return redirect(res, '/dashboard', { msgWarning: 'You do not have access to that page.' });
       const id = Number(userEditMatch[1]);
-      if (method === 'POST') return doUserEdit(req, res, body, user);
+      if (method === 'POST') return await doUserEdit(req, res, body, user);
       const { data: target } = await db().from('users').select('*').eq('id_users', id).maybeSingle();
       if (!target) return redirect(res, '/admin/manage-users', { msgDanger: 'User no longer exists.' });
       if (Number(target.level) === 1) return redirect(res, '/admin/manage-users', { msgWarning: 'The Owner account is managed from Settings.' });

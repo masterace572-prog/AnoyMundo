@@ -5,6 +5,21 @@ import { createMemoryDb } from './memory-db.mjs';
 let client;
 export const isMemory = process.env.DB_DRIVER === 'memory';
 
+// Bound ordinary PostgREST reads without changing mutation or Storage semantics.
+// Keep a caller's stricter signal (for example the app-update lookup) intact.
+export function boundedReadFetch(input, init = {}, fetchImpl = globalThis.fetch, timeoutMs = 8000) {
+  const method = String(init.method || input?.method || 'GET').toUpperCase();
+  const address = typeof input === 'string' || input instanceof URL ? input : input.url;
+  const url = new URL(address);
+  if (!['GET', 'HEAD'].includes(method) || !url.pathname.startsWith('/rest/v1/')) {
+    return fetchImpl(input, init);
+  }
+  const deadline = AbortSignal.timeout(timeoutMs);
+  const caller = init.signal || input?.signal;
+  const signal = caller ? AbortSignal.any([caller, deadline]) : deadline;
+  return fetchImpl(input, { ...init, signal });
+}
+
 export function db() {
   if (!client) {
     if (isMemory) {
@@ -15,7 +30,7 @@ export function db() {
       }
       client = createClient(config.supabaseUrl, config.supabaseServiceKey, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        global: { headers: { 'X-Client-Info': 'anoymundo-panel/1.0' } },
+        global: { headers: { 'X-Client-Info': 'anoymundo-panel/1.0' }, fetch: boundedReadFetch },
       });
     }
   }

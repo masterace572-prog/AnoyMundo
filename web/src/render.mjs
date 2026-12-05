@@ -198,6 +198,8 @@ export function renderPage(req, res, name, data = {}) {
     expires_if_now: flashRaw.expires_if_now || '',
     max_devices: flashRaw.max_devices || '',
     apiKeyPlain: flashRaw.apiKeyPlain || '',
+    order_ref: flashRaw.order_ref || '',
+    order_outcome: flashRaw.order_outcome || '',
   };
   const old = flashRaw.old || data.old || {};
   const errors = flashRaw.errors || data.errors || {};
