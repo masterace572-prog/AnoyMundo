@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const source = readFileSync(new URL('../public/assets/js/app-ui.js', import.meta.url), 'utf8');
 function client(fetcher, delay = 20) {
   const window = { addEventListener() {}, AbortController };
-  const document = { body: null, addEventListener() {} };
+  const document = { body: null, readyState: 'loading', addEventListener() {} };
   vm.runInNewContext(source, { window, document, AbortController, URLSearchParams,
     fetch: fetcher, setTimeout: (fn, ms) => setTimeout(fn, Math.min(ms, delay)), clearTimeout });
   return window.AnoyUI;
