@@ -7,17 +7,16 @@
 
 {{> msgStatus}}
 
-<div class="grid-2">
-    <div class="stack">
-        <section class="card">
-            <div class="card-head">
-                <div class="avatar" aria-hidden="true" style="width:46px;height:46px;flex-basis:46px;font-size:18px">{{initial user.fullname user.username}}</div>
-                <div><h2 class="card-title">{{user.displayName}}</h2><div class="card-sub">{{user.email}}</div></div>
+<div class="settings-layout">
+    <div>
+        <section class="settings-details">
+            <div class="settings-profile">
+                <div class="avatar" aria-hidden="true">{{initial user.fullname user.username}}</div>
+                <div><h2>{{user.displayName}}</h2><p>{{user.email}}</p></div>
             </div>
             <div class="list">
                 <div class="list-row"><span class="lr-label">{{icon "at-sign" "i-sm"}}Username</span><span class="lr-value">{{user.username}}</span></div>
-                <div class="list-row"><span class="lr-label">{{icon "mail" "i-sm"}}Email</span><span class="lr-value">{{user.email}}</span></div>
-                <div class="list-row"><span class="lr-label">{{icon "shield" "i-sm"}}Role</span><span class="lr-value">{{user.levelName}}</span></div>
+                 <div class="list-row"><span class="lr-label">{{icon "shield" "i-sm"}}Role</span><span class="lr-value">{{user.levelName}}</span></div>
                 <div class="list-row"><span class="lr-label">{{icon "wallet" "i-sm"}}Balance</span><span class="lr-value">{{#if unlimited}}Unlimited{{else}}₹{{user.saldoLabel}}{{/if}}</span></div>
                 <div class="list-row"><span class="lr-label">{{icon "clock" "i-sm"}}Logged in</span><span class="lr-value">{{sessionSince}}</span></div>
                 <div class="list-row"><span class="lr-label">{{icon "hourglass" "i-sm"}}Session ends</span><span class="lr-value">{{sessionRemaining}}</span></div>
@@ -74,8 +73,4 @@
     </section>
 </div>
 
-<section class="card" style="margin-top:20px">
-    <div class="list">
-        <a class="list-row" href="/logout" data-no-prefetch><span class="lr-label">{{icon "log-out" "i-sm"}}Sign out</span>{{icon "chevron-right" "chev"}}</a>
-    </div>
-</section>
+<a class="settings-signout" href="/logout" data-no-prefetch><span>Sign out</span>{{icon "log-out"}}</a>

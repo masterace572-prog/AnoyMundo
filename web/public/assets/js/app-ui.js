@@ -1086,9 +1086,9 @@
     function apply(theme) {
       root.dataset.theme = theme;
       var meta = $('meta[name="theme-color"]');
-      if (meta) meta.content = theme === 'light' ? '#f4f5f3' : '#111211';
+      if (meta) meta.content = theme === 'light' ? '#fafafa' : '#0d0d0d';
       controls.forEach(function (b) {
-        b.textContent = theme === 'light' ? 'Dark mode' : 'Light mode';
+        b.title = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
         b.setAttribute('aria-label', 'Switch to ' + (theme === 'light' ? 'dark' : 'light') + ' mode');
       });
     }

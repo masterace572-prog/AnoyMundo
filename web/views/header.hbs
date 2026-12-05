@@ -1,5 +1,5 @@
 <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-    <a href="/dashboard" class="brand">{{brand}} <small>Console</small></a>
+    <div class="sidebar-heading"><a href="/dashboard" class="brand">{{brand}}</a><button type="button" class="icon-btn drawer-close" data-nav-close aria-label="Close navigation">{{icon "x"}}</button></div>
     <nav class="nav"><div class="nav-label">Workspace</div>
         <a href="/dashboard" class="{{#if navDashboard}}active{{/if}}">{{icon "layout-dashboard"}}<span>Home</span></a>
         <a href="/keys" class="{{#if navKeys}}active{{/if}}">{{icon "key-round"}}<span>Keys</span></a>
