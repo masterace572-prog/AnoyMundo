@@ -511,7 +511,7 @@ try {
 
   // 14. static assets
   r = await request('/assets/css/ui.css');
-  ok(r.status === 200 && /--bg:\s*#111211/.test(r.body) && !/gradient\(/.test(r.body), 'ui.css is served (neutral console palette, no gradients)');
+  ok(r.status === 200 && /--bg:\s*#0d0d0d/.test(r.body) && !/gradient\(/.test(r.body), 'ui.css is served (neutral console palette, no gradients)');
   r = await request('/assets/js/app-ui.js');
   ok(r.status === 200 && r.body.includes('initKeysList'), 'app-ui.js is served');
   r = await request('/favicon.svg');

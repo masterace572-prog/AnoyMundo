@@ -81,6 +81,12 @@ try {
 
     await page.goto(`${BASE}/login`);
     await shot(page, `${size.name}_login`);
+    await page.click('[data-theme-toggle]');
+    if (await page.locator('html').getAttribute('data-theme') !== 'light') throw new Error('Light theme did not activate');
+    await shot(page, `${size.name}_login_light`);
+    await page.reload();
+    if (await page.locator('html').getAttribute('data-theme') !== 'light') throw new Error('Theme preference not preserved');
+    await page.click('[data-theme-toggle]');
     await page.fill('#password', 'hunter22');
     await page.click('[data-toggle-password="password"]');
     await shot(page, `${size.name}_login_password_shown`, { fullPage: false });
