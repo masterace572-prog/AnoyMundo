@@ -17,6 +17,7 @@
 <body data-icons="{{iconSprite}}">
     <div class="shell">
         {{> header}}
+        <div class="scrim" data-nav-close></div>
         <div class="main">
             <header class="topbar">
                 <span class="qd-appbar-title" data-page-caption aria-hidden="true">{{title}}</span>
@@ -29,12 +30,12 @@
                 <span>Panel v{{appVersion}}</span>
             </footer>
         </div>
-        <nav class="tabbar" aria-label="Primary">
+        <nav class="tabbar" aria-label="Quick navigation">
             <a href="/dashboard" class="{{#if navDashboard}}active{{/if}}">{{icon "layout-dashboard"}}<span>Home</span></a>
             <a href="/keys" class="{{#if navKeys}}active{{/if}}">{{icon "key-round"}}<span>Keys</span></a>
             {{#unless navGenerate}}<a href="/keys/generate" class="tab-cta" aria-label="Generate keys"><span class="fab">{{icon "plus"}}</span></a>{{/unless}}
-            {{#if user.isAdmin}}<a href="/manage" class="{{#if navManage}}active{{/if}}">{{icon "layout-grid"}}<span>Manage</span></a>{{/if}}
             <a href="/settings" class="{{#if navSettings}}active{{/if}}">{{icon "settings"}}<span>Settings</span></a>
+            <button type="button" data-nav-open>{{icon "menu"}}<span>More</span></button>
         </nav>
     </div>
     <div class="nav-progress" aria-hidden="true"></div>
