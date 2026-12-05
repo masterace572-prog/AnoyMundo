@@ -124,11 +124,11 @@ try {
     await page.goto(`${BASE}/settings`);
     await page.locator('[data-theme-choice][value="system"]').check();
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    await page.locator('html[data-theme="light"]').waitFor({ state: 'attached' });
     await page.reload();
     if (await page.locator('html').getAttribute('data-theme-pref') !== 'system') throw new Error('System preference was not preserved');
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    await page.locator('html[data-theme="dark"]').waitFor({ state: 'attached' });
     await page.locator('[data-theme-choice][value="light"]').check();
     await page.reload();
     if (await page.locator('html').getAttribute('data-theme') !== 'light') throw new Error('Explicit light theme was not preserved');
