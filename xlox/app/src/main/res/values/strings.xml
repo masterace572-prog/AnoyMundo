@@ -364,4 +364,11 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="navigation_home">Home</string>
+    <string name="maintenance_heading">Server under maintenance</string>
+    <string name="maintenance_kicker">SERVICE TEMPORARILY UNAVAILABLE</string>
+    <string name="maintenance_default_message">The service is temporarily unavailable while maintenance is in progress.</string>
+    <string name="maintenance_expected">Expected completion</string>
+    <string name="maintenance_estimate_note">The estimated time may change. Reopen the app after maintenance ends.</string>
+    <string name="maintenance_no_estimate">No completion time has been announced. Reopen the app later.</string>
+    <string name="maintenance_status_unavailable">Could not confirm service availability. Try again.</string>
 </resources>
