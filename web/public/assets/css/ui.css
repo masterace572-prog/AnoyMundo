@@ -1171,3 +1171,10 @@ a:hover {color:var(--text);}
   .auth-shell {padding-left:20px;padding-right:20px;}
   .qd-group .list-row {gap:8px;}
 }
+
+/* App bar mirrors the page heading; the large content heading stays semantic. */
+.qd-appbar-title {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;line-height:22px;font-weight:600;color:var(--text);}
+.qd-has-page-heading .qd-appbar-title {opacity:0;transition:opacity 180ms ease-out;}
+.qd-has-page-heading.qd-heading-scrolled .qd-appbar-title {opacity:1;}
+.topbar {position:sticky;top:0;z-index:20;}
+@media (prefers-reduced-motion:reduce) {.qd-appbar-title {transition:none;}}

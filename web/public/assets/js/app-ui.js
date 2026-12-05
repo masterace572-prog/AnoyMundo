@@ -1126,6 +1126,21 @@
   }
   ready(function () {
     initTheme();
+    var caption = $('[data-page-caption]');
+    var heading = $('.page-title');
+    var bar = $('.topbar');
+    if (caption && heading && bar && typeof IntersectionObserver === 'function') {
+      caption.textContent = heading.textContent.trim();
+      document.body.classList.add('qd-has-page-heading');
+      function updateCaption() {
+        document.body.classList.toggle('qd-heading-scrolled',
+          heading.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom);
+      }
+      updateCaption();
+      var observer = new IntersectionObserver(updateCaption, {rootMargin:'-54px 0px 0px 0px',threshold:[0,1]});
+      observer.observe(heading);
+      window.addEventListener('resize', updateCaption);
+    }
     initGeneric();
     initShell();
     initKeysList();
