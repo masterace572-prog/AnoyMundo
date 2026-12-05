@@ -40,7 +40,7 @@
             android:importantForAccessibility="no"
             android:visibility="gone"
             app:srcCompat="@drawable/ic_check"
-            app:tint="@color/success" />
+            app:tint="?attr/monoSecondary" />
     </LinearLayout>
 
     <TextView

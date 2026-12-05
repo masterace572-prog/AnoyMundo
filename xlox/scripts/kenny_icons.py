@@ -32,13 +32,13 @@ RES = ROOT / 'app/src/kenny/res'
 SOURCE = ROOT / 'artwork/kenny-logo.jpg'
 SOURCE_SHA256 = 'd83c2810a2279fd429640294659a47d1548835ed3d727c1b666a777dec0b182c'
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
-# Byte-for-byte original icons. Branding changes here must stay Kenny-only.
+# Pinned 3.0.0 ANOY wordmarks. Branding changes here must stay Kenny-only.
 ANOY_ICONS = {
     'drawable/ic_launcher.xml': '623ccb6e2eca6b3f1d742c0a30d6f08d49450bf3d3ce037cc5202ad254e8cda5',
     'drawable-v26/ic_launcher.xml': '4c9207706d6821284efce75d2bfbdba61264bbed462edef50b67bd2b9c5492d9',
-    'drawable/ic_launcher_mark.xml': '506798b00abb163623254e5b51bff046fc42648b0981f5998936c55093629910',
-    'drawable/ic_launcher_glyph.xml': 'bc47352d6f85439a254d6b69defbc17a0f824cd84a7175f5c6740f8ede4de49d',
-    'drawable/splash_mark.xml': 'f6f09b1cf131983979a8cdd0509fa1c44c4ea222c12541c1a40c1bb4bc4e7d97',
+    'drawable/ic_launcher_mark.xml': 'e2f99b107c16466179629acb5a4733f34ae683a9fa22957c4595147e3e7af133',
+    'drawable/ic_launcher_glyph.xml': '94d612247e44f804ff26f808ccbe42ca0a177b073e3ae3765cb8488f338182f4',
+    'drawable/splash_mark.xml': '48025d6c62beeda2cc2fa22cdf61787c26920362e75f593a4f333412ff3fa767',
 }
 
 HEADER = '<?xml version="1.0" encoding="utf-8"?>\n'

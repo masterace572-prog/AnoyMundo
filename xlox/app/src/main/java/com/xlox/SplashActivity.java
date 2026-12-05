@@ -26,6 +26,8 @@ import androidx.core.splashscreen.SplashScreenViewProvider;
 import com.airbnb.lottie.LottieAnimationView;
 
 import com.xlox.ui.Motion;
+import com.xlox.ui.Appearance;
+import com.xlox.ui.StatePanel;
 import com.xlox.ui.Ui;
 import com.xlox.utils.AppUpdater;
 import com.xlox.utils.UpdateException;
@@ -34,23 +36,10 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Loader-only startup typography on black, sharing Home's Manrope and blue.
- * One 2.85s clock drives composited alpha/translation: arrive, lift the name,
- * then a small fade-through/vertical exchange from Loader to Hax. Words are
- * measured once and the changing slot never requests layout during a frame.
- *
- * The app-update check still runs asynchronously. BOTH the film and the check
- * must finish before hand-off: a failure keeps its reason and retry, slow
- * checks keep their existing status/detail thresholds. Reduced motion holds
- * the welcome and then cuts straight to the final lockup. Waiting after the
- * film uses only the status arc, not a second perpetual decorative animation.
- */
+/** Typography runs alongside the update check. Its duration never delays routing. */
 public class SplashActivity extends AppCompatActivity {
 
     // ---- Timeline (ms). Tuned together: change one, check the others. ----
-    /** System-splash wordmark cross-fades out as the lockup arrives. */
-    private static final long MARK_FADE_MS = 220L;
     /** Arrive: opacity only. The kicker first, the name 120 ms later. */
     private static final long ARRIVE_FADE_MS = 400L;
     private static final long NAME_AT_MS = 120L;
@@ -79,11 +68,7 @@ public class SplashActivity extends AppCompatActivity {
     private static final long STATUS_MS = 280L;
     /** End of the film = hand-off (plus the 320 ms activity cross-fade). */
     private static final long FILM_MS = 2850L;
-    /** Reduced motion: hold the welcome, cut to the final line, hold, hand off. */
-    private static final long REDUCED_WELCOME_MS = 1000L;
     private static final long REDUCED_FINAL_MS = 700L;
-    /** Safety net if the first frame never arrives. */
-    private static final long SAFETY_MS = FILM_MS + 2500L;
 
     private static final Interpolator FAST_OUT_SLOW_IN = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
     /**
@@ -109,12 +94,6 @@ public class SplashActivity extends AppCompatActivity {
     public static final String EXTRA_QA_REAL_URL = "qa_real_update_url";
     public static final String EXTRA_QA_REAL_CODE = "qa_real_update_code";
     public static final String EXTRA_QA_REAL_NAME = "qa_real_update_name";
-    /** Status line: the check starts once the version and status have faded in. */
-    private static final long CHECK_AT_MS = VERSION_AT_MS + VERSION_MS;
-    /** "Up to date" (green check) stays on screen at least this long before the hand-off. */
-    private static final long CURRENT_HOLD_MS = 700L;
-    /** "Update available" stays readable this long after its crossfade. */
-    private static final long PROCEED_MS = 400L;
     /** Status crossfades (2.3.4: all of them, "Up to date" too): 100 out / 180 in. */
     private static final long DONE_OUT_MS = Ui.SWAP_OUT;
     private static final long DONE_IN_MS = Ui.SWAP_IN;
@@ -130,10 +109,8 @@ public class SplashActivity extends AppCompatActivity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Film finished (or never started): hand off as soon as the check allows. */
-    private final Runnable next = this::onFilmDone;
     private final ExecutorService checker = Executors.newSingleThreadExecutor(r -> new Thread(r, "anoy-app-check"));
     private View root;
-    private View mark;
     private View lockup;
     private TextView greeting;
     private View name;
@@ -143,16 +120,13 @@ public class SplashActivity extends AppCompatActivity {
     private View statusBar;
     private View statusRow;
     private LottieAnimationView statusMark;
-    /** Uptime when the current status text appeared (for the "Up to date" hold). */
-    private long statusShownAt;
     private TextView statusLine;
     private TextView statusDetail;
-    private View retry;
+    private View failurePanel;
     private Check check = Check.PENDING;
     private AppUpdater.Release release;
     /** Bumped on every (re)check so a stale answer is ignored. */
     private int checkRun;
-    private boolean filmDone;
     private boolean handingOff;
     private String qaUpdate;
     private AppUpdater.Release qaReal;
@@ -169,11 +143,8 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
-        // Our first frame is the same wordmark in the same place, so drop the
-        // system splash at once. Without a listener the platform fades it out
-        // on its own and a cold start can show it dim, then an empty window,
-        // then this activity fading in.
         splash.setOnExitAnimationListener(SplashScreenViewProvider::remove);
+        Appearance.apply(this);
         super.onCreate(savedInstanceState);
         // Re-launch from the launcher while a task already exists: just finish.
         if (!isTaskRoot() && getIntent() != null && Intent.ACTION_MAIN.equals(getIntent().getAction())
@@ -195,7 +166,6 @@ public class SplashActivity extends AppCompatActivity {
             Ui.edgeToEdge(this);
             setContentView(R.layout.activity_splash);
             root = findViewById(R.id.splashRoot);
-            mark = findViewById(R.id.splashMark);
             lockup = findViewById(R.id.splashLockup);
             greeting = findViewById(R.id.splashGreeting);
             name = findViewById(R.id.splashName);
@@ -209,11 +179,8 @@ public class SplashActivity extends AppCompatActivity {
             Motion.arc(statusMark); // as the old spinner: waiting from the first frame
             statusLine = findViewById(R.id.splashStatus);
             statusDetail = findViewById(R.id.splashStatusDetail);
-            retry = findViewById(R.id.splashRetry);
-            retry.setOnClickListener(v -> {
-                Ui.tap(v);
-                startCheck();
-            });
+            failurePanel = findViewById(R.id.fullState);
+
             driftPx = Ui.dp(this, CUT_DRIFT_DP);
             wordDriftPx = Ui.dp(this, WORD_DRIFT_DP);
             // One real word space between "Anoy" and the Loader/Hax slot.
@@ -226,6 +193,7 @@ public class SplashActivity extends AppCompatActivity {
             final int versionTop = getResources().getDimensionPixelSize(R.dimen.screen_padding);
             final int versionEnd = getResources().getDimensionPixelSize(R.dimen.screen_padding);
             Ui.onInsets(root, (bars, bottom, ime) -> {
+                failurePanel.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 // Only re-lays out when an inset really changes - never per frame.
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) version.getLayoutParams();
                 int top = versionTop + bars.top;
@@ -264,7 +232,7 @@ public class SplashActivity extends AppCompatActivity {
         }
         // The hold screenshots never touch the network either.
         if (hold && qaUpdate == null) qaUpdate = "checking";
-        handler.postDelayed(this::startCheck, CHECK_AT_MS);
+        startCheck();
         if (Ui.reducedMotion(this)) {
             playReduced();
             return;
@@ -274,7 +242,6 @@ public class SplashActivity extends AppCompatActivity {
         root.post(() -> {
             if (!Ui.alive(this)) return;
             if (!measure()) {
-                onFilmDone();
                 return;
             }
             film = ValueAnimator.ofFloat(0f, FILM_MS);
@@ -290,24 +257,14 @@ public class SplashActivity extends AppCompatActivity {
                     done = true;
                     applyTime(FILM_MS);
                     setTextLayers(false);
-                    onFilmDone();
                 }
             });
             setTextLayers(true);
             film.start();
         });
-        handler.postDelayed(next, SAFETY_MS);
     }
 
     // ------------------------------------------------------ app update check
-
-    /** The film is over (or could not run): go on once the check allows it. */
-    private void onFilmDone() {
-        if (filmDone || !Ui.alive(this)) return;
-        filmDone = true;
-        handler.removeCallbacks(next);
-        maybeProceed();
-    }
 
     /** (Re)runs the check; the status line follows its real state. */
     private void startCheck() {
@@ -363,7 +320,7 @@ public class SplashActivity extends AppCompatActivity {
         if (found == null) {
             check = Check.CURRENT;
             Log.i("SplashActivity", "App is up to date (" + BuildConfig.VERSION_CODE + ")");
-            setStatus(getString(R.string.splash_status_current), R.drawable.ic_check, R.color.success, false,
+            setStatus(getString(R.string.splash_status_current), R.drawable.ic_check, R.attr.monoSecondary, false,
                     DONE_OUT_MS, DONE_IN_MS);
         } else {
             check = Check.AVAILABLE;
@@ -379,17 +336,12 @@ public class SplashActivity extends AppCompatActivity {
     private void onCheckFailed(int run, String reason) {
         if (run != checkRun || !Ui.alive(this)) return;
         check = Check.FAILED;
-        setStatus(getString(R.string.splash_status_failed), R.drawable.dot_status, R.color.warning, false,
-                SWAP_OUT_MS, SWAP_IN_MS);
-        // Try again sits right below, so the reason drops its own "Try again."
-        String detail = Ui.dropTryAgain(reason);
-        statusDetail.animate().cancel();
-        statusDetail.setAlpha(1f);
-        statusDetail.setText(detail);
-        statusDetail.setVisibility(detail == null || detail.isEmpty() ? View.INVISIBLE : View.VISIBLE);
-        retry.setVisibility(View.VISIBLE);
-        // Never left invisible behind a still-running film.
-        statusBar.setAlpha(1f);
+        statusBar.setVisibility(View.GONE);
+        lockup.setVisibility(View.INVISIBLE);
+        version.setVisibility(View.INVISIBLE);
+        StatePanel.show(failurePanel, R.string.splash_status_failed, reason,
+                getString(R.string.net_offline).equals(reason) ? R.drawable.ic_wifi_off : R.drawable.ic_triangle_alert,
+                this::startCheck);
     }
 
     /**
@@ -398,17 +350,15 @@ public class SplashActivity extends AppCompatActivity {
      * after a failure, which waits for Try again).
      */
     private boolean maybeProceed() {
-        if (!filmDone || hold || handingOff) return false;
-        long shown = android.os.SystemClock.uptimeMillis() - statusShownAt;
+        if (hold || handingOff) return false;
         if (check == Check.CURRENT) {
-            // The green check + "Up to date" holds for at least 700 ms.
             handingOff = true;
-            handler.postDelayed(this::openLogin, Math.max(0L, DONE_OUT_MS + CURRENT_HOLD_MS - shown));
+            openLogin();
             return true;
         }
         if (check == Check.AVAILABLE && release != null) {
             handingOff = true;
-            handler.postDelayed(this::openUpdate, Math.max(0L, SWAP_OUT_MS + SWAP_IN_MS + PROCEED_MS - shown));
+            openUpdate();
             return true;
         }
         return false;
@@ -420,7 +370,6 @@ public class SplashActivity extends AppCompatActivity {
      * only); before the line is visible, or with animations off, it is instant.
      */
     private void setStatus(String text, int iconRes, int colourRes, boolean spinner, long outMs, long inMs) {
-        statusShownAt = android.os.SystemClock.uptimeMillis();
         boolean animate = outMs > 0 && statusBar.getAlpha() > 0f && !Ui.reducedMotion(this);
         statusRow.animate().cancel();
         if (!animate) {
@@ -442,7 +391,7 @@ public class SplashActivity extends AppCompatActivity {
         statusLine.setAlpha(1f);
         statusLine.setTag(R.id.tag_swap_text, null);
         statusLine.setText(text);
-        int colour = ContextCompat.getColor(this, colourRes != 0 ? colourRes : R.color.text_secondary);
+        int colour = Appearance.color(this, colourRes != 0 ? colourRes : R.attr.monoSecondary);
         // 2.3.7: "Up to date" is the Lottie check drawing in, not a glyph.
         boolean done = iconRes == R.drawable.ic_check;
         Drawable glyph = null;
@@ -467,7 +416,10 @@ public class SplashActivity extends AppCompatActivity {
         statusDetail.setAlpha(1f);
         statusDetail.setVisibility(View.INVISIBLE);
         statusDetail.setText("");
-        retry.setVisibility(View.GONE);
+        failurePanel.setVisibility(View.GONE);
+        statusBar.setVisibility(View.VISIBLE);
+        lockup.setVisibility(View.VISIBLE);
+        version.setVisibility(View.VISIBLE);
     }
 
     /** Debug only: the check's answers without the network. */
@@ -530,7 +482,6 @@ public class SplashActivity extends AppCompatActivity {
 
     /** Sets every view for film time t (ms). Pure: the same t gives the same frame. */
     private void applyTime(long t) {
-        mark.setAlpha(1f - progress(t, 0, MARK_FADE_MS, FAST_OUT_SLOW_IN));
 
         lockup.setAlpha(1f);
         float arrive = progress(t, 0, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN);
@@ -561,7 +512,7 @@ public class SplashActivity extends AppCompatActivity {
         version.setAlpha(progress(t, VERSION_AT_MS, VERSION_MS, FAST_OUT_SLOW_IN));
         // Once shown, the status line stays (it may carry an error and Try again).
         float status = progress(t, STATUS_AT_MS, STATUS_MS, FAST_OUT_SLOW_IN);
-        if (statusBar.getAlpha() < status) statusBar.setAlpha(status);
+        statusBar.setAlpha(1f);
     }
 
     /**
@@ -602,17 +553,10 @@ public class SplashActivity extends AppCompatActivity {
             if (!Ui.alive(this)) return;
             if (!measure()) {
                 statusBar.setAlpha(1f);
-                onFilmDone();
                 return;
             }
-            applyTime(CUT_AT_MS); // welcome lockup, settled, system mark gone
-            handler.postDelayed(() -> {
-                if (!Ui.alive(this)) return;
-                applyTime(FILM_MS);
-                handler.postDelayed(next, REDUCED_FINAL_MS);
-            }, REDUCED_WELCOME_MS);
+            applyTime(FILM_MS);
         });
-        handler.postDelayed(next, REDUCED_WELCOME_MS + REDUCED_FINAL_MS + 2500L);
     }
 
     private void openLogin() {

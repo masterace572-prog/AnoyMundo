@@ -2,3 +2,8 @@
 rootProject.name = "Anoy"
 include ':app'
 project(':app').projectDir = file('app')
+
+// The offline presentation gallery is built only for explicit design review.
+if (hasProperty('uiReview') || gradle.startParameter.projectProperties.containsKey('uiReview')) {
+    include ':review'
+}

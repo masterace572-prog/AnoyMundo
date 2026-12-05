@@ -309,7 +309,7 @@ public final class UpdateGate {
         message.setVisibility(View.VISIBLE);
         // Close only after a failed re-download; the action carries the rest.
         close.setVisibility(optional && error ? View.VISIBLE : View.GONE);
-        message.setTextColor(ContextCompat.getColor(activity, error ? R.color.danger : R.color.text_secondary));
+        message.setTextColor(Appearance.color(activity, error ? R.attr.monoError : R.attr.monoSecondary));
         icon.setVisibility(View.GONE);
         detail.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);

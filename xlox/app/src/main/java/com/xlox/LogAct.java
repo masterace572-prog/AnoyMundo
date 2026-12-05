@@ -28,6 +28,7 @@ import com.google.android.material.button.MaterialButton;
 
 import com.xlox.ui.LicenceKeyVisibility;
 import com.xlox.ui.PermissionSheet;
+import com.xlox.ui.Appearance;
 import com.xlox.ui.Ui;
 import com.xlox.ui.UpdateGate;
 import com.xlox.utils.LibManager;
@@ -131,6 +132,7 @@ public class LogAct extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Appearance.apply(this);
         super.onCreate(savedInstanceState);
         Ui.edgeToEdge(this);
         setContentView(R.layout.activity_login);
@@ -218,19 +220,13 @@ public class LogAct extends AppCompatActivity {
     private void setupInsets() {
         View root = findViewById(R.id.loginRoot);
         Ui.maxWidth(findViewById(R.id.loginContent), 440);
-        Ui.maxWidth(findViewById(R.id.loginActions), 440);
+        View panel = findViewById(R.id.loginContent);
+        View brand = findViewById(R.id.loginBrandArea);
         Ui.onInsets(root, (bars, bottom, ime) -> {
-            root.setPadding(bars.left, bars.top, bars.right, bottom);
-            // Keyboard open: the brand row stays, the top space shrinks, the
-            // footer hides and Sign in is scrolled into view above the keyboard.
+            root.setPadding(bars.left, bars.top, bars.right, ime ? bottom : 0);
+            Ui.padBottom(panel, ime ? 0 : bars.bottom);
+            brand.setVisibility(ime ? View.GONE : View.VISIBLE);
             footer.setVisibility(ime ? View.GONE : View.VISIBLE);
-            View top = findViewById(R.id.loginTopSpace);
-            ViewGroup.LayoutParams lp = top.getLayoutParams();
-            int want = getResources().getDimensionPixelSize(ime ? R.dimen.space_16 : R.dimen.login_top_space);
-            if (lp.height != want) {
-                lp.height = want;
-                top.setLayoutParams(lp);
-            }
             if (ime) {
                 View button = findViewById(R.id.login);
                 button.post(() -> button.requestRectangleOnScreen(

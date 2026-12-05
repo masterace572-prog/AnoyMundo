@@ -366,7 +366,7 @@ shot login_key_visible
 airplane enable
 stop_app
 adb shell am start -n $PKG/.SplashActivity >> "$LOG" 2>&1 || true
-if wait_for_id splashRetry 40; then
+if wait_for_id stateRetry 40; then
     sleep 1.5
     shot splash_check_failed_live
     log "splash offline texts: $(texts)"
@@ -376,7 +376,7 @@ else
 fi
 airplane disable
 sleep 2
-tap_id splashRetry || true
+tap_id stateRetry || true
 if wait_for_id keyField 60 || wait_for_id gateTitle 5; then log "splash retry: passed"; else log "WARN: splash retry did not continue"; fi
 log "splash retry focus: $(focus)"
 stop_app

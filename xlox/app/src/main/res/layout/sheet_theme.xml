@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Sheet.Draggable">
+    <View style="@style/SheetHandle" />
+    <TextView style="@style/Text.TitleM" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:accessibilityHeading="true"
+        android:text="@string/theme" />
+    <RadioGroup android:id="@+id/themeChoices" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical"
+        android:layout_marginTop="@dimen/space_12" />
+</LinearLayout>

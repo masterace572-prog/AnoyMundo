@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.xlox'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.xlox.review'
+        minSdk 21
+        targetSdk 28
+        versionCode 35
+        versionName '3.0.0'
+    }
+    flavorDimensions 'brand'
+    productFlavors {
+        anoy { dimension 'brand' }
+        kenny { dimension 'brand'; applicationId 'com.kennypvt.review' }
+    }
+    sourceSets {
+        main {
+            res.srcDirs = ['../app/src/main/res']
+            assets.srcDirs = ['../app/src/main/assets/licenses']
+            java.srcDir layout.buildDirectory.dir('generated/sharedViews')
+
+        }
+        kenny.res.srcDirs = ['../app/src/kenny/res']
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+def sharedViews = tasks.register('copySharedViews', Sync) {
+    from('../app/src/main/java/com/xlox/ui') {
+        include 'Appearance.java', 'Ui.java', 'LicenceKeyVisibility.java', 'StatePanel.java',
+                'HomeSettingsNavigation.java', 'HomeSettingsPager.java', 'StatusPairLayout.java'
+        into 'com/xlox/ui'
+    }
+    into layout.buildDirectory.dir('generated/sharedViews')
+}
+tasks.named('preBuild').configure { dependsOn sharedViews }
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.6.2'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+    implementation 'com.google.android.material:material:1.13.0'
+    implementation 'com.airbnb.android:lottie:6.7.1'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}

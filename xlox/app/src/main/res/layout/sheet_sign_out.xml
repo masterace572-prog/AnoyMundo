@@ -80,7 +80,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/forget_key"
-                    android:textColor="@color/danger" />
+                    android:textColor="?attr/monoError" />
 
                 <TextView
                     style="@style/Text.Caption"

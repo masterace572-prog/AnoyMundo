@@ -53,7 +53,7 @@ public final class Ui {
     public static final long SHORT = 180L;
     public static final long MEDIUM = 280L;
     public static final long LONG = 450L;
-    public static final long SHEET_IN = 320L;
+    public static final long SHEET_IN = 240L;
     public static final long SHEET_OUT = 240L;
     /** Text swaps: 100 ms out, 180 ms in, linear. */
     public static final long SWAP_OUT = PRESS;
@@ -106,8 +106,11 @@ public final class Ui {
         }
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(window, window.getDecorView());
-        controller.setAppearanceLightStatusBars(false);
-        controller.setAppearanceLightNavigationBars(false);
+        boolean light = Appearance.light(activity);
+        if (light && Build.VERSION.SDK_INT < 23) window.setStatusBarColor(Color.BLACK);
+        if (light && Build.VERSION.SDK_INT < 26) window.setNavigationBarColor(Color.BLACK);
+        controller.setAppearanceLightStatusBars(light);
+        controller.setAppearanceLightNavigationBars(light);
     }
 
     /** Receives system-bar + cutout insets and the keyboard state. */
@@ -208,6 +211,7 @@ public final class Ui {
 
     /** Reduced motion = the system "Remove animations" / animator scale 0. */
     public static boolean reducedMotion(Context context) {
+        if (Appearance.reduceMotion(context)) return true;
         try {
             return Settings.Global.getFloat(context.getContentResolver(),
                     Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
@@ -436,6 +440,9 @@ public final class Ui {
     public static BottomSheetDialog sheet(Activity activity, View content, boolean dismissable) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity, R.style.ThemeOverlay_Anoy_BottomSheet);
         dialog.setContentView(content);
+        if (reducedMotion(activity) && dialog.getWindow() != null) {
+            dialog.getWindow().setWindowAnimations(0);
+        }
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());

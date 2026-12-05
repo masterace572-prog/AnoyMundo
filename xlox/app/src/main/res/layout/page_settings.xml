@@ -6,7 +6,7 @@
     android:id="@+id/settingsPage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
+    android:background="?attr/monoBackground"
     android:clickable="true"
     android:focusable="false">
     <ScrollView
@@ -30,40 +30,43 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
+                <ImageButton android:id="@+id/navigationHome" style="@style/IconButton.Floating"
+                    android:contentDescription="@string/back_to_home" app:srcCompat="@drawable/ic_arrow_left" />
                 <TextView
                     android:id="@+id/settingsTitle"
+                    android:layout_marginStart="8dp"
                     style="@style/Text.Dashboard.Title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:accessibilityHeading="true"
                     android:text="@string/settings"
                     android:layout_weight="1" />
-                <FrameLayout
-                    android:id="@+id/helpButton"
-                    android:layout_width="@dimen/touch_target"
-                    android:layout_height="@dimen/touch_target"
-                    android:clickable="true"
-                    android:contentDescription="@string/help_open"
-                    android:focusable="true">
-                    <TextView
-                        style="@style/Text.HelpGlyph"
-                        android:layout_width="@dimen/help_circle"
-                        android:layout_height="@dimen/help_circle"
-                        android:layout_gravity="center"
-                        android:background="@drawable/bg_help_circle"
-                        android:duplicateParentState="true"
-                        android:importantForAccessibility="no"
-                        android:text="@string/help_glyph" />
-                </FrameLayout>
+
             </LinearLayout>
+            <TextView style="@style/Text.Dashboard.Section"
+                android:layout_marginTop="@dimen/space_24" android:accessibilityHeading="true"
+                android:text="@string/appearance" />
+            <LinearLayout android:id="@+id/themeRow" style="@style/Row.Dashboard" android:clickable="true" android:focusable="true">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                    android:layout_marginEnd="12dp" android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_moon" app:tint="?attr/monoSecondary" />
+                <TextView style="@style/Text.Dashboard.RowLabel" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:text="@string/theme" />
+                <TextView android:id="@+id/themeValue" style="@style/Text.Caption" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+                <ImageView style="@style/RowGlyph" app:srcCompat="@drawable/ic_chevron_right" />
+            </LinearLayout>
+            <View style="@style/RowDivider" />
+            <androidx.appcompat.widget.SwitchCompat android:id="@+id/reduceMotion" style="@style/Row.Dashboard"
+                android:text="@string/motion_reduce" android:textColor="?attr/monoInk"
+                android:fontFamily="@font/inter_regular" android:gravity="center_vertical"
+                app:switchPadding="12dp" />
             <TextView
                 style="@style/Text.Dashboard.Section"
                 android:layout_marginTop="@dimen/space_24"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_section_licence" />
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/licenceGroup"
-                style="@style/Widget.Anoy.Group.Dashboard">
+            <FrameLayout android:id="@+id/licenceGroup" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -138,7 +141,7 @@
                             android:text="@string/dash" />
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
             <TextView
                 android:id="@+id/licenceChecked"
                 style="@style/Text.Dashboard.Meta"
@@ -153,9 +156,7 @@
                 android:layout_marginTop="@dimen/space_24"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_section_updates" />
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/updatesGroup"
-                style="@style/Widget.Anoy.Group.Dashboard">
+            <FrameLayout android:id="@+id/updatesGroup" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -165,6 +166,9 @@
                         style="@style/Row.Dashboard"
                         android:clickable="true"
                         android:focusable="true">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                    android:layout_marginEnd="12dp" android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_refresh" app:tint="?attr/monoSecondary" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -201,7 +205,7 @@
                             android:importantForAccessibility="no"
                             android:visibility="gone"
                             app:srcCompat="@drawable/ic_check"
-                            app:tint="@color/success" />
+                            app:tint="?attr/monoSecondary" />
                         <TextView
                             android:id="@+id/checkUpdateValue"
                             style="@style/Text.Dashboard.RowValue"
@@ -222,6 +226,9 @@
                         style="@style/Row.Dashboard"
                         android:clickable="true"
                         android:focusable="true">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                    android:layout_marginEnd="12dp" android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_refresh" app:tint="?attr/monoSecondary" />
                         <TextView
                             style="@style/Text.Dashboard.RowLabel"
                             android:layout_width="0dp"
@@ -275,15 +282,13 @@
                             android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
             <TextView
                 style="@style/Text.Dashboard.Section"
                 android:layout_marginTop="@dimen/space_24"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_section_device" />
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/deviceCard"
-                style="@style/Widget.Anoy.Group.Dashboard">
+            <FrameLayout android:id="@+id/deviceCard" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -325,15 +330,13 @@
                             android:layout_weight="1" />
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
             <TextView
                 style="@style/Text.Dashboard.Section"
                 android:layout_marginTop="@dimen/space_24"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_section_report" />
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/reportCard"
-                style="@style/Widget.Anoy.Group.Dashboard">
+            <FrameLayout android:id="@+id/reportCard" android:layout_width="match_parent" android:layout_height="wrap_content">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -343,6 +346,9 @@
                         style="@style/Row.Dashboard"
                         android:clickable="true"
                         android:focusable="true">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                    android:layout_marginEnd="12dp" android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_send" app:tint="?attr/monoSecondary" />
                         <TextView
                             style="@style/Text.Dashboard.RowLabel"
                             android:layout_width="0dp"
@@ -355,11 +361,24 @@
                     </LinearLayout>
                     <View
                         style="@style/RowDivider" />
+                    <LinearLayout android:id="@+id/helpButton" style="@style/Row.Dashboard"
+                        android:focusable="true" android:clickable="true">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                    android:layout_marginEnd="12dp" android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_book_open" app:tint="?attr/monoSecondary" />
+                        <TextView style="@style/Text.Dashboard.RowLabel" android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content" android:text="@string/help_open" />
+                        <ImageView style="@style/RowGlyph" app:srcCompat="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+                    <View style="@style/RowDivider" />
                     <LinearLayout
                         android:id="@+id/settingsCopySupport"
                         style="@style/Row.Dashboard"
                         android:clickable="true"
                         android:focusable="true">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                    android:layout_marginEnd="12dp" android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_copy" app:tint="?attr/monoSecondary" />
                         <TextView
                             style="@style/Text.Dashboard.RowLabel"
                             android:layout_width="0dp"
@@ -371,7 +390,10 @@
                             app:srcCompat="@drawable/ic_chevron_right" />
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
+            <TextView style="@style/Text.Dashboard.Section"
+                android:layout_marginTop="@dimen/space_24" android:accessibilityHeading="true"
+                android:text="@string/settings_section_account" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/signOut"
                 style="@style/Widget.Anoy.Button.Dashboard.SignOut"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tonal button inside a sheet: surface-3, pressed hairline grey. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/surface_3" android:state_enabled="false" />
-    <item android:color="@color/hairline" android:state_pressed="true" />
-    <item android:color="@color/surface_3" />
+    <item android:color="?attr/monoHighest" android:state_enabled="false" />
+    <item android:color="?attr/monoBorder" android:state_pressed="true" />
+    <item android:color="?attr/monoHighest" />
 </selector>

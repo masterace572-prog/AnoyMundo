@@ -31,11 +31,11 @@
     <dimen name="radius_tiny">8dp</dimen>
     <dimen name="radius_tile">16dp</dimen>
     <dimen name="radius_control">16dp</dimen>
-    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_card">12dp</dimen>
     <!-- The bundled BGMI icon keeps its own rounded corners, unchanged. -->
     <dimen name="game_icon_radius">14dp</dimen>
     <dimen name="game_icon_inset">0.5dp</dimen>
-    <dimen name="sheet_radius">28dp</dimen>
+    <dimen name="sheet_radius">20dp</dimen>
     <!-- Kept for the build check: buttons are 16 dp rounded rectangles. -->
     <dimen name="button_radius">16dp</dimen>
 
@@ -43,9 +43,9 @@
     <dimen name="hairline">1dp</dimen>
     <dimen name="focus_stroke">1.5dp</dimen>
     <dimen name="touch_target">48dp</dimen>
-    <dimen name="button_height">56dp</dimen>
+    <dimen name="button_height">52dp</dimen>
     <dimen name="button_height_sheet">48dp</dimen>
-    <dimen name="field_height">56dp</dimen>
+    <dimen name="field_height">52dp</dimen>
     <dimen name="row_height">52dp</dimen>
     <dimen name="row_padding">16dp</dimen>
     <dimen name="dot">6dp</dimen>
@@ -86,15 +86,15 @@
     <dimen name="line_splash_kicker">14dp</dimen>
 
     <!-- Type scale (spec 2.2) -->
-    <dimen name="text_wordmark">40dp</dimen>
+    <dimen name="text_wordmark">28sp</dimen>
     <dimen name="text_title_l">28sp</dimen>
-    <dimen name="text_title_m">20sp</dimen>
+    <dimen name="text_title_m">22sp</dimen>
     <dimen name="text_body_l">16sp</dimen>
     <dimen name="text_body">15sp</dimen>
     <dimen name="text_body_s">14sp</dimen>
     <dimen name="text_caption">13sp</dimen>
     <dimen name="text_micro">12sp</dimen>
-    <dimen name="text_kicker">11sp</dimen>
+    <dimen name="text_kicker">12sp</dimen>
     <dimen name="text_button">16sp</dimen>
     <dimen name="text_link">15sp</dimen>
     <dimen name="text_brand">15sp</dimen>
@@ -115,5 +115,5 @@
     <dimen name="nav_indicator_inset">2dp</dimen>
     <dimen name="login_top_space">48dp</dimen>
     <dimen name="text_login_key">15sp</dimen>
-    <dimen name="text_splash_wordmark">36dp</dimen>
+    <dimen name="text_splash_wordmark">28sp</dimen>
 </resources>

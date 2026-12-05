@@ -143,12 +143,9 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void halfwayDragShowsHalfOfEachOpaquePageAndMovesTheCapsule() {
+    public void halfwayDragShowsHalfOfEachOpaquePage() {
         View home = activity.findViewById(R.id.homePage);
         View settings = activity.findViewById(R.id.settingsPage);
-        CapsuleNavigation capsule = activity.findViewById(R.id.bottomCapsule);
-        View highlight = activity.findViewById(R.id.navigationIndicator);
-        int capsuleTop = capsule.getTop();
         assertTrue(pager.beginFakeDrag());
         pager.fakeDragBy(-pager.getWidth() / 2f);
         assertEquals(pager.getWidth() / 2, pager.getScrollX());
@@ -158,8 +155,6 @@ public class HomeSettingsNavigationTest {
         assertEquals(View.VISIBLE, settings.getVisibility());
         assertEquals(1f, home.getAlpha(), 0f);
         assertEquals(1f, settings.getAlpha(), 0f);
-        assertEquals(capsule.getSegmentWidth() / 2f, highlight.getTranslationX(), 1f);
-        assertEquals(capsuleTop, capsule.getTop());
         pager.endFakeDrag();
         settle();
     }
@@ -229,132 +224,6 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void draggingTheBottomSelectorSwitchesBothWaysWithoutTabTaps() {
-        Rect capsule = bounds(activity.findViewById(R.id.bottomCapsule));
-        float left = capsule.centerX() - capsule.width() / 4f;
-        float right = capsule.centerX() + capsule.width() / 4f;
-        drag(left, capsule.centerY(), right, capsule.centerY(), MotionEvent.ACTION_UP);
-        assertEquals(HomeSettingsPager.SETTINGS, activity.navigation.currentPage());
-        assertEquals(pager.getWidth(), pager.getScrollX());
-        drag(right, capsule.centerY(), left, capsule.centerY(), MotionEvent.ACTION_UP);
-        assertEquals(HomeSettingsPager.HOME, activity.navigation.currentPage());
-        assertEquals(0, pager.getScrollX());
-    }
-
-    @Test
-    public void capsuleTracksPixelsMidDragAndCancellationRestoresTheStartingPage() {
-        CapsuleNavigation capsule = activity.findViewById(R.id.bottomCapsule);
-        Rect box = bounds(capsule);
-        float start = box.centerX() - capsule.getSegmentWidth() / 2f;
-        long down = SystemClock.uptimeMillis();
-        touch(down, MotionEvent.ACTION_DOWN, start, box.centerY());
-        touch(down, MotionEvent.ACTION_MOVE, start + capsule.getSegmentWidth() * .45f, box.centerY());
-        assertTrue(pager.isFakeDragging());
-        assertEquals(pager.getWidth() * .45f, pager.getScrollX(), 2f);
-        assertEquals(capsule.getSegmentWidth() * .45f,
-                activity.findViewById(R.id.navigationIndicator).getTranslationX(), 2f);
-        touch(down, MotionEvent.ACTION_MOVE, start + capsule.getSegmentWidth() * .8f, box.centerY());
-        touch(down, MotionEvent.ACTION_CANCEL, start + capsule.getSegmentWidth() * .8f, box.centerY());
-        settle();
-        assertFalse(pager.isFakeDragging());
-        assertEquals(HomeSettingsPager.HOME, activity.navigation.currentPage());
-        assertEquals(0, pager.getScrollX());
-        assertEquals(0, activity.gameClicks);
-    }
-
-    @Test
-    public void capsuleGesturesCancelLabelClicksButRealTapsStillSelectBothPages() {
-        View home = activity.findViewById(R.id.navigationHome);
-        View settings = activity.findViewById(R.id.navigationSettings);
-        tap(settings);
-        settle();
-        assertEquals(HomeSettingsPager.SETTINGS, activity.navigation.currentPage());
-        tap(home);
-        settle();
-        assertEquals(HomeSettingsPager.HOME, activity.navigation.currentPage());
-        int[] clicks = {0};
-        home.setOnClickListener(v -> clicks[0]++);
-        settings.setOnClickListener(v -> clicks[0]++);
-        Rect box = bounds(activity.findViewById(R.id.bottomCapsule));
-        drag(box.centerX() - box.width() / 4f, box.centerY(),
-                box.centerX() + box.width() / 4f, box.centerY(), MotionEvent.ACTION_UP);
-        assertEquals(HomeSettingsPager.SETTINGS, activity.navigation.currentPage());
-        assertEquals(0, clicks[0]);
-        tap(home);
-        assertEquals(1, clicks[0]);
-    }
-
-    @Test
-    public void verticalCapsuleMotionDoesNotTurnIntoATabClickOrPageSwipe() {
-        View home = activity.findViewById(R.id.navigationHome);
-        int[] clicks = {0};
-        home.setOnClickListener(v -> clicks[0]++);
-        Rect box = bounds(home);
-        long down = SystemClock.uptimeMillis();
-        touch(down, MotionEvent.ACTION_DOWN, box.centerX(), box.centerY() - 8);
-        touch(down, MotionEvent.ACTION_MOVE, box.centerX() + 1, box.centerY() + 10);
-        touch(down, MotionEvent.ACTION_UP, box.centerX() + 2, box.centerY() + 10);
-        settle();
-        assertEquals(0, clicks[0]);
-        assertFalse(home.isPressed());
-        assertFalse(pager.isFakeDragging());
-        assertEquals(0, pager.getScrollX());
-    }
-
-    @Test
-    public void aSecondFingerCancelsTheCapsuleDragWithoutChangingPageOrClicking() {
-        CapsuleNavigation capsule = activity.findViewById(R.id.bottomCapsule);
-        Rect box = bounds(capsule);
-        float start = box.centerX() - capsule.getSegmentWidth() / 2f;
-        float moved = start + capsule.getSegmentWidth() * .6f;
-        long down = SystemClock.uptimeMillis();
-        touch(down, MotionEvent.ACTION_DOWN, start, box.centerY());
-        touch(down, MotionEvent.ACTION_MOVE, moved, box.centerY());
-        assertTrue(pager.isFakeDragging());
-        MotionEvent.PointerProperties[] properties = new MotionEvent.PointerProperties[2];
-        MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[2];
-        for (int i = 0; i < 2; i++) {
-            properties[i] = new MotionEvent.PointerProperties();
-            properties[i].id = i;
-            properties[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
-            coords[i] = new MotionEvent.PointerCoords();
-            coords[i].x = moved + i * 12;
-            coords[i].y = box.centerY();
-            coords[i].pressure = coords[i].size = 1f;
-        }
-        MotionEvent second = MotionEvent.obtain(down, SystemClock.uptimeMillis(),
-                MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT),
-                2, properties, coords, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
-        root.dispatchTouchEvent(second);
-        second.recycle();
-        assertFalse(pager.isFakeDragging());
-        touch(down, MotionEvent.ACTION_CANCEL, moved, box.centerY());
-        settle();
-        assertEquals(HomeSettingsPager.HOME, activity.navigation.currentPage());
-        assertEquals(0, pager.getScrollX());
-        assertEquals(0, activity.gameClicks);
-    }
-
-    @Test
-    public void insetSelectorKeepsFullTabPitchAndAccessibleTargetsAtBothEnds() {
-        CapsuleNavigation capsule = activity.findViewById(R.id.bottomCapsule);
-        View indicator = activity.findViewById(R.id.navigationIndicator);
-        View home = activity.findViewById(R.id.navigationHome);
-        View settings = activity.findViewById(R.id.navigationSettings);
-        int inset = activity.getResources().getDimensionPixelSize(R.dimen.nav_indicator_inset);
-        assertEquals(Ui.dp(activity, 2), inset);
-        assertEquals(capsule.getPaddingLeft() + inset, indicator.getLeft());
-        assertEquals(home.getHeight() - 2 * inset, indicator.getHeight());
-        assertEquals(capsule.getSegmentWidth() - 2 * inset, indicator.getWidth());
-        assertTrue(home.getHeight() >= Ui.dp(activity, 48));
-        assertTrue(settings.getHeight() >= Ui.dp(activity, 48));
-        activity.navigation.select(HomeSettingsPager.SETTINGS, false);
-        assertEquals(capsule.getSegmentWidth(), indicator.getTranslationX(), .1f);
-        assertEquals(capsule.getWidth() - capsule.getPaddingRight() - inset,
-                indicator.getRight() + indicator.getTranslationX(), 1f);
-    }
-
-    @Test
     public void diagonalSwipeStartingOnLaunchCancelsTheButtonAndTapStillWorks() {
         View action = activity.findViewById(R.id.primaryAction);
         Rect box = bounds(action);
@@ -418,9 +287,6 @@ public class HomeSettingsNavigationTest {
         assertEquals(pager.getWidth() - offset, settings.getLeft() - offset);
         assertEquals(1f, home.getAlpha(), 0f);
         assertEquals(1f, settings.getAlpha(), 0f);
-        View highlight = activity.findViewById(R.id.navigationIndicator);
-        assertEquals(activity.<CapsuleNavigation>findViewById(R.id.bottomCapsule).getSegmentWidth()
-                * offset / (float) pager.getWidth(), highlight.getTranslationX(), 1f);
         touch(down, MotionEvent.ACTION_CANCEL, 124, 250);
         settle();
         assertEquals(HomeSettingsPager.HOME, activity.navigation.currentPage());
@@ -459,9 +325,8 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void announcementMatchesGameCardsAndKeepsBlueAccentsWithAWhiteServerMessage() {
+    public void announcementUsesTheSurfaceAndInkRoles() {
         MaterialCardView note = activity.findViewById(R.id.panelNoteCard);
-        MaterialCardView bgmi = activity.findViewById(R.id.gameCard);
         TextView heading = activity.findViewById(R.id.panelNoteKicker);
         TextView message = activity.findViewById(R.id.panelNote);
         ImageView icon = activity.findViewById(R.id.panelNoteIcon);
@@ -470,38 +335,36 @@ public class HomeSettingsNavigationTest {
         message.setText("Example announcement from the server.");
         note.setVisibility(View.VISIBLE);
         layout(360, 800);
-        assertEquals(bgmi.getCardBackgroundColor().getDefaultColor(),
-                note.getCardBackgroundColor().getDefaultColor());
-        assertEquals(bgmi.getStrokeWidth(), note.getStrokeWidth());
+        assertEquals(Appearance.color(activity, R.attr.monoSurface), note.getCardBackgroundColor().getDefaultColor());
         assertEquals(0, note.getStrokeWidth());
         assertEquals(ContextCompat.getColor(activity, R.color.accent), heading.getCurrentTextColor());
         assertNotNull(ImageViewCompat.getImageTintList(icon));
         assertEquals(ContextCompat.getColor(activity, R.color.accent),
                 ImageViewCompat.getImageTintList(icon).getDefaultColor());
-        assertEquals(ContextCompat.getColor(activity, R.color.white), message.getCurrentTextColor());
+        assertEquals(ContextCompat.getColor(activity, R.color.text_primary), message.getCurrentTextColor());
         message.setText("A different message from the server.");
-        assertEquals(ContextCompat.getColor(activity, R.color.white), message.getCurrentTextColor());
+        assertEquals(ContextCompat.getColor(activity, R.color.text_primary), message.getCurrentTextColor());
     }
 
     @Test
-    public void compactExpiryAndGlobalStatusesStayInTheTopRightHeader() {
+    public void accountValuesFitBelowHeader() {
         TextView active = activity.findViewById(R.id.statusValue);
         TextView safe = activity.findViewById(R.id.serverValue);
-        StatusText.set(active, "Active", R.color.success, R.color.text_secondary);
-        StatusText.set(safe, "Safe", R.color.success, R.color.text_secondary);
+        StatusText.set(active, "Active", R.attr.monoSecondary, R.attr.monoSecondary);
+        StatusText.set(safe, "Safe", R.attr.monoSecondary, R.attr.monoSecondary);
         layout(360, 800);
-        View header = activity.findViewById(R.id.mainHeader);
+        View header = activity.findViewById(R.id.headerAccount);
         Rect title = bounds(activity.findViewById(R.id.homeTitle));
         Rect expiry = bounds(activity.findViewById(R.id.timeLeftValue));
         Rect status = bounds(active);
         Rect server = bounds(safe);
         assertNotNull(header.findViewById(R.id.licenceSummary));
         assertNotNull(header.findViewById(R.id.headerStatuses));
-        assertTrue(expiry.left >= title.right);
-        assertTrue(status.top >= expiry.bottom);
+        assertTrue(expiry.top >= title.bottom);
+        assertTrue(status.left >= expiry.right);
         assertEquals(status.top + active.getBaseline(), server.top + safe.getBaseline());
         assertTrue(server.left > status.right);
-        assertEquals(expiry.right, server.right);
+        assertEquals(bounds(header).right, server.right);
         assertTrue(bounds(activity.findViewById(R.id.gameCard)).top >= bounds(header).bottom);
         assertTrue(activity.<TextView>findViewById(R.id.timeLeftValue).getTextSize()
                 < activity.<TextView>findViewById(R.id.homeTitle).getTextSize());
@@ -511,8 +374,8 @@ public class HomeSettingsNavigationTest {
     public void longHeaderStatusesWrapInsideTheirColumnInsteadOfColliding() {
         TextView active = activity.findViewById(R.id.statusValue);
         TextView server = activity.findViewById(R.id.serverValue);
-        StatusText.set(active, "Expires soon", R.color.warning, R.color.text_secondary);
-        StatusText.set(server, "Server under maintenance", R.color.warning, R.color.text_secondary);
+        StatusText.set(active, "Expires soon", R.attr.monoInk, R.attr.monoSecondary);
+        StatusText.set(server, "Server under maintenance", R.attr.monoInk, R.attr.monoSecondary);
         active.setTextSize(24f);
         server.setTextSize(24f);
         // Host legacy graphics does not provide device-accurate glyph widths.
@@ -535,19 +398,16 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void staticDashboardFontsLoadOnSupportedAndroidAndTabsUseWhiteOnBlueText() {
-        assertNotNull(ResourcesCompat.getFont(activity, R.font.manrope_regular));
-        assertNotNull(ResourcesCompat.getFont(activity, R.font.manrope_medium));
-        assertNotNull(ResourcesCompat.getFont(activity, R.font.manrope_semibold));
-        assertEquals(22f, activity.<TextView>findViewById(R.id.homeTitle).getTextSize(), 0.1f);
+    public void headerControlsHaveLabelsAndUseBundledType() {
+        assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_regular));
+        assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_medium));
+        assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_semibold));
+        assertEquals(18f, activity.<TextView>findViewById(R.id.homeTitle).getTextSize(), 0.1f);
         assertEquals(13f, activity.<TextView>findViewById(R.id.timeLeftValue).getTextSize(), 0.1f);
-        assertEquals(ContextCompat.getColor(activity, R.color.on_accent),
-                activity.<TextView>findViewById(R.id.navigationHome).getCurrentTextColor());
-        activity.navigation.select(HomeSettingsPager.SETTINGS, false);
-        assertEquals(ContextCompat.getColor(activity, R.color.on_accent),
-                activity.<TextView>findViewById(R.id.navigationSettings).getCurrentTextColor());
-        assertEquals(ContextCompat.getColor(activity, R.color.text_secondary),
-                activity.<TextView>findViewById(R.id.navigationHome).getCurrentTextColor());
+        assertEquals(activity.getString(R.string.settings),
+                activity.findViewById(R.id.navigationSettings).getContentDescription());
+        assertEquals(activity.getString(R.string.back_to_home),
+                activity.findViewById(R.id.navigationHome).getContentDescription());
     }
 
     private Rect bounds(View view) {
@@ -591,7 +451,7 @@ public class HomeSettingsNavigationTest {
         assertEquals(Gravity.CENTER, signOut.getGravity());
         assertEquals(ContextCompat.getColor(activity, R.color.danger), signOut.getCurrentTextColor());
         assertEquals(activity.getString(R.string.sign_out), signOut.getText().toString());
-        assertEquals("Welcome back", ((TextView) home.findViewById(R.id.homeTitle)).getText().toString());
+        assertEquals(activity.getString(R.string.brand_name), ((TextView) home.findViewById(R.id.homeTitle)).getText().toString());
     }
 
     @Test
@@ -636,20 +496,14 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void capsuleFitsNarrowScreensAndDoesNotOverlapThePager() {
+    public void headerControlsMeetTouchTargetOnNarrowScreens() {
         layout(240, 640);
-        View capsule = activity.findViewById(R.id.bottomCapsule);
-        View host = activity.findViewById(R.id.bottomNavigationHost);
-        assertTrue(capsule.getWidth() <= host.getWidth() - host.getPaddingLeft() - host.getPaddingRight());
-        assertTrue(activity.findViewById(R.id.navigationHome).getHeight() >= Ui.dp(activity, 48));
-        assertTrue(activity.findViewById(R.id.navigationSettings).getHeight() >= Ui.dp(activity, 48));
-        assertEquals(pager.getBottom(), host.getTop());
-        assertTrue("Decoration cannot consume the page viewport", pager.getHeight() > root.getHeight() / 2);
-        assertTrue("Default-scale capsule stays compact", capsule.getHeight() < Ui.dp(activity, 120));
-        Rect bounds = new Rect();
-        capsule.getDrawingRect(bounds);
-        root.offsetDescendantRectToMyCoords(capsule, bounds);
-        assertTrue(bounds.left >= 0 && bounds.right <= root.getWidth());
+        for (int id : new int[]{R.id.navigationSettings, R.id.navigationHome}) {
+            View control = activity.findViewById(id);
+            assertTrue(control.getHeight() >= Ui.dp(activity, 48));
+            assertTrue(control.getWidth() >= Ui.dp(activity, 48));
+        }
+        assertEquals(root.getHeight(), pager.getHeight());
     }
 
     @Test

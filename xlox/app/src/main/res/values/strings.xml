@@ -38,8 +38,8 @@
     <string name="try_again">Try again</string>
 
     <!-- Login -->
-    <string name="login_title">Login</string>
-    <string name="login_subtitle">Enter the licence key you received to continue.</string>
+    <string name="login_title">Sign in</string>
+    <string name="login_subtitle">Enter your licence key to continue.</string>
     <string name="licence_key">Licence key</string>
     <string name="licence_key_hint">ANOY-7D-XXXXX</string>
     <string name="paste_key_description">Paste licence key</string>
@@ -47,12 +47,12 @@
     <string name="hide_key_description">Hide licence key</string>
     <string name="key_state_visible">Key visible</string>
     <string name="key_state_hidden">Key hidden</string>
-    <string name="sign_in">Login</string>
+    <string name="sign_in">Continue</string>
     <string name="signing_in">Logging in…</string>
     <string name="still_logging_in">Still logging in…</string>
     <string name="signed_in">Logged in</string>
     <string name="need_key">Need a licence key?</string>
-    <string name="get_key">Buy one</string>
+    <string name="get_key">Buy licence on Telegram</string>
     <string name="get_key_lead">Don\'t have a licence?</string>
     <string name="clipboard_empty">Clipboard has no licence key.</string>
     <string name="error_key_empty">Enter your licence key.</string>
@@ -235,8 +235,8 @@
     <string name="splash_status_checking">Checking for updates…</string>
     <string name="splash_status_current">Up to date</string>
     <string name="splash_status_available">Update available (v%1$s)</string>
-    <string name="splash_status_failed">Couldn\'t check for updates</string>
-    <string name="splash_retry">Try again</string>
+    <string name="splash_status_failed">Unable to check for updates</string>
+    <string name="splash_retry">Retry</string>
     <!-- 2.3.4: calm waiting states. -->
     <string name="splash_status_slow">Taking longer than usual…</string>
     <string name="splash_status_slow_detail">Still trying. Your connection may be slow.</string>
@@ -309,7 +309,7 @@
     <string name="redownload_message">This downloads the current library again. Use it if the game won\'t launch properly.</string>
     <string name="redownload_action">Re-download</string>
     <string name="redownload_done">Library %1$s installed</string>
-    <string name="settings_section_report">Report a problem</string>
+    <string name="settings_section_report">Support</string>
     <string name="settings_section_account">Account</string>
     <string name="settings_model">Model</string>
     <string name="settings_android">Android</string>
@@ -364,4 +364,14 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="navigation_home">Home</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="motion_reduce">Reduce motion</string>
+    <string name="or_label">or</string>
+    <string name="back_to_home">Back to Home</string>
+    <string name="theme_busy">The theme can change when the current operation finishes.</string>
 </resources>

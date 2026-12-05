@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="monoBackground" format="color" />
+    <attr name="monoSurface" format="color" />
+    <attr name="monoElevated" format="color" />
+    <attr name="monoHighest" format="color" />
+    <attr name="monoSunken" format="color" />
+    <attr name="monoInk" format="color" />
+    <attr name="monoSecondary" format="color" />
+    <attr name="monoMuted" format="color" />
+    <attr name="monoBorder" format="color" />
+    <attr name="monoBorderStrong" format="color" />
+    <attr name="monoAction" format="color" />
+    <attr name="monoActionPressed" format="color" />
+    <attr name="monoOnAction" format="color" />
+    <attr name="monoError" format="color" />
+    <attr name="monoErrorSurface" format="color" />
+
+    <style name="Palette.Dark" parent="">
+        <item name="monoBackground">@color/dark_background</item>
+        <item name="monoSurface">@color/dark_surface</item>
+        <item name="monoElevated">@color/dark_elevated</item>
+        <item name="monoHighest">@color/dark_highest</item>
+        <item name="monoSunken">@color/dark_sunken</item>
+        <item name="monoInk">@color/dark_ink</item>
+        <item name="monoSecondary">@color/dark_secondary</item>
+        <item name="monoMuted">@color/dark_muted</item>
+        <item name="monoBorder">@color/dark_border</item>
+        <item name="monoBorderStrong">@color/dark_border_strong</item>
+        <item name="monoAction">@color/dark_action</item>
+        <item name="monoActionPressed">@color/dark_action_pressed</item>
+        <item name="monoOnAction">@color/dark_on_action</item>
+        <item name="monoError">@color/dark_error</item>
+        <item name="monoErrorSurface">@color/dark_error_surface</item>
+    </style>
+
+    <style name="Palette.Light" parent="">
+        <item name="monoBackground">@color/light_background</item>
+        <item name="monoSurface">@color/light_surface</item>
+        <item name="monoElevated">@color/light_elevated</item>
+        <item name="monoHighest">@color/light_highest</item>
+        <item name="monoSunken">@color/light_sunken</item>
+        <item name="monoInk">@color/light_ink</item>
+        <item name="monoSecondary">@color/light_secondary</item>
+        <item name="monoMuted">@color/light_muted</item>
+        <item name="monoBorder">@color/light_border</item>
+        <item name="monoBorderStrong">@color/light_border_strong</item>
+        <item name="monoAction">@color/light_action</item>
+        <item name="monoActionPressed">@color/light_action_pressed</item>
+        <item name="monoOnAction">@color/light_on_action</item>
+        <item name="monoError">@color/light_error</item>
+        <item name="monoErrorSurface">@color/light_error_surface</item>
+        <item name="isLightTheme">true</item>
+    </style>
+
+    <style name="Palette.Amoled" parent="">
+        <item name="monoBackground">@color/amoled_background</item>
+        <item name="monoSurface">@color/amoled_surface</item>
+        <item name="monoElevated">@color/amoled_elevated</item>
+        <item name="monoHighest">@color/amoled_highest</item>
+        <item name="monoSunken">@color/amoled_sunken</item>
+        <item name="monoInk">@color/amoled_ink</item>
+        <item name="monoSecondary">@color/amoled_secondary</item>
+        <item name="monoMuted">@color/amoled_muted</item>
+        <item name="monoBorder">@color/amoled_border</item>
+        <item name="monoBorderStrong">@color/amoled_border_strong</item>
+        <item name="monoAction">@color/amoled_action</item>
+        <item name="monoActionPressed">@color/amoled_action_pressed</item>
+        <item name="monoOnAction">@color/amoled_on_action</item>
+        <item name="monoError">@color/amoled_error</item>
+        <item name="monoErrorSurface">@color/amoled_error_surface</item>
+    </style>
+</resources>

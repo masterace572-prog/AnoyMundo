@@ -26,6 +26,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.xlox.ui.Appearance;
 import com.xlox.ui.Ui;
 import com.xlox.utils.GameLoginRouter;
 import com.xlox.utils.GameWebPolicy;
@@ -51,6 +52,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle state) {
+        Appearance.apply(this);
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         // The host profile must not share the virtual game's WebView data-dir
