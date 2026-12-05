@@ -1,0 +1,94 @@
+name: Reliability verification (review only)
+
+on:
+  push:
+    branches: [fix/request-reliability-m1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliability-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Build and run offline regressions
+        env:
+          DB_DRIVER: memory
+          NODE_ENV: test
+        run: |
+          npm run build
+          npm test
+          git diff --exit-code -- src/templates.generated.mjs
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: xlox
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            xlox/gradle/wrapper/gradle-wrapper.properties
+            xlox/build.gradle
+            xlox/app/build.gradle
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Runtime transport regression checks
+        run: python3 scripts/test_runtime_fixes.py
+      - name: Prepare SDK
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then SM="$(command -v sdkmanager)"; fi
+          yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
+          "$SM" --sdk_root="$SDK" --install 'platform-tools' 'platforms;android-36' 'build-tools;34.0.0' 'ndk;24.0.8215888'
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+      - name: Prepare pinned host Android runtimes
+        run: |
+          python3 -B scripts/prepare_robolectric.py --dir "$HOME/.cache/xlox-robolectric"
+          echo "XLOX_ROBOLECTRIC_DIR=$HOME/.cache/xlox-robolectric" >> "$GITHUB_ENV"
+      - name: Test, lint and build both debug variants
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testAnoyDebugUnitTest :app:testKennyDebugUnitTest :app:lintAnoyDebug :app:lintKennyDebug :app:assembleAnoyDebug :app:assembleKennyDebug --no-daemon
+      - name: Archive debug APKs (no release signing)
+        uses: actions/upload-artifact@v7
+        with:
+          name: reliability-debug-apks
+          path: xlox/app/build/outputs/apk/**/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Archive test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reliability-test-reports
+          path: |
+            xlox/app/build/test-results/
+            xlox/app/build/reports/
+          if-no-files-found: warn
+          retention-days: 7
