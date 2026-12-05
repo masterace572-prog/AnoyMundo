@@ -1,4 +1,4 @@
-/* Console design system: restrained neutral surfaces and compact spacing. */
+/* Quiet Dark — Anoy visual system, PRD v1.0. */
 
 @font-face {
   font-family: 'InterLocal';
@@ -24,38 +24,38 @@
 }
 
 :root {
-  --bg: #0d0d0d;
-  --surface: #171717;
-  --surface-2: #202020;
-  --surface-3: #292929;
-  /* Dividers between rows and cards; field edges. */
-  --border: #292929;
-  --border-strong: #414141;
-  --text: #f2f2f2;
-  --dim: #b3b3b3;
-  --faint: #969696;
-  --blue: #f2f2f2;
-  --blue-press: #d9d9d9;
-  --on-accent: #111111;
-  --nav-bg: #111111;
-  --blue-tint: #262626;
-  --blue-ring: #777777;
+  /* Quiet Dark, PRD §5. Text-only contrast adjustments are independent of accent fill. */
+  --bg: #000000;
+  --surface: #151517;
+  --surface-2: #1c1c1f;
+  --surface-3: #26262a;
+  --border: #2c2c30;
+  --border-strong: #55555c;
+  --text: #f5f5f7;
+  --dim: #a1a1a6;
+  --faint: #85858c;
+  --blue: #0a84ff;
+  --blue-press: #3498ff;
+  --link: #70b4ff;
+  --on-accent: #000000;
+  --nav-bg: #151517;
+  --blue-tint: rgba(10,132,255,.14);
+  --blue-ring: #0a84ff;
   --green: #30d158;
-  --green-tint: rgba(48, 209, 88, 0.13);
+  --green-tint: rgba(48,209,88,.13);
   --orange: #ff9f0a;
-  --orange-tint: rgba(255, 159, 10, 0.13);
+  --orange-tint: rgba(255,159,10,.13);
   --red: #ff453a;
-  --red-tint: rgba(255, 69, 58, 0.13);
+  --red-tint: rgba(255,69,58,.13);
   --purple: #bf5af2;
-  --purple-tint: rgba(191, 90, 242, 0.14);
+  --purple-tint: rgba(191,90,242,.14);
   --teal: #64d2ff;
-  --teal-tint: rgba(100, 210, 255, 0.12);
-  /* Cards r18, controls r14. */
-  --r-xl: 10px;
-  --r-lg: 9px;
-  --r: 7px;
-  --r-sm: 6px;
-  /* No shadows: kept as names so older rules stay valid. */
+  --teal-tint: rgba(100,210,255,.12);
+  --r-xl: 20px;
+  --r-lg: 20px;
+  --r: 14px;
+  --r-sm: 12px;
+  /* Flat surfaces; no decorative shadows. */
   --shadow: none;
   --shadow-pop: none;
   --font: InterLocal, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -914,15 +914,24 @@ th.pick-cell, td.pick-cell { display: none; width: 44px; padding-right: 0 !impor
 
 
 
-/* Neutral workspace — open sections, not a grid of containers. 
-   Retain the original functional selectors for forms, tables and dialogs. */
+/* Shared presentation. Existing form contracts and action handlers remain unchanged. */
 :root[data-theme="light"] {
   color-scheme:light;
-  --bg:#fafafa; --nav-bg:#f5f5f5; --surface:#fff; --surface-2:#eeeeee; --surface-3:#e3e3e3;
-  --border:#dedede; --border-strong:#bdbdbd; --text:#181818; --dim:#555555; --faint:#686868;
-  --blue:#222222; --blue-press:#454545; --on-accent:#ffffff; --blue-tint:#e8e8e8; --blue-ring:#777777;
-  --green:#227244; --green-tint:#e4f2e9; --orange:#94601d; --orange-tint:#f7eddf;
-  --red:#b13d37; --red-tint:#fbe9e8; --purple:#655481; --purple-tint:#eeeaf3; --teal:#386d77; --teal-tint:#e6eff1;
+  --bg:#f2f2f7; --nav-bg:#ffffff; --surface:#ffffff; --surface-2:#f7f7fa; --surface-3:#ececf1;
+  --border:#e3e3e8; --border-strong:#898990; --text:#111113; --dim:#5f5f66; --faint:#65656c;
+  --blue:#0a7aff; --blue-press:#3994ff; --link:#0059b8; --on-accent:#000000; --blue-tint:rgba(10,122,255,.14); --blue-ring:#0059b8;
+  --green:#18743a; --green-tint:#e4f2e9; --orange:#8b5310; --orange-tint:#f7eddf;
+  --red:#b42b26; --red-tint:#fbe9e8; --purple:#655481; --purple-tint:#eeeaf3; --teal:#386d77; --teal-tint:#e6eff1;
+}
+@media (prefers-color-scheme: light) {
+:root[data-theme="system"] {
+  color-scheme:light;
+  --bg:#f2f2f7; --nav-bg:#ffffff; --surface:#ffffff; --surface-2:#f7f7fa; --surface-3:#ececf1;
+  --border:#e3e3e8; --border-strong:#898990; --text:#111113; --dim:#5f5f66; --faint:#65656c;
+  --blue:#0a7aff; --blue-press:#3994ff; --link:#0059b8; --on-accent:#000000; --blue-tint:rgba(10,122,255,.14); --blue-ring:#0059b8;
+  --green:#18743a; --green-tint:#e4f2e9; --orange:#8b5310; --orange-tint:#f7eddf;
+  --red:#b42b26; --red-tint:#fbe9e8; --purple:#655481; --purple-tint:#eeeaf3; --teal:#386d77; --teal-tint:#e6eff1;
+}
 }
 body {font-size:14px;line-height:1.5;}
 ::selection {background:var(--blue);color:var(--on-accent);}
@@ -1071,3 +1080,101 @@ pre,.mono {color:var(--text);}
   .auth-wordmark {margin-bottom:30px;}
 }
 @media(max-width:360px) {.content {padding-left:14px;padding-right:14px;}.overview-balance {font-size:29px;}}
+
+/* Quiet Dark account and presentation components. */
+body {font-size:15px;line-height:22px;}
+a {color:var(--link);}
+a:hover {color:var(--text);}
+:focus-visible {outline:2px solid var(--link);outline-offset:2px;}
+::selection {background:var(--blue);color:var(--on-accent);}
+.btn-primary,.btn-primary:hover:not(:disabled) {color:var(--on-accent);}
+.btn-plain {color:var(--link);}
+.nav a.active .i,.tabbar a.active {color:var(--link);}
+.content,.footer {max-width:960px;}
+.footer {justify-content:center;font-family:var(--mono);font-size:11px;}
+.page-title {font-size:26px;line-height:30px;font-weight:600;letter-spacing:-.025em;}
+.page-sub {font-size:13px;line-height:18px;}
+.theme-toggle {min-width:48px;height:48px;}
+.input {border-radius:var(--r);}
+.btn {border-radius:var(--r);}
+.modal {background:var(--surface-3);border:0;border-radius:var(--r-xl);}
+.modal-backdrop {background:rgba(0,0,0,.4);backdrop-filter:none;-webkit-backdrop-filter:none;}
+.modal h3 {font-size:17px;line-height:22px;}
+.sheet {background:var(--surface-3);border:0;}
+.sheet-backdrop {background:rgba(0,0,0,.4);}
+.auth-shell {min-height:100dvh;padding:24px 20px;align-items:center;}
+.auth-panel {max-width:380px;}
+.auth-wordmark {font-size:34px;line-height:38px;font-weight:600;letter-spacing:-.045em;justify-content:space-between;margin-bottom:32px;}
+.auth-title {font-size:26px;line-height:30px;margin-bottom:24px;font-weight:600;}
+.auth-card .form {gap:16px;}
+.auth-card .label {font-size:13px;line-height:18px;}
+.auth-card .input {min-height:52px;font-size:16px;line-height:22px;background:var(--surface-2);border:1px solid var(--border-strong);}
+.auth-card .input-wrap .trail .icon-btn {width:48px;height:48px;flex-basis:48px;}
+.auth-card .btn-primary {min-height:52px;font-size:15px;}
+.auth-foot {font-size:13px;line-height:18px;margin-top:24px;}
+.auth-foot a {min-height:48px;}
+.auth-card .check {min-height:48px;}
+.quiet-settings {display:grid;grid-template-columns:minmax(0,1fr);gap:24px;}
+.quiet-settings section {min-width:0;}
+.qd-kicker {color:var(--dim);font-size:11px;line-height:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin:0 0 8px 4px;}
+.qd-group {background:var(--surface);border-radius:var(--r-xl);padding:0 16px;min-width:0;}
+.qd-group .list-row {min-height:56px;gap:12px;font-size:15px;line-height:22px;border-top:1px solid var(--border);}
+.qd-group .list-row:first-child {border-top:0;}
+.qd-group .lr-label {color:var(--text);font-size:15px;}
+.qd-group .lr-value {font-size:13px;line-height:18px;color:var(--dim);max-width:60%;}
+.qd-profile {display:flex;align-items:center;gap:14px;min-width:0;padding:16px 0;}
+.qd-profile .avatar {width:52px;height:52px;flex-basis:52px;font-size:22px;background:var(--surface-3);border:0;}
+.qd-profile h2 {font-size:17px;line-height:22px;overflow-wrap:anywhere;}
+.qd-profile p {font-size:13px;line-height:18px;color:var(--dim);overflow-wrap:anywhere;}
+.qd-profile-meta {min-width:0;flex:1;}
+.qd-profile-meta p {margin:2px 0 0;}
+.qd-role {color:var(--dim);font-size:13px;line-height:18px;}
+.qd-theme-options {border:0;margin:0;padding:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+.qd-theme-options label {position:relative;display:block;min-width:0;cursor:pointer;}
+.qd-theme-options input {position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1;}
+.qd-theme-options span {border:1px solid transparent;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:500;color:var(--dim);}
+.qd-theme-options input:checked+span {color:var(--text);background:var(--surface-3);border-color:var(--blue);}
+.qd-theme-options input:focus-visible+span {outline:2px solid var(--link);outline-offset:2px;}
+.qd-form {padding:16px 0;}
+.qd-form+.qd-form {border-top:1px solid var(--border);}
+.qd-form h3 {font-size:17px;line-height:22px;font-weight:600;}
+.qd-form .form {gap:16px;}
+.qd-form .label {font-size:13px;line-height:18px;}
+.qd-form .input {min-height:52px;background:var(--surface-2);border:1px solid var(--border-strong);font-size:16px;}
+.qd-form .btn {min-height:52px;width:100%;font-size:15px;}
+.qd-form .input-wrap .trail .icon-btn {width:48px;height:48px;flex-basis:48px;}
+.qd-form .input-wrap.has-trail>.input {padding-right:54px;}
+.qd-note {font-size:13px;line-height:18px;color:var(--dim);margin:4px 0 14px;}
+.qd-form .form {margin-top:12px;}
+.qd-signout {display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;color:var(--red);font-size:15px;}
+.qd-signout:hover {color:var(--red);}
+@media(min-width:1024px) {
+  .quiet-settings {grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;}
+  .quiet-settings .qd-account {grid-column:2;grid-row:1 / span 3;}
+  .quiet-settings .qd-signout-section {grid-column:1 / -1;}
+}
+@media(max-width:900px) {
+  .content {padding:20px;}
+  .topbar {height:49px;background:var(--bg);}
+  .tabbar {background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+  .quiet-settings .qd-group {padding:0 14px;}
+  .modal-backdrop {align-items:flex-end;padding:0;}
+  .modal {max-width:520px;border-radius:20px 20px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));}
+}
+@media(min-width:600px) and (max-width:900px) {
+  .content {max-width:640px;padding:24px;}
+  .modal-backdrop {align-items:center;padding:24px;}
+  .modal {max-width:480px;border-radius:20px;padding:24px;}
+}
+@media(max-width:360px) {
+  .content {padding-left:16px;padding-right:16px;}
+  .auth-shell {padding-left:20px;padding-right:20px;}
+  .qd-group .list-row {gap:8px;}
+}
+
+/* App bar mirrors the page heading; the large content heading stays semantic. */
+.qd-appbar-title {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;line-height:22px;font-weight:600;color:var(--text);}
+.qd-has-page-heading .qd-appbar-title {opacity:0;transition:opacity 180ms ease-out;}
+.qd-has-page-heading.qd-heading-scrolled .qd-appbar-title {opacity:1;}
+.topbar {position:sticky;top:0;z-index:20;}
+@media (prefers-reduced-motion:reduce) {.qd-appbar-title {transition:none;}}

@@ -264,6 +264,9 @@ export function renderPage(req, res, name, data = {}) {
   base.old = { ...old, ...(data.old || {}) };
   base.errors = { ...errors, ...(data.errors || {}) };
   base.form = { ...form, ...(data.form || {}), ...old };
+  // A cosmetic, non-sensitive preference. Never derive authentication from it.
+  const themeCookie = String(req.headers?.cookie || '').match(/(?:^|;\s*)anoy_theme=(system|light|dark)(?:;|$)/);
+  base.themeChoice = themeCookie?.[1] || 'system';
   base.appVersion = config.version;
   base.iconSprite = uiSprite;
   // A failed POST re-renders with the previous choices kept selected.

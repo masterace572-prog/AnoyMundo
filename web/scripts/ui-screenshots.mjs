@@ -120,6 +120,36 @@ try {
       await shot(page, `${size.name}_${name}`);
     }
 
+    // Quiet Dark: test only cosmetic preferences and account layouts.
+    await page.goto(`${BASE}/settings`);
+    await page.locator('[data-theme-choice][value="system"]').check();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.locator('html[data-theme="light"]').waitFor({ state: 'attached' });
+    await page.reload();
+    if (await page.locator('html').getAttribute('data-theme-pref') !== 'system') throw new Error('System preference was not preserved');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.locator('html[data-theme="dark"]').waitFor({ state: 'attached' });
+    await page.locator('[data-theme-choice][value="light"]').check();
+    await page.reload();
+    if (await page.locator('html').getAttribute('data-theme') !== 'light') throw new Error('Explicit light theme was not preserved');
+    await shot(page, `${size.name}_settings_light`);
+    if (size.mobile) {
+      for (const width of [320,390,430,768,1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const pref of ['light','dark']) {
+          await page.locator('[data-theme-choice][value="' + pref + '"]').check();
+          if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw new Error('Settings overflow: ' + width + ' ' + pref);
+        }
+      }
+      await page.setViewportSize(size.viewport);
+    }
+    await page.locator('[data-theme-choice][value="dark"]').check();
+    await page.locator('.qd-signout').click();
+    await page.waitForSelector('.modal-backdrop.show');
+    await page.click('.modal-backdrop.show .btn-secondary');
+    if (!page.url().endsWith('/settings')) throw new Error('Cancel signout unexpectedly navigated');
+    await shot(page, `${size.name}_settings_quiet_dark`);
+    
     // Custom key mode on the generate form.
     await page.goto(`${BASE}/keys/generate`);
     await page.click('.segmented label:nth-child(2)');

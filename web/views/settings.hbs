@@ -1,34 +1,39 @@
-<div class="page-head">
-    <div>
-        <h1 class="page-title">Settings</h1>
-        <p class="page-sub">Your account and login details.</p>
-    </div>
-</div>
-
+<div class="page-head"><div><h1 class="page-title">Settings</h1></div></div>
 {{> msgStatus}}
-
-<div class="settings-layout">
-    <div>
-        <section class="settings-details">
-            <div class="settings-profile">
+<div class="quiet-settings">
+    <section aria-labelledby="profile-heading">
+        <h2 class="qd-kicker" id="profile-heading">Profile</h2>
+        <div class="qd-group">
+            <div class="qd-profile">
                 <div class="avatar" aria-hidden="true">{{initial user.fullname user.username}}</div>
-                <div><h2>{{user.displayName}}</h2><p>{{user.email}}</p></div>
+                <div class="qd-profile-meta"><h2>{{user.displayName}}</h2><p>{{user.email}}</p></div>
             </div>
-            <div class="list">
-                <div class="list-row"><span class="lr-label">{{icon "at-sign" "i-sm"}}Username</span><span class="lr-value">{{user.username}}</span></div>
-                 <div class="list-row"><span class="lr-label">{{icon "shield" "i-sm"}}Role</span><span class="lr-value">{{user.levelName}}</span></div>
-                <div class="list-row"><span class="lr-label">{{icon "wallet" "i-sm"}}Balance</span><span class="lr-value">{{#if unlimited}}Unlimited{{else}}₹{{user.saldoLabel}}{{/if}}</span></div>
-                <div class="list-row"><span class="lr-label">{{icon "clock" "i-sm"}}Logged in</span><span class="lr-value">{{sessionSince}}</span></div>
-                <div class="list-row"><span class="lr-label">{{icon "hourglass" "i-sm"}}Session ends</span><span class="lr-value">{{sessionRemaining}}</span></div>
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="card-head">
-                <div class="tile purple">{{icon "id-card"}}</div>
-                <div><h2 class="card-title">Display name</h2><div class="card-sub">Shown in the panel</div></div>
-            </div>
-            <form method="post" action="/settings" class="form" novalidate data-busy-form>
+            <div class="list-row"><span class="lr-label">Username</span><span class="lr-value">{{user.username}}</span></div>
+            <div class="list-row"><span class="lr-label">Role</span><span class="lr-value">{{user.levelName}}</span></div>
+        </div>
+    </section>
+    <section aria-labelledby="appearance-heading">
+        <h2 class="qd-kicker" id="appearance-heading">Appearance</h2>
+        <div class="qd-group">
+            <fieldset class="qd-theme-options" aria-label="Color appearance">
+                <label><input type="radio" name="appearance" value="system" data-theme-choice {{#if (eq themeChoice "system")}}checked{{/if}}><span>System</span></label>
+                <label><input type="radio" name="appearance" value="light" data-theme-choice {{#if (eq themeChoice "light")}}checked{{/if}}><span>Light</span></label>
+                <label><input type="radio" name="appearance" value="dark" data-theme-choice {{#if (eq themeChoice "dark")}}checked{{/if}}><span>Dark</span></label>
+            </fieldset>
+        </div>
+    </section>
+    <section aria-labelledby="session-heading">
+        <h2 class="qd-kicker" id="session-heading">Session</h2>
+        <div class="qd-group">
+            <div class="list-row"><span class="lr-label">Logged in</span><span class="lr-value">{{sessionSince}}</span></div>
+            <div class="list-row"><span class="lr-label">Session ends</span><span class="lr-value">{{sessionRemaining}}</span></div>
+        </div>
+    </section>
+    <section class="qd-account" aria-labelledby="account-heading">
+        <h2 class="qd-kicker" id="account-heading">Account</h2>
+        <div class="qd-group">
+            <div class="qd-form"><h3>Display name</h3>
+                <form method="post" action="/settings" class="form" novalidate data-busy-form>
                 <input type="hidden" name="fullname_form" value="1">
                 <div class="field {{#if errors.fullname}}invalid{{/if}}">
                     <label class="label" for="fullname">Name</label>
@@ -38,15 +43,9 @@
                 </div>
                 <div><button type="submit" class="btn btn-primary" data-busy-label="Saving…">{{icon "check"}}Save name</button></div>
             </form>
-        </section>
-    </div>
-
-    <section class="card">
-        <div class="card-head">
-            <div class="tile green">{{icon "lock"}}</div>
-            <div><h2 class="card-title">Password</h2><div class="card-sub">Changing it signs out every other session.</div></div>
-        </div>
-        <form method="post" action="/settings" class="form" novalidate data-busy-form>
+            </div>
+            <div class="qd-form"><h3>Password</h3><p class="qd-note">Changing it signs out other sessions.</p>
+                <form method="post" action="/settings" class="form" novalidate data-busy-form>
             <input type="hidden" name="password_form" value="1">
             <div class="field {{#if errors.current}}invalid{{/if}}">
                 <label class="label" for="current">Current password</label>
@@ -70,7 +69,10 @@
             </div>
             <div><button type="submit" class="btn btn-primary" data-busy-label="Saving…">{{icon "shield-check"}}Change password</button></div>
         </form>
+            </div>
+        </div>
+    </section>
+    <section class="qd-signout-section">
+        <div class="qd-group"><a class="qd-signout" href="/logout" data-confirm-signout data-no-prefetch><span>Sign out</span>{{icon "log-out"}}</a></div>
     </section>
 </div>
-
-<a class="settings-signout" href="/logout" data-no-prefetch><span>Sign out</span>{{icon "log-out"}}</a>
