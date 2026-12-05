@@ -1,7 +1,7 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Server</h1>
-        <p class="page-sub">What the loader shows after a successful sign-in.</p>
+        <p class="page-sub">Service availability and server settings.</p>
     </div>
 </div>
 
@@ -12,7 +12,11 @@
         <section class="card">
             <div class="card-head">
                 <div class="tile orange">{{icon "power"}}</div>
-                <div><h2 class="card-title">Maintenance</h2><div class="card-sub">While on, every licence check is refused with your message.</div></div>
+                <div><h2 class="card-title">Maintenance</h2><div class="card-sub">Manage service availability and the public maintenance notice.</div></div>
+            </div>
+            <div class="service-state" style="margin-bottom:14px">
+                <div><span class="status {{#if (eq onoff.status "on")}}warn{{else}}ok{{/if}}">{{#if (eq onoff.status "on")}}Maintenance active{{else}}Operational{{/if}}</span>
+                {{#if maintenanceEtaLabel}}<div class="service-detail">Expected completion: {{maintenanceEtaLabel}}</div>{{/if}}</div>
             </div>
             <form method="post" action="/server" class="form" data-busy-form data-dirty-form>
                 <input type="hidden" name="status_form" value="1">
@@ -22,6 +26,11 @@
                 <div class="field">
                     <label class="label" for="myInput">Message</label>
                     <textarea class="input" name="myInput" id="myInput" rows="3" maxlength="500" placeholder="Server is under maintenance. Please try again later.">{{onoff.myinput}}</textarea>
+                </div>
+                <div class="field">
+                    <label class="label" for="maintenance_eta">Expected completion (IST, optional)</label>
+                    <input class="input" type="datetime-local" name="maintenance_eta" id="maintenance_eta" value="{{maintenanceEtaInput}}">
+                    <div class="hint">Informational only. Maintenance stays active until an administrator turns it off.</div>
                 </div>
                 <div class="save-bar" data-save-bar><button type="submit" class="btn btn-primary" data-busy-label="Saving…">{{icon "check"}}Save changes</button></div>
             </form>

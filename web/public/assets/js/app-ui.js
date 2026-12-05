@@ -1080,7 +1080,29 @@
   function ready(fn) {
     if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn);
   }
+  function initTheme() {
+    var root = document.documentElement;
+    var controls = $$('[data-theme-toggle]');
+    function apply(theme) {
+      root.dataset.theme = theme;
+      var meta = $('meta[name="theme-color"]');
+      if (meta) meta.content = theme === 'light' ? '#f4f5f3' : '#111211';
+      controls.forEach(function (b) {
+        b.textContent = theme === 'light' ? 'Dark mode' : 'Light mode';
+        b.setAttribute('aria-label', 'Switch to ' + (theme === 'light' ? 'dark' : 'light') + ' mode');
+      });
+    }
+    apply(root.dataset.theme === 'light' ? 'light' : 'dark');
+    controls.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('anoy.theme', theme); } catch (e) {}
+        apply(theme);
+      });
+    });
+  }
   ready(function () {
+    initTheme();
     initGeneric();
     initShell();
     initKeysList();

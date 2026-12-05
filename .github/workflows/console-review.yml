@@ -1,0 +1,35 @@
+name: Console review
+on:
+  push:
+    branches: [feat/console-maintenance]
+permissions:
+  contents: read
+concurrency:
+  group: console-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build && npm test
+      - run: git diff --exit-code -- src/templates.generated.mjs
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/ui-screenshots.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: console-screenshots
+          path: docs/ui-redesign/web/
+          if-no-files-found: warn
+          retention-days: 7

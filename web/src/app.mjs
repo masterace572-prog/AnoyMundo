@@ -267,6 +267,8 @@ function serverData(settings) {
   const release = settings.release || null;
   return {
     onoff: settings.onoff,
+    maintenanceEtaLabel: settings.onoff?.expected_end_at ? humanDate(settings.onoff.expected_end_at) : '',
+    maintenanceEtaInput: settings.onoff?.expected_end_at ? sqlDateTime(settings.onoff.expected_end_at).replace(' ', 'T').slice(0,16) : '',
     ftext: settings.ftext,
     feature: settings.feature,
     server: settings.modname,
@@ -504,7 +506,16 @@ async function doServer(req, res, body, user) {
   if (body.status_form && user.isAdmin) {
     const status = body.radios === 'on' ? 'on' : 'off';
     const myinput = str(body.myInput).slice(0, 500);
-    return write('onoff', { status, myinput }, 'Maintenance settings updated.');
+    const patch = { status, myinput };
+    if (Object.prototype.hasOwnProperty.call(body, 'maintenance_eta')) {
+      const raw = str(body.maintenance_eta);
+      const eta = raw ? parseIstDateTime(raw) : null;
+      if (raw && !eta) return fail(req, res, targetUrl, 'Enter a valid expected completion time.');
+      patch.expected_end_at = eta;
+    }
+    const { data, error } = await db().from('onoff').update(patch).eq('id',1).select('id').maybeSingle();
+    if (error || !data) return redirect(res, targetUrl, { msgDanger: 'Maintenance change was not confirmed. Check current settings before retrying.' });
+    return redirect(res, targetUrl, { msgSuccess: 'Maintenance settings updated.' });
   }
   // The hidden marker is always posted. A checkbox that is OFF is simply
   // absent from the body, so testing for `_ftextr` alone used to make it
@@ -757,6 +768,17 @@ export async function handle(req, res) {
     if (lp === '/api/lib/info') return await handleLibInfo(res, publicChannel(q));
     if (lp === '/api/lib/manifest') return await handleLibManifest(res, publicChannel(q));
     // The Android app's own update (APK), checked on the splash screen.
+    if (lp === '/api/service-status') {
+      if (method !== 'GET') return sendJson(res, { ok: false, error: 'Method not allowed.' }, 405);
+      const { data, error } = await db().from('onoff').select('status,myinput,expected_end_at').eq('id',1).maybeSingle();
+      if (error || !data || !['on','off'].includes(data.status)) {
+        return sendJson(res, { ok: false, error: 'Service status unavailable.' }, 503);
+      }
+      return sendJson(res, { ok: true, maintenance: data.status === 'on',
+        message: data.status === 'on' ? (data.myinput || 'Server is under maintenance.') : '',
+        expected_end_at: data.status === 'on' ? (data.expected_end_at || null) : null,
+        expected_end_label: data.status === 'on' && data.expected_end_at ? humanDate(data.expected_end_at) : '' });
+    }
     if (lp === '/api/app/update') return await handleAppUpdateCheck(res, q);
     if (lp === '/favicon.ico') { res.statusCode = 301; res.setHeader('Location', '/favicon.svg'); return res.end(); }
     if (lp === '/connect' || lp === '/api/connect') {

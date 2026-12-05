@@ -238,9 +238,20 @@ try {
   // 9. server settings
   r = await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', radios: 'on', myInput: 'Under maintenance' }) });
   ok(r.status === 302, 'maintenance toggle saves');
+  r = await request('/api/service-status');
+  ok(r.status === 200 && r.body?.maintenance === true && r.body?.message === 'Under maintenance', 'public status reflects active maintenance');
+  ok(/no-store/.test(r.response.headers.get('cache-control') || ''), 'service status is not cached');
+  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', radios: 'on', myInput: 'Under maintenance', maintenance_eta: '2026-12-05T18:00' }) });
+  r = await request('/api/service-status');
+  ok(r.body?.expected_end_at === '2026-12-05T12:30:00.000Z' && r.body?.expected_end_label?.includes('6:00 PM IST'), 'maintenance ETA round trips in IST');
+  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', radios: 'on', myInput: 'Under maintenance', maintenance_eta: 'invalid' }) });
+  r = await request('/api/service-status');
+  ok(r.body?.expected_end_at === '2026-12-05T12:30:00.000Z', 'invalid ETA preserves saved setting');
   r = await request('/connect', { method: 'POST', body: form({ game: 'PUBG', user_key: ownerKey, serial: 'TESTDEVICE001' }) });
   ok(/maintenance/i.test(r.body?.reason || ''), '/connect honours maintenance mode');
-  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', myInput: '' }) });
+  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', myInput: '', maintenance_eta: '' }) });
+  r = await request('/api/service-status');
+  ok(r.body?.maintenance === false && r.body?.expected_end_at === null, 'maintenance clears only after explicit disable');
   r = await request('/server', { method: 'POST', headers: SAME, body: form({ floating_form: '1', _ftext: 'Short status line' }) });
   r = await request('/server');
   ok(/Short status line/.test(r.body) && !/name="_ftextr" value="Safe" checked/.test(r.body), 'turning Safe OFF changes the mod status');
@@ -500,7 +511,7 @@ try {
 
   // 14. static assets
   r = await request('/assets/css/ui.css');
-  ok(r.status === 200 && /--bg:\s*#000/.test(r.body) && !/gradient\(/.test(r.body), 'ui.css is served (black, no gradients)');
+  ok(r.status === 200 && /--bg:\s*#111211/.test(r.body) && !/gradient\(/.test(r.body), 'ui.css is served (neutral console palette, no gradients)');
   r = await request('/assets/js/app-ui.js');
   ok(r.status === 200 && r.body.includes('initKeysList'), 'app-ui.js is served');
   r = await request('/favicon.svg');

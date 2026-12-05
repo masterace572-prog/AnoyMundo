@@ -3,14 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#000000">
-    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#111211">
+    <meta name="color-scheme" content="dark light">
     <meta name="description" content="{{brand}} licence panel">
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <title>{{title}} · {{brand}}</title>
     <script>document.documentElement.classList.add('js');</script>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('anoy.theme') === 'light' ? 'light' : 'dark'; } catch(e) {}</script>
     <link rel="stylesheet" href="/assets/css/ui.css">
 </head>
 <body data-icons="{{iconSprite}}">
@@ -19,7 +20,9 @@
         <div class="scrim" data-nav-close></div>
         <div class="main">
             <header class="topbar">
-                <a href="/dashboard" class="brand"><span class="brand-glyph" aria-hidden="true">A</span>{{brand}}</a>
+                <div class="topbar-context"><span>Workspace</span>{{icon "chevron-right" "i-sm"}}<strong>{{title}}</strong></div>
+                <a href="/dashboard" class="brand topbar-mobile">{{brand}} <small>Console</small></a>
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch color theme">Theme</button>
             </header>
             <main class="content fade-in" id="main-content">
                 {{{content}}}
