@@ -1131,7 +1131,7 @@ a:hover {color:var(--text);}
 .qd-role {color:var(--dim);font-size:13px;line-height:18px;}
 .qd-theme-options {border:0;margin:0;padding:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
 .qd-theme-options label {position:relative;display:block;min-width:0;cursor:pointer;}
-.qd-theme-options input {position:absolute;opacity:0;width:1px;height:1px;left:50%;top:50%;}
+.qd-theme-options input {position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1;}
 .qd-theme-options span {border:1px solid transparent;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:500;color:var(--dim);}
 .qd-theme-options input:checked+span {color:var(--text);background:var(--surface-3);border-color:var(--blue);}
 .qd-theme-options input:focus-visible+span {outline:2px solid var(--link);outline-offset:2px;}
@@ -1148,7 +1148,7 @@ a:hover {color:var(--text);}
 .qd-form .form {margin-top:12px;}
 .qd-signout {display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;color:var(--red);font-size:15px;}
 .qd-signout:hover {color:var(--red);}
-@media(min-width:768px) {
+@media(min-width:1024px) {
   .quiet-settings {grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;}
   .quiet-settings .qd-account {grid-column:2;grid-row:1 / span 3;}
   .quiet-settings .qd-signout-section {grid-column:1 / -1;}
