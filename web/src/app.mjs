@@ -40,12 +40,20 @@ const inr = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
 const nowIso = () => new Date().toISOString();
 
 /** Server-Timing: app;dur=<ms> - time spent in this function (for speed checks). */
-function serverTiming(res) {
+function serverTiming(req, res) {
   if (typeof res.end !== 'function' || typeof res.setHeader !== 'function') return;
   const started = performance.now();
+  const ref = crypto.randomBytes(8).toString('hex');
+  res.setHeader('X-Request-Id', ref);
   const end = res.end;
   res.end = function timedEnd(...args) {
-    if (!res.headersSent) res.setHeader('Server-Timing', `app;dur=${(performance.now() - started).toFixed(1)}`);
+    const elapsed = performance.now() - started;
+    if (!res.headersSent) res.setHeader('Server-Timing', `app;dur=${elapsed.toFixed(1)}`);
+    if (elapsed >= 1500 || res.statusCode >= 500) {
+      // No query string, form fields, cookies, licence keys or credentials.
+      console.warn(JSON.stringify({ event: 'request_timing', ref, method: req.method,
+        status: res.statusCode, duration_ms: Math.round(elapsed) }));
+    }
     return end.apply(this, args);
   };
 }
@@ -662,17 +670,20 @@ function isJsonRoute(p, method, req) {
   const lp = p.toLowerCase();
   const accept = String(req.headers?.accept || '');
   const contentType = String(req.headers?.['content-type'] || '');
-  return lp.startsWith('/api/') || lp === '/connect' || lp === '/health' ||
+  return lp.startsWith('/api/') || lp === '/connect' || lp === '/health' || lp === '/keys/order-status' ||
     ((lp === '/lib' || lp === '/app-update') && method === 'POST') || lp === '/app-update/latest-build' ||
     lp.startsWith('/keys/reset') || lp === '/keys/ban' || lp === '/keys/api' ||
     contentType.includes('application/json') || accept.includes('application/json');
 }
 
 function handleFailure(req, res, p, method, error) {
-  const ref = crypto.randomBytes(3).toString('hex').toUpperCase();
+  const ref = String(res.getHeader?.('X-Request-Id') || crypto.randomBytes(8).toString('hex'));
   console.error(`[anoymundo] ${ref} request failed on ${p}:`, error?.stack || error);
   if (res.headersSent) return res.end();
-  const generic = 'Something went wrong. Nothing was changed. Please try again.';
+  const write = method !== 'GET' && method !== 'HEAD' || isMutatingGet(p.toLowerCase());
+  const generic = write
+    ? 'The operation was not confirmed. Check the current state before retrying.'
+    : 'Could not load this information. Please try again.';
   if (isJsonRoute(p, method, req)) {
     return sendJson(res, { ok: false, status: false, error: generic, ref }, 500);
   }
@@ -691,7 +702,7 @@ export async function handle(req, res) {
   // Declared outside the try so the failure handler can always use them.
   let p = '/';
   const method = String(req.method || 'GET').toUpperCase();
-  serverTiming(res);
+  serverTiming(req, res);
   // A request that can change data drops the cached signed-in users first and
   // again when done, so it and the page after it read fresh rows (auth.mjs).
   // /connect only touches licence keys, never users, so it keeps the cache.
@@ -786,6 +797,20 @@ export async function handle(req, res) {
       return page(req, res, 'keys_list', { user, title: 'Keys', keyTotal: await countKeys(user) });
     }
     if (lp === '/keys/api') return keysList(res, user, q);
+    if (lp === '/keys/order-status') {
+      if (method !== 'GET') return sendJson(res, { ok: false, error: 'Method not allowed.' }, 405);
+      const requestId = str(q.get('request_id'));
+      if (!/^[A-Za-z0-9_-]{8,80}$/.test(requestId)) return sendJson(res, { ok: false, error: 'Invalid request reference.' }, 400);
+      // Only the account that submitted the order can see its outcome.
+      // No raw licence keys, prices, or balances are returned.
+      let query = db().from('key_orders').select('result').eq('request_id', requestId).eq('user_id', user.id_users).maybeSingle();
+      if (typeof query.abortSignal === 'function') query = query.abortSignal(AbortSignal.timeout(8000));
+      const { data, error } = await query;
+      if (error) return sendJson(res, { ok: false, error: 'Order status unavailable.' }, 503);
+      const result = data?.result;
+      const state = result?.ok === true ? 'confirmed' : result?.ok === false ? 'rejected' : 'unknown';
+      return sendJson(res, { ok: true, state });
+    }
     if (lp === '/keys/generate') {
       if (method === 'POST') return doGenerate(req, res, body, user);
       const unlimited = isUnlimited(user);

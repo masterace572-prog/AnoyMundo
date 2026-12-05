@@ -13,7 +13,7 @@
     "check": "node scripts/check.mjs",
     "dev": "node scripts/dev-server.mjs",
     "start": "node scripts/dev-server.mjs",
-    "test": "npm run test:smoke && npm run test:channels && npm run test:storage && npm run test:db",
+    "test": "npm run test:smoke && npm run test:channels && npm run test:storage && npm run test:db && node --test scripts/reliability-test.mjs",
     "test:smoke": "node scripts/smoke-test.mjs",
     "test:channels": "node --test scripts/channels-test.mjs scripts/live-channel-checks-test.mjs",
     "test:db": "node scripts/channel-db-test.mjs",
