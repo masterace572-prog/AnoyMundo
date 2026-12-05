@@ -169,6 +169,13 @@ try {
   ok(out.keys.length === 3 && out.keys.every((k) => /^ANOY-7D-[A-Z0-9]{5}$/.test(k)), `random keys use USER-7D-XXXXX (${out.keys.join(', ')})`);
   ok(/No charge \(unlimited balance\)/.test(out.page.body), 'Owner is not charged');
   const ownerKey = out.keys[0];
+  r = await request('/keys/order-status?request_id=req-owner-random-0001');
+  ok(r.status === 200 && r.body?.ok === true && r.body.state === 'confirmed' && Object.keys(r.body).length === 2, 'confirmed order status returns no sensitive data');
+  ok(/^[0-9a-f]{16}$/.test(r.response.headers.get('x-request-id') || ''), 'API responses include a request reference');
+  r = await request('/keys/order-status?request_id=unknown-request-0001');
+  ok(r.status === 200 && r.body?.state === 'unknown', 'missing order is unconfirmed, not failed');
+  r = await request('/keys/order-status?request_id=bad');
+  ok(r.status === 400, 'invalid order reference rejected');
 
   // 5. custom keys (the reported bug): no count field posted at all
   r = await request('/keys/generate', { method: 'POST', headers: SAME, body: form({ game: 'PUBG', duration: '24', max_devices: '2', custom: '1', custom_key: 'anoy-1d-vip01', request_id: 'req-owner-custom-0001' }) });
@@ -299,6 +306,8 @@ try {
   }
   r = await request('/keys/api');
   ok(r.body?.total === 0, 'a reseller sees only their own keys');
+  r = await request('/keys/order-status?request_id=req-owner-random-0001');
+  ok(r.status === 200 && r.body?.state === 'unknown', 'a reseller cannot probe another account order');
   r = await request('/keys/reset', { method: 'POST', headers: SAME, body: form({ userkey: ownerKey }) });
   ok(r.status === 404 && !('devices_max' in (r.body || {})), "a reseller cannot reset (or even probe) someone else's key");
   r = await request('/keys/ban', { method: 'POST', headers: SAME, body: form({ userkey: ownerKey, ban: '1' }) });
