@@ -3,18 +3,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#000000">
-    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#111211">
+    <meta name="color-scheme" content="dark light">
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <title>Login · {{brand}}</title>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('anoy.theme') === 'light' ? 'light' : 'dark'; } catch(e) {}</script>
     <link rel="stylesheet" href="/assets/css/ui.css">
 </head>
 <body class="auth">
 <main class="auth-shell">
     <div class="auth-panel fade-in">
-        <div class="auth-wordmark">{{brand}} <small>Panel</small></div>
+        <div class="auth-wordmark"><span>{{brand}} <small>Console</small></span><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch color theme">Theme</button></div>
         <div class="auth-card">
             <h1 class="auth-title">Login</h1>
             <p class="lead">Welcome back. Use your panel account to continue.</p>

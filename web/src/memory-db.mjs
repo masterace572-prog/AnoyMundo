@@ -36,7 +36,7 @@ const seed = () => {
   }] : [])],
   feature: [{ id: 1, esp: 'on', item: 'on', silentaim: 'on', aim: 'on', bullettrack: 'on', memory: 'on', floating: 'on', setting: 'on' }],
   modname: [{ id: 1, modname: 'VIP MOD' }],
-  onoff: [{ id: 1, status: 'off', myinput: '' }],
+  onoff: [{ id: 1, status: 'off', myinput: '', expected_end_at: null }],
   credit: [{ id: 1, name: '' }],
   lib: [{ id: 1, channel: 'anoy', file: 'lib.so', file_type: 'Onlinelib/lib.so', file_size: '555 KB', time: '2022-06-04T23:43:38Z' }],
   _ftext: [{ id: 1, _status: 'Safe', _ftext: 'MOD STATUS :- 100% SAFE' }],
