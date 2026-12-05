@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { ownerChannel, CHANNELS, publicChannel, releasePageContext, isRealOwner, managedChannels } from './channels.mjs';
+import { ownerChannel, CHANNELS, publicChannel, releasePageContext } from './channels.mjs';
 import { registerFromReferral, revokeReferral } from './referrals.mjs';
 import { doLibUpload } from './library-release.mjs';
 import { cleanLibraryStorage } from './library-storage.mjs';
@@ -15,7 +15,7 @@ import {
 } from './auth.mjs';
 import {
   renderPage, sendHtml, sendJson, sendText, buildSelect, sqlDateTime, parseIstDateTime,
-  humanDate, longDate, shortDate, durationLabel, escapeHtml, relativeUntil,
+  humanDate, longDate, shortDate, durationLabel, escapeHtml,
   iconSvg,
 } from './render.mjs';
 import { requestUrl, pathOf, parseBody, redirect, back } from './http.mjs';
@@ -177,10 +177,6 @@ async function keysList(res, user, q) {
       expires: r.expired_date ? humanDate(r.expired_date) : '',
       // "12 Dec, 14:30" (IST) for the phone list.
       expires_short: r.expired_date ? shortDate(r.expired_date) : '',
-      // Epoch ms + relative label ("Ends in 6h") for the redesigned rows.
-      expiry_ts: expiry,
-      relative: r.expired_date ? relativeUntil(r.expired_date) : '',
-      created: r.created_at ? humanDate(r.created_at) : '',
       max_devices: Number(r.max_devices || 1),
       devices: deviceList(r.devices).length,
       state,
@@ -188,20 +184,7 @@ async function keysList(res, user, q) {
     };
   });
   const total = count ?? rows.length;
-  const payload = { ok: true, rows, total, page: pageNo, per, pages: Math.max(1, Math.ceil(total / per)) };
-  // Tab counts (PRD §7.2): only when asked, so search keystrokes stay cheap.
-  if (q.get('counts') === '1') {
-    const nowIso2 = nowIso();
-    const [all, used, unusedC, expiredC, blockedC] = await Promise.all([
-      countKeys(user),
-      countKeys(user, (qq) => qq.gt('expired_date', nowIso2)),
-      countKeys(user, (qq) => qq.is('expired_date', null)),
-      countKeys(user, (qq) => qq.lt('expired_date', nowIso2)),
-      countKeys(user, (qq) => qq.neq('status', 1)),
-    ]);
-    payload.counts = { all, used, unused: unusedC, expired: expiredC, blocked: blockedC };
-  }
-  return sendJson(res, payload);
+  return sendJson(res, { ok: true, rows, total, page: pageNo, per, pages: Math.max(1, Math.ceil(total / per)) });
 }
 
 // ---------------------------------------------------------------------------
@@ -217,32 +200,16 @@ async function countKeys(user, apply = (q) => q) {
 
 async function dashboardData(user) {
   const now = nowIso();
-  const soon = new Date(Date.now() + 24 * 3600_000).toISOString();
   const usersQuery = user.isOwner
     ? db().from('users').select('id_users', { count: 'exact', head: true })
     : db().from('users').select('id_users', { count: 'exact', head: true }).eq('uplink', user.username);
-  // Home "Ending soon": up to 3 working keys that run out in the next 24 h.
-  let soonQuery = db().from('keys_code')
-    .select('user_key, duration, devices, max_devices, expired_date')
-    .eq('status', 1).gt('expired_date', now).lte('expired_date', soon)
-    .order('expired_date', { ascending: true }).limit(3);
-  if (!user.isOwner) soonQuery = soonQuery.eq('registrator', user.username);
-  const [total, unused, active, expired, usersRes, soonRes] = await Promise.all([
+  const [total, unused, active, expired, usersRes] = await Promise.all([
     countKeys(user),
     countKeys(user, (q) => q.is('expired_date', null)),
     countKeys(user, (q) => q.gt('expired_date', now)),
     countKeys(user, (q) => q.lt('expired_date', now)),
     usersQuery,
-    soonQuery,
   ]);
-  const endingSoon = (soonRes.data || []).map((r) => ({
-    user_key: r.user_key,
-    duration: durationLabel(r.duration),
-    devices: deviceList(r.devices).length,
-    max_devices: Number(r.max_devices || 1),
-    relative: relativeUntil(r.expired_date),
-  }));
-  const share = (n) => (total ? Math.round((Number(n) / total) * 100) : 0);
   return {
     stats: {
       keys: total,
@@ -251,11 +218,7 @@ async function dashboardData(user) {
       expired,
       users: usersRes.count || 0,
       expiryFormatted: user.expiration_date ? longDate(user.expiration_date) : '',
-      pctActive: share(active),
-      pctExpired: share(expired),
-      pctUnused: share(unused),
     },
-    endingSoon,
   };
 }
 
@@ -855,22 +818,8 @@ export async function handle(req, res) {
 
     // ------------------------------ dashboard ------------------------------
     if (lp === '/dashboard' || lp === '/dbg') {
-      const { stats, endingSoon } = await dashboardData(user);
-      return page(req, res, 'dashboard', { user, title: 'Home', stats, endingSoon, unlimited: isUnlimited(user) });
-    }
-
-    // -------------------------------- manage -------------------------------
-    // One screen listing the admin areas, role-gated exactly like the old
-    // drawer links (PRD §6/§7.4). Resellers have no manage items.
-    if (lp === '/manage') {
-      if (!user.isAdmin) return redirect(res, '/dashboard');
-      const usersQuery = user.isOwner
-        ? db().from('users').select('id_users', { count: 'exact', head: true })
-        : db().from('users').select('id_users', { count: 'exact', head: true }).eq('uplink', user.username);
-      const usersRes = await usersQuery;
-      // Real Owner manages both release channels; delegate Owners manage their own.
-      const manageChannels = isRealOwner(user) ? managedChannels(user) : [ownerChannel(user) || 'anoy'];
-      return page(req, res, 'manage', { user, title: 'Manage', manageUsers: usersRes.count || 0, manageChannels });
+      const { stats } = await dashboardData(user);
+      return page(req, res, 'dashboard', { user, title: 'Home', stats, unlimited: isUnlimited(user) });
     }
 
     // --------------------------------- keys ---------------------------------
@@ -903,13 +852,9 @@ export async function handle(req, res) {
           .map((h) => [h, keyPrefix(user.username, h)]))),
         customMin: config.customKeyMin,
         customMax: config.customKeyMax,
-        // Duration tiles (PRD §7.3): compact token ("1d"), unit group for the
-        // Hours | Days toggle, and the price per device.
+        // Duration cards: label, key token and price per device.
         durations: Object.entries(config.durations).map(([h, label]) => ({
-          hours: String(h), label, token: config.durationTokens[h] || '',
-          short: String(config.durationTokens[h] || label).toLowerCase(),
-          unit: Number(h) < 24 ? 'h' : 'd',
-          price: inr(config.prices[h]),
+          hours: String(h), label, token: config.durationTokens[h] || '', price: inr(config.prices[h]),
         })),
         selects: {
           game: buildSelect('game', 'game', config.games, 'PUBG'),

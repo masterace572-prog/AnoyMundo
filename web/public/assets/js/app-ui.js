@@ -211,6 +211,8 @@
     document.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target : null;
       if (!t) return;
+      if (t.closest('[data-nav-open]')) { document.body.classList.add('nav-open'); return; }
+      if (t.closest('[data-nav-close]')) { document.body.classList.remove('nav-open'); return; }
       var signout = t.closest('[data-confirm-signout]');
       if (signout) {
         e.preventDefault();
@@ -247,6 +249,7 @@
         copyText(copyT.getAttribute('data-copy-text')).then(function () { copied(copyT); }, function () { toast('Copy failed', true); });
       }
     });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.body.classList.remove('nav-open'); });
 
     // Forms that need a confirmation first.
     $$('form[data-confirm]').forEach(function (form) {
@@ -474,40 +477,27 @@
     if (!body || !list || !card || !window.ANOY_KEYS) return;
     var owner = !!window.ANOY_KEYS.owner;
     var who = String(window.ANOY_KEYS.user || '');
-    var state = { page: 1, per: 30, q: '', status: '', pages: 1, seq: 0, rows: [], selecting: false, blockedSeen: false };
+    var state = { page: 1, per: 25, q: '', status: '', pages: 1, seq: 0, rows: [], selecting: false };
     var picked = {};
     var listRequest = null;
     var search = document.getElementById('keys-search');
-    var searchToggle = document.getElementById('keys-search-toggle');
-    var searchRow = document.getElementById('keys-search-row');
-    var tabs = document.getElementById('keys-tabs');
-    var sentinel = document.getElementById('keys-sentinel');
-    var tail = document.getElementById('keys-tail');
+    var filter = document.getElementById('keys-status');
+    var prev = document.getElementById('keys-prev');
+    var next = document.getElementById('keys-next');
+    var range = document.getElementById('keys-range');
     var stateBox = document.getElementById('keys-state');
     var selectBtn = document.getElementById('keys-select');
     var selCancel = document.getElementById('keys-select-cancel');
     var selCount = document.getElementById('keys-selected-count');
     var copySel = document.getElementById('keys-copy-selected');
-    var expSel = document.getElementById('keys-export-selected');
     var delSel = document.getElementById('keys-delete-selected');
     var cleanExp = document.getElementById('keys-cleanup-expired');
     var cleanUnused = document.getElementById('keys-cleanup-unused');
-    var blockedTab = document.getElementById('keys-tab-blocked');
     var labels = { active: 'Active', unused: 'Unused', expired: 'Expired', blocked: 'Banned' };
     var table = document.getElementById('keys-table');
     var cols = table ? table.querySelectorAll('thead th').length : 8;
 
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-    function fmt(n) { return Number(n || 0).toLocaleString('en-IN'); }
-
-    // Tab counts ("All 143"): only painted once the API sends them.
-    function setCounts(counts) {
-      if (!counts) return;
-      Object.keys(counts).forEach(function (k) {
-        var elc = tabs ? tabs.querySelector('[data-count="' + k + '"]') : null;
-        if (elc) elc.textContent = fmt(counts[k]);
-      });
-    }
 
     // ---- states (empty / no match / error)
     function showState(kind) {
@@ -515,6 +505,7 @@
       card.classList.toggle('has-state', !!kind);
       stateBox.hidden = !kind;
       if (!kind) return;
+      body.textContent = ''; list.textContent = '';
       var box = el('div', { className: 'empty' });
       var spec = {
         empty: ['key-round', 'No keys yet', 'Generate keys to hand out licences.'],
@@ -530,11 +521,11 @@
         action.appendChild(icon('plus')); action.appendChild(document.createTextNode('Generate keys'));
       } else if (kind === 'nomatch') {
         action = el('button', { type: 'button', className: 'btn btn-secondary' }, 'Clear filters');
-        action.addEventListener('click', function () { search.value = ''; state.q = ''; applyStatus(''); });
+        action.addEventListener('click', function () { search.value = ''; filter.value = ''; state.q = ''; state.status = ''; state.page = 1; load(); });
       } else {
         action = el('button', { type: 'button', className: 'btn btn-secondary' });
         action.appendChild(icon('rotate-ccw')); action.appendChild(document.createTextNode('Try again'));
-        action.addEventListener('click', function () { load(false); });
+        action.addEventListener('click', function () { load(); });
       }
       box.appendChild(action);
       stateBox.appendChild(box);
@@ -577,7 +568,7 @@
       copyText(r.user_key).then(function () { copied(btn, 'Key copied'); }, function () { toast('Copy failed', true); });
     }
     function editUrl(r) { return '/keys/' + encodeURIComponent(r.id); }
-    function afterChange() { clearKeysCache(); load(true); }
+    function afterChange() { clearKeysCache(); load(); }
     function openSheet(r, origin) {
       sheet(r.user_key, [
         { icon: 'copy', label: 'Copy key', run: function () { copyKey(r, null); } },
@@ -593,9 +584,7 @@
     function syncSelection() {
       var n = pickedKeys().length;
       selCount.textContent = n + ' selected';
-      if (copySel) copySel.disabled = !n;
-      if (expSel) expSel.disabled = !n;
-      if (delSel) delSel.disabled = !n;
+      copySel.disabled = !n; delSel.disabled = !n;
       $$('[data-pick]', card).forEach(function (cb) {
         cb.checked = !!picked[cb.getAttribute('data-pick')];
         var row = cb.closest('.key-row, tr');
@@ -629,12 +618,11 @@
       var parts = [];
       if (r.duration) parts.push(String(r.duration).toLowerCase());
       parts.push(r.devices + ' of ' + plural(Number(r.max_devices) || 0, 'device', 'devices'));
-      return parts.join(' \u00b7 ');
+      return parts.join(' · ');
     }
     function subLine(r) {
       var s = r.expires_short ? (r.state === 'expired' ? 'Expired ' : 'Expires ') + r.expires_short : 'Starts on first use';
-      if (r.relative) s = r.relative;
-      if (owner && r.registrator && r.registrator !== who) s += ' \u00b7 by ' + r.registrator;
+      if (owner && r.registrator && r.registrator !== who) s += ' · by ' + r.registrator;
       return s;
     }
     function phoneRow(r) {
@@ -657,20 +645,6 @@
         if (state.selecting) togglePick(r.user_key);
         else location.href = editUrl(r);
       });
-      // Long-press (500 ms) or a right-click starts Select mode.
-      var pressTimer = null;
-      li.addEventListener('pointerdown', function (e) {
-        if (e.pointerType === 'mouse') return;
-        pressTimer = setTimeout(function () { pressTimer = null; if (!state.selecting) { setSelecting(true); togglePick(r.user_key); } }, 500);
-      });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-        li.addEventListener(ev, function () { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } });
-      });
-      li.addEventListener('contextmenu', function (e) {
-        e.preventDefault();
-        if (!state.selecting) setSelecting(true);
-        togglePick(r.user_key);
-      });
       return li;
     }
     function cell(tr, label, text, cls) {
@@ -687,12 +661,12 @@
       copy.addEventListener('click', function () { copyKey(r, copy); });
       kt.appendChild(copy);
       kc.appendChild(kt);
-      var st = cell(tr, 'Status', '');
-      st.appendChild(el('span', { className: 'status ' + r.state }, labels[r.state] || r.state));
       cell(tr, 'Duration', r.duration);
       cell(tr, 'Devices', r.devices + ' / ' + r.max_devices);
+      var st = cell(tr, 'Status', '');
+      st.appendChild(el('span', { className: 'status ' + r.state }, labels[r.state] || r.state));
       cell(tr, 'Expires', r.expires || 'Starts on first use');
-      if (owner) cell(tr, 'Owner', r.registrator);
+      if (owner) cell(tr, 'Created by', r.registrator);
       var act = el('td', { className: 'actions-cell' });
       var group = el('span', { className: 'row-actions' });
       var share = iconButton('send', 'Copy for customer');
@@ -716,16 +690,28 @@
       });
       return tr;
     }
-    function paint(rows) {
-      rows.forEach(function (r) { list.appendChild(phoneRow(r)); body.appendChild(tableRow(r)); });
-    }
-    function syncCleanup() {
-      // Expired / Unused tab: one quiet clean-up row with the existing bulk form.
-      var cleanup = !state.q ? state.status : '';
+    function render(data) {
+      var rows = data.rows || [];
+      state.rows = rows;
+      body.textContent = ''; list.textContent = '';
+      body.style.opacity = ''; list.style.opacity = '';
+      // Expired / Unused filter: one quiet "N expired keys · Delete all" row.
+      var cleanup = !state.q && data.total > 0 ? state.status : '';
       cleanExp.hidden = cleanup !== 'expired';
       cleanUnused.hidden = cleanup !== 'unused';
-      if (cleanup === 'expired') $('[data-cleanup-label]', cleanExp).textContent = 'Expired keys';
-      if (cleanup === 'unused') $('[data-cleanup-label]', cleanUnused).textContent = 'Unused keys';
+      if (cleanup === 'expired') $('[data-cleanup-label]', cleanExp).textContent = plural(data.total, 'expired key', 'expired keys');
+      if (cleanup === 'unused') $('[data-cleanup-label]', cleanUnused).textContent = plural(data.total, 'unused key', 'unused keys');
+      if (!rows.length) { showState(state.q || state.status ? 'nomatch' : 'empty'); }
+      else {
+        showState(null);
+        rows.forEach(function (r) { list.appendChild(phoneRow(r)); body.appendChild(tableRow(r)); });
+      }
+      syncSelection();
+      var from = data.total ? (data.page - 1) * data.per + 1 : 0;
+      var to = Math.min(data.total, data.page * data.per);
+      range.textContent = data.total ? from + '\u2013' + to + ' of ' + data.total : '';
+      prev.disabled = state.page <= 1;
+      next.disabled = state.page >= state.pages;
     }
     function cacheKey(url) { return KEYS_CACHE + who + '|' + url; }
     function readCache(url) {
@@ -738,31 +724,13 @@
     function writeCache(url, data) {
       try { sessionStorage.setItem(cacheKey(url), JSON.stringify({ t: Date.now(), data: data })); } catch (e) { /* full */ }
     }
-    function apiUrl(page) {
-      return '/keys/api?page=' + page + '&per=' + state.per +
-        '&q=' + encodeURIComponent(state.q) + '&status=' + encodeURIComponent(state.status);
-    }
-    function render(data, append) {
-      var rows = data.rows || [];
-      state.rows = append ? state.rows.concat(rows) : rows;
-      if (!append) { body.textContent = ''; list.textContent = ''; }
-      body.style.opacity = ''; list.style.opacity = '';
-      if (rows.some(function (r) { return r.state === 'blocked'; }) || state.status === 'blocked') {
-        state.blockedSeen = true;
-        if (blockedTab) blockedTab.hidden = false;
-      }
-      if (data.counts) setCounts(data.counts);
-      syncCleanup();
-      if (!state.rows.length && !append) { showState(state.q || state.status ? 'nomatch' : 'empty'); }
-      else { showState(null); paint(rows); }
-      syncSelection();
-    }
-    function load(refresh) {
+    function load() {
       var seq = ++state.seq;
-      state.page = 1;
-      var url = apiUrl(1) + '&counts=1';
-      var cached = refresh ? null : readCache(apiUrl(1));
-      if (cached) { state.pages = cached.pages || 1; render(cached, false); } else skeleton();
+      var url = '/keys/api?page=' + state.page + '&per=' + state.per +
+        '&q=' + encodeURIComponent(state.q) + '&status=' + encodeURIComponent(state.status);
+      prev.disabled = true; next.disabled = true;
+      var cached = readCache(url);
+      if (cached) { state.pages = cached.pages || 1; render(cached); } else skeleton();
       if (listRequest) listRequest.abort();
       listRequest = window.AbortController ? new AbortController() : null;
       requestJson(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } }, 12000, listRequest)
@@ -776,8 +744,9 @@
         .then(function (data) {
           if (seq !== state.seq || !data) return;
           state.pages = data.pages || 1;
-          writeCache(apiUrl(1), data);
-          render(data, false);
+          if (state.page > state.pages && data.total) { state.page = state.pages; return load(); }
+          writeCache(url, data);
+          render(data);
         })
         .catch(function () {
           if (seq !== state.seq) return;
@@ -787,77 +756,14 @@
           showState('error');
         });
     }
-    function loadMore() {
-      if (state.page >= state.pages || card.classList.contains('has-state')) return;
-      var seq = state.seq;
-      var nextPage = state.page + 1;
-      tail.hidden = false;
-      requestJson(apiUrl(nextPage), { credentials: 'same-origin', headers: { Accept: 'application/json' } }, 12000, null)
-        .then(function (reply) {
-          if (seq !== state.seq) return null;
-          var res = reply.res, json = reply.json;
-          if (res.status === 401 || res.redirected) { location.href = '/login'; throw new Error('Logged out'); }
-          if (!res.ok || !json.ok) throw new Error(json.error || 'Could not load keys.');
-          return json;
-        })
-        .then(function (data) {
-          tail.hidden = true;
-          if (seq !== state.seq || !data) return;
-          state.page = nextPage;
-          state.pages = data.pages || state.pages;
-          render(data, true);
-        })
-        .catch(function () { tail.hidden = true; toast('Couldn\u2019t load more keys', true); });
-    }
-
-    // ---- tabs / search
-    function applyStatus(s) {
-      state.status = s; state.rows = [];
-      $$('button', tabs).forEach(function (b) {
-        var on = (b.getAttribute('data-status') || '') === s;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      load(true);
-    }
-    on(tabs, 'click', 'button[data-status]', function () { applyStatus(this.getAttribute('data-status') || ''); });
-    if (searchToggle) searchToggle.addEventListener('click', function () {
-      var show = searchRow.hidden;
-      searchRow.hidden = !show;
-      searchToggle.setAttribute('aria-expanded', show ? 'true' : 'false');
-      if (show) search.focus();
-      else if (search.value) { search.value = ''; state.q = ''; load(true); }
-    });
-    var timer;
-    search.addEventListener('input', function () {
-      clearTimeout(timer);
-      timer = setTimeout(function () { state.q = search.value.trim(); load(true); }, 250);
-    });
-
-    // ---- infinite scroll: the sentinel loads page 2, 3, \u2026 while visible
-    if ('IntersectionObserver' in window && sentinel) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { if (entry.isIntersecting) loadMore(); });
-      }, { rootMargin: '300px 0px' }).observe(sentinel);
-    }
 
     // ---- select mode actions
-    if (selectBtn) selectBtn.addEventListener('click', function () { setSelecting(true); });
+    selectBtn.addEventListener('click', function () { setSelecting(true); });
     selCancel.addEventListener('click', function () { setSelecting(false); });
     copySel.addEventListener('click', function () {
       var keys = pickedKeys();
       if (!keys.length) return;
       copyText(keys.join('\n')).then(function () { toast(plural(keys.length, 'key', 'keys') + ' copied'); }, function () { toast('Copy failed', true); });
-    });
-    if (expSel) expSel.addEventListener('click', function () {
-      var keys = pickedKeys();
-      if (!keys.length) return;
-      try {
-        var blob = new Blob([keys.join('\n') + '\n'], { type: 'text/plain' });
-        var a = el('a', { href: URL.createObjectURL(blob), download: 'anoy-keys.txt' });
-        document.body.appendChild(a); a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
-      } catch (e) { toast('Export failed', true); }
     });
     delSel.addEventListener('click', function () {
       var keys = pickedKeys();
@@ -865,14 +771,14 @@
       confirmDialog('Delete ' + plural(keys.length, 'key', 'keys') + '?',
         'They stop working immediately. Never-used keys are refunded. This cannot be undone.', 'Delete', true).then(function (ok) {
         if (!ok) return;
-        setBusy(delSel, 'Deleting\u2026');
+        setBusy(delSel, 'Deleting…');
         var done = 0, failed = 0, refund = 0, lastError = '';
         // One at a time, through the same per-key delete as the row action.
         (function nextKey(i) {
           if (i >= keys.length) {
             clearBusy(delSel);
             if (failed) toast(done + ' deleted, ' + failed + ' not deleted. ' + lastError, true);
-            else toast((done === 1 ? 'Key deleted' : done + ' keys deleted') + (refund ? ' \u00b7 refunded \u20b9' + refund : ''));
+            else toast((done === 1 ? 'Key deleted' : done + ' keys deleted') + (refund ? ' · refunded \u20b9' + refund : ''));
             setSelecting(false);
             afterChange();
             return;
@@ -884,24 +790,18 @@
       });
     });
 
+    var timer;
+    search.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { state.q = search.value.trim(); state.page = 1; state.rows = []; load(); }, 250);
+    });
+    filter.addEventListener('change', function () { state.status = filter.value; state.page = 1; state.rows = []; load(); });
+    prev.addEventListener('click', function () { if (state.page > 1) { state.page -= 1; load(); } });
+    next.addEventListener('click', function () { if (state.page < state.pages) { state.page += 1; load(); } });
     // Deleting from the clean-up row or elsewhere: drop the cached lists.
     $$('.keys-cleanup form').forEach(function (f) { f.addEventListener('submit', clearKeysCache); });
     if ($('.alert', document)) clearKeysCache();
-
-    // Deep link (?status=used): light the matching tab before the first load.
-    try {
-      var initial = new URLSearchParams(location.search).get('status') || '';
-      if (initial) {
-        if (initial === 'blocked') { state.blockedSeen = true; if (blockedTab) blockedTab.hidden = false; }
-        $$('button', tabs).forEach(function (b) {
-          var on = (b.getAttribute('data-status') || '') === initial;
-          b.classList.toggle('active', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        state.status = initial;
-      }
-    } catch (e) { /* no search */ }
-    load(false);
+    load();
   }
 
   /* ------------------------------------------------------ generate keys */
@@ -935,30 +835,8 @@
     var balanceErr = document.getElementById('balance-error');
     var submit = document.getElementById('generate-submit');
     var barTotal = document.getElementById('gen-bar-total');
-    var barCaption = document.getElementById('gen-bar-caption');
-    var barBalance = document.getElementById('gen-bar-balance');
     var barSubmit = document.getElementById('gen-bar-submit');
-    var genBar = $('.gen-bar', form);
-    if (barTotal) document.body.classList.add('has-bottom-bar');
-    // Hours | Days toggle: only the matching duration tiles stay visible.
-    function currentUnit() {
-      var r = form.querySelector('[name=unit]:checked');
-      return r ? r.value : 'd';
-    }
-    function syncUnitTiles() {
-      var u = currentUnit();
-      var firstShown = null;
-      $$('.choice[data-unit]', form).forEach(function (tile) {
-        var show = tile.getAttribute('data-unit') === u;
-        tile.hidden = !show;
-        if (show && !firstShown) firstShown = tile;
-      });
-      var checked = form.querySelector('[name=duration]:checked');
-      if ((!checked || checked.closest('.choice').hidden) && firstShown) {
-        firstShown.querySelector('input').checked = true;
-      }
-    }
-    if (form.querySelector('[name=unit]')) syncUnitTiles();
+    if (barSubmit) document.body.classList.add('has-bottom-bar');
     var reqId = document.getElementById('request_id');
     if (reqId && !reqId.value) reqId.value = randomId();
     // Store only the opaque order ID in this tab, never the keys or form data.
@@ -1062,15 +940,9 @@
       example.textContent = custom && fullCustom ? (s || '…') : prefix + (custom ? (s || '…') : 'XXXXX');
       unitEl.textContent = unlimited ? 'Free' : inr(unit);
       totalEl.textContent = unlimited ? 'Free · ' + n + ' key' + (n === 1 ? '' : 's') : inr(total);
-      if (barTotal) barTotal.textContent = unlimited ? 'Free' : inr(total);
-      if (barCaption) barCaption.textContent = n + (custom ? ' custom key' : n === 1 ? ' key' : ' keys');
-      if (barBalance) {
-        barBalance.hidden = unlimited;
-        if (!unlimited) barBalance.textContent = 'Balance ₹' + Number(saldo).toLocaleString('en-IN');
-      }
+      if (barTotal) barTotal.textContent = totalEl.textContent;
       var short = !unlimited && total > saldo;
       balanceErr.hidden = !short;
-      if (genBar) genBar.classList.toggle('over', !!short);
       var validCustom = !custom || (fullCustom
         ? s.length >= min && s.length <= max && /^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/.test(s)
         : new RegExp('^[A-Z0-9]{' + min + ',' + max + '}$').test(s));
@@ -1080,9 +952,6 @@
     }
     form.addEventListener('input', update);
     form.addEventListener('change', update);
-    if (form.querySelector('[name=unit]')) form.addEventListener('change', function (e) {
-      if (e.target && e.target.name === 'unit') { syncUnitTiles(); update(); }
-    });
     update();
     var out = document.getElementById('generated-keys');
     if (out) out.scrollIntoView({ block: 'nearest' });
@@ -1150,7 +1019,7 @@
       var a = e.target.closest && e.target.closest('a[href]');
       if (!a) return;
       prefetch(prefetchable(a));
-      var tab = a.closest('.tabbar, .rail');
+      var tab = a.closest('.tabbar, .sidebar');
       if (tab && !a.classList.contains('tab-cta')) {
         $$('a.active', tab).forEach(function (x) { x.classList.remove('active'); });
         a.classList.add('active');
@@ -1175,10 +1044,10 @@
     window.addEventListener('pageshow', function () {
       progress.stop();
       // Restore the real active tab after back/forward.
-      $$('.tabbar a.active, .rail a.active').forEach(function (x) { if (x.getAttribute('data-was-active') !== '1') x.classList.remove('active'); });
+      $$('.tabbar a.active, .sidebar a.active').forEach(function (x) { if (x.getAttribute('data-was-active') !== '1') x.classList.remove('active'); });
       $$('[data-was-active="1"]').forEach(function (x) { x.classList.add('active'); });
     });
-    $$('.tabbar a.active, .rail a.active').forEach(function (x) { x.setAttribute('data-was-active', '1'); });
+    $$('.tabbar a.active, .sidebar a.active').forEach(function (x) { x.setAttribute('data-was-active', '1'); });
 
     // Idle prefetch of the three main pages.
     if ($('.tabbar')) {

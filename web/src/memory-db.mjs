@@ -93,8 +93,6 @@ class Query {
   // SQL semantics: comparisons against NULL never match.
   lt(col, value) { this.filters.push((r) => r[col] != null && compare(r[col], value) < 0); return this; }
   gt(col, value) { this.filters.push((r) => r[col] != null && compare(r[col], value) > 0); return this; }
-  lte(col, value) { this.filters.push((r) => r[col] != null && compare(r[col], value) <= 0); return this; }
-  gte(col, value) { this.filters.push((r) => r[col] != null && compare(r[col], value) >= 0); return this; }
   ilike(col, pattern) {
     const needle = String(pattern).replace(/%/g, '').toLowerCase();
     this.filters.push((r) => String(r[col] ?? '').toLowerCase().includes(needle));

@@ -22,7 +22,7 @@ export const ICONS = [
   'check', 'chevron-left', 'chevron-right', 'circle-alert', 'circle-check', 'clipboard-paste',
   'clock', 'cloud-upload', 'code-xml', 'copy', 'crown', 'download', 'ellipsis', 'external-link',
   'eye', 'eye-off', 'file-archive', 'gamepad-2', 'hash', 'hourglass', 'id-card', 'infinity', 'info',
-  'key-round', 'key-square', 'layers', 'layout-dashboard', 'layout-grid', 'link', 'list-checks', 'list-filter', 'lock', 'log-out',
+  'key-round', 'key-square', 'layers', 'layout-dashboard', 'link', 'list-filter', 'lock', 'log-out',
   'mail', 'menu', 'minus', 'package', 'pencil', 'plug-zap', 'plus', 'power', 'refresh-cw', 'rotate-ccw',
   'search', 'send', 'server', 'settings', 'shield', 'shield-check', 'smartphone', 'sparkles', 'tag',
   'square-terminal', 'ticket', 'trash-2', 'triangle-alert', 'upload', 'user', 'user-plus',
@@ -49,8 +49,6 @@ export const CLIENT_ICONS = [
   'ellipsis', 'plus', 'wifi-off',
   // 2.3.6: Ban / Unban.
   'ban',
-  // Quiet Dark PRD: selection-bar export, detail-sheet meta.
-  'download', 'smartphone', 'calendar',
 ];
 
 const icons = {};
