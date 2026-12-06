@@ -89,6 +89,9 @@ android {
         // panel's game_version now gates Launch on a version mismatch.
         // 2.5.0: Launch mode setting - Normal loads libbgmi.so; Java floating
         //        loads libJava.so and opens the floating ESP menu in the game.
+        // 2.5.1: the virtual game process is renamed to the game package so
+        //        the sock64 ESP daemon's pidof//proc scan finds it; the
+        //        overlay keeps the daemon's own status line visible.
         versionCode 36
         versionName '2.5.1'
 
