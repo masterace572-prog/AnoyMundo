@@ -9,7 +9,9 @@ import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameWebRouting;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 
 import net_62v.external.IMundoProcessCallback;
 import net_62v.external.MetaActivationManager;
@@ -87,6 +89,7 @@ public class BoxApplication extends Application
         // libbgmi.so. The floating overlay itself runs in the loader process
         // (com.xlox.jfloat); this process only dlopen()s the payload.
         boolean javaMode = LaunchMode.isJava(ctx);
+        if (javaMode) publishGameProcessName(game, processName, processName2);
         try {
             File loaderDir = LibManager.loaderDir(ctx);
             File lib = javaMode ? LibManager.javaLibFile(ctx) : LibManager.libFile(ctx, game);
@@ -142,6 +145,67 @@ public class BoxApplication extends Application
     @Override
     public void onInitialized() {
         if (virtualGameProcess) installGameWebRouting(true);
+    }
+
+    /**
+     * Java floating mode only: sock64 finds the game by scanning pidof /
+     * /proc/&lt;pid&gt;/cmdline for the game package name, but the container
+     * hosts the game in a stub process whose OS-level name can stay the
+     * stub's ("com.xlox:stubN"). The daemon's one-shot scan then misses the
+     * game, prints "Game is not running" and exits with code 0. Renaming
+     * our own process (argv[0], i.e. /proc/self/cmdline) to the game package
+     * lets the scan hit. The container tracks virtual processes by pid, not
+     * cmdline, and the name set here is the genuine package name a real
+     * install would show.
+     */
+    private void publishGameProcessName(GameTarget game, String processName, String processName2) {
+        final String wanted = game.packageName;
+        if (!wanted.equals(processName) && !wanted.equals(processName2)) {
+            // A component process (com.pubg.imobile:push etc.): only the main
+            // game process gets the package name, so the daemon never attaches
+            // to a helper that has no game data mapped.
+            Log.i(LOAD_TAG, "Java mode: leaving helper process named " + processName);
+            return;
+        }
+        String before = readSelfCmdline();
+        Log.i(LOAD_TAG, "Java mode: game process cmdline=\"" + before + "\" - publishing " + wanted);
+        applyProcessName(wanted);
+        Thread reassert = new Thread(() -> {
+            // The container may rewrite cmdline later during start-up: keep
+            // the name in place so a daemon (re)start always finds the game.
+            // Daemon thread: it dies with the game process.
+            while (true) {
+                try {
+                    Thread.sleep(2000L);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+                if (!wanted.equals(readSelfCmdline())) applyProcessName(wanted);
+            }
+        }, "jfloat-procname");
+        reassert.setDaemon(true);
+        reassert.start();
+    }
+
+    private static void applyProcessName(String name) {
+        try {
+            android.os.Process.setArgV0(name);
+        } catch (Throwable t) {
+            Log.w(LOAD_TAG, "Could not rename the process to " + name, t);
+        }
+    }
+
+    /** The OS-level process name exactly as pidof and /proc scans see it. */
+    private static String readSelfCmdline() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("/proc/self/cmdline"))) {
+            String line = reader.readLine();
+            if (line == null) return "";
+            int nul = line.indexOf('\0');
+            return nul >= 0 ? line.substring(0, nul) : line.trim();
+        } catch (Throwable t) {
+            return "?";
+        }
     }
 
     private void installGameWebRouting(boolean finalPass) {

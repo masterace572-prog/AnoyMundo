@@ -63,6 +63,13 @@ public final class FloatRuntime {
     /** The daemon's last output line - drawn on the overlay's waiting status. */
     private static volatile String daemonStatus = "";
 
+    /**
+     * The daemon's own last printed line (e.g. "Game is not running"). Kept
+     * separate so supervisor messages ("exited, retrying") never overwrite
+     * the daemon's actual reason on the overlay.
+     */
+    private static volatile String lastDaemonLine = "";
+
     private FloatRuntime() {
     }
 
@@ -107,7 +114,9 @@ public final class FloatRuntime {
      * The daemon one-shot scans for the game (pidof + /proc cmdline) and
      * exits when it finds nothing, so a supervisor restarts it until the
      * socket reports a connection (game boot takes a while), keeps it alive
-     * while connected, and restarts it if it dies mid-game.
+     * while connected, and restarts it if it dies mid-game. For the scan to
+     * hit, BoxApplication renames the virtual game process to the game
+     * package name (the container can leave it as "com.xlox:stubN").
      */
     public static synchronized void startDaemon(Context context) {
         Context app = context.getApplicationContext();
@@ -115,6 +124,7 @@ public final class FloatRuntime {
         if (!active) return;
         if (supervisor != null && supervisor.isAlive()) return;
         daemonStatus = "";
+        lastDaemonLine = "";
         supervisor = new Thread(() -> supervise(app), "jfloat-daemon");
         supervisor.setDaemon(true);
         supervisor.start();
@@ -129,6 +139,7 @@ public final class FloatRuntime {
             return;
         }
         int attempts = 0;
+        boolean everConnected = false;
         while (active && attempts < 40) {
             attempts++;
             try {
@@ -154,7 +165,8 @@ public final class FloatRuntime {
                 daemon = process;
             }
             Log.i(TAG, "sock64 ESP daemon started (attempt " + attempts + ")");
-            daemonStatus = "sock64 running, scanning for the game";
+            daemonStatus = lastDaemonLine.isEmpty()
+                    ? "sock64 running, scanning for the game" : lastDaemonLine;
             // Drain the daemon's output into logcat (a full pipe would stall
             // it) and keep the last line visible on the overlay. This blocks
             // until the daemon exits.
@@ -163,6 +175,7 @@ public final class FloatRuntime {
                 String line;
                 while ((line = in.readLine()) != null) {
                     Log.d(TAG, "sock64: " + line);
+                    lastDaemonLine = line;
                     daemonStatus = line;
                 }
             } catch (Throwable ignored) {
@@ -179,9 +192,26 @@ public final class FloatRuntime {
             }
             if (!active || Thread.currentThread().isInterrupted()) break;
             boolean wasConnected = Overlay.nativeLoaded && Overlay.isConnected();
+            if (wasConnected) {
+                // The daemon attached to the game once: it gets restarted for
+                // as long as the overlay runs. The 40-try cap only guards the
+                // initial "find the game" phase.
+                everConnected = true;
+                attempts = 0;
+            }
             Log.w(TAG, "sock64 exited (code " + code + ", wasConnected=" + wasConnected + ")");
-            daemonStatus = "sock64 exited (code " + code + ") - retrying";
+            // Keep the daemon's own last words visible - "exit 0, retrying"
+            // alone hides the real reason (e.g. "Game is not running").
+            daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
+                    + "exit " + code + (wasConnected ? ", reconnecting" : ", retry " + attempts);
             if (!sleepQuietly(2500)) break;
+        }
+        if (active && !everConnected && !Overlay.isConnected()) {
+            // Out of tries without ever attaching: say so, with the daemon's
+            // own last words, instead of going quiet.
+            daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
+                    + "gave up - restart the game";
+            Log.e(TAG, "sock64 never attached after " + attempts + " attempts - giving up");
         }
     }
 
@@ -208,6 +238,7 @@ public final class FloatRuntime {
             }
         }
         daemonStatus = "";
+        lastDaemonLine = "";
     }
 
     public static synchronized void stop(Context context) {
