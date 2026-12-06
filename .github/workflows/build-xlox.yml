@@ -396,7 +396,7 @@ jobs:
           if-no-files-found: ignore
 
       # TEMP DEBUG: sandbox cannot reach the log server; push the FULL Gradle
-      # navigation-test log to a scratch branch. Removed before merge.
+      # navigation-test log and test-results to a scratch branch. Removed before merge.
       - name: TEMP push full gradle log
         if: failure()
         run: |
@@ -404,9 +404,12 @@ jobs:
           git config user.name ci
           git checkout --orphan ci-debug-log
           git reset --hard
+          mkdir -p tr
           cp /tmp/navigation-tests.log navlog.txt
-          git add navlog.txt
-          git commit -q -m "gradle log"
+          cp -r app/build/test-results/. tr/ 2>/dev/null || true
+          cp -r xlox/app/build/test-results/. tr/ 2>/dev/null || true
+          git add navlog.txt tr/ || git add navlog.txt
+          git commit -q -m "gradle log + test-results"
           git push -f origin ci-debug-log
 
       - name: Upload lint reports
