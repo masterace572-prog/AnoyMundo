@@ -81,6 +81,26 @@ public final class FloatRuntime {
     /** Patched-with-the-stub-name copy of sock64 (the original stays pristine). */
     private static final String PATCHED_NAME = "sock64.patched";
 
+    /** Bumped on every build that changes the overlay diag, so a device
+     * report's tag unambiguously identifies the build it came from. */
+    private static final String DIAG_BUILD = "p1";
+
+    /**
+     * sock64 BGMI-branch fingerprint (file offset == va, first PT_LOAD at 0):
+     *   0x8c90 adrp x0, #0x3c000      } load "com.pubg.imobile" into x0
+     *   0x8c94 add  x0, x0, #0x218    }
+     *   0x8c98 bl   getPid            -> w0 = pid (0 when not found)
+     *   0x8c9c mov  w8, #3            -> game type BGMI (must stay!)
+     *   0x8ca0 str  w0, [x24,#0x10]
+     *   0x8ca4 str  w8, [x19,#0x64]
+     *   0x8ca8 cbz  w0, #0xd14c       -> "Game is not running" when w0 == 0
+     * Once we force the PID we no longer need the string pointer, so the two
+     * string-load insns become movz/movk w0,#pid and the call becomes a nop.
+     */
+    private static final long GETPID_IMOBILE_SITE = 0x8c90L;
+    private static final byte[] GETPID_IMOBILE_ORIG = hex("a001009000600891b4f4ff97");
+    /** AArch64 NOP, used to neutralize the getPid call. */
+    private static final int NOP = 0xD503201F;
     private FloatRuntime() {
     }
 
@@ -156,15 +176,21 @@ public final class FloatRuntime {
         boolean everConnected = false;
         String procReport = null;
         String kernelName = null;
+        boolean pidForced = false;
         while (active && attempts < 40) {
             attempts++;
             procReport = readProcReport(app);
             kernelName = kernelNameOf(procReport);
-            // When the game process cannot take the package name (or its
-            // /proc/self view is virtualized by the container - the daemon
-            // runs OUTSIDE the container's hooks and sees the kernel name),
-            // patch a copy of sock64 to scan for the kernel-truth OS name.
-            File binary = patchDaemonForProcess(sock, kernelName != null ? kernelName : reportName(procReport));
+            // The container virtualizes /proc/self/cmdline INSIDE the game
+            // process, and the daemon runs OUTSIDE the container's hooks:
+            // its pidof//proc scan sees a kernel-truth name that may be
+            // neither the package nor patchable into the binary. The sure
+            // fix is to hand the daemon the game's PID (from the status
+            // report) directly: patch the getPid("com.pubg.imobile") call
+            // site into mov w0,#pid, so discovery cannot miss. The name
+            // patch remains as the fallback.
+            File binary = patchDaemonForProcess(sock, reportPid(procReport), kernelName);
+            pidForced = reportPid(procReport) > 0;
             try {
                 // The ESP daemon is executed, not dlopen()'d: it needs 0777.
                 Os.chmod(binary.getAbsolutePath(), 0777);
@@ -226,8 +252,9 @@ public final class FloatRuntime {
             // Keep the daemon's own last words AND the game-process truth
             // visible - "exit 0, retrying" alone hides the real reason (e.g.
             // "Game is not running" because the kernel name is the stub's).
-            String diag = kernelName != null ? kernelName + " (kernel)"
-                    : procReport != null ? shortReport(procReport) : "no proc report";
+            String diag = (kernelName != null ? kernelName + " (kernel)"
+                    : procReport != null ? shortReport(procReport) : "no proc report")
+                    + " " + DIAG_BUILD + (pidForced ? "F" : "-");
             daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
                     + "exit " + code + (wasConnected ? ", reconnecting" : ", retry " + attempts)
                     + " · " + diag;
@@ -236,11 +263,24 @@ public final class FloatRuntime {
         if (active && !everConnected && !Overlay.isConnected()) {
             // Out of tries without ever attaching: say so, with the daemon's
             // own last words, instead of going quiet.
-            String diag = kernelName != null ? kernelName + " (kernel)"
-                    : procReport != null ? shortReport(procReport) : "no proc report";
+            String diag = (kernelName != null ? kernelName + " (kernel)"
+                    : procReport != null ? shortReport(procReport) : "no proc report")
+                    + " " + DIAG_BUILD + (pidForced ? "F" : "-");
             daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
                     + "gave up · " + diag + " - restart the game";
             Log.e(TAG, "sock64 never attached after " + attempts + " attempts - giving up");
+        }
+    }
+
+    /** The game process's kernel-truth PID from its status report, or 0. */
+    private static int reportPid(String report) {
+        if (report == null) return 0;
+        String pid = fieldOf(report, "pid=");
+        if (pid == null || !pid.matches("[0-9]{1,7}")) return 0;
+        try {
+            return Integer.parseInt(pid);
+        } catch (Throwable t) {
+            return 0;
         }
     }
 
@@ -258,16 +298,6 @@ public final class FloatRuntime {
         while (nul < raw.length && raw[nul] != 0) nul++;
         String name = new String(raw, 0, nul, StandardCharsets.US_ASCII).trim();
         return name.isEmpty() ? null : name;
-    }
-
-    /** The os "after" name from the game process's own report, or null. */
-    private static String reportName(String report) {
-        if (report == null) return null;
-        String os = fieldOf(report, "os=");
-        if (os == null) return null;
-        int arrow = os.indexOf("->");
-        String current = (arrow >= 0 ? os.substring(arrow + 2) : os).trim();
-        return current.isEmpty() ? null : current;
     }
 
     /** The virtual game process's latest report, or null when none is fresh. */
@@ -306,38 +336,86 @@ public final class FloatRuntime {
     }
 
     /**
-     * When the game process's kernel-visible OS name is not the game package
-     * (the container keeps the stub name, e.g. "com.xlox:stub3"), the
-     * daemon's package-name scan can never hit: it does an EXACT strcmp of
-     * /proc/<pid>/cmdline (and a pidof popen) against five hardcoded package
-     * names. Patch a COPY of sock64 in place: overwrite every occurrence of
-     * the hardcoded "com.pubg.imobile" string with the stub's real OS name
-     * (NUL-padded to the same length, so the binary layout never moves). Only
-     * that slot may be patched: the daemon assigns game-type 3 (BGMI) to it -
-     * patching a different package's slot would select another game's memory
-     * layout. Names longer than 16 bytes cannot fit the slot (the KennyPvt
-     * brand's "com.kennypvt:stubN" is too long; Anoy's fit).
+     * Patch a COPY of sock64 so the daemon cannot miss the game.
      *
-     * The original sock64 stays untouched; the copy is rewritten only when it
-     * differs.
+     * Strategy A (sure, preferred) - PID force: when the game reported its
+     * PID, rewrite the getPid("com.pubg.imobile") call site (0x8c98:
+     * bl getPid ; mov w8,#3 ; str w0,[x24,#0x10]) into
+     * "movz w0,#lo(pid) ; movk w0,#hi(pid),lsl#16 ; mov w8,#3". The str
+     * still lands on x24+0x10 and game-type stays 3 (BGMI), but discovery
+     * no longer depends on any /proc name the container may virtualize.
+     *
+     * Strategy B (fallback) - name patch: overwrite the hardcoded
+     * "com.pubg.imobile" string with the game's kernel-visible OS name,
+     * NUL-padded to 16 bytes (only that slot is safe: it selects BGMI).
+     *
+     * The original sock64 stays untouched; the copy is rewritten only when
+     * the bytes differ. Returns the original when no patch applies.
      */
-    private static File patchDaemonForProcess(File sock, String current) {
-        if (current == null) return sock;
-        String game = GameTarget.BGMI.packageName;
-        // The kernel name IS the package: the original scan works as is.
-        if (current.isEmpty() || current.equals(game)) return sock;
-        // Only sane /proc cmdline names become binary patches.
-        if (!current.matches("[A-Za-z0-9_.:]{1,16}")) {
-            Log.w(TAG, "Game process name cannot be patched into sock64: \"" + current + "\"");
-            return sock;
+    private static File patchDaemonForProcess(File sock, int gamePid, String kernelName) {
+        // A: force the PID into the BGMI call site.
+        if (gamePid > 0 && gamePid < 0x100000) {
+            byte[] binary = readBytes(sock);
+            if (binary != null && forcePid(binary, gamePid)) {
+                return writePatch(sock, binary,
+                        "sock64 patched: BGMI getPid -> PID " + gamePid);
+            }
         }
-        byte[] needle = game.getBytes(StandardCharsets.US_ASCII);
-        byte[] binary = readBytes(sock);
-        if (binary == null) return sock;
-        byte[] replacement = new byte[needle.length]; // NUL-padded: C strings terminate
-        System.arraycopy(current.getBytes(StandardCharsets.US_ASCII), 0, replacement, 0, current.length());
-        int sites = replaceAll(binary, needle, replacement);
-        if (sites == 0) return sock;
+        // B: patch the scanned name (only sane, <=16-byte names fit).
+        if (kernelName != null && !kernelName.isEmpty()
+                && !kernelName.equals(GameTarget.BGMI.packageName)
+                && kernelName.matches("[A-Za-z0-9_.:]{1,16}")) {
+            byte[] needle = GameTarget.BGMI.packageName.getBytes(StandardCharsets.US_ASCII);
+            byte[] binary = readBytes(sock);
+            if (binary != null) {
+                byte[] replacement = new byte[needle.length]; // NUL-padded: C strings terminate
+                System.arraycopy(kernelName.getBytes(StandardCharsets.US_ASCII), 0,
+                        replacement, 0, kernelName.length());
+                int sites = replaceAll(binary, needle, replacement);
+                if (sites > 0) {
+                    return writePatch(sock, binary,
+                            "sock64 patched: " + GameTarget.BGMI.packageName
+                                    + " -> " + kernelName + " (" + sites + " site(s))");
+                }
+            }
+        }
+        return sock;
+    }
+
+    /** Rewrite the BGMI getPid branch into mov w0,#pid, preserving mov w8,#3. */
+    private static boolean forcePid(byte[] binary, int pid) {
+        int at = (int) GETPID_IMOBILE_SITE;
+        if (at < 0 || at + 12 > binary.length) return false;
+        for (int i = 0; i < GETPID_IMOBILE_ORIG.length; i++) {
+            if (binary[at + i] != GETPID_IMOBILE_ORIG[i]) {
+                Log.w(TAG, "sock64 BGMI branch does not match - cannot force the PID");
+                return false;
+            }
+        }
+        // adrp->movz w0,#lo ; add->movk w0,#hi,lsl#16 ; bl->nop ; mov w8,#3 stays.
+        putInsn(binary, at,     0x52800000 | ((pid & 0xFFFF) << 5));
+        putInsn(binary, at + 4, 0x72A00000 | (((pid >> 16) & 0xFFFF) << 5));
+        putInsn(binary, at + 8, NOP);
+        return true;
+    }
+
+    private static void putInsn(byte[] binary, int at, int insn) {
+        binary[at]     = (byte) insn;
+        binary[at + 1] = (byte) (insn >> 8);
+        binary[at + 2] = (byte) (insn >> 16);
+        binary[at + 3] = (byte) (insn >> 24);
+    }
+
+    private static byte[] hex(String s) {
+        byte[] out = new byte[s.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = (byte) Integer.parseInt(s.substring(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+    }
+
+    /** Write the patched copy, reusing an identical existing file. */
+    private static File writePatch(File sock, byte[] binary, String what) {
         File patched = new File(sock.getParentFile(), PATCHED_NAME);
         byte[] existing = patched.isFile() && patched.length() == binary.length ? readBytes(patched) : null;
         if (existing != null && java.util.Arrays.equals(existing, binary)) return patched;
@@ -345,7 +423,7 @@ public final class FloatRuntime {
             Log.w(TAG, "Could not write the patched sock64");
             return sock;
         }
-        Log.i(TAG, "sock64 patched: " + game + " -> " + current + " (" + sites + " site(s))");
+        Log.i(TAG, what);
         return patched;
     }
 
