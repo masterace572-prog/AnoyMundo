@@ -150,11 +150,11 @@ public final class LibManager {
     public static boolean installRelease(Context context, File extractedRoot) {
         File bgmi = findLib(extractedRoot, GameTarget.BGMI);
         if (bgmi == null) return false;
-        return installLib(context, bgmi, GameTarget.BGMI);
+        return installLib(context, bgmi, GameTarget.BGMI, extractedRoot);
     }
 
     /**
-     * Install the extracted library (and any sibling .so dependencies) into
+     * Install the extracted library (and the package's payload files) into
      * files/loader/ using a temp file + rename so a failed download can never
      * leave a half-written library behind.
      */
@@ -163,6 +163,10 @@ public final class LibManager {
     }
 
     public static boolean installLib(Context context, File found, GameTarget game) {
+        return installLib(context, found, game, found != null ? found.getParentFile() : null);
+    }
+
+    private static boolean installLib(Context context, File found, GameTarget game, File payloadRoot) {
         if (found == null || !isElf(found)
                 // libbgmilite.so (BGMI Air) can never stand in for libbgmi.so.
                 || "libbgmilite.so".equalsIgnoreCase(found.getName())) {
@@ -175,28 +179,10 @@ public final class LibManager {
             return false;
         }
 
-        File parent = found.getParentFile();
-        if (parent != null) {
-            File[] siblings = parent.listFiles();
-            if (siblings != null) {
-                for (File sibling : siblings) {
-                    if (!sibling.isFile()) continue;
-                    // Java floating mode's injector helper ships in the same ZIP.
-                    if (SOCK64_NAME.equalsIgnoreCase(sibling.getName())) {
-                        File sockTarget = new File(dir, SOCK64_NAME);
-                        if (!sibling.getAbsolutePath().equals(sockTarget.getAbsolutePath())
-                                && !copy(sibling, sockTarget)) return false;
-                        continue;
-                    }
-                    if (!sibling.getName().endsWith(".so")) continue;
-                    // Game payloads are installed explicitly, never as each other's dependencies.
-                    if (GameTarget.isGameLibrary(sibling.getName()) || !isElf(sibling)) continue;
-                    if (!sibling.getAbsolutePath().equals(new File(dir, sibling.getName()).getAbsolutePath())) {
-                        if (!copy(sibling, new File(dir, sibling.getName()))) return false;
-                    }
-                }
-            }
-        }
+        // The panel package layout is free-form: sock64 (the Java floating
+        // mode daemon) and payload .so files may sit in ANY folder of the
+        // ZIP, so scan the whole extracted tree, not just the lib's folder.
+        if (payloadRoot != null && !copyPayloads(payloadRoot, dir)) return false;
 
         File target = libFile(context, game);
         if (!found.getAbsolutePath().equals(target.getAbsolutePath())) {
@@ -212,6 +198,27 @@ public final class LibManager {
         String problem = alignmentProblem(target);
         if (problem != null) Log.w(TAG, problem);
         return true;
+    }
+
+    /** Recursively copy the package's payloads (sock64, payload .so's) into the loader dir. */
+    private static boolean copyPayloads(File node, File dir) {
+        if (node == null || !node.exists()) return true;
+        if (node.isDirectory()) {
+            File[] files = node.listFiles();
+            if (files != null) for (File file : files) if (!copyPayloads(file, dir)) return false;
+            return true;
+        }
+        String name = node.getName();
+        // Java floating mode's ESP daemon ships in the same ZIP.
+        if (SOCK64_NAME.equalsIgnoreCase(name)) {
+            File target = new File(dir, SOCK64_NAME);
+            return node.getAbsolutePath().equals(target.getAbsolutePath()) || copy(node, target);
+        }
+        if (!name.endsWith(".so")) return true;
+        // Game payloads are installed explicitly, never as each other's dependencies.
+        if (GameTarget.isGameLibrary(name) || !isElf(node)) return true;
+        File target = new File(dir, name);
+        return node.getAbsolutePath().equals(target.getAbsolutePath()) || copy(node, target);
     }
 
     private static boolean copy(File source, File target) {

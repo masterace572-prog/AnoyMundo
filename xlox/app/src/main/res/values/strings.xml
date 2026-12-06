@@ -371,6 +371,7 @@
     <string name="launch_mode_normal">Normal</string>
     <string name="launch_mode_java">Java floating</string>
     <string name="launch_mode_now_normal">Normal mode. Launch loads the standard library.</string>
+    <string name="launch_mode_java_repair">Java floating needs the latest library package - reinstalling it now.</string>
     <string name="launch_mode_now_java">Java floating mode. Launch loads libJava.so and the floating menu opens in the game.</string>
     <string name="overlay_perm_title">Appear on top</string>
     <string name="overlay_perm_message">Java floating mode draws its menu over the game. Allow Anoy to appear on top, then launch again.</string>

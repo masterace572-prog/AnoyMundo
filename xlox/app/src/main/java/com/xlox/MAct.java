@@ -1754,9 +1754,13 @@ public class MAct extends AppCompatActivity {
             return;
         }
         if (javaMode()) {
-            // Java floating mode loads libJava.so (same panel Library ZIP).
-            if (!LibManager.isUsableJavaLib(this)) {
-                openGate(false);
+            // Java floating mode needs libJava.so AND the sock64 daemon from
+            // the same panel Library ZIP. A library installed before 2.5.0
+            // (or a ZIP missing payloads) passes the version check, so the
+            // normal gate would never reinstall it: force a repair download.
+            if (!LibManager.isUsableJavaLib(this) || !LibManager.sock64File(this).isFile()) {
+                showMessage(getString(R.string.launch_mode_java_repair), false);
+                startRedownload();
                 return;
             }
             if (!canDrawOverlays()) {
