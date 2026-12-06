@@ -104,6 +104,13 @@ public class ESPView extends View implements Runnable {
         if (canvas == null || rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_180) {
             return;
         }
+        if (!Overlay.nativeLoaded || !Overlay.isConnected()) {
+            // No game-side libJava.so yet: show a tiny status so it is clear
+            // the overlay is alive and waiting (disappears once ESP draws).
+            if (!mHardwareAccelerated) ClearCanvas(canvas);
+            DrawText(canvas, 255, 255, 170, 60, "Waiting for libJava.so...", 60, 140, 34);
+            return;
+        }
         if (!mHardwareAccelerated) {
             // Clear the canvas only if hardware acceleration is not enabled
             ClearCanvas(canvas);
@@ -116,13 +123,21 @@ public class ESPView extends View implements Runnable {
     @Override
     public void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT);
+        boolean wasConnected = false;
         while (running && !Thread.currentThread().isInterrupted()) {
             try {
-                // Until the game-side libJava.so is attached there is nothing
-                // to draw: idle instead of invalidating the full-screen view
-                // at 60 fps over the game (heat / GPU churn for zero benefit).
-                if (!Overlay.nativeLoaded || !Overlay.isConnected()) {
-                    Thread.sleep(400);
+                boolean connected = Overlay.nativeLoaded && Overlay.isConnected();
+                if (connected != wasConnected) {
+                    wasConnected = connected;
+                    Log.i("OverlayThread", connected ? "libJava.so connected - ESP active"
+                            : "libJava.so disconnected - waiting again");
+                }
+                if (!connected) {
+                    // Nothing to draw yet: refresh the "waiting" status slowly
+                    // instead of redrawing the full-screen view at 60 fps over
+                    // the game (heat / GPU churn for zero benefit).
+                    postInvalidate();
+                    Thread.sleep(500);
                     continue;
                 }
                 long t1 = System.currentTimeMillis();
