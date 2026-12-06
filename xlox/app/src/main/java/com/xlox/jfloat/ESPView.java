@@ -107,8 +107,16 @@ public class ESPView extends View implements Runnable {
         if (!Overlay.nativeLoaded || !Overlay.isConnected()) {
             // No sock64 daemon attached yet: show a tiny status so it is clear
             // the overlay is alive and waiting (disappears once ESP draws).
+            // The second line is the daemon's own last output, so failures
+            // ("Game is not running", "Connection Failed", exit codes) are
+            // visible on-device without logcat.
             if (!mHardwareAccelerated) ClearCanvas(canvas);
             DrawText(canvas, 255, 255, 170, 60, "ESP waiting for game...", 60, 140, 34);
+            String status = FloatRuntime.daemonStatus();
+            if (status != null && !status.isEmpty()) {
+                if (status.length() > 64) status = status.substring(0, 64);
+                DrawText(canvas, 255, 220, 220, 220, status, 60, 190, 26);
+            }
             return;
         }
         if (!mHardwareAccelerated) {
