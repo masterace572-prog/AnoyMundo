@@ -72,8 +72,11 @@ public class ESPView extends View implements Runnable {
 		itemCount = 2;
 	}
 
+	private volatile boolean running = true;
+
 	/** Stop the draw loop (service teardown); safe to call more than once. */
 	public void halt() {
+		running = false;
 		if (mThread != null) mThread.interrupt();
 	}
 
@@ -112,15 +115,24 @@ public class ESPView extends View implements Runnable {
 
     @Override
     public void run() {
-        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_FOREGROUND);
-        while (mThread.isAlive() && !mThread.isInterrupted()) {
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT);
+        while (running && !Thread.currentThread().isInterrupted()) {
             try {
+                // Until the game-side libJava.so is attached there is nothing
+                // to draw: idle instead of invalidating the full-screen view
+                // at 60 fps over the game (heat / GPU churn for zero benefit).
+                if (!Overlay.nativeLoaded || !Overlay.isConnected()) {
+                    Thread.sleep(400);
+                    continue;
+                }
                 long t1 = System.currentTimeMillis();
                 postInvalidate();
                 long td = System.currentTimeMillis() - t1;
-                Thread.sleep(Math.max(Math.min(0, sleepTime - td), sleepTime));
+                Thread.sleep(Math.max(sleepTime - td, 8));
             } catch (InterruptedException it) {
-                Log.e("OverlayThread", it.getMessage());
+                break; // halt(): leave quietly
+            } catch (Throwable it) {
+                Log.e("OverlayThread", "draw loop error", it);
             }
         }
     }

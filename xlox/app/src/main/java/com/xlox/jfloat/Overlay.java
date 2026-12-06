@@ -27,9 +27,12 @@ public class Overlay extends Service {
 
     private static final String TAG = "JFloatOverlay";
 
+    static volatile boolean nativeLoaded;
+
     static {
         try {
             System.loadLibrary("JavaFloat");
+            nativeLoaded = true;
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "libJavaFloat.so failed to load", e);
         }
@@ -42,6 +45,7 @@ public class Overlay extends Service {
 
     private native boolean getReady();
     private native void Close();
+    public static native boolean isConnected();
     public static native void DrawOn(ESPView espView, Canvas canvas);
 
     private WindowManager windowManager;
@@ -50,9 +54,18 @@ public class Overlay extends Service {
     @SuppressLint("StaticFieldLeak")
     public static Context ctx;
 
+    /** Guards against a double service start (two canvases, two servers). */
+    private static volatile boolean running;
+
     @Override
     public void onCreate() {
         super.onCreate();
+        if (running || !nativeLoaded) {
+            Log.w(TAG, "Overlay already running (or native lib missing) - refusing a second start");
+            stopSelf();
+            return;
+        }
+        running = true;
         ctx = this;
         Start();
         windowManager = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
@@ -60,11 +73,18 @@ public class Overlay extends Service {
         DrawCanvas();
     }
 
+    /** Never restarted on its own: a dead overlay must not resurrect mid-game. */
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        return START_NOT_STICKY;
+    }
+
     @Override
     public void onDestroy() {
         super.onDestroy();
+        running = false;
         try {
-            Close();
+            if (nativeLoaded) Close();
         } catch (Throwable t) {
             Log.w(TAG, "Native close failed", t);
         }
@@ -86,7 +106,10 @@ public class Overlay extends Service {
             @Override
             public void run() {
                 try {
-                    getReady();
+                    // Blocks in accept() until the game connects, then re-accepts
+                    // if the game restarts; returns when the server socket dies.
+                    boolean served = getReady();
+                    Log.i(TAG, "Socket server exited (served=" + served + ")");
                 } catch (Throwable t) {
                     Log.e(TAG, "Socket server failed", t);
                 }

@@ -2255,6 +2255,7 @@ public class MAct extends AppCompatActivity {
             Ui.tap(v);
             boolean java = !javaMode();
             LaunchMode.set(this, java ? LaunchMode.JAVA : LaunchMode.NORMAL);
+            if (!java) FloatRuntime.stop(this); // leaving Java mode kills the overlay
             renderLaunchMode();
             showMessage(getString(java ? R.string.launch_mode_now_java : R.string.launch_mode_now_normal), false);
         });

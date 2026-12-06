@@ -11,7 +11,11 @@ int sock, clientD;
 sockaddr_un addr_server;
 char socket_name[108];
 
-
+/* True only while a game-side client is attached. The draw loop must never
+   touch clientD before the first accept() - fd 0-2 are stdin/out/err, and
+   writing/closing them (or a stale reused fd) crashes the process and can
+   take down the graphics stack. */
+volatile int g_connected = 0;
 
 int Create()
 {
@@ -19,12 +23,22 @@ int Create()
 	return isCreated;
 }
 
+/* Close only the game-side connection (server socket stays up for a
+   reconnect, e.g. when the game restarts). Idempotent. */
+void CloseClient()
+{
+	if (clientD > 2)
+		close(clientD);
+	clientD = 0;
+}
+
 void Close()
 {
-	if (clientD > 0)
-		close(clientD);
-	if (sock > 0)
+	g_connected = 0;
+	CloseClient();
+	if (sock > 2)
 		close(sock);
+	sock = 0;
 }
 
 int Accept()
@@ -75,6 +89,8 @@ int sendData(void *inData, size_t size)
 
 	while (size)
 	{
+		if (clientD <= 2)
+			return 0; // no game client attached; never touch stdin/out/err
 		do
 		{
 			numSent = write(clientD, buffer, size);
@@ -83,7 +99,8 @@ int sendData(void *inData, size_t size)
 
 		if (numSent <= 0)
 		{
-			Close();
+			g_connected = 0;
+			CloseClient();
 			break;
 		}
 
@@ -110,6 +127,8 @@ int recvData(void *outData, size_t size)
 
 	while (size)
 	{
+		if (clientD <= 2)
+			return 0; // no game client attached; never touch stdin/out/err
 		do
 		{
 			numReceived = read(clientD, buffer, size);
@@ -118,7 +137,8 @@ int recvData(void *outData, size_t size)
 
 		if (numReceived <= 0)
 		{
-			Close();
+			g_connected = 0;
+			CloseClient();
 			break;
 		}
 

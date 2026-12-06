@@ -51,10 +51,22 @@ Java_com_xlox_jfloat_Overlay_getReady(JNIEnv *, jobject) {
 		return false;
 	}
 
-	if (Accept()) {
-		return true;
+	// Serve clients for the lifetime of the service: when the game dies or
+	// restarts, the draw loop drops the client and we accept the next one.
+	// Returns only when the server socket itself dies (service teardown).
+	while (Accept()) {
+		g_connected = 1;
+		while (g_connected) {
+			usleep(150 * 1000);
+		}
+		CloseClient();
 	}
 	return false;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_xlox_jfloat_Overlay_isConnected(JNIEnv *, jclass) {
+	return g_connected ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT void JNICALL

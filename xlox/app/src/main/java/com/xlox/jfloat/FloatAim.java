@@ -36,6 +36,12 @@ public class FloatAim extends Service {
 		return null;
 	}
 
+	// Never restarted on its own: the overlay must not resurrect mid-game.
+    @Override
+    public int onStartCommand(android.content.Intent intent, int flags, int startId) {
+        return START_NOT_STICKY;
+    }
+
 	@Override
 	public void onCreate() {
 		super.onCreate();

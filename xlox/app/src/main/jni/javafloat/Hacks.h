@@ -60,13 +60,25 @@ Vec2 pushToScreenBorder(Vec2 Pos, Vec2 screen, int borders, int offset) {
 void DrawESP(ESP esp, int screenWidth, int screenHeight) {
     botCount = 0;
     playerCount = 0;
+    // No game client yet: draw nothing. Without this guard the very first
+    // frame would do socket I/O on an invalid descriptor and tear down the
+    // listening server before libJava.so ever connects.
+    if (!g_connected || clientD <= 2) {
+        return;
+    }
     request.ScreenHeight = screenHeight;
     request.ScreenWidth = screenWidth;
     request.options = options;
     request.Mode = InitMode;
 
     send((void *) &request, sizeof(request));
-    receive((void *) &response);
+    if ((int) receive((void *) &response) <= 0) {
+        // Game side went away mid-frame; drop the connection so the server
+        // accepts the next one instead of drawing garbage.
+        g_connected = 0;
+        CloseClient();
+        return;
+    }
 
     float mScaleX = screenWidth / (float) 2340;
     float mScaleY = screenHeight / (float) 1080;

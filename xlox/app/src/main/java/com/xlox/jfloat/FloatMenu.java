@@ -52,6 +52,12 @@ public class FloatMenu extends Service {
 
     View espView, iconView;
 
+	// Never restarted on its own: the overlay must not resurrect mid-game.
+    @Override
+    public int onStartCommand(android.content.Intent intent, int flags, int startId) {
+        return START_NOT_STICKY;
+    }
+
     @SuppressLint("CutPasteId")
     @Override
     public void onCreate() {
