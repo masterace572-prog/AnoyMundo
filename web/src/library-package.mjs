@@ -6,6 +6,7 @@ export const MAX_LIBRARY_BYTES = MAX_LIBRARY_MB * 1024 * 1024;
 // Normalized, incompressible ZIPs can be slightly larger than the input.
 export const LIBRARY_STORAGE_BYTES = MAX_LIBRARY_BYTES + 1024 * 1024;
 export const LIBRARY_NAME = 'libbgmi.so';
+export const LIBRARY_DAEMON_NAME = 'sock64';
 export const LIBRARY_BUCKET = 'loader-releases';
 
 export function isArm64Elf(bytes) {
@@ -92,6 +93,8 @@ function readZip(bytes) {
  * with a canonical libbgmi.so, preserving existing Android download contracts.
  * Only verified arm64 sibling .so dependencies are retained. Input filenames
  * are deliberately irrelevant, including names inside wrapping ZIP folders.
+ * The one non-.so payload is Java floating mode's ESP daemon: a verified
+ * arm64 ELF executable retained under the fixed name sock64 from ANY folder.
  */
 export function normalizeLibrary(input) {
   const bytes = Buffer.from(input);
@@ -103,18 +106,24 @@ export function normalizeLibrary(input) {
     if (bytes.length < 22 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error('Choose an arm64 .so library or a ZIP containing one.');
     const unpacked = readZip(bytes);
     const candidates = [...unpacked.keys()].filter((name) => isArm64Elf(unpacked.get(name)));
-    const canonical = candidates.filter((name) => name.split('/').pop().toLowerCase() === LIBRARY_NAME);
-    const legacy = candidates.filter((name) => name.split('/').pop().toLowerCase() === 'lib.so');
-    const main = canonical.length === 1 ? canonical[0] : legacy.length === 1 ? legacy[0] : candidates.length === 1 ? candidates[0] : null;
+    // sock64 is a payload, never the main library or a .so sibling.
+    const daemons = candidates.filter((name) => name.split('/').pop().toLowerCase() === LIBRARY_DAEMON_NAME);
+    if (daemons.length > 1) throw new Error('ZIP contains conflicting sock64 daemons.');
+    const daemonSet = new Set(daemons);
+    const libs = candidates.filter((name) => !daemonSet.has(name));
+    const canonical = libs.filter((name) => name.split('/').pop().toLowerCase() === LIBRARY_NAME);
+    const legacy = libs.filter((name) => name.split('/').pop().toLowerCase() === 'lib.so');
+    const main = canonical.length === 1 ? canonical[0] : legacy.length === 1 ? legacy[0] : libs.length === 1 ? libs[0] : null;
     if (!main) throw new Error('ZIP must contain one identifiable arm64 library (use libbgmi.so if there are several).');
     const parent = main.slice(0, main.lastIndexOf('/') + 1);
-    for (const name of candidates) {
+    for (const name of libs) {
       const base = name.split('/').pop();
       if (name !== main && name.slice(0, name.lastIndexOf('/') + 1) === parent && /^[A-Za-z0-9_.+-]+\.so$/.test(base)) {
         if (base.toLowerCase() === LIBRARY_NAME) throw new Error('ZIP contains conflicting main libraries.');
         files[base] = unpacked.get(name);
       }
     }
+    if (daemons.length === 1) files[LIBRARY_DAEMON_NAME] = unpacked.get(daemons[0]);
     files[LIBRARY_NAME] = unpacked.get(main);
   }
   // Stable timestamps make hashes deterministic across machines and retries.
