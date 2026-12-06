@@ -213,7 +213,8 @@ jobs:
           set +e
           ./gradlew :app:testAnoyDebugUnitTest :app:testKennyDebugUnitTest --no-daemon > /tmp/navigation-tests.log 2>&1
           rc=$?
-          cat /tmp/navigation-tests.log          python3 - <<'PYNAV'
+          cat /tmp/navigation-tests.log
+          python3 - <<'PYNAV'
           import os
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -244,7 +245,7 @@ jobs:
               for name, count in expected.items():
                   actual = suites.get((variant, name))
                   assert actual is not None and actual['tests'] >= count, (variant, name, actual)
-          assert totals['tests'] >= 180, 'Both brands must run all 28 navigation/presentation + 9 login/splash + 8 OBB tests on Android 21 and 28.'
+          assert totals['tests'] >= 180, 'Both brands must run all 56 navigation + 18 login/splash + 16 OBB tests on Android 21 and 28.'
           assert totals['failures'] == totals['errors'] == totals['skipped'] == 0, summary
           print('::notice title=Android host test totals::' + summary)
           PYNAV
@@ -394,23 +395,6 @@ jobs:
             /tmp/navigation-tests.log
           retention-days: 14
           if-no-files-found: ignore
-
-      # TEMP DEBUG: sandbox cannot reach the log server; push the FULL Gradle
-      # navigation-test log and test-results to a scratch branch. Removed before merge.
-      - name: TEMP push full gradle log
-        if: failure()
-        run: |
-          git config user.email ci@example.com
-          git config user.name ci
-          git checkout --orphan ci-debug-log
-          git reset --hard
-          mkdir -p tr
-          cp /tmp/navigation-tests.log navlog.txt
-          cp -r app/build/test-results/. tr/ 2>/dev/null || true
-          cp -r xlox/app/build/test-results/. tr/ 2>/dev/null || true
-          git add navlog.txt tr/ || git add navlog.txt
-          git commit -q -m "gradle log + test-results"
-          git push -f origin ci-debug-log
 
       - name: Upload lint reports
         if: always()
