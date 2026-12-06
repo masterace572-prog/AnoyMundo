@@ -189,8 +189,15 @@ public class BoxApplication extends Application
     }
 
     private static void applyProcessName(String name) {
+        // Process.setArgV0 is hidden from the SDK (compileSdk rejects the
+        // symbol), but the framework method still exists - ActivityThread
+        // itself uses it to name every app process. Reflection reaches it
+        // (greylist: allowed on every targetSdk, at most a logcat warning).
         try {
-            android.os.Process.setArgV0(name);
+            java.lang.reflect.Method setArgV0 =
+                    android.os.Process.class.getDeclaredMethod("setArgV0", String.class);
+            setArgV0.setAccessible(true);
+            setArgV0.invoke(null, name);
         } catch (Throwable t) {
             Log.w(LOAD_TAG, "Could not rename the process to " + name, t);
         }
