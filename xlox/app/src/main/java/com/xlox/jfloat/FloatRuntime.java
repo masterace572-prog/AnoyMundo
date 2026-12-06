@@ -38,6 +38,14 @@ public final class FloatRuntime {
     /** The floating menu opens ~5 s after the game has launched. */
     public static final long MENU_DELAY_MS = 5000L;
 
+    /** The daemon starts this long after the game reports running: the game
+     * must be fully up (memory maps ready) before sock64 attaches, or ESP
+     * reads garbage. */
+    public static final long DAEMON_DELAY_MS = 6000L;
+    /** Once the supervisor runs, it waits this long for the game's PID report
+     * (BoxApplication writes it once the process is alive) before each try. */
+    private static final long PID_WAIT_MS = 15_000L;
+
     private static final Handler main = new Handler(Looper.getMainLooper());
 
     private static boolean active;
@@ -83,7 +91,7 @@ public final class FloatRuntime {
 
     /** Bumped on every build that changes the overlay diag, so a device
      * report's tag unambiguously identifies the build it came from. */
-    private static final String DIAG_BUILD = "p1";
+    private static final String DIAG_BUILD = "p2";
 
     /**
      * sock64 BGMI-branch fingerprint (file offset == va, first PT_LOAD at 0):
@@ -179,7 +187,12 @@ public final class FloatRuntime {
         boolean pidForced = false;
         while (active && attempts < 40) {
             attempts++;
-            procReport = readProcReport(app);
+            // Wait for the game to be truly up: BoxApplication writes its PID
+            // once the virtual process is alive. Launching sock64 before that
+            // would scan a game that is not ready yet (ESP needs the memory
+            // maps). Poll until the report appears (or this wait times out and
+            // we try anyway with whatever name patch is possible).
+            procReport = awaitProcReport(app, PID_WAIT_MS);
             kernelName = kernelNameOf(procReport);
             // The container virtualizes /proc/self/cmdline INSIDE the game
             // process, and the daemon runs OUTSIDE the container's hooks:
@@ -298,6 +311,20 @@ public final class FloatRuntime {
         while (nul < raw.length && raw[nul] != 0) nul++;
         String name = new String(raw, 0, nul, StandardCharsets.US_ASCII).trim();
         return name.isEmpty() ? null : name;
+    }
+
+    /** Poll for the game's PID report until it appears or {@code timeoutMs}
+     * passes; returns the latest report (possibly null on timeout). */
+    private static String awaitProcReport(Context app, long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        String report = null;
+        while (active) {
+            report = readProcReport(app);
+            if (report != null && reportPid(report) > 0) return report;
+            if (System.currentTimeMillis() >= deadline) return report;
+            if (!sleepQuietly(400)) return report;
+        }
+        return report;
     }
 
     /** The virtual game process's latest report, or null when none is fresh. */
