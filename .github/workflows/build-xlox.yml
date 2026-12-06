@@ -395,25 +395,18 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # TEMP DEBUG: sandbox cannot reach the log server; push the full job log
-      # to a scratch branch to find the failing step. Removed before merge.
-      - name: TEMP push job log to scratch branch
+      # TEMP DEBUG: sandbox cannot reach the log server; push the FULL Gradle
+      # navigation-test log to a scratch branch. Removed before merge.
+      - name: TEMP push full gradle log
         if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          JOB_NAME: ${{ github.job }}
-          RUN_ID: ${{ github.run_id }}
         run: |
-          set -x
-          apt_job_id=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs" --jq ".jobs[] | select(.name==\"build\") | .id")
-          gh api "repos/${{ github.repository }}/actions/jobs/$apt_job_id/logs" > /tmp/joblog.txt || true
           git config user.email ci@example.com
           git config user.name ci
           git checkout --orphan ci-debug-log
           git reset --hard
-          cp /tmp/joblog.txt joblog.txt
-          git add joblog.txt
-          git commit -q -m "job log"
+          cp /tmp/navigation-tests.log navlog.txt
+          git add navlog.txt
+          git commit -q -m "gradle log"
           git push -f origin ci-debug-log
 
       - name: Upload lint reports
