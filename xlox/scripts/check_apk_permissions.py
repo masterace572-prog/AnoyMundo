@@ -63,9 +63,12 @@ def main(apks):
             print('note: neverForLocation flag not visible in the xmltree dump')
     # Anoy must not ask for the declared-only permissions.
     src = '\n'.join(p.read_text() for p in pathlib.Path('app/src/main/java').rglob('*.java'))
+    # ACTION_MANAGE_OVERLAY_PERMISSION is allowed since 2.5.0: Java floating
+    # mode asks for Appear on top from the Launch flow when its in-game
+    # overlay needs it (still declared-only for every other feature).
     for bad in ('RECORD_AUDIO', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS',
                 'BLUETOOTH_CONNECT', 'BLUETOOTH_SCAN', 'NEARBY_WIFI_DEVICES',
-                'ACTION_MANAGE_OVERLAY_PERMISSION', 'ACTION_PICTURE_IN_PICTURE_SETTINGS',
+                'ACTION_PICTURE_IN_PICTURE_SETTINGS',
                 'enterPictureInPictureMode'):
         if bad in src:
             errors.append('Java code references %s (must not be requested now)' % bad)

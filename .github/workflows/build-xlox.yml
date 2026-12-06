@@ -20,7 +20,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, arena/dda4cc57-anoymundo]
+    branches: [main, arena/dda4cc57-anoymundo, arena/04d250a6-anoymundo]
     paths:
       - 'xlox/**'
       - 'web/**'
@@ -245,7 +245,7 @@ jobs:
               for name, count in expected.items():
                   actual = suites.get((variant, name))
                   assert actual is not None and actual['tests'] >= count, (variant, name, actual)
-          assert totals['tests'] >= 180, 'Both brands must run all 28 navigation/presentation + 9 login/splash + 8 OBB tests on Android 21 and 28.'
+          assert totals['tests'] >= 180, 'Both brands must run all 56 navigation + 18 login/splash + 16 OBB tests on Android 21 and 28.'
           assert totals['failures'] == totals['errors'] == totals['skipped'] == 0, summary
           print('::notice title=Android host test totals::' + summary)
           PYNAV
@@ -404,6 +404,7 @@ jobs:
           path: xlox/app/build/reports/lint-results-*
           retention-days: 7
           if-no-files-found: ignore
+
 
       - name: Publish both APKs in ONE GitHub release (no pruning)
         # Explicit release action only: ordinary pushes and pull requests build,

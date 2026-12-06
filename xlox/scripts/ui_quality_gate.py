@@ -33,7 +33,15 @@ ROOT = Path(__file__).resolve().parents[1]  # xlox/
 APP = ROOT / "app"
 MAIN = APP / "src/main"
 RES = MAIN / "res"
+# Java floating mode (2.5.0): the in-game ESP overlay has its own game-facing
+# look (dark menu, item bitmaps, custom fonts), ported from the ChickenDinner
+# template. Its resources live in the separate res-jfloat source set and its
+# code in com.xlox.jfloat: both are indexed for reference checking below, but
+# the Anoy design gates (logo/colour/text-background/theme/buttons) apply to
+# the loader UI in res/ and com/xlox only.
+RES_JFLOAT = MAIN / "res-jfloat"
 JAVA = MAIN / "java"
+JAVA_JFLOAT = JAVA / "com" / "xlox" / "jfloat"
 
 failures: list[str] = []
 checks = 0
@@ -96,9 +104,23 @@ for d in RES.iterdir():
         continue
     for f in d.iterdir():
         define(kind, f.stem)
-for f in layouts:
+if RES_JFLOAT.is_dir():
+    for d in RES_JFLOAT.iterdir():
+        kind = d.name.split("-")[0]
+        if kind == "values" or not d.is_dir():
+            continue
+        for f in d.iterdir():
+            define(kind, f.stem)
+jfloat_layouts = sorted(RES_JFLOAT.glob("layout*/*.xml")) if RES_JFLOAT.is_dir() else []
+for f in layouts + jfloat_layouts:
     for m in re.finditer(r"@\+id/(\w+)", f.read_text()):
         define("id", m.group(1))
+
+
+def jfloat_source(p: Path) -> bool:
+    """Java floating mode overlay code/resources: exempt from the Anoy design
+    gates (it is the game-facing ESP menu, not loader UI), still indexed."""
+    return RES_JFLOAT in p.parents or JAVA_JFLOAT in p.parents
 
 for f in xml_files:
     try:
@@ -242,6 +264,8 @@ for f in xml_files:
     for m in re.finditer(r'"(#[0-9A-Fa-f]{3,8})"', f.read_text()):
         raw_colour.append(f"{rel(f)}: {m.group(1)}")
 for f in java_files:
+    if jfloat_source(f):
+        continue
     for m in re.finditer(r"Color\.(parseColor|rgb|argb)\(|0x[Ff]{2}[0-9A-Fa-f]{6}", f.read_text()):
         raw_colour.append(f"{rel(f)}: {m.group(0)}")
 gate("Colours come only from values/colors.xml", raw_colour)
@@ -268,6 +292,8 @@ for m in re.finditer(r'<style name="(Text\.[\w.]*)"[^>]*>(.*?)</style>', styles_
     if re.search(r'name="android:background"', m.group(2)):
         text_bg.append(f"style {m.group(1)} sets a background")
 for f in java_files:
+    if jfloat_source(f):
+        continue
     src = f.read_text()
     for m in re.finditer(r"(\w+)\.setBackground(Color|Resource|Drawable)?\(", src):
         var = m.group(1).lower()
@@ -345,6 +371,8 @@ if "buildConfig true" not in gradle:
     rules.append("app/build.gradle must enable buildFeatures.buildConfig (BuildConfig is used)")
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 for f in java_files + xml_files:
+    if jfloat_source(f):
+        continue
     src = f.read_text()
     for bad in ("FacebookActivity", "designsystem", "android.widget.Toast", "Toast.makeText", "DynamicColors",
                 "<ProgressBar", "android.widget.ProgressBar", "bg_tile_", "purple", "teal"):

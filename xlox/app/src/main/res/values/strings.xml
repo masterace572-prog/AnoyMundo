@@ -364,4 +364,17 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="navigation_home">Home</string>
+    <string name="settings_section_game">Game</string>
+    <string name="settings_launch_mode">Launch mode</string>
+    <string name="settings_launch_mode_caption_normal">Loads the standard library into the game.</string>
+    <string name="settings_launch_mode_caption_java">Loads libJava.so and shows the floating menu in the game.</string>
+    <string name="launch_mode_normal">Normal</string>
+    <string name="launch_mode_java">Java floating</string>
+    <string name="launch_mode_now_normal">Normal mode. Launch loads the standard library.</string>
+    <string name="launch_mode_java_repair">Java floating needs the latest library package - reinstalling it now.</string>
+    <string name="launch_mode_now_java">Java floating mode. Launch loads libJava.so and the floating menu opens in the game.</string>
+    <string name="overlay_perm_title">Appear on top</string>
+    <string name="overlay_perm_message">Java floating mode draws its menu over the game. Allow Anoy to appear on top, then launch again.</string>
+    <string name="overlay_perm_open">Open settings</string>
+    <string name="overlay_perm_later">Not now</string>
 </resources>

@@ -189,6 +189,22 @@
             android:targetActivity="com.xlox.GameLoginCallbackActivity"
             tools:replace="android:targetActivity" />
 
+        <!--
+            Java floating mode (2.5.0): the in-game ESP overlay. Overlay owns
+            the transparent canvas and the socket server libJava.so connects
+            to; FloatMenu is the draggable icon + mod menu; FloatAim is the
+            aimbot FOV button. SYSTEM_ALERT_WINDOW is already declared above.
+        -->
+        <service
+            android:name=".jfloat.Overlay"
+            android:exported="false" />
+        <service
+            android:name=".jfloat.FloatMenu"
+            android:exported="false" />
+        <service
+            android:name=".jfloat.FloatAim"
+            android:exported="false" />
+
     </application>
 
 </manifest>

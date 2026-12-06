@@ -4,6 +4,7 @@ import android.app.Application;
 import android.content.Context;
 import android.util.Log;
 
+import com.xlox.utils.LaunchMode;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameWebRouting;
@@ -82,10 +83,14 @@ public class BoxApplication extends Application
         if (virtualGameProcess) installGameWebRouting(false);
         ENABLE_IMGUI = false;
         Context ctx = gApp != null ? gApp : this;
+        // Java floating mode: the container loads libJava.so instead of
+        // libbgmi.so. The floating overlay itself runs in the loader process
+        // (com.xlox.jfloat); this process only dlopen()s the payload.
+        boolean javaMode = LaunchMode.isJava(ctx);
         try {
             File loaderDir = LibManager.loaderDir(ctx);
-            File lib = LibManager.libFile(ctx, game);
-            if (game == GameTarget.BGMI && !LibManager.isElf(lib)) {
+            File lib = javaMode ? LibManager.javaLibFile(ctx) : LibManager.libFile(ctx, game);
+            if (!javaMode && game == GameTarget.BGMI && !LibManager.isElf(lib)) {
                 // Legacy BGMI recovery only. Air must be installed canonically
                 // by the bundle installer; never revive a withdrawn nested Air file.
                 // Handles releases wrapped in a folder or uploaded as lib.so.
@@ -99,7 +104,7 @@ public class BoxApplication extends Application
             Log.i(LOAD_TAG, "Loader diagnostics: " + LibManager.diagnostics(ctx, game));
 
             if (!LibManager.isElf(lib)) {
-                String message = game.libraryName + " NOT FOUND or invalid at " + lib.getAbsolutePath()
+                String message = lib.getName() + " NOT FOUND or invalid at " + lib.getAbsolutePath()
                         + " — open the app once so it can download the panel release";
                 Log.e(LOAD_TAG, message);
                 LibManager.recordLoadError(ctx, game, message);
@@ -121,14 +126,14 @@ public class BoxApplication extends Application
             }
 
             System.load(lib.getAbsolutePath());
-            Log.i(LOAD_TAG, game.libraryName + " LOADED from " + lib.getAbsolutePath());
+            Log.i(LOAD_TAG, lib.getName() + " LOADED from " + lib.getAbsolutePath());
             LibManager.recordLoadSuccess(ctx, game, lib.getAbsolutePath());
         } catch (UnsatisfiedLinkError e) {
             String message = describeLoadFailure(ctx, game, e);
             Log.e(LOAD_TAG, message, e);
             LibManager.recordLoadError(ctx, game, message);
         } catch (Throwable e) {
-            String message = game.libraryName + " load error: " + e;
+            String message = (javaMode ? LibManager.JAVA_LIB_NAME : game.libraryName) + " load error: " + e;
             Log.e(LOAD_TAG, message, e);
             LibManager.recordLoadError(ctx, game, message);
         }
@@ -152,13 +157,13 @@ public class BoxApplication extends Application
     /** Turn the raw linker error into an actionable, user-facing reason. */
     private String describeLoadFailure(Context ctx, GameTarget game, UnsatisfiedLinkError error) {
         String raw = error == null ? "" : String.valueOf(error.getMessage());
-        File lib = LibManager.libFile(ctx, game);
+        File lib = LaunchMode.isJava(ctx) ? LibManager.javaLibFile(ctx) : LibManager.libFile(ctx, game);
         String alignment = LibManager.alignmentProblem(lib);
         if (alignment != null) return alignment + " (linker: " + raw + ")";
         if (raw.contains("writable")) {
             return "Android 17 refused a writable native library. Update to the "
-                    + "latest loader build (it marks " + game.libraryName + " read-only). Linker: " + raw;
+                    + "latest loader build (it marks " + lib.getName() + " read-only). Linker: " + raw;
         }
-        return game.libraryName + " could not be dlopen'd: " + raw;
+        return lib.getName() + " could not be dlopen'd: " + raw;
     }
 }

@@ -166,6 +166,13 @@ test('both .so and ZIP normalize any main filename to libbgmi.so, preserving val
   assert.deepEqual(Object.keys(unzipSync(normalizeLibrary(zipped))), ['libbgmi.so']);
   const siblings = unzipSync(normalizeLibrary(zipSync({ 'dir/libbgmi.so': raw, 'dir/libdep.so': elf(129), 'elsewhere/ignore.so': elf(130) })));
   assert.deepEqual(Object.keys(siblings).sort(), ['libbgmi.so', 'libdep.so']);
+  // Java floating mode's sock64 daemon is retained from ANY folder (it is an
+  // arm64 ELF executable, not a .so sibling), and can never become the main lib.
+  const withDaemon = unzipSync(normalizeLibrary(zipSync({ 'dir/libbgmi.so': raw, 'dir/libJava.so': elf(131), 'tools/sock64': elf(132) })));
+  assert.deepEqual(Object.keys(withDaemon).sort(), ['libJava.so', 'libbgmi.so', 'sock64']);
+  assert.deepEqual(Buffer.from(withDaemon['sock64']), elf(132));
+  assert.throws(() => normalizeLibrary(zipSync({ 'sock64': raw })), /identifiable/);
+  assert.throws(() => normalizeLibrary(zipSync({ 'a/sock64': raw, 'b/sock64': elf(129), 'libbgmi.so': elf(130) })), /conflicting sock64/);
   assert.deepEqual(normalizeLibrary(raw), normalizeLibrary(raw), 'normalization is deterministic');
   assert.throws(() => normalizeLibrary(elf(MAX_LIBRARY_BYTES + 1)), /20 MB/);
   assert.throws(() => normalizeLibrary(Buffer.from('this is not a library')), /arm64/);

@@ -26,4 +26,5 @@
     <string name="perm_why_all_files">KennyPvt needs this to prepare game files.</string>
     <string name="perm_why_install">KennyPvt needs this to install the library update and prepare game files.</string>
     <string name="perm_step_turn_on">Turn it on for KennyPvt, then come back.</string>
+    <string name="overlay_perm_message">Java floating mode draws its menu over the game. Allow KennyPvt to appear on top, then launch again.</string>
 </resources>

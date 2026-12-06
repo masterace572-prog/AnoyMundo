@@ -2,6 +2,10 @@
 -keepclasseswithmembernames,includedescriptorclasses class * {
     native <methods>;
 }
+# Java floating mode: the native side also resolves ESPView's DrawLine /
+# DrawRect / DrawText / ... methods by name through reflection, so the whole
+# overlay package must keep its names.
+-keep class com.xlox.jfloat.** { *; }
 -keep class com.xlox.BoxApplication { *; }
 -keep class com.xlox.LogAct { *; }
 -keep class com.xlox.MAct { *; }

@@ -87,8 +87,10 @@ android {
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // 2.4.4: back to the 2.4.3 UI, BGMI only (BGMI Air removed), and the
         // panel's game_version now gates Launch on a version mismatch.
-        versionCode 34
-        versionName '2.4.4'
+        // 2.5.0: Launch mode setting - Normal loads libbgmi.so; Java floating
+        //        loads libJava.so and opens the floating ESP menu in the game.
+        versionCode 35
+        versionName '2.5.0'
 
         vectorDrawables {
             useSupportLibrary true
@@ -138,6 +140,16 @@ android {
         }
         debug {
             minifyEnabled false
+        }
+    }
+
+    // Java floating mode's in-game overlay keeps its own game-facing look
+    // (dark menu, item bitmaps, custom fonts) in a separate resource folder;
+    // scripts/ui_quality_gate.py still indexes it but the Anoy design gates
+    // apply to res/ only.
+    sourceSets {
+        main {
+            res.srcDir 'src/main/res-jfloat'
         }
     }
 
