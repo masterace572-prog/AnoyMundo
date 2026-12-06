@@ -329,6 +329,27 @@ public class FloatMenu extends Service {
         ed.apply();
     }
 
+    /**
+     * First run only: enable the core player ESP so the overlay shows enemies
+     * without a menu visit. The binders below push every saved pref into the
+     * native config at service start; without a seed they would all push
+     * false, overriding the native defaults (which are true) and leaving the
+     * overlay drawing only the Clear/clock/FPS HUD. Never overwrites a user's
+     * later choices (guarded by the seeded marker).
+     */
+    private void seedDefaultEspConfig() {
+        SharedPreferences sp = getSharedPreferences("espValue", Context.MODE_PRIVATE);
+        if (sp.getBoolean("espSeededV1", false)) return;
+        SharedPreferences.Editor ed = sp.edit();
+        for (String key : new String[]{
+                "Name", "Team ID", "Distance", "Health",
+                "Red dots", "Skeletons", "Edge warning", "Weapon", "Grenade alert"}) {
+            if (!sp.contains(key)) ed.putBoolean(key, true);
+        }
+        ed.putBoolean("espSeededV1", true);
+        ed.apply();
+    }
+
     private boolean getConfig(String key) {
         SharedPreferences sp = getSharedPreferences("espValue", Context.MODE_PRIVATE);
         return sp.getBoolean(key, false);
@@ -420,6 +441,7 @@ public class FloatMenu extends Service {
 
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     void Init() {
+        seedDefaultEspConfig();
         final CheckBox Buggy = mFloatingView.findViewById(R.id.Buggy);
         Buggy.setChecked(getConfig((String) Buggy.getText()));
         Buggy.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -1626,6 +1648,9 @@ public class FloatMenu extends Service {
                 SettingValueI(1, Integer.parseInt(btn.getTag().toString()));
             }
         });
+        // Native isPlayerBox starts at 0 (off) and the radio is not persisted:
+        // without a default the box ESP never draws until the user picks a style.
+        if (radiooBox.getCheckedRadioButtonId() == -1) radiooBox.check(R.id.BoxStroke);
 
         final RadioGroup radiooLine = mFloatingView.findViewById(R.id.radiooLine);
         radiooLine.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -1636,6 +1661,8 @@ public class FloatMenu extends Service {
                 SettingValueI(2, Integer.parseInt(btn.getTag().toString()));
             }
         });
+        // Same for the line ESP: default to a top line.
+        if (radiooLine.getCheckedRadioButtonId() == -1) radiooLine.check(R.id.LineTop);
 		final SeekBar wideView = mFloatingView.findViewById(R.id.wideView);
         wideView.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 		    @Override

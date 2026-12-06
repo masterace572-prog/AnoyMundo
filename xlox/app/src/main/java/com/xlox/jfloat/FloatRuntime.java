@@ -91,7 +91,7 @@ public final class FloatRuntime {
 
     /** Bumped on every build that changes the overlay diag, so a device
      * report's tag unambiguously identifies the build it came from. */
-    private static final String DIAG_BUILD = "p2";
+    private static final String DIAG_BUILD = "p3";
 
     /**
      * sock64 BGMI-branch fingerprint (file offset == va, first PT_LOAD at 0):
