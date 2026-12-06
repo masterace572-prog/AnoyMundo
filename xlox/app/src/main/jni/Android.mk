@@ -37,6 +37,23 @@ LOCAL_STATIC_LIBRARIES := libcurl libssl libcrypto
 
 include $(BUILD_SHARED_LIBRARY)
 
+# Java floating mode (2.5.0): the overlay socket server + ESP canvas bridge
+# ported from the ChickenDinner float template lives in javafloat/. It is its
+# own module so the loader core above stays untouched. Same 16 KB page
+# alignment as XloX: Android 15+ refuses to dlopen 4 KB-aligned ELF files.
+include $(CLEAR_VARS)
+LOCAL_MODULE := JavaFloat
+LOCAL_CFLAGS := -Wno-error=format-security -fvisibility=hidden -ffunction-sections -fdata-sections -w
+LOCAL_CFLAGS += -fno-rtti -fno-exceptions -fpermissive
+LOCAL_CPPFLAGS := -Wno-error=format-security -fvisibility=hidden -ffunction-sections -fdata-sections -w -s -std=c++17
+LOCAL_CPPFLAGS += -Wno-error=c++11-narrowing -fms-extensions -fno-rtti -fno-exceptions -fpermissive
+LOCAL_LDFLAGS += -Wl,--gc-sections,--strip-all
+LOCAL_LDFLAGS += -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+LOCAL_C_INCLUDES := $(LOCAL_PATH)/javafloat
+LOCAL_SRC_FILES := javafloat/Zero.cpp
+LOCAL_LDLIBS := -llog -landroid -lGLESv2
+include $(BUILD_SHARED_LIBRARY)
+
 include $(CLEAR_VARS)
 LOCAL_MODULE := libcurl
 LOCAL_SRC_FILES := includes/curl/curl-android-$(TARGET_ARCH_ABI)/lib/libcurl.a

@@ -280,6 +280,55 @@
                 style="@style/Text.Dashboard.Section"
                 android:layout_marginTop="@dimen/space_24"
                 android:accessibilityHeading="true"
+                android:text="@string/settings_section_game" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/gameGroup"
+                style="@style/Widget.Anoy.Group.Dashboard">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:id="@+id/launchModeRow"
+                        style="@style/Row.Dashboard"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                style="@style/Text.Dashboard.RowLabel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_launch_mode" />
+                            <TextView
+                                android:id="@+id/launchModeCaption"
+                                style="@style/Text.Dashboard.Meta"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_2"
+                                android:text="@string/settings_launch_mode_caption_normal" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/launchModeValue"
+                            style="@style/Text.Dashboard.RowValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_16"
+                            android:accessibilityLiveRegion="polite"
+                            android:text="@string/launch_mode_normal" />
+                        <ImageView
+                            style="@style/RowGlyph"
+                            app:srcCompat="@drawable/ic_chevron_right" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                style="@style/Text.Dashboard.Section"
+                android:layout_marginTop="@dimen/space_24"
+                android:accessibilityHeading="true"
                 android:text="@string/settings_section_device" />
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/deviceCard"

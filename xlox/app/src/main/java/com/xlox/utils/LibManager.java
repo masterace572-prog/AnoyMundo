@@ -44,6 +44,12 @@ public final class LibManager {
     public static final String STAGING_DIR_NAME = "loader_staging";
     public static final String LIB_NAME = GameTarget.BGMI.libraryName;
 
+    // Java floating mode (2.5.0): the game-side payload the container loads
+    // instead of libbgmi.so, and the injector helper. Both arrive inside the
+    // same panel Library ZIP as libbgmi.so and install as its siblings.
+    public static final String JAVA_LIB_NAME = "libJava.so";
+    public static final String SOCK64_NAME = "sock64";
+
     // A plain file, not SharedPreferences: the virtual game process writes the
     // failure and the main UI process reads it, and SharedPreferences caches
     // are per-process. A file has no cache and is visible immediately.
@@ -71,6 +77,20 @@ public final class LibManager {
 
     public static File libFile(Context context, GameTarget game) {
         return new File(loaderDir(context), game.libraryName);
+    }
+
+    /** Java floating mode's game-side payload, installed beside libbgmi.so. */
+    public static File javaLibFile(Context context) {
+        return new File(loaderDir(context), JAVA_LIB_NAME);
+    }
+
+    /** True only when libJava.so is present, readable and a real ELF binary. */
+    public static boolean isUsableJavaLib(Context context) {
+        return isElf(javaLibFile(context));
+    }
+
+    public static File sock64File(Context context) {
+        return new File(loaderDir(context), SOCK64_NAME);
     }
 
     public static SharedPreferences prefs(Context context) {
@@ -160,7 +180,15 @@ public final class LibManager {
             File[] siblings = parent.listFiles();
             if (siblings != null) {
                 for (File sibling : siblings) {
-                    if (!sibling.isFile() || !sibling.getName().endsWith(".so")) continue;
+                    if (!sibling.isFile()) continue;
+                    // Java floating mode's injector helper ships in the same ZIP.
+                    if (SOCK64_NAME.equalsIgnoreCase(sibling.getName())) {
+                        File sockTarget = new File(dir, SOCK64_NAME);
+                        if (!sibling.getAbsolutePath().equals(sockTarget.getAbsolutePath())
+                                && !copy(sibling, sockTarget)) return false;
+                        continue;
+                    }
+                    if (!sibling.getName().endsWith(".so")) continue;
                     // Game payloads are installed explicitly, never as each other's dependencies.
                     if (GameTarget.isGameLibrary(sibling.getName()) || !isElf(sibling)) continue;
                     if (!sibling.getAbsolutePath().equals(new File(dir, sibling.getName()).getAbsolutePath())) {
@@ -324,6 +352,19 @@ public final class LibManager {
         return readOnly;
     }
 
+    /** Java floating mode's injector helper must stay executable. */
+    public static boolean makeExecutable(File file) {
+        if (file == null || !file.isFile()) return false;
+        try {
+            Os.chmod(file.getAbsolutePath(), 0755);
+        } catch (Throwable t) {
+            file.setReadable(true, false);
+            file.setWritable(true, true);
+            return file.setExecutable(true, false);
+        }
+        return true;
+    }
+
     /** One-line dump for logcat / support tickets. */
     public static String diagnostics(Context context) {
         return diagnostics(context, GameTarget.BGMI);
@@ -432,6 +473,9 @@ public final class LibManager {
         } else if (node.getName().endsWith(".so")) {
             // Native code must be read-only before System.load() on API 37.
             makeReadOnly(node);
+        } else if (SOCK64_NAME.equalsIgnoreCase(node.getName())) {
+            // The injector helper is executed, not dlopen()'d: keep it +x.
+            makeExecutable(node);
         } else {
             node.setReadable(true, false);
             node.setWritable(true, false);

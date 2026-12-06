@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,12 +35,14 @@ import com.xlox.ui.HomeSettingsPager;
 import com.xlox.ui.HomeSettingsNavigation;
 import com.xlox.ui.PermissionSheet;
 import com.xlox.ui.UpdateGate;
+import com.xlox.jfloat.FloatRuntime;
 import com.xlox.utils.AppManager;
 import com.xlox.utils.AppUpdater;
 import com.xlox.utils.GameSupport;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameRunState;
 import com.xlox.utils.ConcurrentLaunchGuard;
+import com.xlox.utils.LaunchMode;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.Prefs;
@@ -92,6 +95,7 @@ public class MAct extends AppCompatActivity {
     private static final long LAUNCH_DELAY_MS = 1200L;
     private static final String STATE_STORAGE_PROMPT = "storage_prompt_open";
     private static final String STATE_LAUNCH_AFTER_STORAGE = "launch_after_storage";
+    private static final String STATE_LAUNCH_AFTER_OVERLAY = "launch_after_overlay";
     private static final String STATE_PENDING_NEED = "pending_permission";
     private static final String STATE_ASKED_ROUND = "asked_permissions";
     private static final String STATE_LAUNCH_GAME = "launch_game_package";
@@ -280,6 +284,9 @@ public class MAct extends AppCompatActivity {
     /** Files-access prompt (for the OBB copy) is open; resolve it when we are back. */
     private boolean storagePromptOpen;
     private boolean leftForStoragePrompt;
+    /** Java floating mode asked for appear-on-top: continue Launch once granted. */
+    private boolean launchAfterOverlay;
+    private BottomSheetDialog overlaySheet;
     /** The prompt came from Launch: continue with startLaunch() once access is granted. */
     private boolean launchAfterStorage;
     /** The permission whose prompt is open, and every one asked in this round (bit per ordinal). */
@@ -436,6 +443,7 @@ public class MAct extends AppCompatActivity {
             storagePromptOpen = true;
             leftForStoragePrompt = true;
             launchAfterStorage = savedInstanceState.getBoolean(STATE_LAUNCH_AFTER_STORAGE, false);
+            launchAfterOverlay = savedInstanceState.getBoolean(STATE_LAUNCH_AFTER_OVERLAY, false);
             int pending = savedInstanceState.getInt(STATE_PENDING_NEED, -1);
             pendingNeed = pending >= 0 && pending < StorageAccess.Need.values().length
                     ? StorageAccess.Need.values()[pending] : null;
@@ -525,6 +533,11 @@ public class MAct extends AppCompatActivity {
         // Leaving the warning cancels it. A background timer can never authorize a launch.
         if (concurrentSheet != null) concurrentSheet.dismiss();
         if (versionSheet != null) versionSheet.dismiss();
+        if (overlaySheet != null) {
+            overlaySheet.setOnDismissListener(null);
+            overlaySheet.dismiss();
+            overlaySheet = null;
+        }
         super.onStop();
     }
 
@@ -543,6 +556,13 @@ public class MAct extends AppCompatActivity {
         maybeRefreshLicence(false);
         // Back from the All-files-access page (some phones never send a result).
         if (storagePromptOpen && leftForStoragePrompt) finishStoragePrompt();
+        // Back from the appear-on-top page: Java floating mode's Launch resumes.
+        if (launchAfterOverlay) {
+            launchAfterOverlay = false;
+            if (canDrawOverlays()) {
+                main.postDelayed(this::startLaunch, LAUNCH_RESUME_DELAY_MS);
+            }
+        }
     }
 
     // ------------------------------------------------------- files access
@@ -688,6 +708,7 @@ public class MAct extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putBoolean(STATE_STORAGE_PROMPT, storagePromptOpen);
         outState.putBoolean(STATE_LAUNCH_AFTER_STORAGE, launchAfterStorage);
+        outState.putBoolean(STATE_LAUNCH_AFTER_OVERLAY, launchAfterOverlay);
         outState.putInt(STATE_PENDING_NEED, pendingNeed != null ? pendingNeed.ordinal() : -1);
         outState.putInt(STATE_ASKED_ROUND, askedThisRound);
         outState.putString(STATE_LAUNCH_GAME, launchTarget.target.packageName);
@@ -718,6 +739,11 @@ public class MAct extends AppCompatActivity {
         ioExecutor.shutdownNow();
         if (concurrentSheet != null) concurrentSheet.dismiss();
         if (versionSheet != null) versionSheet.dismiss();
+        if (overlaySheet != null) {
+            overlaySheet.setOnDismissListener(null);
+            overlaySheet.dismiss();
+            overlaySheet = null;
+        }
         if (permissionSheet != null) {
             permissionSheet.setOnDismissListener(null);
             permissionSheet.dismiss();
@@ -1599,6 +1625,7 @@ public class MAct extends AppCompatActivity {
                 changed = true;
                 Log.d(TAG, "Container state changed: " + game.target.packageName);
                 if (game == launchTarget && game.runtime.isRunning() && launchErrorShown) hideMessage();
+                if (!game.runtime.isRunning()) FloatRuntime.stop(this);
             }
         }
         if (changed) refreshGameState();
@@ -1725,6 +1752,17 @@ public class MAct extends AppCompatActivity {
             // BGMI's existing mandatory library gate remains.
             openGate(false);
             return;
+        }
+        if (javaMode()) {
+            // Java floating mode loads libJava.so (same panel Library ZIP).
+            if (!LibManager.isUsableJavaLib(this)) {
+                openGate(false);
+                return;
+            }
+            if (!canDrawOverlays()) {
+                requestOverlayAccess();
+                return;
+            }
         }
         if (!StorageAccess.has(this)) {
             requestStorage(true);
@@ -1905,6 +1943,9 @@ public class MAct extends AppCompatActivity {
             return;
         }
         launchTarget.qaLaunchAt = SystemClock.elapsedRealtime();
+        // Java floating mode: the overlay socket server must listen before the
+        // container loads libJava.so into the game process.
+        if (javaMode()) FloatRuntime.begin(this);
         // 1. Launch. Only this block decides whether the game started; the
         //    container call itself is unchanged.
         boolean started = false;
@@ -2008,10 +2049,13 @@ public class MAct extends AppCompatActivity {
             busy = false;
             Log.w(TAG, "Post-launch state refresh failed (the game is running)", t);
         }
+        // Java floating mode: the floating menu opens ~5 s after the game.
+        if (javaMode()) FloatRuntime.scheduleMenu(this);
     }
 
     /** The game truly did not start: log the real cause and say so. */
     private void onLaunchFailed(Throwable cause) {
+        FloatRuntime.stop(this);
         concurrentLaunchApproved = false;
         Log.e(TAG, "Launch failed: the game did not start", cause != null ? cause
                 : new IllegalStateException("No launch intent and the container reports the game is not running"));
@@ -2022,6 +2066,7 @@ public class MAct extends AppCompatActivity {
     }
 
     private void stopGame() {
+        FloatRuntime.stop(this); // The Java floating overlay dies with the game.
         try {
             MetaActivityManager.killAppByPkg(launchTarget.target.packageName);
             launchTarget.runtime.stopped(SystemClock.elapsedRealtime());
@@ -2206,6 +2251,14 @@ public class MAct extends AppCompatActivity {
             Ui.tap(v);
             confirmRedownload();
         });
+        findViewById(R.id.launchModeRow).setOnClickListener(v -> {
+            Ui.tap(v);
+            boolean java = !javaMode();
+            LaunchMode.set(this, java ? LaunchMode.JAVA : LaunchMode.NORMAL);
+            renderLaunchMode();
+            showMessage(getString(java ? R.string.launch_mode_now_java : R.string.launch_mode_now_normal), false);
+        });
+        renderLaunchMode();
         ((TextView) findViewById(R.id.appVersionValue)).setText(getString(R.string.settings_version_value,
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
         // Insets: mainRoot pads the status bar and sides; setupInsets pads the bottom.
@@ -2225,6 +2278,60 @@ public class MAct extends AppCompatActivity {
             }
         };
         getOnBackPressedDispatcher().addCallback(this, settingsBack);
+    }
+
+    // ------------------------------------------------------- settings: game
+
+    /** canDrawOverlays is API 23+; below it the system overlay type still works. */
+    private boolean canDrawOverlays() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this);
+    }
+
+    /** Settings > Game > Launch mode; Launch reads the saved choice directly. */
+    private boolean javaMode() {
+        return LaunchMode.isJava(this);
+    }
+
+    /** The Launch mode row shows the saved choice and what it does. */
+    private void renderLaunchMode() {
+        TextView value = findViewById(R.id.launchModeValue);
+        TextView caption = findViewById(R.id.launchModeCaption);
+        if (value == null || caption == null) return;
+        boolean java = javaMode();
+        value.setText(java ? R.string.launch_mode_java : R.string.launch_mode_normal);
+        caption.setText(java ? R.string.settings_launch_mode_caption_java
+                : R.string.settings_launch_mode_caption_normal);
+    }
+
+    /**
+     * Java floating mode needs Appear on top to draw over the game. The sheet
+     * explains why; Open settings goes to the system page and Launch resumes
+     * on return (onResume, the page sends no result).
+     */
+    private void requestOverlayAccess() {
+        if (overlaySheet != null || !Ui.alive(this)) return;
+        View content = LayoutInflater.from(this).inflate(R.layout.sheet_overlay_permission, null, false);
+        BottomSheetDialog sheet = Ui.sheet(this, content, true);
+        overlaySheet = sheet;
+        content.findViewById(R.id.overlayPermOpen).setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+            launchAfterOverlay = true;
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Throwable t) {
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
+            }
+        });
+        content.findViewById(R.id.overlayPermLater).setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+        });
+        sheet.setOnDismissListener(d -> {
+            if (overlaySheet == sheet) overlaySheet = null;
+        });
+        sheet.show();
     }
 
     // ------------------------------------------------------ settings: licence
