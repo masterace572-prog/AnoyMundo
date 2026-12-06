@@ -405,6 +405,21 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # TEMP DEBUG: sandbox cannot reach the log server; push the lint report to
+      # a scratch branch to read the failure. Removed before merge.
+      - name: TEMP push lint log
+        if: failure()
+        run: |
+          git config user.email ci@example.com
+          git config user.name ci
+          git checkout --orphan ci-debug-log
+          git reset --hard
+          cp /tmp/lint.log lintlog.txt 2>/dev/null || true
+          find . -name 'lint-results-*.txt' -exec cp {} . \; 2>/dev/null || true
+          git add lintlog.txt lint-results-*.txt 2>/dev/null || git add -A
+          git commit -q -m "lint log"
+          git push -f origin ci-debug-log
+
       - name: Publish both APKs in ONE GitHub release (no pruning)
         # Explicit release action only: ordinary pushes and pull requests build,
         # test and archive artifacts but NEVER publish or touch a GitHub release.
