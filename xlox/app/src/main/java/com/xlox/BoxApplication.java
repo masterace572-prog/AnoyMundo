@@ -89,7 +89,11 @@ public class BoxApplication extends Application
         // libbgmi.so. The floating overlay itself runs in the loader process
         // (com.xlox.jfloat); this process only dlopen()s the payload.
         boolean javaMode = LaunchMode.isJava(ctx);
-        if (javaMode) publishGameProcessName(game, processName, processName2);
+        // The sock64 ESP daemon finds the game by its OS process name. Publish
+        // it for every identified game process (harmless in Normal mode): this
+        // must not depend on reading the launch mode correctly inside the
+        // container.
+        publishGameProcessName(ctx, game, processName, processName2);
         try {
             File loaderDir = LibManager.loaderDir(ctx);
             File lib = javaMode ? LibManager.javaLibFile(ctx) : LibManager.libFile(ctx, game);
@@ -148,32 +152,44 @@ public class BoxApplication extends Application
     }
 
     /**
-     * Java floating mode only: sock64 finds the game by scanning pidof /
-     * /proc/&lt;pid&gt;/cmdline for the game package name, but the container
-     * hosts the game in a stub process whose OS-level name can stay the
-     * stub's ("com.xlox:stubN"). The daemon's one-shot scan then misses the
-     * game, prints "Game is not running" and exits with code 0. Renaming
-     * our own process (argv[0], i.e. /proc/self/cmdline) to the game package
-     * lets the scan hit. The container tracks virtual processes by pid, not
+     * sock64 finds the game by scanning pidof / /proc/&lt;pid&gt;/cmdline for
+     * the game package name, but the container hosts the game in a stub
+     * process whose OS-level name can stay the stub's ("com.xlox:stubN"). The
+     * daemon's one-shot scan then misses the game, prints "Game is not
+     * running" and exits with code 0. So the main game process renames itself
+     * (argv[0], i.e. /proc/self/cmdline) to the game package and reports the
+     * outcome in a small status file the loader's overlay can read (same uid,
+     * shared files dir). The container tracks virtual processes by pid, not
      * cmdline, and the name set here is the genuine package name a real
      * install would show.
      */
-    private void publishGameProcessName(GameTarget game, String processName, String processName2) {
+    private void publishGameProcessName(Context ctx, GameTarget game, String processName, String processName2) {
         final String wanted = game.packageName;
         if (!wanted.equals(processName) && !wanted.equals(processName2)) {
             // A component process (com.pubg.imobile:push etc.): only the main
             // game process gets the package name, so the daemon never attaches
             // to a helper that has no game data mapped.
-            Log.i(LOAD_TAG, "Java mode: leaving helper process named " + processName);
+            Log.i(LOAD_TAG, "Leaving helper process named " + processName);
             return;
         }
         String before = readSelfCmdline();
-        Log.i(LOAD_TAG, "Java mode: game process cmdline=\"" + before + "\" - publishing " + wanted);
         applyProcessName(wanted);
+        String after = readSelfCmdline();
+        boolean renamed = wanted.equals(after);
+        Log.i(LOAD_TAG, "Game process cmdline \"" + before + "\" -> \"" + after + "\""
+                + (renamed ? "" : " (rename FAILED)"));
+        writeProcStatus(ctx, "cb=" + processName + "|" + processName2
+                + " os=" + before + "->" + after + (renamed ? " rn=OK" : " rn=FAIL"));
+        if (procNameThreadStarted) return;
+        procNameThreadStarted = true;
         Thread reassert = new Thread(() -> {
             // The container may rewrite cmdline later during start-up: keep
-            // the name in place so a daemon (re)start always finds the game.
+            // the name in place so a daemon (re)start always finds the game,
+            // and keep the status file fresh so the loader's supervisor keeps
+            // trusting it (it ignores reports older than a few minutes).
             // Daemon thread: it dies with the game process.
+            String last = after;
+            int tick = 0;
             while (true) {
                 try {
                     Thread.sleep(2000L);
@@ -181,11 +197,40 @@ public class BoxApplication extends Application
                     Thread.currentThread().interrupt();
                     return;
                 }
-                if (!wanted.equals(readSelfCmdline())) applyProcessName(wanted);
+                String now = readSelfCmdline();
+                if (!wanted.equals(now)) {
+                    applyProcessName(wanted);
+                    now = readSelfCmdline();
+                }
+                if (!now.equals(last) || ++tick >= 30) {
+                    tick = 0;
+                    last = now;
+                    writeProcStatus(ctx, "cb=" + processName + "|" + processName2
+                            + " os=" + before + "->" + now + (wanted.equals(now) ? " rn=OK" : " rn=FAIL"));
+                }
             }
         }, "jfloat-procname");
         reassert.setDaemon(true);
         reassert.start();
+    }
+
+    /** Set once the cmdline re-assert thread runs (one per process). */
+    private static volatile boolean procNameThreadStarted;
+
+    /** Compact game-process report the loader's overlay can show (same uid, shared files dir). */
+    private static final String PROC_STATUS_FILE = "jfloat_proc_status.txt";
+
+    private static void writeProcStatus(Context ctx, String status) {
+        try {
+            File tmp = new File(ctx.getFilesDir(), PROC_STATUS_FILE + ".tmp");
+            try (java.io.FileWriter writer = new java.io.FileWriter(tmp, false)) {
+                writer.write("v1 " + System.currentTimeMillis() + " " + status);
+            }
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(new File(ctx.getFilesDir(), PROC_STATUS_FILE));
+        } catch (Throwable t) {
+            Log.w(LOAD_TAG, "Could not write the game process status", t);
+        }
     }
 
     private static void applyProcessName(String name) {

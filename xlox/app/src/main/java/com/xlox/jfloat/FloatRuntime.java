@@ -7,11 +7,15 @@ import android.os.Looper;
 import android.system.Os;
 import android.util.Log;
 
+import com.xlox.utils.GameTarget;
 import com.xlox.utils.LibManager;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Owns the Java floating mode overlay lifecycle for the loader UI:
@@ -70,6 +74,13 @@ public final class FloatRuntime {
      */
     private static volatile String lastDaemonLine = "";
 
+    /** Written by BoxApplication inside the virtual game process (same uid). */
+    private static final String PROC_STATUS_FILE = "jfloat_proc_status.txt";
+    /** Older reports describe a previous game launch - ignore them. */
+    private static final long PROC_STATUS_MAX_AGE_MS = 3 * 60_000L;
+    /** Patched-with-the-stub-name copy of sock64 (the original stays pristine). */
+    private static final String PATCHED_NAME = "sock64.patched";
+
     private FloatRuntime() {
     }
 
@@ -116,7 +127,10 @@ public final class FloatRuntime {
      * socket reports a connection (game boot takes a while), keeps it alive
      * while connected, and restarts it if it dies mid-game. For the scan to
      * hit, BoxApplication renames the virtual game process to the game
-     * package name (the container can leave it as "com.xlox:stubN").
+     * package name (the container can leave it as "com.xlox:stubN") and
+     * reports the outcome in a status file; when the rename did not stick,
+     * the supervisor patches a copy of sock64 to scan for the stub's real
+     * OS name instead.
      */
     public static synchronized void startDaemon(Context context) {
         Context app = context.getApplicationContext();
@@ -140,19 +154,24 @@ public final class FloatRuntime {
         }
         int attempts = 0;
         boolean everConnected = false;
+        String procReport = null;
         while (active && attempts < 40) {
             attempts++;
+            procReport = readProcReport(app);
+            // When the game process could not take the package name, patch a
+            // copy of sock64 to scan for the stub's real OS name instead.
+            File binary = patchDaemonForProcess(sock, procReport);
             try {
                 // The ESP daemon is executed, not dlopen()'d: it needs 0777.
-                Os.chmod(sock.getAbsolutePath(), 0777);
+                Os.chmod(binary.getAbsolutePath(), 0777);
             } catch (Throwable t) {
                 //noinspection ResultOfMethodCallIgnored
-                sock.setExecutable(true, false);
+                binary.setExecutable(true, false);
             }
             Process process;
             try {
-                process = new ProcessBuilder(sock.getAbsolutePath())
-                        .directory(sock.getParentFile())
+                process = new ProcessBuilder(binary.getAbsolutePath())
+                        .directory(binary.getParentFile())
                         .redirectErrorStream(true)
                         .start();
             } catch (Throwable t) {
@@ -200,18 +219,140 @@ public final class FloatRuntime {
                 attempts = 0;
             }
             Log.w(TAG, "sock64 exited (code " + code + ", wasConnected=" + wasConnected + ")");
-            // Keep the daemon's own last words visible - "exit 0, retrying"
-            // alone hides the real reason (e.g. "Game is not running").
+            // Keep the daemon's own last words AND the game-process report
+            // visible - "exit 0, retrying" alone hides the real reason (e.g.
+            // "Game is not running" because the stub keeps its OS name).
+            String diag = procReport == null ? "no proc report" : shortReport(procReport);
             daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
-                    + "exit " + code + (wasConnected ? ", reconnecting" : ", retry " + attempts);
+                    + "exit " + code + (wasConnected ? ", reconnecting" : ", retry " + attempts)
+                    + " · " + diag;
             if (!sleepQuietly(2500)) break;
         }
         if (active && !everConnected && !Overlay.isConnected()) {
             // Out of tries without ever attaching: say so, with the daemon's
             // own last words, instead of going quiet.
+            String diag = procReport == null ? "no proc report" : shortReport(procReport);
             daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
-                    + "gave up - restart the game";
+                    + "gave up · " + diag + " - restart the game";
             Log.e(TAG, "sock64 never attached after " + attempts + " attempts - giving up");
+        }
+    }
+
+    /** The virtual game process's latest report, or null when none is fresh. */
+    private static String readProcReport(Context app) {
+        try {
+            File file = new File(app.getFilesDir(), PROC_STATUS_FILE);
+            if (!file.isFile() || file.length() <= 0 || file.length() > 512) return null;
+            byte[] data = readBytes(file);
+            if (data == null) return null;
+            String body = new String(data, StandardCharsets.US_ASCII).trim();
+            String[] head = body.split(" ", 3);
+            if (head.length < 3 || !"v1".equals(head[0])) return null;
+            long at = Long.parseLong(head[1]);
+            if (Math.abs(System.currentTimeMillis() - at) > PROC_STATUS_MAX_AGE_MS) return null;
+            return head[2];
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** "com.xlox:stub3 FAIL" from "cb=.. os=com.xlox:stub3->com.xlox:stub3 rn=FAIL". */
+    private static String shortReport(String report) {
+        String os = fieldOf(report, "os=");
+        String rn = fieldOf(report, "rn=");
+        if (os == null) return report.length() <= 28 ? report : report.substring(0, 28);
+        int arrow = os.indexOf("->");
+        String current = (arrow >= 0 ? os.substring(arrow + 2) : os);
+        return current + (rn == null ? "" : " " + rn);
+    }
+
+    private static String fieldOf(String report, String key) {
+        for (String part : report.split(" ")) {
+            if (part.startsWith(key)) return part.substring(key.length());
+        }
+        return null;
+    }
+
+    /**
+     * When the game process's rename to the package name did not stick (the
+     * stub keeps its own OS name), the daemon's package-name scan can never
+     * hit. Patch a COPY of sock64 in place: overwrite every occurrence of the
+     * hardcoded package string with the stub's real OS name (NUL-padded to
+     * the same length, so the binary layout never moves). The original
+     * sock64 stays untouched; the copy is rewritten only when it differs.
+     */
+    private static File patchDaemonForProcess(File sock, String report) {
+        if (report == null) return sock;
+        String os = fieldOf(report, "os=");
+        if (os == null) return sock;
+        int arrow = os.indexOf("->");
+        String current = (arrow >= 0 ? os.substring(arrow + 2) : os).trim();
+        String game = GameTarget.BGMI.packageName;
+        // The rename took effect (or the name is unknown): the original scan works.
+        if (current.isEmpty() || current.equals(game)) return sock;
+        // Only sane /proc cmdline names become binary patches.
+        if (!current.matches("[A-Za-z0-9_.:]{1,16}")) return sock;
+        byte[] needle = game.getBytes(StandardCharsets.US_ASCII);
+        if (current.length() > needle.length) return sock;
+        byte[] binary = readBytes(sock);
+        if (binary == null) return sock;
+        byte[] replacement = new byte[needle.length]; // NUL-padded: C strings terminate
+        System.arraycopy(current.getBytes(StandardCharsets.US_ASCII), 0, replacement, 0, current.length());
+        int sites = replaceAll(binary, needle, replacement);
+        if (sites == 0) return sock;
+        File patched = new File(sock.getParentFile(), PATCHED_NAME);
+        byte[] existing = patched.isFile() && patched.length() == binary.length ? readBytes(patched) : null;
+        if (existing != null && java.util.Arrays.equals(existing, binary)) return patched;
+        if (!writeBytes(patched, binary)) {
+            Log.w(TAG, "Could not write the patched sock64");
+            return sock;
+        }
+        Log.i(TAG, "sock64 patched: " + game + " -> " + current + " (" + sites + " site(s))");
+        return patched;
+    }
+
+    private static int replaceAll(byte[] haystack, byte[] needle, byte[] replacement) {
+        int count = 0;
+        for (int i = 0; i <= haystack.length - needle.length; i++) {
+            boolean match = true;
+            for (int j = 0; j < needle.length; j++) {
+                if (haystack[i + j] != needle[j]) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) {
+                System.arraycopy(replacement, 0, haystack, i, needle.length);
+                i += needle.length - 1;
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static byte[] readBytes(File file) {
+        try {
+            byte[] data = new byte[(int) file.length()];
+            int offset = 0;
+            try (FileInputStream in = new FileInputStream(file)) {
+                while (offset < data.length) {
+                    int read = in.read(data, offset, data.length - offset);
+                    if (read <= 0) break;
+                    offset += read;
+                }
+            }
+            return offset == data.length ? data : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static boolean writeBytes(File file, byte[] data) {
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(data);
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
