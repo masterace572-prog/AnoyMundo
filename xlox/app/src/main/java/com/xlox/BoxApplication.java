@@ -178,7 +178,12 @@ public class BoxApplication extends Application
         boolean renamed = wanted.equals(after);
         Log.i(LOAD_TAG, "Game process cmdline \"" + before + "\" -> \"" + after + "\""
                 + (renamed ? "" : " (rename FAILED)"));
-        writeProcStatus(ctx, "cb=" + processName + "|" + processName2
+        // NOTE: /proc/self/cmdline can be virtualized by the container, so
+        // "after" is only what THIS process sees. The PID below is a raw
+        // syscall (unhookable); the loader reads /proc/<pid>/cmdline itself
+        // to learn the kernel-truth name and patches sock64 accordingly.
+        writeProcStatus(ctx, "pid=" + android.os.Process.myPid()
+                + " cb=" + processName + "|" + processName2
                 + " os=" + before + "->" + after + (renamed ? " rn=OK" : " rn=FAIL"));
         if (procNameThreadStarted) return;
         procNameThreadStarted = true;
@@ -205,7 +210,8 @@ public class BoxApplication extends Application
                 if (!now.equals(last) || ++tick >= 30) {
                     tick = 0;
                     last = now;
-                    writeProcStatus(ctx, "cb=" + processName + "|" + processName2
+                    writeProcStatus(ctx, "pid=" + android.os.Process.myPid()
+                            + " cb=" + processName + "|" + processName2
                             + " os=" + before + "->" + now + (wanted.equals(now) ? " rn=OK" : " rn=FAIL"));
                 }
             }

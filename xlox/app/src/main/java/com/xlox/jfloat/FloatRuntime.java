@@ -155,12 +155,16 @@ public final class FloatRuntime {
         int attempts = 0;
         boolean everConnected = false;
         String procReport = null;
+        String kernelName = null;
         while (active && attempts < 40) {
             attempts++;
             procReport = readProcReport(app);
-            // When the game process could not take the package name, patch a
-            // copy of sock64 to scan for the stub's real OS name instead.
-            File binary = patchDaemonForProcess(sock, procReport);
+            kernelName = kernelNameOf(procReport);
+            // When the game process cannot take the package name (or its
+            // /proc/self view is virtualized by the container - the daemon
+            // runs OUTSIDE the container's hooks and sees the kernel name),
+            // patch a copy of sock64 to scan for the kernel-truth OS name.
+            File binary = patchDaemonForProcess(sock, kernelName != null ? kernelName : reportName(procReport));
             try {
                 // The ESP daemon is executed, not dlopen()'d: it needs 0777.
                 Os.chmod(binary.getAbsolutePath(), 0777);
@@ -219,10 +223,11 @@ public final class FloatRuntime {
                 attempts = 0;
             }
             Log.w(TAG, "sock64 exited (code " + code + ", wasConnected=" + wasConnected + ")");
-            // Keep the daemon's own last words AND the game-process report
+            // Keep the daemon's own last words AND the game-process truth
             // visible - "exit 0, retrying" alone hides the real reason (e.g.
-            // "Game is not running" because the stub keeps its OS name).
-            String diag = procReport == null ? "no proc report" : shortReport(procReport);
+            // "Game is not running" because the kernel name is the stub's).
+            String diag = kernelName != null ? kernelName + " (kernel)"
+                    : procReport != null ? shortReport(procReport) : "no proc report";
             daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
                     + "exit " + code + (wasConnected ? ", reconnecting" : ", retry " + attempts)
                     + " · " + diag;
@@ -231,11 +236,38 @@ public final class FloatRuntime {
         if (active && !everConnected && !Overlay.isConnected()) {
             // Out of tries without ever attaching: say so, with the daemon's
             // own last words, instead of going quiet.
-            String diag = procReport == null ? "no proc report" : shortReport(procReport);
+            String diag = kernelName != null ? kernelName + " (kernel)"
+                    : procReport != null ? shortReport(procReport) : "no proc report";
             daemonStatus = (lastDaemonLine.isEmpty() ? "" : lastDaemonLine + " · ")
                     + "gave up · " + diag + " - restart the game";
             Log.e(TAG, "sock64 never attached after " + attempts + " attempts - giving up");
         }
+    }
+
+    /** The game process's OS name exactly as the kernel reports it to an
+     * outside process, or null. The in-process /proc/self/cmdline read can be
+     * virtualized by the container; this read (from the loader, by PID) sees
+     * the same name the daemon's own pidof//proc scan sees. */
+    private static String kernelNameOf(String report) {
+        if (report == null) return null;
+        String pid = fieldOf(report, "pid=");
+        if (pid == null || !pid.matches("[0-9]{1,7}")) return null;
+        byte[] raw = readProcBytes(new File("/proc/" + pid + "/cmdline"), 128);
+        if (raw == null) return null;
+        int nul = 0;
+        while (nul < raw.length && raw[nul] != 0) nul++;
+        String name = new String(raw, 0, nul, StandardCharsets.US_ASCII).trim();
+        return name.isEmpty() ? null : name;
+    }
+
+    /** The os "after" name from the game process's own report, or null. */
+    private static String reportName(String report) {
+        if (report == null) return null;
+        String os = fieldOf(report, "os=");
+        if (os == null) return null;
+        int arrow = os.indexOf("->");
+        String current = (arrow >= 0 ? os.substring(arrow + 2) : os).trim();
+        return current.isEmpty() ? null : current;
     }
 
     /** The virtual game process's latest report, or null when none is fresh. */
@@ -274,26 +306,32 @@ public final class FloatRuntime {
     }
 
     /**
-     * When the game process's rename to the package name did not stick (the
-     * stub keeps its own OS name), the daemon's package-name scan can never
-     * hit. Patch a COPY of sock64 in place: overwrite every occurrence of the
-     * hardcoded package string with the stub's real OS name (NUL-padded to
-     * the same length, so the binary layout never moves). The original
-     * sock64 stays untouched; the copy is rewritten only when it differs.
+     * When the game process's kernel-visible OS name is not the game package
+     * (the container keeps the stub name, e.g. "com.xlox:stub3"), the
+     * daemon's package-name scan can never hit: it does an EXACT strcmp of
+     * /proc/<pid>/cmdline (and a pidof popen) against five hardcoded package
+     * names. Patch a COPY of sock64 in place: overwrite every occurrence of
+     * the hardcoded "com.pubg.imobile" string with the stub's real OS name
+     * (NUL-padded to the same length, so the binary layout never moves). Only
+     * that slot may be patched: the daemon assigns game-type 3 (BGMI) to it -
+     * patching a different package's slot would select another game's memory
+     * layout. Names longer than 16 bytes cannot fit the slot (the KennyPvt
+     * brand's "com.kennypvt:stubN" is too long; Anoy's fit).
+     *
+     * The original sock64 stays untouched; the copy is rewritten only when it
+     * differs.
      */
-    private static File patchDaemonForProcess(File sock, String report) {
-        if (report == null) return sock;
-        String os = fieldOf(report, "os=");
-        if (os == null) return sock;
-        int arrow = os.indexOf("->");
-        String current = (arrow >= 0 ? os.substring(arrow + 2) : os).trim();
+    private static File patchDaemonForProcess(File sock, String current) {
+        if (current == null) return sock;
         String game = GameTarget.BGMI.packageName;
-        // The rename took effect (or the name is unknown): the original scan works.
+        // The kernel name IS the package: the original scan works as is.
         if (current.isEmpty() || current.equals(game)) return sock;
         // Only sane /proc cmdline names become binary patches.
-        if (!current.matches("[A-Za-z0-9_.:]{1,16}")) return sock;
+        if (!current.matches("[A-Za-z0-9_.:]{1,16}")) {
+            Log.w(TAG, "Game process name cannot be patched into sock64: \"" + current + "\"");
+            return sock;
+        }
         byte[] needle = game.getBytes(StandardCharsets.US_ASCII);
-        if (current.length() > needle.length) return sock;
         byte[] binary = readBytes(sock);
         if (binary == null) return sock;
         byte[] replacement = new byte[needle.length]; // NUL-padded: C strings terminate
@@ -342,6 +380,22 @@ public final class FloatRuntime {
                 }
             }
             return offset == data.length ? data : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** /proc files report length 0: read up to max bytes regardless. */
+    private static byte[] readProcBytes(File file, int max) {
+        try (FileInputStream in = new FileInputStream(file)) {
+            byte[] buf = new byte[max];
+            int offset = 0;
+            while (offset < max) {
+                int read = in.read(buf, offset, max - offset);
+                if (read <= 0) break;
+                offset += read;
+            }
+            return offset == 0 ? null : java.util.Arrays.copyOf(buf, offset);
         } catch (Throwable t) {
             return null;
         }
