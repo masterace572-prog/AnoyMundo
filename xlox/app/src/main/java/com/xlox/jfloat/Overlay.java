@@ -16,12 +16,10 @@ import android.view.WindowManager;
 
 /**
  * Java floating mode: full-screen transparent overlay plus the Unix-socket
- * server ("\0somethingf") that the game-side libJava.so connects to.
+ * server ("\0somethingf") that the sock64 ESP daemon connects to.
  *
- * Unlike the original ChickenDinner app, the injector binary is NOT executed
- * here: the virtual container loads libJava.so into the game process exactly
- * the way it loads libbgmi.so in Normal mode, so this service only has to
- * listen and draw.
+ * The daemon itself is executed by FloatRuntime once the game is running
+ * (it needs the game process to exist); this service only listens and draws.
  */
 public class Overlay extends Service {
 

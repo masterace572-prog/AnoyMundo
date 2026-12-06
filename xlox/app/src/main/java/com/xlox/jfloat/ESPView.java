@@ -105,10 +105,10 @@ public class ESPView extends View implements Runnable {
             return;
         }
         if (!Overlay.nativeLoaded || !Overlay.isConnected()) {
-            // No game-side libJava.so yet: show a tiny status so it is clear
+            // No sock64 daemon attached yet: show a tiny status so it is clear
             // the overlay is alive and waiting (disappears once ESP draws).
             if (!mHardwareAccelerated) ClearCanvas(canvas);
-            DrawText(canvas, 255, 255, 170, 60, "Waiting for libJava.so...", 60, 140, 34);
+            DrawText(canvas, 255, 255, 170, 60, "ESP waiting for game...", 60, 140, 34);
             return;
         }
         if (!mHardwareAccelerated) {
@@ -129,8 +129,8 @@ public class ESPView extends View implements Runnable {
                 boolean connected = Overlay.nativeLoaded && Overlay.isConnected();
                 if (connected != wasConnected) {
                     wasConnected = connected;
-                    Log.i("OverlayThread", connected ? "libJava.so connected - ESP active"
-                            : "libJava.so disconnected - waiting again");
+                    Log.i("OverlayThread", connected ? "ESP daemon connected - drawing"
+                            : "ESP daemon disconnected - waiting again");
                 }
                 if (!connected) {
                     // Nothing to draw yet: refresh the "waiting" status slowly

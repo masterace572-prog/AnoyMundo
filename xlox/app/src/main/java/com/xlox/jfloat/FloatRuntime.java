@@ -4,18 +4,28 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
+import android.system.Os;
 import android.util.Log;
+
+import com.xlox.utils.LibManager;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.InputStreamReader;
 
 /**
  * Owns the Java floating mode overlay lifecycle for the loader UI:
  *
- *   begin()      - start the Overlay service (ESP canvas + socket server).
- *                  Called right before the game launch so the server is
- *                  already listening when the container loads libJava.so.
- *   showMenu()   - start the floating icon / mod menu (and stop it cleanly).
- *   stop()       - tear everything down (game stopped or launch failed).
+ *   begin()       - start the Overlay service (ESP canvas + socket server).
+ *                   Called right before the game launch so the server is
+ *                   already listening when the daemon attaches.
+ *   startDaemon() - execute the library package's sock64 ESP daemon with
+ *                   0777 permissions once the game is running; it finds the
+ *                   virtual game process and connects to the socket server.
+ *   showMenu()    - start the floating icon / mod menu (and stop it cleanly).
+ *   stop()        - tear everything down (game stopped or launch failed).
  *
- * The menu appears MENU_DELAY_MS after the game is confirmed launched.
+ * The menu appears MENU_DELAY_MS after the game has launched.
  */
 public final class FloatRuntime {
 
@@ -45,6 +55,9 @@ public final class FloatRuntime {
     };
 
     private static Context pendingApp;
+
+    /** The sock64 ESP daemon process (Java floating mode only). */
+    private static Process daemon;
 
     private FloatRuntime() {
     }
@@ -77,11 +90,70 @@ public final class FloatRuntime {
         main.postDelayed(showMenu, MENU_DELAY_MS);
     }
 
+    /**
+     * Execute the library package's sock64 ESP daemon. It runs as the
+     * loader's uid, finds the virtual game process (same uid - the container
+     * hosts it) and connects to the Overlay socket server. Idempotent.
+     */
+    public static synchronized void startDaemon(Context context) {
+        Context app = context.getApplicationContext();
+        pendingApp = app;
+        if (!active || daemon != null) return;
+        File sock = LibManager.sock64File(app);
+        if (!sock.isFile()) {
+            Log.w(TAG, "sock64 missing from the library package - ESP daemon not started");
+            return;
+        }
+        try {
+            // The ESP daemon is executed, not dlopen()'d: it needs 0777.
+            Os.chmod(sock.getAbsolutePath(), 0777);
+        } catch (Throwable t) {
+            //noinspection ResultOfMethodCallIgnored
+            sock.setExecutable(true, false);
+        }
+        try {
+            Process process = new ProcessBuilder(sock.getAbsolutePath())
+                    .directory(sock.getParentFile())
+                    .redirectErrorStream(true)
+                    .start();
+            daemon = process;
+            // Drain the daemon's output into logcat so a full pipe can never
+            // stall it, and ESP problems stay visible in bug reports.
+            Thread drain = new Thread(() -> {
+                try (BufferedReader in = new BufferedReader(
+                        new InputStreamReader(process.getInputStream()))) {
+                    String line;
+                    while ((line = in.readLine()) != null) Log.d(TAG, "sock64: " + line);
+                } catch (Throwable ignored) {
+                    // Daemon died or was stopped; the drain ends with it.
+                }
+            }, "jfloat-sock64");
+            drain.setDaemon(true);
+            drain.start();
+            Log.i(TAG, "sock64 ESP daemon started");
+        } catch (Throwable t) {
+            daemon = null;
+            Log.e(TAG, "Could not execute sock64", t);
+        }
+    }
+
+    private static synchronized void stopDaemon() {
+        Process process = daemon;
+        daemon = null;
+        if (process != null) {
+            try {
+                process.destroy();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
     public static synchronized void stop(Context context) {
-        if (!active && !menuShown) return;
+        if (!active && !menuShown && daemon == null) return;
         active = false;
         menuShown = false;
         main.removeCallbacks(showMenu);
+        stopDaemon();
         Context app = context.getApplicationContext();
         try {
             FloatAim.AimbotFOV(false);

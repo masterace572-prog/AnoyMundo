@@ -2049,8 +2049,12 @@ public class MAct extends AppCompatActivity {
             busy = false;
             Log.w(TAG, "Post-launch state refresh failed (the game is running)", t);
         }
-        // Java floating mode: the floating menu opens ~5 s after the game.
-        if (javaMode()) FloatRuntime.scheduleMenu(this);
+        // Java floating mode: the sock64 ESP daemon attaches to the running
+        // game, then the floating menu opens ~5 s later.
+        if (javaMode()) {
+            FloatRuntime.startDaemon(this);
+            FloatRuntime.scheduleMenu(this);
+        }
     }
 
     /** The game truly did not start: log the real cause and say so. */
