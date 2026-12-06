@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.zero.cheat">
+	
+	<!-- ACTION_MANAGE_OVERLAY_PERMISSION -->
+    <uses-permission android:name="android.permission.ACTION_MANAGE_OVERLAY_PERMISSION"/>
+
+    <!-- This app can appear on top of other apps -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+
+	<uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- ACCESS_SUPERUSER -->
+    <uses-permission android:name="ACCESS_SUPERUSER"/>
+
+    <!-- have full network access -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+	
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/lootx"
+        android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="@drawable/inject"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:label="@string/app_name">
+            <intent-filter>
+				<action android:name="android.intent.action.MAIN"/>
+				
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+		<service android:name="com.zero.cheat.Overlay"/>
+
+        <service android:name="com.zero.cheat.FloatLogo"/>
+			
+		<service android:name="com.zero.cheat.FloatAim"/>
+        
+      <meta-data
+          android:name="android.max_aspect"
+          android:value="4.0"/>
+
+    </application>
+	
+</manifest>

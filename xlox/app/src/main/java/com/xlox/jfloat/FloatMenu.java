@@ -1595,24 +1595,18 @@ public class FloatMenu extends Service {
 
         final RadioGroup radioFPS = mFloatingView.findViewById(R.id.radioFPS);
         radioFPS.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @SuppressLint("NonConstantResourceId")
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
-                switch (checkedId) {
-                    case R.id.fps30:
-                        ESPView.ChangeFps(15);
-                        break;
-                    case R.id.fps45:
-                        ESPView.ChangeFps(30);
-                        break;
-                    case R.id.fps60:
-                        ESPView.ChangeFps(45);
-                        break;
-                    case R.id.fps90:
-                        ESPView.ChangeFps(60);
-                        break;
-					case R.id.fps120:
-                        ESPView.ChangeFps(90);
+                if (checkedId == R.id.fps30) {
+                    ESPView.ChangeFps(15);
+                } else if (checkedId == R.id.fps45) {
+                    ESPView.ChangeFps(30);
+                } else if (checkedId == R.id.fps60) {
+                    ESPView.ChangeFps(45);
+                } else if (checkedId == R.id.fps90) {
+                    ESPView.ChangeFps(60);
+                } else if (checkedId == R.id.fps120) {
+                    ESPView.ChangeFps(90);
                 }
             }
         });

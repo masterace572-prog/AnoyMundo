@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="#FFFFFF"
+	android:gravity="center|top"
+	android:orientation="vertical">
+
+	<LinearLayout
+		android:id="@+id/LinearLayout_KZM"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:baselineAligned="false"
+		android:gravity="top|center"
+		android:orientation="vertical">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center"
+			android:orientation="horizontal"
+			android:padding="8dp">
+
+			<LinearLayout
+				android:id="@+id/startBtn"
+				android:layout_width="220dp"
+				android:layout_height="110dp"
+				android:layout_marginEnd="4dp"
+				android:background="#00000000"
+				android:clickable="true"
+				android:gravity="center"
+				android:orientation="horizontal"
+				android:padding="5dp">
+
+				<View
+					android:layout_width="50dp"
+					android:layout_height="50dp"
+					android:layout_marginRight="8dp"
+					android:background="@drawable/ic_play_arrow"
+					tools:ignore="ContentDescription"/>
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/stopBtn"
+				android:layout_width="220dp"
+				android:layout_height="110dp"
+				android:layout_marginStart="15dp"
+				android:background="#00000000"
+				android:clickable="true"
+				android:gravity="center"
+				android:orientation="horizontal"
+				android:padding="5dp">
+
+				<View
+					android:layout_width="50dp"
+					android:layout_height="50dp"
+					android:layout_marginRight="8dp"
+					android:background="@drawable/ic_stop"
+					tools:ignore="ContentDescription"/>
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+		<ScrollView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:theme="@style/PKSwitch">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:gravity="center"
+				android:orientation="vertical"
+				android:paddingBottom="0dp"
+				tools:ignore="ScrollViewSize">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="10dp"
+					android:orientation="vertical"
+					tools:ignore="UselessParent">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="5dp"
+						android:gravity="center"
+						android:orientation="horizontal">
+
+						<RadioGroup
+							android:id="@+id/radioMod"
+							android:layout_width="160dp"
+							android:layout_height="wrap_content"
+							android:orientation="vertical"
+							android:padding="0dp"
+							android:theme="@style/PKSwitch1">
+
+							<RadioButton
+								android:id="@+id/radiobutton3"
+								android:layout_width="match_parent"
+								android:layout_height="wrap_content"
+								android:text="Root"
+								android:textColor="#000000"
+								android:textSize="18sp"
+								android:fontFamily="@font/mfont"
+								android:background="@drawable/bg"/>
+
+							<RadioButton
+								android:id="@+id/radiobutton4"
+								android:layout_width="match_parent"
+								android:layout_height="wrap_content"
+								android:layout_marginTop="15dp"
+								android:text="Non Root"
+								android:textColor="#000000"
+								android:textSize="18sp"
+								android:fontFamily="@font/mfont"
+								android:background="@drawable/bg"/>
+
+						</RadioGroup>
+
+						<RadioGroup
+							android:id="@+id/radioBit"
+							android:layout_width="160dp"
+							android:layout_height="wrap_content"
+							android:layout_marginStart="16dp"
+							android:orientation="vertical"
+							android:padding="0dp"
+							android:theme="@style/PKSwitch1">
+
+							<RadioButton
+								android:id="@+id/radiobutton5"
+								android:layout_width="match_parent"
+								android:layout_height="wrap_content"
+								android:text="32Bit - 3.4"
+								android:textColor="#000000"
+								android:textSize="18sp"
+								android:fontFamily="@font/mfont"
+								android:background="@drawable/bg1"/>
+
+							<RadioButton
+								android:id="@+id/radiobutton6"
+								android:layout_width="match_parent"
+								android:layout_height="wrap_content"
+								android:layout_marginTop="15dp"
+								android:text="64Bit - 4.4"
+								android:textColor="#000000"
+								android:textSize="18sp"
+								android:fontFamily="@font/mfont"
+								android:background="@drawable/bg1"/>
+
+						</RadioGroup>
+
+					</LinearLayout>
+
+				</LinearLayout>
+
+			</LinearLayout>
+
+		</ScrollView>
+
+	</LinearLayout>
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:gravity="center|bottom"
+		android:paddingBottom="0dp"
+		android:orientation="vertical">
+
+	
+
+		<TextView
+			android:id="@+id/joinText"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="Updated By : @Armp1337   	II      PUBGM Version 4.4.0"
+			android:layout_margin="5dp"
+			android:textColor="#000000"
+			android:fontFamily="@font/mfont"
+			android:textSize="16.5sp"/>
+
+	</LinearLayout>
+
+</LinearLayout>
+ 

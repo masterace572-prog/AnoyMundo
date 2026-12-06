@@ -395,21 +395,6 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # TEMP DEBUG: the sandbox cannot reach the log server; push the Gradle log
-      # to a scratch branch so the failure can be read. Removed before merge.
-      - name: TEMP push Gradle log to scratch branch
-        if: failure()
-        run: |
-          cp /tmp/navigation-tests.log /tmp/navlog.txt
-          git config user.email ci@example.com
-          git config user.name ci
-          git checkout --orphan ci-debug-log
-          git reset --hard
-          cp /tmp/navlog.txt navlog.txt
-          git add navlog.txt
-          git commit -m "gradle log"
-          git push -f origin ci-debug-log
-
       - name: Upload lint reports
         if: always()
         uses: actions/upload-artifact@v7
