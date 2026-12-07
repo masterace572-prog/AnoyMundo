@@ -81,16 +81,8 @@ android {
     ndkVersion rootProject.ext.ndkVersion
 }
 
-    repositories {
-        // Local bundled AARs (BlackBox / ZeroByte). fileTree alone does not
-        // place AAR classes on the javac classpath, so expose libs/ as a
-        // flatDir repo and depend on the aar explicitly.
-        flatDir { dirs("libs") }
-    }
-
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
-    implementation(name: "ZeroByte-release", ext: "aar")
 
     implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'com.google.android.material:material:1.11.0'
