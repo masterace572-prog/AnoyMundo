@@ -88,10 +88,11 @@ jobs:
         run: |
           {
             echo "### ZERO build ${GITHUB_SHA:0:7}"
+            echo "**Root cause:**"
             echo '```'
-            tail -c 3000 /tmp/zero-build.log
+            grep -iE 'what went wrong|Execution failed|error:|error |cannot find symbol|Caused by|A problem occurred|Could not|symbol:|location:|> ' /tmp/zero-build.log | head -80
             echo '```'
-            echo "### APK files found"
+            echo "**APK files:**"
             echo '```'
             find . -name '*.apk' 2>/dev/null
             echo '```'
