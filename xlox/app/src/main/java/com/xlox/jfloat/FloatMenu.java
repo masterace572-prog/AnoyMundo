@@ -413,6 +413,7 @@ public class FloatMenu extends Service {
         Context ctx = getApplicationContext();
         if (mode == 0) {
             if (nativeLoaded) try { SettingValue(11, false); } catch (Throwable ignored) {}
+            AimTouchInjector.release();
             ctx.stopService(new Intent(ctx, FloatAim.class));
         } else {
             ctx.startService(new Intent(ctx, FloatAim.class));

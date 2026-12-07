@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Header strip of the floating menu: slightly raised, rounded top corners. -->
+<!-- Title bar of the floating window: slightly raised, rounded top corners. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FF131922"/>
-    <corners android:topRightRadius="12dp"/>
+    <corners android:topLeftRadius="12dp" android:topRightRadius="12dp"/>
 </shape>

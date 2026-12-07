@@ -98,7 +98,7 @@ public final class FloatRuntime {
 
     /** Bumped on every build that changes the overlay diag, so a device
      * report's tag unambiguously identifies the build it came from. */
-    private static final String DIAG_BUILD = "p9";
+    private static final String DIAG_BUILD = "p10";
 
     /** su availability for this launch (reset on every startDaemon). */
     private static volatile Boolean rootState;
@@ -732,6 +732,7 @@ public final class FloatRuntime {
         active = false;
         menuShown = false;
         main.removeCallbacks(showMenu);
+        AimTouchInjector.release();
         stopDaemon();
         Context app = context.getApplicationContext();
         try {
