@@ -225,7 +225,7 @@
 									android:orientation="horizontal"
 									android:paddingStart="10dp" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps30"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:checked="true"
@@ -235,9 +235,9 @@
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps45"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="2"
@@ -246,9 +246,9 @@
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps60"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="3"
@@ -257,9 +257,9 @@
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps90"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="5"
@@ -268,9 +268,9 @@
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps120"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="5"
@@ -279,7 +279,7 @@
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -453,7 +453,7 @@
 									android:paddingStart="10dp"
 									android:theme="@style/PKSwitch" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/BoxOff"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:checked="true"
@@ -462,9 +462,9 @@
 										android:fontFamily="@font/jfloat_font_x"
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/BoxStroke"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="1"
@@ -472,9 +472,9 @@
 										android:fontFamily="@font/jfloat_font_x"
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/BoxFilled"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="2"
@@ -482,7 +482,7 @@
 										android:fontFamily="@font/jfloat_font_x"
 										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
-										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -524,7 +524,7 @@
 									android:paddingBottom="10dp"
 									android:theme="@style/PKSwitch" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineOff"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:checked="true"
@@ -532,34 +532,34 @@
 										android:fontFamily="@font/jfloat_font_x"
 										android:text="Off"
 										android:textColor="@drawable/jfloat_seg_text"
-										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineTop"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="1"
 										android:text="Top line"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textColor="@drawable/jfloat_seg_text"
-										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineCenter"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="2"
 										android:text="Center line"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textColor="@drawable/jfloat_seg_text"
-										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineBottom"
 										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="3"
 										android:text="Bottom line"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textColor="@drawable/jfloat_seg_text"
-										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -2307,9 +2307,9 @@
 									android:orientation="horizontal"
 									android:layout_marginTop="6dp">
 
-									<RadioButton android:id="@+id/aimModeBot" android:button="@null" android:layout_width="wrap_content" android:layout_height="32dp" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp" android:text="Aimbot 3.0" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill"/>
-									<RadioButton android:id="@+id/aimModeTouch" android:button="@null" android:layout_width="wrap_content" android:layout_height="32dp" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp" android:text="Aim Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill"/>
-									<RadioButton android:id="@+id/aimModeBullet" android:button="@null" android:layout_width="wrap_content" android:layout_height="32dp" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp" android:text="Bullet Track" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill"/>
+									<RadioButton android:id="@+id/aimModeBot" android:button="@null" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:text="Aimbot 3.0" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill" android:singleLine="true"/>
+									<RadioButton android:id="@+id/aimModeTouch" android:button="@null" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:text="Aim Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill" android:singleLine="true"/>
+									<RadioButton android:id="@+id/aimModeBullet" android:button="@null" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:text="Bullet Track" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill" android:singleLine="true"/>
 								</RadioGroup>
 
 								<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView
@@ -2345,13 +2345,13 @@
 									android:fontFamily="@font/jfloat_font_x"
 									android:textStyle="bold"/>
 
-								<RadioGroup
+								<RadioGroup android:orientation="horizontal"
 									android:id="@+id/aimbotmode"
 									android:layout_width="match_parent"
 									android:layout_height="match_parent"
 									android:theme="@style/PKSwitch2" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton"
 										android:layout_width="wrap_content"
 										android:layout_height="32dp"
@@ -2362,9 +2362,9 @@
 										android:tag="1"
 										android:text="Head"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton2"
 										android:layout_width="wrap_content"
 										android:layout_height="32dp"
@@ -2373,9 +2373,9 @@
 										android:tag="2"
 										android:text="Body"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton3"
 										android:layout_width="wrap_content"
 										android:layout_height="32dp"
@@ -2386,7 +2386,7 @@
 										android:text="Pelvis"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textColor="@drawable/jfloat_seg_text"
-										tools:ignore="HardcodedText" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										tools:ignore="HardcodedText" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -2404,13 +2404,13 @@
 									android:textSize="13sp"
 									android:textStyle="bold"/>
 
-								<RadioGroup
+								<RadioGroup android:orientation="horizontal"
 									android:id="@+id/aimby"
 									android:layout_width="match_parent"
 									android:layout_height="match_parent"
 									android:theme="@style/PKSwitch2" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton9"
 										android:layout_width="wrap_content"
 										android:layout_height="32dp"
@@ -2421,9 +2421,9 @@
 										android:tag="1"
 										android:text="CrossHair Priority"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton4"
 										android:layout_width="wrap_content"
 										android:layout_height="32dp"
@@ -2432,7 +2432,7 @@
 										android:tag="0"
 										android:text="Distance Priority"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -2458,11 +2458,11 @@
 										android:fontFamily="@font/jfloat_font_x" android:textColor="#8E99AE" android:textSize="13sp"/>
                                 <RadioGroup android:id="@+id/aimWhen" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:theme="@style/PKSwitch2" android:layout_marginTop="6dp">
                                     <RadioButton android:button="@null" android:id="@+id/aimWhenAds" android:layout_width="wrap_content" android:layout_height="32dp"
-											android:textSize="11sp" android:tag="1" android:text="ADS" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+											android:textSize="11sp" android:tag="1" android:text="ADS" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
                                     <RadioButton android:button="@null" android:id="@+id/aimWhenFire" android:layout_width="wrap_content" android:layout_height="32dp"
-											android:textSize="11sp" android:tag="2" android:text="Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+											android:textSize="11sp" android:tag="2" android:text="Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
                                     <RadioButton android:button="@null" android:id="@+id/aimWhenBoth" android:layout_width="wrap_content" android:layout_height="32dp"
-											android:textSize="11sp" android:checked="true" android:tag="3" android:text="ADS + Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" android:layout_marginEnd="6dp"/>
+											android:textSize="11sp" android:checked="true" android:tag="3" android:text="ADS + Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
                                 </RadioGroup>
                                 <Switch android:id="@+id/aimAI" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:checked="true" android:text="Aim AI" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
                                 <Switch android:id="@+id/prediction" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Prediction" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
