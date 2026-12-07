@@ -73,10 +73,6 @@ import com.google.android.material.button.MaterialButton;
 
 import android.os.Vibrator;
 
-// BlackBoxCore Imports
-import top.Vspace.blackbox.BlackBoxCore;
-import top.Vspace.blackbox.entity.pm.InstallResult;
-import top.Vspace.blackbox.core.env.BEnvironment;
 
 @Obfuscate
 public class MainActivity extends ActivityCompat {

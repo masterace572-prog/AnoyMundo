@@ -18,8 +18,6 @@ import com.pubgm.floating.ItmeManager;
 
 import org.lsposed.lsparanoid.Obfuscate;
 
-// BlackBoxCore Import
-import top.Vspace.blackbox.BlackBoxCore;
 
 @Obfuscate
 public class ProfileActivity extends ActivityCompat {

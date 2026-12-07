@@ -43,6 +43,11 @@
 -keep class com.virtualx.** { *; }
 -keep class top.niunaijun.RIYAZ.** { *; }
 
+# Mundo container (BlackBox-derived, package top.bienvenido.mundo)
+-keep class top.bienvenido.** { *; }
+-keep class net_62v.** { *; }
+-keep interface net_62v.** { *; }
+
 # ===== ANDROID COMPONENTS =====
 -keep public class * extends android.app.Activity
 -keep public class * extends android.app.Application

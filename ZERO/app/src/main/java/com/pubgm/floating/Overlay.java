@@ -204,8 +204,9 @@ public class Overlay extends Service {
         try {
             // The daemon takes the hosted game's real PID as its first
             // argument (the container virtualizes /proc, so a name scan can
-            // miss). Fall back to the scan when no PID has been captured.
-            int gamePid = BoxApplication.nativeGetGamePid();
+            // miss). The virtual game process publishes it via a shared
+            // status file. Fall back to the daemon's own scan when missing.
+            int gamePid = BoxApplication.readGamePid(this);
             String arg = gamePid > 0 ? (" " + gamePid) : "";
             if (str.startsWith("su -c ")) {
                 String cmd = str.replace("su -c ", "");

@@ -13,10 +13,11 @@ import com.pubgm.utils.FileUtils;
 import java.io.File;
 import org.lsposed.lsparanoid.Obfuscate;
 
-// BlackBoxCore Imports
-import top.Vspace.blackbox.BlackBoxCore;
-import top.Vspace.blackbox.core.env.BEnvironment;
-import top.Vspace.blackbox.entity.pm.InstallResult;
+// Mundo container imports
+import net_62v.external.MetaActivityManager;
+import net_62v.external.MetaApplicationInstaller;
+import net_62v.external.MetaPackageManager;
+import net_62v.external.MetaStorageManager;
 
 @Obfuscate
 public class ApkEnv {
@@ -50,14 +51,9 @@ public class ApkEnv {
         }
 
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            ApplicationInfo applicationInfo =
-                    BlackBoxCore.getBPackageManager()
-                                .getApplicationInfo(packageName, 0, 0);
-
-            return applicationInfo;
-        } catch (Exception e) {
-            e.printStackTrace();
+            return MetaPackageManager.getApplicationInfo(packageName);
+        } catch (Throwable e) {
+            FLog.error("getApplicationInfoContainer: " + e.getMessage());
             return null;
         }
     }
@@ -68,33 +64,36 @@ public class ApkEnv {
             return;
         }
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            BlackBoxCore.get().launchApk(packageName, 0);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            MetaActivityManager.launchApp(packageName);
+        } catch (Throwable e) {
+            FLog.error("launchApk: " + e.getMessage());
+            BoxApplication.get().toast("Launch failed: " + e.getMessage());
         }
     }
     
     public boolean isInstalled(String packageName) {
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            return BlackBoxCore.get().isInstalled(packageName, 0);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            return MetaPackageManager.isInnerAppInstalled(packageName);
+        } catch (Throwable e) {
+            FLog.error("isInstalled: " + e.getMessage());
+            return false;
         }
     }
     
     public boolean isInstalled2(String packageName) {
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            return BlackBoxCore.get() != null && BlackBoxCore.get().isInstalled(packageName, 0);
+            return MetaPackageManager.isInnerAppInstalled(packageName);
         } catch (Throwable e) {
             return false;
         }
     }
 
     public boolean isRunning(String packageName) {
-        return false;
+        try {
+            return MetaActivityManager.isAppRunning(packageName);
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     public boolean installByFile(String packageName) {
@@ -103,39 +102,37 @@ public class ApkEnv {
             return false;
         }
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            InstallResult result = BlackBoxCore.get().installPackageAsUser(applicationInfo.sourceDir, 0);
-            return result.success;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            MetaApplicationInstaller.installAppByPath(applicationInfo.sourceDir);
+            return isInstalled2(packageName);
+        } catch (Throwable e) {
+            FLog.error("installByFile: " + e.getMessage());
+            return false;
         }
     }
 
     public boolean installByPackage(String packageName) {
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            InstallResult result = BlackBoxCore.get().installPackageAsUser(packageName, 0);
-            return result.success;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            MetaApplicationInstaller.cloneApp(packageName);
+            return isInstalled2(packageName);
+        } catch (Throwable e) {
+            FLog.error("installByPackage: " + e.getMessage());
+            return false;
         }
     }
 
     public static void unInstallApp(String packageName) {
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            BlackBoxCore.get().uninstallPackageAsUser(packageName, 0);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            MetaPackageManager.uninstallAppFully(packageName);
+        } catch (Throwable e) {
+            FLog.error("unInstallApp: " + e.getMessage());
         }
     }
 
     public void stopRunningApp(String packageName) {
         try {
-            // FIXED: Using BlackBoxCore instead of EliteInstaller
-            BlackBoxCore.get().stopPackage(packageName, 0);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            MetaActivityManager.killAppByPkg(packageName);
+        } catch (Throwable e) {
+            FLog.error("stopRunningApp: " + e.getMessage());
         }
     }
 
@@ -147,8 +144,8 @@ public class ApkEnv {
     }
     
     public boolean removeLoader(String packageName) {
-        // FIXED: Using BlackBoxCore BEnvironment instead of EliteInstaller
-        File destDir = BEnvironment.getAppLibDir(packageName);
+        // Mundo: virtual app lib dir lives under the app's container data dir
+        File destDir = virtualLibDir(packageName);
         if (destDir == null || !destDir.exists()) return true;
 
         String[] targetNames = {"libAkAudioVisiual.so", "libfarlight.so"};
@@ -202,8 +199,8 @@ public class ApkEnv {
         // The name the game expects to load (hijacked name)
         String destName = packageName.equals("com.miraclegames.farlight84") ? "libfarlight.so" : "libAkAudioVisiual.so";
         
-        // FIXED: Using BlackBoxCore BEnvironment to get the CORRECT writable lib path for virtualized app
-        File destDir = BEnvironment.getAppLibDir(packageName);
+        // Mundo: the writable lib path inside the virtualized app's data dir
+        File destDir = virtualLibDir(packageName);
         if (destDir == null) {
             FLog.error("Injection Error: Could not resolve virtual lib path");
             return false;
@@ -235,5 +232,16 @@ public class ApkEnv {
         }
 
         return false;
+    }
+
+    /** The virtualized app's lib directory inside the mundo container. */
+    private File virtualLibDir(String packageName) {
+        try {
+            File dataDir = MetaStorageManager.obtainAppDataDir(packageName, "0");
+            if (dataDir != null) return new File(dataDir, "lib");
+        } catch (Throwable e) {
+            FLog.error("virtualLibDir: " + e.getMessage());
+        }
+        return null;
     }
 }

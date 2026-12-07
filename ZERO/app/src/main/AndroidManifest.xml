@@ -64,25 +64,6 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.BlackBox" />
         
-       <activity
-            android:name=".activity.CrashActivity"
-            android:launchMode="singleInstance"
-            android:exported="true"/>
-       
-       <activity android:name=".activity.EmailGeneratorActivity"
-            android:launchMode="singleTop">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-       </activity>
-            
-        <service
-            android:name=".service.MainService"
-            android:enabled="true"
-            android:exported="false" />
-        
         <service
             android:name=".floating.Overlay"
             android:exported="false"

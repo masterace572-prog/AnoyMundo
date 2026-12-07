@@ -23,6 +23,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -32,9 +33,6 @@ import javax.net.ssl.X509TrustManager;
 import org.json.JSONObject;
 import org.lsposed.lsparanoid.Obfuscate;
 
-// ADD BlackBoxCore IMPORT
-import top.Vspace.blackbox.BlackBoxCore;
-import top.Vspace.blackbox.entity.pm.InstallResult;
 
 @Obfuscate
 public class Login {
@@ -54,6 +52,10 @@ public class Login {
     public static native String FixCrash();
     public static native void setAuthToken(String token);
     
+    // AnoyMundo panel (same protocol as the loader's native Check).
+    private static final String PANEL_CONNECT_URL = "https://anoymundo-panel.vercel.app/connect";
+    private static final String STATIC_WORDS = "Vm8Lk7Uj2JmsjCPVPVjrLa7zgfx3uz9E";
+
     private static String g_Token = "";
     private static String g_Auth = "";
     private static boolean bValid = false;
@@ -126,6 +128,14 @@ public class Login {
                 if (value < 10000) return now + (value * 86400L);
             }
 
+            // ISO-8601 from the panel, e.g. 2026-12-07T05:00:00.000Z
+            try {
+                java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US);
+                iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+                java.util.Date date = iso.parse(cleanExp);
+                if (date != null) return date.getTime() / 1000;
+            } catch (Exception ignored) {}
+
             String[] patterns = {
                 "yyyy-MM-dd HH:mm:ss",
                 "yyyy/MM/dd HH:mm:ss",
@@ -163,56 +173,60 @@ public class Login {
             String brand = getDeviceBrand();
             String hwid = userKey + androidId + model + brand;
             String uuid = getUUID(hwid);
-            
-            ArrayList<String> headerData = getheaders(context);
-            String baseUrl = getbaseurl(context);
-            String gameName = headerData.get(8);
-            String userKeyParam = headerData.get(9);
-            String serialParam = headerData.get(10);
-            String authSecret = headerData.get(11);
-            String postData = "game=" + gameName + "&" + userKeyParam + "=" + userKey + "&" + serialParam + "=" + uuid;
-            String response = sendHttpRequest(context, baseUrl, postData);
+
+            String postData = "game=PUBG&user_key=" + URLEncoder.encode(userKey, "UTF-8")
+                    + "&serial=" + URLEncoder.encode(uuid, "UTF-8");
+            String response = sendHttpRequest(context, PANEL_CONNECT_URL, postData);
             if (response == null) {
                 return "Connection failed";
             }
             JSONObject result = new JSONObject(response);
-            if (!result.getBoolean("status")) {
-                return result.getString("reason");
+            boolean status = result.optBoolean("status", false);
+            String reason = result.optString("reason", "");
+            // Maintenance mode: status=true + reason, no data object.
+            if (!reason.isEmpty() && !result.has("data")) {
+                return reason;
+            }
+            if (!status) {
+                return reason.isEmpty() ? "USER OR GAME NOT REGISTERED" : reason;
             }
             JSONObject data = result.getJSONObject("data");
             g_Token = data.getString("token");
-            EXP = data.getString("EXP");
+            EXP = data.optString("EXP", data.optString("exdate", "NULL"));
             rng = data.getLong("rng");
-            if (rng + 30 > System.currentTimeMillis() / 1000) {
-                String auth = gameName + "-" + userKey + "-" + uuid + "-" + authSecret;
+            // Replay guard: accept answers fresh within a 10-minute clock skew.
+            if (rng + 600 > System.currentTimeMillis() / 1000) {
+                String auth = "PUBG-" + userKey + "-" + uuid + "-" + STATIC_WORDS;
                 g_Auth = getMD5(auth);
                 bValid = g_Token.equals(g_Auth);
-                
+
                 if (bValid) {
                     setAuth(g_Token, g_Auth);
                     setExpire(EXP);
                     return "OK";
                 }
+                return "INVALID TOKEN";
             }
-            
-            return "Invalid";
-            
+
+            return "SERVER TIME OUT OF SYNC";
+
         } catch (Exception e) {
             return "PLEASE WAIT: " + e.getMessage();
         }
     }
-    
+
     private static String sendHttpRequest(Context context, String urlStr, String postData) {
         HttpURLConnection conn = null;
         try {
             URL llllll = new URL(urlStr);
-            ArrayList<String> headerData = getheaders(context);
             conn = (HttpURLConnection) llllll.openConnection();
             conn.setRequestMethod("POST");
-            conn.setRequestProperty(headerData.get(0), headerData.get(1));
-            conn.setRequestProperty(headerData.get(2), headerData.get(3));
-            conn.setRequestProperty(headerData.get(4), headerData.get(5));
-            conn.setRequestProperty(headerData.get(6), headerData.get(7));
+            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Charset", "UTF-8");
+            conn.setRequestProperty("User-Agent", "Anoy/2.4");
+            conn.setConnectTimeout(12000);
+            conn.setReadTimeout(25000);
             conn.setDoOutput(true);
             OutputStream os = conn.getOutputStream();
             os.write(postData.getBytes("utf-8"));

@@ -15,9 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.recyclerview.widget.RecyclerView;
 
-// REMOVED: com.elite.core.env.BEnvironment
-// ADDED: BlackBoxCore BEnvironment
-import top.Vspace.blackbox.core.env.BEnvironment;
+import net_62v.external.MetaStorageManager;
 
 import com.pubgm.activity.MainActivity;
 import com.pubgm.floating.FloatLogo;
@@ -115,8 +113,8 @@ public class RecyclerViewAdapter extends RecyclerView.Adapter<RecyclerViewAdapte
         doInitGames(holder.okBtn, holder.noBtn, packageValues.get(position));
         
         String packageName = packageValues.get(position);
-        // FIXED: Using BlackBoxCore BEnvironment
-        File dataDir = BEnvironment.getExternalDataDir(packageName);
+        // Mundo: external data dir of the virtualized app
+        File dataDir = new File(MetaStorageManager.obtainAppExternalStorageDir(packageName));
 
         if (dataDir.exists()) {
             holder.gameSize.setText("Calculating...");
