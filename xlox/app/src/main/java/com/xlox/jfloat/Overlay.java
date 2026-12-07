@@ -55,6 +55,12 @@ public class Overlay extends Service {
     /** Guards against a double service start (two canvases, two servers). */
     private static volatile boolean running;
 
+    /** True while the ESP canvas + socket server are up (watchdog uses this
+     * to resurrect the service if the system kills it mid-game). */
+    public static boolean isRunning() {
+        return running;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();

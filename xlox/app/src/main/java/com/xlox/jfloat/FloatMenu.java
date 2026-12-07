@@ -129,7 +129,7 @@ public class FloatMenu extends Service {
             public void onClick(View v) {
                 bg_setting.setBackgroundColor(Color.TRANSPARENT);
                 bg_pickupBtn.setBackgroundColor(Color.TRANSPARENT);
-                bg_playerBtn.setBackgroundColor(Color.parseColor("#3D4C8DFF"));
+                bg_playerBtn.setBackgroundResource(R.drawable.jfloat_tab_active);
 				bg_trackBtn.setBackgroundColor(Color.TRANSPARENT);
 				playerBtn.setColorFilter(Color.parseColor("#ffffff"));
 				pickupBtn.setColorFilter(Color.TRANSPARENT);
@@ -149,7 +149,7 @@ public class FloatMenu extends Service {
             @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
-                bg_pickupBtn.setBackgroundColor(Color.parseColor("#3D4C8DFF"));
+                bg_pickupBtn.setBackgroundResource(R.drawable.jfloat_tab_active);
                 bg_playerBtn.setBackgroundColor(Color.TRANSPARENT);
                 bg_setting.setBackgroundColor(Color.TRANSPARENT);
 				bg_trackBtn.setBackgroundColor(Color.TRANSPARENT);
@@ -174,7 +174,7 @@ public class FloatMenu extends Service {
 					bg_pickupBtn.setBackgroundColor(Color.TRANSPARENT);
 					bg_playerBtn.setBackgroundColor(Color.TRANSPARENT);
 				    bg_setting.setBackgroundColor(Color.TRANSPARENT);
-					bg_trackBtn.setBackgroundColor(Color.parseColor("#3D4C8DFF"));
+					bg_trackBtn.setBackgroundResource(R.drawable.jfloat_tab_active);
 					playerBtn.setColorFilter(Color.TRANSPARENT);
 					pickupBtn.setColorFilter(Color.TRANSPARENT);
 					trackBtn.setColorFilter(Color.parseColor("#ffffff"));
@@ -195,7 +195,7 @@ public class FloatMenu extends Service {
             public void onClick(View v) {
                 bg_pickupBtn.setBackgroundColor(Color.TRANSPARENT);
                 bg_playerBtn.setBackgroundColor(Color.TRANSPARENT);
-                bg_setting.setBackgroundColor(Color.parseColor("#3D4C8DFF"));
+                bg_setting.setBackgroundResource(R.drawable.jfloat_tab_active);
 				bg_trackBtn.setBackgroundColor(Color.TRANSPARENT);
 				playerBtn.setColorFilter(Color.TRANSPARENT);
 				pickupBtn.setColorFilter(Color.TRANSPARENT);
@@ -401,6 +401,22 @@ public class FloatMenu extends Service {
                 if (nativeLoaded) try { SettingValue(nativeCode, isChecked); } catch (Throwable ignored) {}
             }
         });
+    }
+
+    /** Arms exactly one aim mode (0 = none) and shows/hides the floating aim
+     * icon accordingly. The icon's tap toggles the aim loop (openState) and
+     * is intentionally mode-agnostic. */
+    private void applyAimMode(int mode) {
+        setIntValue("aimMode", mode);
+        if (nativeLoaded) try { SettingValue(18, mode == 2); } catch (Throwable ignored) {}
+        if (nativeLoaded) try { SettingValue(19, mode == 3); } catch (Throwable ignored) {}
+        Context ctx = getApplicationContext();
+        if (mode == 0) {
+            if (nativeLoaded) try { SettingValue(11, false); } catch (Throwable ignored) {}
+            ctx.stopService(new Intent(ctx, FloatAim.class));
+        } else {
+            ctx.startService(new Intent(ctx, FloatAim.class));
+        }
     }
 
     private void bindAdvancedSeek(int viewId, int valId, final String key, int defValue, final int nativeCode) {
@@ -1741,18 +1757,39 @@ public class FloatMenu extends Service {
 			}
 		});
 		
-		final Switch aimbot = mFloatingView.findViewById(R.id.aimbot);
-		aimbot.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-				@Override
-				public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-					if (isChecked) {
-						startService(new Intent(getApplicationContext(), FloatAim.class));
-					} else {
-						if (nativeLoaded) try { SettingValue(11, false); } catch (Throwable ignored) {}
-						stopService(new Intent(getApplicationContext(), FloatAim.class));
-					}
+		// Aim mode selector: exactly one of Aimbot 3.0 / Aim Touch / Bullet
+		// Track can be armed at a time. Arming a mode shows the floating aim
+		// icon (tap it to actually engage/disengage the aim loop - unchanged
+		// for all three modes); tapping the armed pill again disarms and hides
+		// the icon.
+		final RadioGroup aimModeGroup = mFloatingView.findViewById(R.id.aimModeGroup);
+		final RadioButton aimModeBot = mFloatingView.findViewById(R.id.aimModeBot);
+		final RadioButton aimModeTouch = mFloatingView.findViewById(R.id.aimModeTouch);
+		final RadioButton aimModeBullet = mFloatingView.findViewById(R.id.aimModeBullet);
+		int savedAimMode = getIntConfig("aimMode", 0);
+		if (savedAimMode == 0 && getConfig("Aim Touch")) savedAimMode = 2;
+		if (savedAimMode == 0 && getConfig("PSilent")) savedAimMode = 3;
+		applyAimMode(savedAimMode);
+		if (savedAimMode == 1) aimModeGroup.check(R.id.aimModeBot);
+		else if (savedAimMode == 2) aimModeGroup.check(R.id.aimModeTouch);
+		else if (savedAimMode == 3) aimModeGroup.check(R.id.aimModeBullet);
+		View.OnClickListener aimPillClick = new View.OnClickListener() {
+			@Override
+			public void onClick(View v) {
+				int mode = v.getId() == R.id.aimModeBot ? 1 : v.getId() == R.id.aimModeTouch ? 2 : 3;
+				if (getIntConfig("aimMode", 0) == mode) {
+					// Tapping the armed pill disarms it (radio groups cannot
+					// uncheck on their own).
+					aimModeGroup.clearCheck();
+					applyAimMode(0);
+				} else {
+					applyAimMode(mode);
 				}
-			});
+			}
+		};
+		aimModeBot.setOnClickListener(aimPillClick);
+		aimModeTouch.setOnClickListener(aimPillClick);
+		aimModeBullet.setOnClickListener(aimPillClick);
 
         final Switch aimknocked = mFloatingView.findViewById(R.id.aimknocked);
         aimknocked.setChecked(getConfig((String) aimknocked.getText()));
@@ -1770,8 +1807,6 @@ public class FloatMenu extends Service {
         bindAdvancedSwitch(R.id.aimAI, "Aim AI", 16, true);
         bindAdvancedSwitch(R.id.prediction, "Prediction", 17, false);
         bindAdvancedSeek(R.id.aimSpeed, R.id.aimSpeedVal, "aimSpeed", 660, 5);
-        bindAdvancedSwitch(R.id.aimTouchEx, "Aim Touch", 18, false);
-        bindAdvancedSwitch(R.id.psilent, "PSilent", 19, false);
         bindAdvancedSeek(R.id.aimSmooth, R.id.aimSmoothVal, "aimSmooth", 18, 6);
         bindAdvancedSeek(R.id.touchRange, R.id.touchRangeVal, "touchRange", 300, 7);
         bindAdvancedSeek(R.id.touchX, R.id.touchXVal, "touchX", 650, 8);
@@ -1780,7 +1815,21 @@ public class FloatMenu extends Service {
         bindAdvancedSeek(R.id.recCom, R.id.recComVal, "recCom", 50, 11);
         bindAdvancedSeek(R.id.recCom1, R.id.recCom1Val, "recCom1", 35, 12);
         bindAdvancedSeek(R.id.recCom2, R.id.recCom2Val, "recCom2", 35, 13);
-        bindAdvancedSwitch(R.id.customScope, "Custom Scope", 20, false);
+        final Switch customScope = mFloatingView.findViewById(R.id.customScope);
+        final View customScopePanel = mFloatingView.findViewById(R.id.customScopePanel);
+        boolean scopeOn = getConfig("Custom Scope", false);
+        customScope.setChecked(scopeOn);
+        if (customScopePanel != null) customScopePanel.setVisibility(scopeOn ? View.VISIBLE : View.GONE);
+        if (nativeLoaded) try { SettingValue(20, scopeOn); } catch (Throwable ignored) {}
+        customScope.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setValue("Custom Scope", isChecked);
+                // The 9 scope-recoil sliders only make sense with custom scope on.
+                if (customScopePanel != null) customScopePanel.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+                if (nativeLoaded) try { SettingValue(20, isChecked); } catch (Throwable ignored) {}
+            }
+        });
         bindAdvancedSeek(R.id.scope0, R.id.scope0Val, "scope0", 0, 14);
         bindAdvancedSeek(R.id.scope1, R.id.scope1Val, "scope1", 0, 15);
         bindAdvancedSeek(R.id.scope2, R.id.scope2Val, "scope2", 0, 16);

@@ -73,6 +73,11 @@ public final class FloatRuntime {
     /** The sock64 ESP daemon process (Java floating mode only). */
     private static Process daemon;
     private static Thread supervisor;
+    private static Thread watchdog;
+    /** True once the daemon attached to the game at least once this run;
+     * the watchdog only force-restarts a silent daemon after that. */
+    private static volatile boolean daemonEverConnected;
+    private static volatile long lastConnectedAt;
 
     /** The daemon's last output line - drawn on the overlay's waiting status. */
     private static volatile String daemonStatus = "";
@@ -93,7 +98,7 @@ public final class FloatRuntime {
 
     /** Bumped on every build that changes the overlay diag, so a device
      * report's tag unambiguously identifies the build it came from. */
-    private static final String DIAG_BUILD = "p8";
+    private static final String DIAG_BUILD = "p9";
 
     /** su availability for this launch (reset on every startDaemon). */
     private static volatile Boolean rootState;
@@ -183,14 +188,59 @@ public final class FloatRuntime {
         Context app = context.getApplicationContext();
         pendingApp = app;
         if (!active) return;
-        if (supervisor != null && supervisor.isAlive()) return;
-        daemonStatus = "";
-        lastDaemonLine = "";
-        liveDiag = "";
-        rootState = null; // re-probe su each launch (a grant prompt may be answered late)
-        supervisor = new Thread(() -> supervise(app), "jfloat-daemon");
-        supervisor.setDaemon(true);
-        supervisor.start();
+        if (supervisor == null || !supervisor.isAlive()) {
+            daemonStatus = "";
+            lastDaemonLine = "";
+            liveDiag = "";
+            daemonEverConnected = false;
+            lastConnectedAt = 0;
+            rootState = null; // re-probe su each launch (a grant prompt may be answered late)
+            supervisor = new Thread(() -> supervise(app), "jfloat-daemon");
+            supervisor.setDaemon(true);
+            supervisor.start();
+        }
+        // The watchdog lives next to the supervisor: it resurrects the ESP
+        // overlay service if the system kills it mid-game and force-restarts
+        // a daemon whose socket went silent while the process stayed alive.
+        if (watchdog == null || !watchdog.isAlive()) {
+            watchdog = new Thread(() -> watch(app), "jfloat-watchdog");
+            watchdog.setDaemon(true);
+            watchdog.start();
+        }
+    }
+
+    /** Watchdog: keeps the overlay service and the daemon honestly alive. */
+    private static void watch(Context app) {
+        while (active) {
+            try {
+                // The overlay service owns the ESP canvas + socket server; it
+                // is START_NOT_STICKY, so an OEM/system kill leaves the icon
+                // running but the ESP gone. Bring it back.
+                if (Overlay.nativeLoaded && !Overlay.isRunning()) {
+                    Log.w(TAG, "Overlay service not running - restarting it");
+                    app.startService(new Intent(app, Overlay.class));
+                }
+                if (Overlay.nativeLoaded && Overlay.isConnected()) {
+                    lastConnectedAt = System.currentTimeMillis();
+                } else if (daemonEverConnected && lastConnectedAt > 0) {
+                    // Daemon process alive but the socket has been dead for
+                    // 15 s after a successful attach: it is stuck - kill it
+                    // and let the supervisor respawn it (fresh game PID).
+                    Process d;
+                    synchronized (FloatRuntime.class) {
+                        d = daemon;
+                    }
+                    if (d != null && System.currentTimeMillis() - lastConnectedAt > 15_000L) {
+                        Log.w(TAG, "sock64 alive but socket silent 15s - forcing restart");
+                        d.destroy();
+                        lastConnectedAt = System.currentTimeMillis();
+                    }
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "watchdog error", t);
+            }
+            if (!sleepQuietly(3000)) break;
+        }
     }
 
     /** Supervise sock64: (re)start it until the ESP socket connects. */
@@ -300,6 +350,7 @@ public final class FloatRuntime {
                 // as long as the overlay runs. The 40-try cap only guards the
                 // initial "find the game" phase.
                 everConnected = true;
+                daemonEverConnected = true;
                 attempts = 0;
             }
             Log.w(TAG, "sock64 exited (code " + code + ", wasConnected=" + wasConnected + ")");
