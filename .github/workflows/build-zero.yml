@@ -97,8 +97,13 @@ jobs:
         run: |
           {
             echo "### ZERO build ${GITHUB_SHA:0:7} FAILED"
+            echo "**Filtered errors:**"
             echo '```'
-            grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:|Could not resolve|Could not determine|SDK location|licenses' /tmp/zero-build.log | head -60
+            grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:|SDK location|licenses|Exception|Received status|Failed to|unable to' /tmp/zero-build.log | head -50
+            echo '```'
+            echo "**Log tail (unfiltered):**"
+            echo '```'
+            tail -c 6000 /tmp/zero-build.log
             echo '```'
           } > /tmp/report.md
           gh api repos/${{ github.repository }}/issues/13/comments -f body="$(cat /tmp/report.md)" 2>&1 | tail -3
