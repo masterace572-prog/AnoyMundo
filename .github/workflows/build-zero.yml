@@ -83,18 +83,20 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           {
             echo "### ZERO build ${GITHUB_SHA:0:7}"
             echo '```'
-            tail -c 4000 /tmp/zero-build.log
+            tail -c 3000 /tmp/zero-build.log
             echo '```'
-            echo "### APK files"
+            echo "### APK files found"
             echo '```'
             find . -name '*.apk' 2>/dev/null
             echo '```'
           } > /tmp/report.md
-          gh pr comment 13 --repo masterace572-prog/AnoyMundo --body-file /tmp/report.md || true
+          echo "--- report.md head ---"; head -5 /tmp/report.md
+          gh api repos/${GH_REPO}/issues/13/comments -f body="$(cat /tmp/report.md)" 2>&1 | tail -5
 
       - name: Upload ZERO APK artifact
         if: always()
