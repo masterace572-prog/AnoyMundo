@@ -27,8 +27,15 @@ public class FloatAim extends Service {
 
 	public static native void AimbotFOV(boolean value);
 
+	static volatile boolean nativeLoaded;
+
 	static {
-		System.loadLibrary("JavaFloat");
+		try {
+			System.loadLibrary("JavaFloat");
+			nativeLoaded = true;
+		} catch (UnsatisfiedLinkError e) {
+			nativeLoaded = false;
+		}
 	}
 
 	@Override
@@ -108,12 +115,12 @@ public class FloatAim extends Service {
 								if (miniFloatView.getVisibility() == View.VISIBLE) {
 									if (!checkStatus) {
 										checkStatus = true;
-										AimbotFOV(true);
+										if (nativeLoaded) try { AimbotFOV(true); } catch (Throwable ignored) {}
 										myImageView.animate().rotationBy(0).rotation(-45);
 										myImageView.setColorFilter(0xFFa1e36f, PorterDuff.Mode.SRC_ATOP);
 									} else {
 										checkStatus = false;
-										AimbotFOV(false);
+										if (nativeLoaded) try { AimbotFOV(false); } catch (Throwable ignored) {}
 										myImageView.animate().rotationBy(-45).rotation(0);
 										myImageView.setColorFilter(0xFFb5b5b5, PorterDuff.Mode.SRC_ATOP);
 									}
@@ -136,7 +143,7 @@ public class FloatAim extends Service {
 	public void onDestroy() {
 		super.onDestroy();
 		checkStatus = false;
-		AimbotFOV(false);
+		if (nativeLoaded) try { AimbotFOV(false); } catch (Throwable ignored) {}
 		if (mainView != null)
 			windowManager.removeView(mainView);
 	}
