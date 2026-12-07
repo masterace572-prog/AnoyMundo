@@ -77,7 +77,24 @@ jobs:
           echo "=== DIAGNOSTIC TAIL ==="
           grep -iE 'error:|error |what went wrong|could not|FAILED|caused by|exception|cannot find symbol|symbol:|location:' /tmp/zero-build.log | tail -60
           echo "=== APK LISTING ==="
-          find /home/runner/work -name '*.apk' 2>/dev/null | head; ls -la app/build/outputs/apk/ 2>/dev/null; find app/build/outputs -name '*.apk' 2>/dev/null
+          find /home/runner/work -name '*.apk' 2>/dev/null | head; ls -laR app/build/outputs/apk/ 2>/dev/null; find app/build/outputs -name '*.apk' 2>/dev/null
+
+      - name: Report diagnostics to PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### ZERO build ${GITHUB_SHA:0:7}"
+            echo '```'
+            tail -c 4000 /tmp/zero-build.log
+            echo '```'
+            echo "### APK files"
+            echo '```'
+            find . -name '*.apk' 2>/dev/null
+            echo '```'
+          } > /tmp/report.md
+          gh pr comment 13 --repo masterace572-prog/AnoyMundo --body-file /tmp/report.md || true
 
       - name: Upload ZERO APK artifact
         if: always()
