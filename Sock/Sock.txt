@@ -1,2 +1,0 @@
-this file is just created for directory this file is useless
-also the SDK.txt is the dumped file from game it contais all the classes and functions with there offset
