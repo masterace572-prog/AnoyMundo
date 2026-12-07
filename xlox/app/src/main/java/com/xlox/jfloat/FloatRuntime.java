@@ -93,7 +93,10 @@ public final class FloatRuntime {
 
     /** Bumped on every build that changes the overlay diag, so a device
      * report's tag unambiguously identifies the build it came from. */
-    private static final String DIAG_BUILD = "p4";
+    private static final String DIAG_BUILD = "p5";
+
+    /** su availability for this launch (reset on every startDaemon). */
+    private static volatile Boolean rootState;
 
     /**
      * Compact live diagnostic drawn on the overlay even while the ESP is up:
@@ -184,6 +187,7 @@ public final class FloatRuntime {
         daemonStatus = "";
         lastDaemonLine = "";
         liveDiag = "";
+        rootState = null; // re-probe su each launch (a grant prompt may be answered late)
         supervisor = new Thread(() -> supervise(app), "jfloat-daemon");
         supervisor.setDaemon(true);
         supervisor.start();
@@ -202,6 +206,11 @@ public final class FloatRuntime {
         String procReport = null;
         String kernelName = null;
         boolean pidForced = false;
+        // This device denies no-root /proc/<pid>/mem reads (maps=DENIED), so
+        // the daemon cannot read the game as the app uid. With su available,
+        // run it as root instead - exactly how the stock ChickenDinner root
+        // mode works. Probed once per launch; the grant prompt may appear.
+        final boolean root = detectRoot();
         while (active && attempts < 40) {
             attempts++;
             // Wait for the game to be truly up: BoxApplication writes its PID
@@ -235,8 +244,10 @@ public final class FloatRuntime {
             }
             Process process;
             try {
-                process = new ProcessBuilder(binary.getAbsolutePath())
-                        .directory(binary.getParentFile())
+                ProcessBuilder builder = root
+                        ? new ProcessBuilder("su", "-c", binary.getAbsolutePath())
+                        : new ProcessBuilder(binary.getAbsolutePath());
+                process = builder.directory(binary.getParentFile())
                         .redirectErrorStream(true)
                         .start();
             } catch (Throwable t) {
@@ -250,7 +261,8 @@ public final class FloatRuntime {
             }
             Log.i(TAG, "sock64 ESP daemon started (attempt " + attempts + ")");
             liveDiag = DIAG_BUILD + (pidForced ? "F" : "-") + " pid=" + (gamePid > 0 ? gamePid : 0)
-                    + " " + memProbe + " sock=up";
+                    + " " + memProbe + " sock=up" + (root ? " root=OK" : " root=no")
+                    + (!root && memProbe.contains("DENIED") ? " NEED-ROOT" : "");
             daemonStatus = lastDaemonLine.isEmpty()
                     ? "sock64 running, scanning for the game" : lastDaemonLine;
             // Drain the daemon's output into logcat (a full pipe would stall
@@ -277,7 +289,8 @@ public final class FloatRuntime {
                 if (daemon == process) daemon = null;
             }
             liveDiag = DIAG_BUILD + (pidForced ? "F" : "-") + " pid=" + (gamePid > 0 ? gamePid : 0)
-                    + " " + memProbe + " sock=down(" + code + ")";
+                    + " " + memProbe + " sock=down(" + code + ")" + (root ? " root=OK" : " root=no")
+                    + (!root && memProbe.contains("DENIED") ? " NEED-ROOT" : "");
             if (!active || Thread.currentThread().isInterrupted()) break;
             boolean wasConnected = Overlay.nativeLoaded && Overlay.isConnected();
             if (wasConnected) {
@@ -321,6 +334,57 @@ public final class FloatRuntime {
         } catch (Throwable t) {
             return 0;
         }
+    }
+
+    /**
+     * Is `su` usable (uid=0)? Cached per launch. A Magisk-style grant prompt
+     * can block su, so poll exitValue() with a timeout (Process.waitFor(long,
+     * unit) needs API 26; the app runs on older hosts too).
+     */
+    private static boolean detectRoot() {
+        Boolean cached = rootState;
+        if (cached != null) return cached;
+        boolean ok = false;
+        Process p = null;
+        try {
+            p = new ProcessBuilder("su", "-c", "id").redirectErrorStream(true).start();
+            long deadline = System.currentTimeMillis() + 8000L;
+            Integer code = null;
+            while (System.currentTimeMillis() < deadline) {
+                try {
+                    code = p.exitValue();
+                    break;
+                } catch (IllegalThreadStateException running) {
+                    try {
+                        Thread.sleep(150);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
+            if (code == null) {
+                p.destroy(); // prompt unanswered - treat as no root this launch
+            } else {
+                String out = readAllText(p);
+                ok = code == 0 && out != null && out.contains("uid=0");
+            }
+        } catch (Throwable t) {
+            ok = false;
+        }
+        rootState = ok;
+        Log.i(TAG, "root (su) available: " + ok);
+        return ok;
+    }
+
+    private static String readAllText(Process p) {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+            String line;
+            while ((line = in.readLine()) != null) sb.append(line).append(' ');
+        } catch (Throwable ignored) {
+        }
+        return sb.toString();
     }
 
     /**
