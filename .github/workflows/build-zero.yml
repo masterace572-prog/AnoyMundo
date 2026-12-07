@@ -74,31 +74,11 @@ jobs:
         working-directory: ZERO
         run: |
           set -o pipefail
-          ./gradlew --no-daemon --stacktrace --info assembleRelease 2>&1 | tee /tmp/zero-build.log || true
-          echo "=== DIAGNOSTIC TAIL ==="
-          grep -iE 'error:|error |what went wrong|could not|FAILED|caused by|exception|cannot find symbol|symbol:|location:' /tmp/zero-build.log | tail -60
-          echo "=== APK LISTING ==="
-          find /home/runner/work -name '*.apk' 2>/dev/null | head; ls -laR app/build/outputs/apk/ 2>/dev/null; find app/build/outputs -name '*.apk' 2>/dev/null
-
-      - name: Report diagnostics to PR
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          {
-            echo "### ZERO build ${GITHUB_SHA:0:7}"
-            echo "**Root cause:**"
-            echo '```'
-            grep -iE 'what went wrong|Execution failed|error:|error |cannot find symbol|Caused by|A problem occurred|Could not|symbol:|location:|> ' /tmp/zero-build.log | head -80
-            echo '```'
-            echo "**APK files:**"
-            echo '```'
-            find . -name '*.apk' 2>/dev/null
-            echo '```'
-          } > /tmp/report.md
-          echo "--- report.md head ---"; head -5 /tmp/report.md
-          gh api repos/${GH_REPO}/issues/13/comments -f body="$(cat /tmp/report.md)" 2>&1 | tail -5
+          ./gradlew --no-daemon --stacktrace assembleRelease 2>&1 | tee /tmp/zero-build.log || true
+          echo "=== DIAGNOSTIC (root cause, if any) ==="
+          grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:' /tmp/zero-build.log | head -40
+          echo "=== APK files ==="
+          find . -name '*.apk' 2>/dev/null
 
       - name: Upload ZERO APK artifact
         if: always()
