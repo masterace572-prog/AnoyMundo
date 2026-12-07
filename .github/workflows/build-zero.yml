@@ -74,8 +74,8 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon --stacktrace --info assembleRelease 2>&1 | tee /tmp/zero-build.log || true
-          echo "=== EXIT MARKER ==="
-          tail -1 /tmp/zero-build.log
+          echo "=== DIAGNOSTIC TAIL ==="
+          grep -iE 'error:|error |what went wrong|could not|FAILED|caused by|exception|cannot find symbol|symbol:|location:' /tmp/zero-build.log | tail -60
 
       - name: Upload ZERO APK artifact
         if: always()
