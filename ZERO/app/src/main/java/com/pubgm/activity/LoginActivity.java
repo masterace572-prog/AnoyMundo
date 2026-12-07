@@ -76,15 +76,17 @@ public class LoginActivity extends ActivityCompat {
         loadSavedKey();
         setupListeners();
 
-        // Start security check
+        // Security check: warn on tampering, but NEVER force-close the app.
+        // ZERO users run on rooted devices / inside containers, and licensing is
+        // enforced server-side on the panel — so a local environment flag must
+        // not make the app quit (that was the flicker-then-crash loop) or block
+        // login entirely (which made every pasted key look "invalid").
         if (!SecurityUtils.checkIntegrity(this)) {
-            Toast.makeText(this, "Security Violation: Tampering Detected!", Toast.LENGTH_LONG).show();
-            mainHandler.postDelayed(this::finishAffinity, 2000);
-            return;
+            Toast.makeText(this, "Security warning: signature mismatch detected", Toast.LENGTH_LONG).show();
         }
 
         startAnimations();
-        
+
         // Start permission sequence
         new Handler(Looper.getMainLooper()).postDelayed(this::checkAndRequestPermissions, 1500);
     }

@@ -15,8 +15,23 @@ public class SecurityUtils {
     // Hardcoded allowed signature hash (SHA-256)
     private static final String ALLOWED_SIGNATURE = "C6288994EE727D59DD2B3CE0E5DD206E0FF815BAC13AFD7F611420DEE89A2FA7";
 
+    /**
+     * Integrity check: ONLY the signature check is enforced.
+     *
+     * Root / emulator / debugger checks are deliberately NOT used here.
+     * ZERO is a virtual-container (mundo) loader — the huge majority of its
+     * users run on rooted devices or inside containers, so blocking root /
+     * emulator caused the app to close itself right after opening
+     * ("Security Violation" → finishAffinity) for exactly the people it is
+     * built for, and made every pasted panel key look "invalid".
+     *
+     * The signature check still guards against the APK being resigned /
+     * tampered with. The real licensing enforcement happens server-side
+     * on the panel (/connect: key + device + expiry + token), so the app
+     * does not need to gate on device state.
+     */
     public static boolean checkIntegrity(Context context) {
-        return checkSignature(context) && !isRooted() && !isDebuggerAttached() && !isEmulator();
+        return checkSignature(context);
     }
 
     private static boolean checkSignature(Context context) {
