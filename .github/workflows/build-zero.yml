@@ -73,12 +73,19 @@ jobs:
       - name: Build ZERO release APK
         working-directory: ZERO
         run: |
-          set -o pipefail
-          ./gradlew --no-daemon --stacktrace assembleRelease 2>&1 | tee /tmp/zero-build.log || true
+          ./gradlew --no-daemon --stacktrace assembleRelease > /tmp/zero-build.log 2>&1
+          RC=$?
+          echo "gradle exit=$RC"
           echo "=== DIAGNOSTIC (root cause, if any) ==="
-          grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:' /tmp/zero-build.log | head -40
+          grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:' /tmp/zero-build.log | head -40 || true
           echo "=== APK files ==="
           find . -name '*.apk' 2>/dev/null
+          if [ "$RC" -ne 0 ]; then
+            echo "gradle build failed"; exit "$RC"
+          fi
+          if ! find . -name '*.apk' -print -quit | grep -q apk; then
+            echo "no APK produced"; exit 1
+          fi
 
       - name: Upload ZERO APK artifact
         if: always()
