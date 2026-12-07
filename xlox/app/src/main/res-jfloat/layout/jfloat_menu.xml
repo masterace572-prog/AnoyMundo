@@ -118,7 +118,7 @@
 
 			<LinearLayout
 				android:id="@+id/layout_main_view"
-				android:layout_width="wrap_content"
+				android:layout_width="242dp"
 				android:layout_height="match_parent"
 				android:background="@android:color/transparent"
 				android:layout_weight="5.0"
@@ -171,12 +171,14 @@
 						android:layout_width="match_parent"
 						android:layout_height="wrap_content"
 						android:orientation="vertical"
-						android:paddingTop="8dp">
+						android:paddingLeft="10dp"
+						android:paddingRight="10dp"
+						android:paddingTop="6dp"
+						android:paddingBottom="14dp">
 
 						<LinearLayout
 							android:layout_width="match_parent"
 							android:layout_height="wrap_content"
-							android:layout_marginLeft="10dp"
 							android:orientation="vertical">
 
 							<LinearLayout
@@ -2306,23 +2308,21 @@
 					        	<Switch android:id="@+id/aimTouchEx" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Simulation 3.0" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
                                 <Switch android:id="@+id/psilent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="BulletTrack" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
 
-								<TextView
+								<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView
 									android:id="@+id/textView5"
-									android:layout_width="match_parent"
+									android:layout_width="0dp"
 									android:layout_height="wrap_content"
-									android:layout_marginLeft="10dp"
-									android:layout_marginTop="20dp"
+										android:layout_weight="1"
 									android:text="Fov Circle"
 									android:fontFamily="@font/jfloat_font_x"
-									android:textColor="#ffffff"
-									android:textSize="15sp"
-									android:textStyle="normal"/>
+									android:textColor="#E6EAF2"
+									android:textSize="13sp"
+									android:textStyle="normal"/><TextView android:id="@+id/rangeVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="200" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
 
 								<SeekBar
 									android:id="@+id/range"
 									android:layout_width="match_parent"
-									android:layout_height="match_parent"
-									android:layout_weight="1"
+									android:layout_height="wrap_content"
 									android:max="1500"
 									android:progress="200"
 									android:theme="@style/PKSwitch2"/>
@@ -2333,10 +2333,10 @@
 									android:layout_height="wrap_content"
 									android:layout_marginLeft="10dp"
 									android:text="Tracking Position"
-									android:textColor="#ffffff"
-									android:textSize="15sp"
+									android:textColor="#8E99AE"
+									android:textSize="13sp"
 									android:fontFamily="@font/jfloat_font_x"
-									android:textStyle="normal"/>
+									android:textStyle="bold"/>
 
 								<RadioGroup
 									android:id="@+id/aimbotmode"
@@ -2391,9 +2391,9 @@
 									android:layout_marginLeft="10dp"
 									android:text="Tracking Priority"
 									android:fontFamily="@font/jfloat_font_x"
-									android:textColor="#ffffff"
-									android:textSize="15sp"
-									android:textStyle="normal"/>
+									android:textColor="#8E99AE"
+									android:textSize="13sp"
+									android:textStyle="bold"/>
 
 								<RadioGroup
 									android:id="@+id/aimby"
@@ -2440,9 +2440,11 @@
 									android:theme="@style/PKSwitch2"
 									tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml"/>
 
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:layout_marginTop="12dp" android:text="Aim Distance" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Aim Distance" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimDistVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="600" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimDist" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" android:progress="600" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Aim When" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Aim When" android:textStyle="bold"
+										android:fontFamily="@font/jfloat_font_x" android:textColor="#8E99AE" android:textSize="13sp"/>
                                 <RadioGroup android:id="@+id/aimWhen" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="15dp" android:theme="@style/PKSwitch2">
                                     <RadioButton android:id="@+id/aimWhenAds" android:layout_width="match_parent" android:layout_height="30dp"
 											android:textSize="12sp" android:tag="1" android:text="ADS" android:fontFamily="@font/jfloat_font_x" android:textColor="#DCE1EC"/>
@@ -2453,42 +2455,60 @@
                                 </RadioGroup>
                                 <Switch android:id="@+id/aimAI" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:checked="true" android:text="Aim AI" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
                                 <Switch android:id="@+id/prediction" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Prediction" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Prediction Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Prediction Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimSpeedVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="660" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimSpeed" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="2000" android:progress="660" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Aim Smooth" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Aim Smooth" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimSmoothVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="18" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimSmooth" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="18" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Range" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch Range" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/touchRangeVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="300" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/touchRange" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="800" android:progress="300" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch X" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch X" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/touchXVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="650" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/touchX" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="2000" android:progress="650" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Y" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch Y" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/touchYVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="1400" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/touchY" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="2500" android:progress="1400" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimingSpeedVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="20" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimingSpeed" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="20" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Recoil Comp" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Recoil Comp" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/recComVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="50" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/recCom" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="ADS Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="ADS Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/recCom1Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="35" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/recCom1" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="35" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Fire Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Fire Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/recCom2Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="35" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/recCom2" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="35" android:theme="@style/PKSwitch2"/>
                                 <Switch android:id="@+id/customScope" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Custom Scope Recoil" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="FPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="FPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope0Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope0" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="TPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="TPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope1Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope1" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Hipfire" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Hipfire" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope2Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope2" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Red Dot / Holo" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Red Dot / Holo" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope3Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope3" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="2x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="2x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope4Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope4" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="3x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="3x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope5Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope5" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="4x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="4x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope6Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope6" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="6x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="6x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope7Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope7" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="8x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="8x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope8Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope8" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
 
 
@@ -2503,21 +2523,21 @@
 								android:paddingStart="?android:listPreferredItemPaddingLeft"
 								android:paddingEnd="?android:listPreferredItemPaddingRight">
 						    
-							<TextView
-								android:layout_width="match_parent"
+							<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView
+								android:layout_width="0dp"
 								android:layout_height="wrap_content"
+										android:layout_weight="1"
 								android:textStyle="normal"
 								android:textSize="16sp"
-								android:textColor="#ffffff"
+								android:textColor="#E6EAF2"
 								android:text="Wide View"
 								android:fontFamily="@font/jfloat_font_x"
-								android:layout_weight="1.0"/>
+								/><TextView android:id="@+id/wideViewVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
 
 							<SeekBar
 								android:id="@+id/wideView"
 								android:layout_width="match_parent"
-								android:layout_height="match_parent"
-								android:layout_weight="1"
+								android:layout_height="wrap_content"
 								android:max="5"
 								android:progress="0"
 								android:theme="@style/PKSwitch2"/>

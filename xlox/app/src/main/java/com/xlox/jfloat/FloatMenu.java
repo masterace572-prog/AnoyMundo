@@ -403,15 +403,18 @@ public class FloatMenu extends Service {
         });
     }
 
-    private void bindAdvancedSeek(int viewId, final String key, int defValue, final int nativeCode) {
+    private void bindAdvancedSeek(int viewId, int valId, final String key, int defValue, final int nativeCode) {
         final SeekBar sb = mFloatingView.findViewById(viewId);
+        final TextView valView = mFloatingView.findViewById(valId);
         int val = getIntConfig(key, defValue);
         sb.setProgress(val);
+        if (valView != null) valView.setText(String.valueOf(val));
         if (nativeLoaded) try { SettingValueI(nativeCode, val); } catch (Throwable ignored) {}
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 setIntValue(key, progress);
+                if (valView != null) valView.setText(String.valueOf(progress));
                 if (nativeLoaded) try { SettingValueI(nativeCode, progress); } catch (Throwable ignored) {}
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -1668,9 +1671,12 @@ public class FloatMenu extends Service {
         // Same for the line ESP: default to a top line.
         if (radiooLine.getCheckedRadioButtonId() == -1) radiooLine.check(R.id.LineTop);
 		final SeekBar wideView = mFloatingView.findViewById(R.id.wideView);
+		final TextView wideViewVal = mFloatingView.findViewById(R.id.wideViewVal);
+		if (wideViewVal != null) wideViewVal.setText(String.valueOf(wideView.getProgress()));
         wideView.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 		    @Override
 			public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
+				if (wideViewVal != null) wideViewVal.setText(String.valueOf(i));
 				if (nativeLoaded) try { WideView(wideView.getProgress()); } catch (Throwable ignored) {}
 			}
 
@@ -1695,9 +1701,12 @@ public class FloatMenu extends Service {
 		
 		
 		final SeekBar range = mFloatingView.findViewById(R.id.range);
+		final TextView rangeVal = mFloatingView.findViewById(R.id.rangeVal);
+		if (rangeVal != null) rangeVal.setText(String.valueOf(range.getProgress()));
         range.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 			@Override
 			public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
+				if (rangeVal != null) rangeVal.setText(String.valueOf(i));
 				if (nativeLoaded) try { Range(range.getProgress()); } catch (Throwable ignored) {}
 			}
 
@@ -1756,31 +1765,31 @@ public class FloatMenu extends Service {
 			}
 		});
 
-        bindAdvancedSeek(R.id.aimDist, "aimDist", 600, 3);
+        bindAdvancedSeek(R.id.aimDist, R.id.aimDistVal, "aimDist", 600, 3);
         bindAdvancedRadio(R.id.aimWhen, "aimWhen", 3, 4, new int[]{R.id.aimWhenAds, R.id.aimWhenFire, R.id.aimWhenBoth}, new int[]{1, 2, 3});
         bindAdvancedSwitch(R.id.aimAI, "Aim AI", 16, true);
         bindAdvancedSwitch(R.id.prediction, "Prediction", 17, false);
-        bindAdvancedSeek(R.id.aimSpeed, "aimSpeed", 660, 5);
+        bindAdvancedSeek(R.id.aimSpeed, R.id.aimSpeedVal, "aimSpeed", 660, 5);
         bindAdvancedSwitch(R.id.aimTouchEx, "Aim Touch", 18, false);
         bindAdvancedSwitch(R.id.psilent, "PSilent", 19, false);
-        bindAdvancedSeek(R.id.aimSmooth, "aimSmooth", 18, 6);
-        bindAdvancedSeek(R.id.touchRange, "touchRange", 300, 7);
-        bindAdvancedSeek(R.id.touchX, "touchX", 650, 8);
-        bindAdvancedSeek(R.id.touchY, "touchY", 1400, 9);
-        bindAdvancedSeek(R.id.aimingSpeed, "aimingSpeed", 20, 10);
-        bindAdvancedSeek(R.id.recCom, "recCom", 50, 11);
-        bindAdvancedSeek(R.id.recCom1, "recCom1", 35, 12);
-        bindAdvancedSeek(R.id.recCom2, "recCom2", 35, 13);
+        bindAdvancedSeek(R.id.aimSmooth, R.id.aimSmoothVal, "aimSmooth", 18, 6);
+        bindAdvancedSeek(R.id.touchRange, R.id.touchRangeVal, "touchRange", 300, 7);
+        bindAdvancedSeek(R.id.touchX, R.id.touchXVal, "touchX", 650, 8);
+        bindAdvancedSeek(R.id.touchY, R.id.touchYVal, "touchY", 1400, 9);
+        bindAdvancedSeek(R.id.aimingSpeed, R.id.aimingSpeedVal, "aimingSpeed", 20, 10);
+        bindAdvancedSeek(R.id.recCom, R.id.recComVal, "recCom", 50, 11);
+        bindAdvancedSeek(R.id.recCom1, R.id.recCom1Val, "recCom1", 35, 12);
+        bindAdvancedSeek(R.id.recCom2, R.id.recCom2Val, "recCom2", 35, 13);
         bindAdvancedSwitch(R.id.customScope, "Custom Scope", 20, false);
-        bindAdvancedSeek(R.id.scope0, "scope0", 0, 14);
-        bindAdvancedSeek(R.id.scope1, "scope1", 0, 15);
-        bindAdvancedSeek(R.id.scope2, "scope2", 0, 16);
-        bindAdvancedSeek(R.id.scope3, "scope3", 0, 17);
-        bindAdvancedSeek(R.id.scope4, "scope4", 0, 18);
-        bindAdvancedSeek(R.id.scope5, "scope5", 0, 19);
-        bindAdvancedSeek(R.id.scope6, "scope6", 0, 20);
-        bindAdvancedSeek(R.id.scope7, "scope7", 0, 21);
-        bindAdvancedSeek(R.id.scope8, "scope8", 0, 22);
+        bindAdvancedSeek(R.id.scope0, R.id.scope0Val, "scope0", 0, 14);
+        bindAdvancedSeek(R.id.scope1, R.id.scope1Val, "scope1", 0, 15);
+        bindAdvancedSeek(R.id.scope2, R.id.scope2Val, "scope2", 0, 16);
+        bindAdvancedSeek(R.id.scope3, R.id.scope3Val, "scope3", 0, 17);
+        bindAdvancedSeek(R.id.scope4, R.id.scope4Val, "scope4", 0, 18);
+        bindAdvancedSeek(R.id.scope5, R.id.scope5Val, "scope5", 0, 19);
+        bindAdvancedSeek(R.id.scope6, R.id.scope6Val, "scope6", 0, 20);
+        bindAdvancedSeek(R.id.scope7, R.id.scope7Val, "scope7", 0, 21);
+        bindAdvancedSeek(R.id.scope8, R.id.scope8Val, "scope8", 0, 22);
         int[] extraItemAndVehicleIds = {
                 R.id.Trike, R.id.Jet, R.id.MotorGlider, R.id.Tempo, R.id.Truck, R.id.Monster,
                 R.id.Crate, R.id.HoneyBadger, R.id.FAMAS, R.id.ACE32, R.id.P90, R.id.MG3,
