@@ -76,6 +76,8 @@ jobs:
           ./gradlew --no-daemon --stacktrace --info assembleRelease 2>&1 | tee /tmp/zero-build.log || true
           echo "=== DIAGNOSTIC TAIL ==="
           grep -iE 'error:|error |what went wrong|could not|FAILED|caused by|exception|cannot find symbol|symbol:|location:' /tmp/zero-build.log | tail -60
+          echo "=== APK LISTING ==="
+          find /home/runner/work -name '*.apk' 2>/dev/null | head; ls -la app/build/outputs/apk/ 2>/dev/null; find app/build/outputs -name '*.apk' 2>/dev/null
 
       - name: Upload ZERO APK artifact
         if: always()
@@ -83,6 +85,6 @@ jobs:
         with:
           name: zero-release-apk
           path: |
-            ZERO/app/build/outputs/apk/**/*.apk
+            ZERO/app/build/outputs/**/*.apk
             /tmp/zero-build.log
           retention-days: 14
