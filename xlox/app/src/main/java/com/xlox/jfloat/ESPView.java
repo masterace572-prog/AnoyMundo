@@ -130,6 +130,12 @@ public class ESPView extends View implements Runnable {
 
         time.setTime(System.currentTimeMillis());    
         Overlay.DrawOn(this, canvas);
+        // Live daemon diagnostic (small, top-left): build tag, forced PID,
+        // whether /proc/<pid>/mem is readable without root, sock64 liveness.
+        String live = FloatRuntime.liveDiag();
+        if (live != null && !live.isEmpty()) {
+            DrawText(canvas, 255, 170, 200, 255, live, 210, 130, 20);
+        }
     }
 
     @Override

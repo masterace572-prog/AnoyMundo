@@ -14,7 +14,9 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.InputStreamReader;
+import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -91,7 +93,21 @@ public final class FloatRuntime {
 
     /** Bumped on every build that changes the overlay diag, so a device
      * report's tag unambiguously identifies the build it came from. */
-    private static final String DIAG_BUILD = "p3";
+    private static final String DIAG_BUILD = "p4";
+
+    /**
+     * Compact live diagnostic drawn on the overlay even while the ESP is up:
+     * "p4F pid=12345 mem=OK sock=up". mem= tells whether the game process's
+     * /proc/<pid>/mem is readable WITHOUT root (what sock64 needs); sock=
+     * tells whether the daemon process is alive. This is the on-device answer
+     * to "is sock64 running and can it read the game?".
+     */
+    private static volatile String liveDiag = "";
+
+    /** Live diagnostic line for the overlay (may be empty before the daemon runs). */
+    public static String liveDiag() {
+        return liveDiag;
+    }
 
     /**
      * sock64 BGMI-branch fingerprint (file offset == va, first PT_LOAD at 0):
@@ -167,6 +183,7 @@ public final class FloatRuntime {
         if (supervisor != null && supervisor.isAlive()) return;
         daemonStatus = "";
         lastDaemonLine = "";
+        liveDiag = "";
         supervisor = new Thread(() -> supervise(app), "jfloat-daemon");
         supervisor.setDaemon(true);
         supervisor.start();
@@ -194,6 +211,11 @@ public final class FloatRuntime {
             // we try anyway with whatever name patch is possible).
             procReport = awaitProcReport(app, PID_WAIT_MS);
             kernelName = kernelNameOf(procReport);
+            int gamePid = reportPid(procReport);
+            // Same thing sock64 needs: read the game process's memory without
+            // root. If this is DENIED, sock64 connects but reads nothing and
+            // the ESP stays "CLEAR" forever - the answer shows on the overlay.
+            String memProbe = probeGameMemory(gamePid);
             // The container virtualizes /proc/self/cmdline INSIDE the game
             // process, and the daemon runs OUTSIDE the container's hooks:
             // its pidof//proc scan sees a kernel-truth name that may be
@@ -227,6 +249,8 @@ public final class FloatRuntime {
                 daemon = process;
             }
             Log.i(TAG, "sock64 ESP daemon started (attempt " + attempts + ")");
+            liveDiag = DIAG_BUILD + (pidForced ? "F" : "-") + " pid=" + (gamePid > 0 ? gamePid : 0)
+                    + " " + memProbe + " sock=up";
             daemonStatus = lastDaemonLine.isEmpty()
                     ? "sock64 running, scanning for the game" : lastDaemonLine;
             // Drain the daemon's output into logcat (a full pipe would stall
@@ -252,6 +276,8 @@ public final class FloatRuntime {
             synchronized (FloatRuntime.class) {
                 if (daemon == process) daemon = null;
             }
+            liveDiag = DIAG_BUILD + (pidForced ? "F" : "-") + " pid=" + (gamePid > 0 ? gamePid : 0)
+                    + " " + memProbe + " sock=down(" + code + ")";
             if (!active || Thread.currentThread().isInterrupted()) break;
             boolean wasConnected = Overlay.nativeLoaded && Overlay.isConnected();
             if (wasConnected) {
@@ -294,6 +320,37 @@ public final class FloatRuntime {
             return Integer.parseInt(pid);
         } catch (Throwable t) {
             return 0;
+        }
+    }
+
+    /**
+     * Can this process read the game's memory without root? Exactly what
+     * sock64 needs: /proc/<pid>/maps for the layout, then /proc/<pid>/mem at
+     * the first mapped address. Returns a short token for the overlay diag:
+     * "mem=OK" | "mem=DENIED" | "mem=EOF" | "maps=DENIED" | "maps=EMPTY" | "mem=?".
+     */
+    private static String probeGameMemory(int pid) {
+        if (pid <= 0) return "mem=?";
+        String firstMap;
+        try (BufferedReader reader = new BufferedReader(new FileReader("/proc/" + pid + "/maps"))) {
+            firstMap = reader.readLine();
+        } catch (Throwable t) {
+            return "maps=DENIED";
+        }
+        if (firstMap == null || firstMap.isEmpty()) return "maps=EMPTY";
+        long start;
+        try {
+            int dash = firstMap.indexOf('-');
+            start = Long.parseLong(firstMap.substring(0, dash).trim(), 16);
+        } catch (Throwable t) {
+            return "maps=PARSE";
+        }
+        try (RandomAccessFile mem = new RandomAccessFile("/proc/" + pid + "/mem", "r")) {
+            mem.seek(start);
+            byte[] b = new byte[4];
+            return mem.read(b) > 0 ? "mem=OK" : "mem=EOF";
+        } catch (Throwable t) {
+            return "mem=DENIED";
         }
     }
 
@@ -539,6 +596,7 @@ public final class FloatRuntime {
         }
         daemonStatus = "";
         lastDaemonLine = "";
+        liveDiag = "";
     }
 
     public static synchronized void stop(Context context) {
