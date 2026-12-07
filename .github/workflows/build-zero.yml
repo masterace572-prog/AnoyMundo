@@ -89,3 +89,16 @@ jobs:
             ZERO/app/build/outputs/**/*.apk
             /tmp/zero-build.log
           retention-days: 14
+
+      - name: Report failure diagnostics to PR
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### ZERO build ${GITHUB_SHA:0:7} FAILED"
+            echo '```'
+            grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:|Could not resolve|Could not determine|SDK location|licenses' /tmp/zero-build.log | head -60
+            echo '```'
+          } > /tmp/report.md
+          gh api repos/${{ github.repository }}/issues/13/comments -f body="$(cat /tmp/report.md)" 2>&1 | tail -3
