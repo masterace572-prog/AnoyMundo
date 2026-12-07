@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Left icon rail of the floating menu: darker, rounded on the panel side. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF080B10"/>
+    <corners android:topLeftRadius="12dp" android:bottomLeftRadius="12dp"/>
+</shape>

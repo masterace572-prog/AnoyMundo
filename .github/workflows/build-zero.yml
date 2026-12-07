@@ -1,0 +1,116 @@
+name: Build ZERO overlay APK
+
+# Builds the ZERO BlackBox overlay (com.zero / com.pubgm) as a signed release
+# APK, bundling the sock64 daemon that is compiled from Sock/src/jni.
+# Runs on every push that touches ZERO/ or Sock/ on main or any arena/** branch.
+# The CI runner has full internet access, so the jitpack / sonatype /
+# lsparanoid dependencies resolve as configured in ZERO/build.gradle.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, arena/**]
+    paths:
+      - 'ZERO/**'
+      - 'Sock/**'
+      - '.github/workflows/build-zero.yml'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: build-zero-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      NDK_VERSION: 24.0.8215888
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK + NDK
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+          mkdir -p "$SDK"
+          if [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SM="$(command -v sdkmanager)"
+          else
+            curl -fsSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+            mkdir -p "$SDK/cmdline-tools/latest"
+            cp -r /tmp/cmdtools/cmdline-tools/. "$SDK/cmdline-tools/latest/"
+            SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+          "$SM" --sdk_root="$SDK" --install 'platform-tools' 'platforms;android-34' 'build-tools;34.0.0' 'ndk;24.0.8215888'
+
+      - name: Grant gradlew
+        run: chmod +x ZERO/gradlew
+
+      - name: Build sock64 daemon (arm64-v8a)
+        working-directory: Sock/src/jni
+        run: |
+          NDK_BUILD="${ANDROID_HOME}/ndk/${NDK_VERSION}/ndk-build"
+          "$NDK_BUILD" -j"$(nproc)"
+          mkdir -p ../../ZERO/app/src/main/assets
+          cp ../libs/arm64-v8a/sock64 ../../ZERO/app/src/main/assets/sock64
+          file ../../ZERO/app/src/main/assets/sock64
+
+      - name: Build ZERO release APK
+        working-directory: ZERO
+        run: |
+          ./gradlew --no-daemon --stacktrace assembleRelease > /tmp/zero-build.log 2>&1
+          RC=$?
+          echo "gradle exit=$RC"
+          echo "=== DIAGNOSTIC (root cause, if any) ==="
+          grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:' /tmp/zero-build.log | head -40 || true
+          echo "=== APK files ==="
+          find . -name '*.apk' 2>/dev/null
+          if [ "$RC" -ne 0 ]; then
+            echo "gradle build failed"; exit "$RC"
+          fi
+          if ! find . -name '*.apk' -print -quit | grep -q apk; then
+            echo "no APK produced"; exit 1
+          fi
+
+      - name: Upload ZERO APK artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zero-release-apk
+          path: |
+            ZERO/app/build/outputs/**/*.apk
+            /tmp/zero-build.log
+          retention-days: 14
+
+      - name: Report failure diagnostics to PR
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### ZERO build ${GITHUB_SHA:0:7} FAILED"
+            echo "**Filtered errors:**"
+            echo '```'
+            grep -iE 'what went wrong|Execution failed|error:|cannot find symbol|Caused by|Could not|symbol:|SDK location|licenses|Exception|Received status|Failed to|unable to' /tmp/zero-build.log | head -50
+            echo '```'
+            echo "**Log tail (unfiltered):**"
+            echo '```'
+            tail -c 6000 /tmp/zero-build.log
+            echo '```'
+          } > /tmp/report.md
+          gh api repos/${{ github.repository }}/issues/13/comments -f body="$(cat /tmp/report.md)" 2>&1 | tail -3

@@ -34,11 +34,15 @@ public class FloatMenu extends Service {
     private WindowManager mWindowManager;
     private View mFloatingView;
 
-    public FloatMenu() {
-    }
+    static volatile boolean nativeLoaded;
 
     static {
-        System.loadLibrary("JavaFloat");
+        try {
+            System.loadLibrary("JavaFloat");
+            nativeLoaded = true;
+        } catch (UnsatisfiedLinkError e) {
+            nativeLoaded = false;
+        }
     }
 
 	public native void SettingMemory(int code, boolean value);
@@ -125,7 +129,7 @@ public class FloatMenu extends Service {
             public void onClick(View v) {
                 bg_setting.setBackgroundColor(Color.TRANSPARENT);
                 bg_pickupBtn.setBackgroundColor(Color.TRANSPARENT);
-                bg_playerBtn.setBackgroundColor(Color.parseColor("#3C8C92AC"));
+                bg_playerBtn.setBackgroundResource(R.drawable.jfloat_tab_active);
 				bg_trackBtn.setBackgroundColor(Color.TRANSPARENT);
 				playerBtn.setColorFilter(Color.parseColor("#ffffff"));
 				pickupBtn.setColorFilter(Color.TRANSPARENT);
@@ -145,7 +149,7 @@ public class FloatMenu extends Service {
             @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
-                bg_pickupBtn.setBackgroundColor(Color.parseColor("#3C8C92AC"));
+                bg_pickupBtn.setBackgroundResource(R.drawable.jfloat_tab_active);
                 bg_playerBtn.setBackgroundColor(Color.TRANSPARENT);
                 bg_setting.setBackgroundColor(Color.TRANSPARENT);
 				bg_trackBtn.setBackgroundColor(Color.TRANSPARENT);
@@ -170,7 +174,7 @@ public class FloatMenu extends Service {
 					bg_pickupBtn.setBackgroundColor(Color.TRANSPARENT);
 					bg_playerBtn.setBackgroundColor(Color.TRANSPARENT);
 				    bg_setting.setBackgroundColor(Color.TRANSPARENT);
-					bg_trackBtn.setBackgroundColor(Color.parseColor("#3C8C92AC"));
+					bg_trackBtn.setBackgroundResource(R.drawable.jfloat_tab_active);
 					playerBtn.setColorFilter(Color.TRANSPARENT);
 					pickupBtn.setColorFilter(Color.TRANSPARENT);
 					trackBtn.setColorFilter(Color.parseColor("#ffffff"));
@@ -191,7 +195,7 @@ public class FloatMenu extends Service {
             public void onClick(View v) {
                 bg_pickupBtn.setBackgroundColor(Color.TRANSPARENT);
                 bg_playerBtn.setBackgroundColor(Color.TRANSPARENT);
-                bg_setting.setBackgroundColor(Color.parseColor("#3C8C92AC"));
+                bg_setting.setBackgroundResource(R.drawable.jfloat_tab_active);
 				bg_trackBtn.setBackgroundColor(Color.TRANSPARENT);
 				playerBtn.setColorFilter(Color.TRANSPARENT);
 				pickupBtn.setColorFilter(Color.TRANSPARENT);
@@ -329,6 +333,27 @@ public class FloatMenu extends Service {
         ed.apply();
     }
 
+    /**
+     * First run only: enable the core player ESP so the overlay shows enemies
+     * without a menu visit. The binders below push every saved pref into the
+     * native config at service start; without a seed they would all push
+     * false, overriding the native defaults (which are true) and leaving the
+     * overlay drawing only the Clear/clock/FPS HUD. Never overwrites a user's
+     * later choices (guarded by the seeded marker).
+     */
+    private void seedDefaultEspConfig() {
+        SharedPreferences sp = getSharedPreferences("espValue", Context.MODE_PRIVATE);
+        if (sp.getBoolean("espSeededV1", false)) return;
+        SharedPreferences.Editor ed = sp.edit();
+        for (String key : new String[]{
+                "Name", "Team ID", "Distance", "Health",
+                "Red dots", "Skeletons", "Edge warning", "Weapon", "Grenade alert"}) {
+            if (!sp.contains(key)) ed.putBoolean(key, true);
+        }
+        ed.putBoolean("espSeededV1", true);
+        ed.apply();
+    }
+
     private boolean getConfig(String key) {
         SharedPreferences sp = getSharedPreferences("espValue", Context.MODE_PRIVATE);
         return sp.getBoolean(key, false);
@@ -368,26 +393,46 @@ public class FloatMenu extends Service {
         final Switch sw = mFloatingView.findViewById(viewId);
         boolean val = getConfig(key, defValue);
         sw.setChecked(val);
-        SettingValue(nativeCode, val);
+        if (nativeLoaded) try { SettingValue(nativeCode, val); } catch (Throwable ignored) {}
         sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(key, isChecked);
-                SettingValue(nativeCode, isChecked);
+                if (nativeLoaded) try { SettingValue(nativeCode, isChecked); } catch (Throwable ignored) {}
             }
         });
     }
 
-    private void bindAdvancedSeek(int viewId, final String key, int defValue, final int nativeCode) {
+    /** Arms exactly one aim mode (0 = none) and shows/hides the floating aim
+     * icon accordingly. The icon's tap toggles the aim loop (openState) and
+     * is intentionally mode-agnostic. */
+    private void applyAimMode(int mode) {
+        setIntValue("aimMode", mode);
+        if (nativeLoaded) try { SettingValue(18, mode == 2); } catch (Throwable ignored) {}
+        if (nativeLoaded) try { SettingValue(19, mode == 3); } catch (Throwable ignored) {}
+        Context ctx = getApplicationContext();
+        if (mode == 0) {
+            if (nativeLoaded) try { SettingValue(11, false); } catch (Throwable ignored) {}
+            AimTouchInjector.release();
+            ctx.stopService(new Intent(ctx, FloatAim.class));
+        } else {
+            ctx.startService(new Intent(ctx, FloatAim.class));
+        }
+    }
+
+    private void bindAdvancedSeek(int viewId, int valId, final String key, int defValue, final int nativeCode) {
         final SeekBar sb = mFloatingView.findViewById(viewId);
+        final TextView valView = mFloatingView.findViewById(valId);
         int val = getIntConfig(key, defValue);
         sb.setProgress(val);
-        SettingValueI(nativeCode, val);
+        if (valView != null) valView.setText(String.valueOf(val));
+        if (nativeLoaded) try { SettingValueI(nativeCode, val); } catch (Throwable ignored) {}
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 setIntValue(key, progress);
-                SettingValueI(nativeCode, progress);
+                if (valView != null) valView.setText(String.valueOf(progress));
+                if (nativeLoaded) try { SettingValueI(nativeCode, progress); } catch (Throwable ignored) {}
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {}
@@ -403,14 +448,14 @@ public class FloatMenu extends Service {
                 break;
             }
         }
-        SettingValueI(nativeCode, saved);
+        if (nativeLoaded) try { SettingValueI(nativeCode, saved); } catch (Throwable ignored) {}
         group.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
                 for (int i = 0; i < ids.length; i++) {
                     if (ids[i] == checkedId) {
                         setIntValue(key, values[i]);
-                        SettingValueI(nativeCode, values[i]);
+                        if (nativeLoaded) try { SettingValueI(nativeCode, values[i]); } catch (Throwable ignored) {}
                         break;
                     }
                 }
@@ -420,6 +465,7 @@ public class FloatMenu extends Service {
 
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     void Init() {
+        seedDefaultEspConfig();
         final CheckBox Buggy = mFloatingView.findViewById(R.id.Buggy);
         Buggy.setChecked(getConfig((String) Buggy.getText()));
         Buggy.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -614,92 +660,92 @@ public class FloatMenu extends Service {
         });
         final CheckBox isEnemyWeapon = mFloatingView.findViewById(R.id.isEnemyWeapon);
         isEnemyWeapon.setChecked(getConfig((String) isEnemyWeapon.getText()));
-        SettingValue(10, getConfig((String) isEnemyWeapon.getText()));
+        if (nativeLoaded) try { SettingValue(10, getConfig((String) isEnemyWeapon.getText())); } catch (Throwable ignored) {}
         isEnemyWeapon.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isEnemyWeapon.getText()), isEnemyWeapon.isChecked());
-                SettingValue(10, isEnemyWeapon.isChecked());
+                if (nativeLoaded) try { SettingValue(10, isEnemyWeapon.isChecked()); } catch (Throwable ignored) {}
             }
         });
         final CheckBox isGrenadeWarning = mFloatingView.findViewById(R.id.isGrenadeWarning);
         isGrenadeWarning.setChecked(getConfig((String) isGrenadeWarning.getText()));
-        SettingValue(9, getConfig((String) isGrenadeWarning.getText()));
+        if (nativeLoaded) try { SettingValue(9, getConfig((String) isGrenadeWarning.getText())); } catch (Throwable ignored) {}
         isGrenadeWarning.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isGrenadeWarning.getText()), isGrenadeWarning.isChecked());
-                SettingValue(9, isGrenadeWarning.isChecked());
+                if (nativeLoaded) try { SettingValue(9, isGrenadeWarning.isChecked()); } catch (Throwable ignored) {}
             }
         });
         final CheckBox isSkelton = mFloatingView.findViewById(R.id.isSkelton);
         isSkelton.setChecked(getConfig((String) isSkelton.getText()));
-        SettingValue(8, getConfig((String) isSkelton.getText()));
+        if (nativeLoaded) try { SettingValue(8, getConfig((String) isSkelton.getText())); } catch (Throwable ignored) {}
         isSkelton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isSkelton.getText()), isSkelton.isChecked());
-                SettingValue(8, isSkelton.isChecked());
+                if (nativeLoaded) try { SettingValue(8, isSkelton.isChecked()); } catch (Throwable ignored) {}
             }
         });
         final CheckBox isHead = mFloatingView.findViewById(R.id.isHead);
         isHead.setChecked(getConfig((String) isHead.getText()));
-        SettingValue(6, getConfig((String) isHead.getText()));
+        if (nativeLoaded) try { SettingValue(6, getConfig((String) isHead.getText())); } catch (Throwable ignored) {}
         isHead.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isHead.getText()), isHead.isChecked());
-                SettingValue(6, isHead.isChecked());
+                if (nativeLoaded) try { SettingValue(6, isHead.isChecked()); } catch (Throwable ignored) {}
             }
         });
         final CheckBox isBack = mFloatingView.findViewById(R.id.isBack);
         isBack.setChecked(getConfig((String) isBack.getText()));
-        SettingValue(7, getConfig((String) isBack.getText()));
+        if (nativeLoaded) try { SettingValue(7, getConfig((String) isBack.getText())); } catch (Throwable ignored) {}
         isBack.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isBack.getText()), isBack.isChecked());
-                SettingValue(7, isBack.isChecked());
+                if (nativeLoaded) try { SettingValue(7, isBack.isChecked()); } catch (Throwable ignored) {}
             }
         });
         final CheckBox isHealth = mFloatingView.findViewById(R.id.isHealth);
         isHealth.setChecked(getConfig((String) isHealth.getText()));
-        SettingValue(4, getConfig((String) isHealth.getText()));
+        if (nativeLoaded) try { SettingValue(4, getConfig((String) isHealth.getText())); } catch (Throwable ignored) {}
         isHealth.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isHealth.getText()), isHealth.isChecked());
-                SettingValue(4, isHealth.isChecked());
+                if (nativeLoaded) try { SettingValue(4, isHealth.isChecked()); } catch (Throwable ignored) {}
             }
         });
         final CheckBox isName = mFloatingView.findViewById(R.id.isName);
         isName.setChecked(getConfig((String) isName.getText()));
-        SettingValue(5, getConfig((String) isName.getText()));
+        if (nativeLoaded) try { SettingValue(5, getConfig((String) isName.getText())); } catch (Throwable ignored) {}
         isName.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isName.getText()), isName.isChecked());
-                SettingValue(5, isName.isChecked());
+                if (nativeLoaded) try { SettingValue(5, isName.isChecked()); } catch (Throwable ignored) {}
             }
         });
 		final CheckBox isTeamID = mFloatingView.findViewById(R.id.isTeamID);
         isTeamID.setChecked(getConfig((String) isTeamID.getText()));
-		SettingValue(2, getConfig((String) isTeamID.getText()));
+		if (nativeLoaded) try { SettingValue(2, getConfig((String) isTeamID.getText())); } catch (Throwable ignored) {}
         isTeamID.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
 			@Override
 			public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
 				setValue(String.valueOf(isTeamID.getText()), isTeamID.isChecked());
-				SettingValue(2, getConfig((String) isTeamID.getText()));
+				if (nativeLoaded) try { SettingValue(2, getConfig((String) isTeamID.getText())); } catch (Throwable ignored) {}
 			}
 		});
         final CheckBox isDist = mFloatingView.findViewById(R.id.isDist);
         isDist.setChecked(getConfig((String) isDist.getText()));
-        SettingValue(3, getConfig((String) isDist.getText()));
+        if (nativeLoaded) try { SettingValue(3, getConfig((String) isDist.getText())); } catch (Throwable ignored) {}
         isDist.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 setValue(String.valueOf(isDist.getText()), isDist.isChecked());
-                SettingValue(3, isDist.isChecked());
+                if (nativeLoaded) try { SettingValue(3, isDist.isChecked()); } catch (Throwable ignored) {}
             }
         });
         final CheckBox canted = mFloatingView.findViewById(R.id.canted);
@@ -1623,9 +1669,12 @@ public class FloatMenu extends Service {
             public void onCheckedChanged(RadioGroup radioGroup, int i) {
                 int chkdId = radiooBox.getCheckedRadioButtonId();
                 RadioButton btn = mFloatingView.findViewById(chkdId);
-                SettingValueI(1, Integer.parseInt(btn.getTag().toString()));
+                if (nativeLoaded) try { SettingValueI(1, Integer.parseInt(btn.getTag().toString())); } catch (Throwable ignored) {}
             }
         });
+        // Native isPlayerBox starts at 0 (off) and the radio is not persisted:
+        // without a default the box ESP never draws until the user picks a style.
+        if (radiooBox.getCheckedRadioButtonId() == -1) radiooBox.check(R.id.BoxStroke);
 
         final RadioGroup radiooLine = mFloatingView.findViewById(R.id.radiooLine);
         radiooLine.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -1633,14 +1682,19 @@ public class FloatMenu extends Service {
             public void onCheckedChanged(RadioGroup radioGroup, int i) {
                 int chkdId = radiooLine.getCheckedRadioButtonId();
                 RadioButton btn = mFloatingView.findViewById(chkdId);
-                SettingValueI(2, Integer.parseInt(btn.getTag().toString()));
+                if (nativeLoaded) try { SettingValueI(2, Integer.parseInt(btn.getTag().toString())); } catch (Throwable ignored) {}
             }
         });
+        // Same for the line ESP: default to a top line.
+        if (radiooLine.getCheckedRadioButtonId() == -1) radiooLine.check(R.id.LineTop);
 		final SeekBar wideView = mFloatingView.findViewById(R.id.wideView);
+		final TextView wideViewVal = mFloatingView.findViewById(R.id.wideViewVal);
+		if (wideViewVal != null) wideViewVal.setText(String.valueOf(wideView.getProgress()));
         wideView.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 		    @Override
 			public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
-				WideView(wideView.getProgress());
+				if (wideViewVal != null) wideViewVal.setText(String.valueOf(i));
+				if (nativeLoaded) try { WideView(wideView.getProgress()); } catch (Throwable ignored) {}
 			}
 
 			@Override
@@ -1658,16 +1712,19 @@ public class FloatMenu extends Service {
         smallCross.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
 			@Override
 			public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-				SettingMemory(4, isChecked);
+				if (nativeLoaded) try { SettingMemory(4, isChecked); } catch (Throwable ignored) {}
 			}
 		});
 		
 		
 		final SeekBar range = mFloatingView.findViewById(R.id.range);
+		final TextView rangeVal = mFloatingView.findViewById(R.id.rangeVal);
+		if (rangeVal != null) rangeVal.setText(String.valueOf(range.getProgress()));
         range.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 			@Override
 			public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
-				Range(range.getProgress());
+				if (rangeVal != null) rangeVal.setText(String.valueOf(i));
+				if (nativeLoaded) try { Range(range.getProgress()); } catch (Throwable ignored) {}
 			}
 
 			@Override
@@ -1687,7 +1744,7 @@ public class FloatMenu extends Service {
 			public void onCheckedChanged(RadioGroup radioGroup, int i) {
 				int chkdId = aimby.getCheckedRadioButtonId();
 				RadioButton btn = mFloatingView.findViewById(chkdId);
-				AimBy(Integer.parseInt(btn.getTag().toString()));
+				if (nativeLoaded) try { AimBy(Integer.parseInt(btn.getTag().toString())); } catch (Throwable ignored) {}
 			}
 		});
 			
@@ -1697,59 +1754,92 @@ public class FloatMenu extends Service {
 			public void onCheckedChanged(RadioGroup radioGroup, int i) {
 			int chkdId = aimbotmode.getCheckedRadioButtonId();
 				RadioButton btn = mFloatingView.findViewById(chkdId);
-				Target(Integer.parseInt(btn.getTag().toString()));
+				if (nativeLoaded) try { Target(Integer.parseInt(btn.getTag().toString())); } catch (Throwable ignored) {}
 			}
 		});
 		
-		final Switch aimbot = mFloatingView.findViewById(R.id.aimbot);
-		aimbot.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-				@Override
-				public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-					if (isChecked) {
-						startService(new Intent(getApplicationContext(), FloatAim.class));
-					} else {
-						SettingValue(11, false);
-						stopService(new Intent(getApplicationContext(), FloatAim.class));
-					}
+		// Aim mode selector: exactly one of Aimbot 3.0 / Aim Touch / Bullet
+		// Track can be armed at a time. Arming a mode shows the floating aim
+		// icon (tap it to actually engage/disengage the aim loop - unchanged
+		// for all three modes); tapping the armed pill again disarms and hides
+		// the icon.
+		final RadioGroup aimModeGroup = mFloatingView.findViewById(R.id.aimModeGroup);
+		final RadioButton aimModeBot = mFloatingView.findViewById(R.id.aimModeBot);
+		final RadioButton aimModeTouch = mFloatingView.findViewById(R.id.aimModeTouch);
+		final RadioButton aimModeBullet = mFloatingView.findViewById(R.id.aimModeBullet);
+		int savedAimMode = getIntConfig("aimMode", 0);
+		if (savedAimMode == 0 && getConfig("Aim Touch")) savedAimMode = 2;
+		if (savedAimMode == 0 && getConfig("PSilent")) savedAimMode = 3;
+		applyAimMode(savedAimMode);
+		if (savedAimMode == 1) aimModeGroup.check(R.id.aimModeBot);
+		else if (savedAimMode == 2) aimModeGroup.check(R.id.aimModeTouch);
+		else if (savedAimMode == 3) aimModeGroup.check(R.id.aimModeBullet);
+		View.OnClickListener aimPillClick = new View.OnClickListener() {
+			@Override
+			public void onClick(View v) {
+				int mode = v.getId() == R.id.aimModeBot ? 1 : v.getId() == R.id.aimModeTouch ? 2 : 3;
+				if (getIntConfig("aimMode", 0) == mode) {
+					// Tapping the armed pill disarms it (radio groups cannot
+					// uncheck on their own).
+					aimModeGroup.clearCheck();
+					applyAimMode(0);
+				} else {
+					applyAimMode(mode);
 				}
-			});
+			}
+		};
+		aimModeBot.setOnClickListener(aimPillClick);
+		aimModeTouch.setOnClickListener(aimPillClick);
+		aimModeBullet.setOnClickListener(aimPillClick);
 
         final Switch aimknocked = mFloatingView.findViewById(R.id.aimknocked);
         aimknocked.setChecked(getConfig((String) aimknocked.getText()));
-        SettingValue(13, getConfig((String) aimknocked.getText()));
+        if (nativeLoaded) try { SettingValue(13, getConfig((String) aimknocked.getText())); } catch (Throwable ignored) {}
         aimknocked.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
 			@Override
 			public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
 				setValue(String.valueOf(aimknocked.getText()), aimknocked.isChecked());
-				SettingValue(13, aimknocked.isChecked());
+				if (nativeLoaded) try { SettingValue(13, aimknocked.isChecked()); } catch (Throwable ignored) {}
 			}
 		});
 
-        bindAdvancedSeek(R.id.aimDist, "aimDist", 600, 3);
+        bindAdvancedSeek(R.id.aimDist, R.id.aimDistVal, "aimDist", 600, 3);
         bindAdvancedRadio(R.id.aimWhen, "aimWhen", 3, 4, new int[]{R.id.aimWhenAds, R.id.aimWhenFire, R.id.aimWhenBoth}, new int[]{1, 2, 3});
         bindAdvancedSwitch(R.id.aimAI, "Aim AI", 16, true);
         bindAdvancedSwitch(R.id.prediction, "Prediction", 17, false);
-        bindAdvancedSeek(R.id.aimSpeed, "aimSpeed", 660, 5);
-        bindAdvancedSwitch(R.id.aimTouchEx, "Aim Touch", 18, false);
-        bindAdvancedSwitch(R.id.psilent, "PSilent", 19, false);
-        bindAdvancedSeek(R.id.aimSmooth, "aimSmooth", 18, 6);
-        bindAdvancedSeek(R.id.touchRange, "touchRange", 300, 7);
-        bindAdvancedSeek(R.id.touchX, "touchX", 650, 8);
-        bindAdvancedSeek(R.id.touchY, "touchY", 1400, 9);
-        bindAdvancedSeek(R.id.aimingSpeed, "aimingSpeed", 20, 10);
-        bindAdvancedSeek(R.id.recCom, "recCom", 50, 11);
-        bindAdvancedSeek(R.id.recCom1, "recCom1", 35, 12);
-        bindAdvancedSeek(R.id.recCom2, "recCom2", 35, 13);
-        bindAdvancedSwitch(R.id.customScope, "Custom Scope", 20, false);
-        bindAdvancedSeek(R.id.scope0, "scope0", 0, 14);
-        bindAdvancedSeek(R.id.scope1, "scope1", 0, 15);
-        bindAdvancedSeek(R.id.scope2, "scope2", 0, 16);
-        bindAdvancedSeek(R.id.scope3, "scope3", 0, 17);
-        bindAdvancedSeek(R.id.scope4, "scope4", 0, 18);
-        bindAdvancedSeek(R.id.scope5, "scope5", 0, 19);
-        bindAdvancedSeek(R.id.scope6, "scope6", 0, 20);
-        bindAdvancedSeek(R.id.scope7, "scope7", 0, 21);
-        bindAdvancedSeek(R.id.scope8, "scope8", 0, 22);
+        bindAdvancedSeek(R.id.aimSpeed, R.id.aimSpeedVal, "aimSpeed", 660, 5);
+        bindAdvancedSeek(R.id.aimSmooth, R.id.aimSmoothVal, "aimSmooth", 18, 6);
+        bindAdvancedSeek(R.id.touchRange, R.id.touchRangeVal, "touchRange", 300, 7);
+        bindAdvancedSeek(R.id.touchX, R.id.touchXVal, "touchX", 650, 8);
+        bindAdvancedSeek(R.id.touchY, R.id.touchYVal, "touchY", 1400, 9);
+        bindAdvancedSeek(R.id.aimingSpeed, R.id.aimingSpeedVal, "aimingSpeed", 20, 10);
+        bindAdvancedSeek(R.id.recCom, R.id.recComVal, "recCom", 50, 11);
+        bindAdvancedSeek(R.id.recCom1, R.id.recCom1Val, "recCom1", 35, 12);
+        bindAdvancedSeek(R.id.recCom2, R.id.recCom2Val, "recCom2", 35, 13);
+        final Switch customScope = mFloatingView.findViewById(R.id.customScope);
+        final View customScopePanel = mFloatingView.findViewById(R.id.customScopePanel);
+        boolean scopeOn = getConfig("Custom Scope", false);
+        customScope.setChecked(scopeOn);
+        if (customScopePanel != null) customScopePanel.setVisibility(scopeOn ? View.VISIBLE : View.GONE);
+        if (nativeLoaded) try { SettingValue(20, scopeOn); } catch (Throwable ignored) {}
+        customScope.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setValue("Custom Scope", isChecked);
+                // The 9 scope-recoil sliders only make sense with custom scope on.
+                if (customScopePanel != null) customScopePanel.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+                if (nativeLoaded) try { SettingValue(20, isChecked); } catch (Throwable ignored) {}
+            }
+        });
+        bindAdvancedSeek(R.id.scope0, R.id.scope0Val, "scope0", 0, 14);
+        bindAdvancedSeek(R.id.scope1, R.id.scope1Val, "scope1", 0, 15);
+        bindAdvancedSeek(R.id.scope2, R.id.scope2Val, "scope2", 0, 16);
+        bindAdvancedSeek(R.id.scope3, R.id.scope3Val, "scope3", 0, 17);
+        bindAdvancedSeek(R.id.scope4, R.id.scope4Val, "scope4", 0, 18);
+        bindAdvancedSeek(R.id.scope5, R.id.scope5Val, "scope5", 0, 19);
+        bindAdvancedSeek(R.id.scope6, R.id.scope6Val, "scope6", 0, 20);
+        bindAdvancedSeek(R.id.scope7, R.id.scope7Val, "scope7", 0, 21);
+        bindAdvancedSeek(R.id.scope8, R.id.scope8Val, "scope8", 0, 22);
         int[] extraItemAndVehicleIds = {
                 R.id.Trike, R.id.Jet, R.id.MotorGlider, R.id.Tempo, R.id.Truck, R.id.Monster,
                 R.id.Crate, R.id.HoneyBadger, R.id.FAMAS, R.id.ACE32, R.id.P90, R.id.MG3,

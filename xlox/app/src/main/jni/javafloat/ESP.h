@@ -305,6 +305,20 @@ class ESP
 								 (int)color.g, (int)color.b, pos.x, pos.y, radius, thickness);
 		}
 	}
+
+	/* App-side aim touch: hands the virtual aim-finger position to the Java
+	   overlay, which injects it into the game window (same-uid injection -
+	   no root, no /dev/input). */
+	void AimTouch(float posX, float posY, bool engaged)
+	{
+		if (isValid())
+		{
+			jclass canvasView = _env->GetObjectClass(_cvsView);
+			jmethodID aimtouch = _env->GetMethodID(canvasView, "AimTouch", "(FFZ)V");
+			if (aimtouch != nullptr)
+				_env->CallVoidMethod(_cvsView, aimtouch, posX, posY, engaged ? JNI_TRUE : JNI_FALSE);
+		}
+	}
 };
 
 #endif // ESP_H

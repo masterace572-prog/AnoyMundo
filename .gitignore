@@ -48,3 +48,6 @@ Thumbs.db
 .vscode/
 __pycache__/
 *.pyc
+
+# Bundled ZERO daemon binary (built by CI, not committed)
+ZERO/app/src/main/assets/sock64

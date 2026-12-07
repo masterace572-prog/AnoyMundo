@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Java floating mode: switch tint styles used by the in-game menu layout. -->
+<!-- Java floating mode: switch tint styles used by the in-game menu layout.
+     Accent matches the ImGui-style panel palette (#4C8DFF). -->
 <resources>
     <style name="PKSwitch1" parent="Theme.AppCompat.Light">
         <item name="colorControlActivated">#FFFFFF</item>
@@ -7,12 +8,12 @@
         <item name="android:colorForeground">#FFFFFF</item>
     </style>
     <style name="PKSwitch2" parent="Theme.AppCompat.Light">
-        <item name="colorControlActivated">#0cf5c6</item>
+        <item name="colorControlActivated">#4C8DFF</item>
         <item name="colorSwitchThumbNormal">#FFFFFF</item>
         <item name="android:colorForeground">#FFFFFF</item>
     </style>
     <style name="PKSwitch" parent="Theme.AppCompat.Light">
-        <item name="colorControlActivated">#0cf5c6</item>
+        <item name="colorControlActivated">#4C8DFF</item>
         <item name="colorSwitchThumbNormal">#FFFFFF</item>
         <item name="android:colorForeground">#FFFFFF</item>
     </style>

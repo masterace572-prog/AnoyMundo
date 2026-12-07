@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <android/log.h>
+#include <sys/prctl.h>
 #include <curl/curl.h>
 #include <openssl/evp.h>
 #include <openssl/pem.h>
@@ -90,6 +91,19 @@ extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_xlox_BoxApplication_getSdkKey(JNIEnv *env, jclass clazz) {
     return env->NewStringUTF(oxorany("OH8BRKOYC6VZXFGZGHUB"));//sdk key
+}
+
+/* Java floating mode (non-root ESP): the loader's sock64 reads the game's
+   /proc/<pid>/mem from a sibling process (same uid). The kernel's
+   ptrace_may_access refuses with EPERM while the target is not dumpable.
+   Called from BoxApplication INSIDE the virtual game process to mark it
+   dumpable so same-uid memory reads can pass. Returns PR_GET_DUMPABLE after
+   the set (1 = dumpable), so the status report can carry the outcome. */
+extern "C"
+JNIEXPORT jint JNICALL
+Java_com_xlox_BoxApplication_nativeSetDumpable(JNIEnv *env, jclass clazz) {
+    prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
+    return (jint) prctl(PR_GET_DUMPABLE, 0, 0, 0, 0);
 }
 
 

@@ -2,6 +2,7 @@
 #define HACK_H
 
 #include "socket.h"
+#include <cmath>
 
 Request request;
 Response response;
@@ -9,6 +10,97 @@ char extra[30];
 int botCount, playerCount;
 Color clrEnemy, clrFilled, clrEdge, clrBox, clrSkeleton;
 Options options { 1, -1, false, 1, false, 201, false };
+
+// ---- App-side aim touch ----------------------------------------------------
+// The game-side payload simulates touch through /dev/input, which needs
+// root. This overlay-side implementation drags a virtual finger injected
+// straight into the game window (same uid in the container - no root).
+// Finger state persists across frames; the finger lifts as soon as the mode
+// is disarmed or no valid target is inside the FOV circle.
+static float aimFingerX = -1.0f, aimFingerY = -1.0f;
+static bool aimFingerDown = false;
+
+static void aimTouchRelease(ESP &esp) {
+    if (aimFingerDown) {
+        esp.AimTouch(0, 0, false);
+        aimFingerDown = false;
+    }
+    aimFingerX = aimFingerY = -1.0f;
+}
+
+void runAimTouch(ESP esp, const Response &resp, Vec2 center) {
+    if (!options.aimTouch || options.openState != 0 || !resp.Success) {
+        aimTouchRelease(esp);
+        return;
+    }
+    // Base point of the virtual finger: the right-side camera area
+    // (user-tuned via the Touch X / Touch Y sliders).
+    float baseX = options.touchX > 0 ? (float) options.touchX : center.x * 1.5f;
+    float baseY = options.touchY > 0 ? (float) options.touchY : center.y;
+
+    // Best target: crosshair or distance priority (Aim By), head/body/pelvis
+    // point (Target), inside the FOV circle only.
+    float bestScore = 1e9f;
+    bool found = false;
+    Vec2 target = Vec2(0, 0);
+    for (int i = 0; i < resp.PlayerCount; i++) {
+        const PlayerData &pl = resp.Players[i];
+        if (pl.isBot && !options.aimAI) continue;
+        if (pl.isKnocked && !options.pour) continue;
+        Vec2 tp;
+        if (options.aimbotmode == 1 && pl.Bone.isBone) {
+            tp = pl.Bone.head;
+        } else if (options.aimbotmode == 1) {
+            tp = Vec2((pl.Precise.X + pl.Precise.Z) / 2.0f, pl.Precise.Y);
+        } else if (options.aimbotmode == 3) {
+            tp = Vec2((pl.Precise.X + pl.Precise.Z) / 2.0f,
+                      pl.Precise.Y + (pl.Precise.W - pl.Precise.Y) * 0.75f);
+        } else {
+            tp = Vec2((pl.Precise.X + pl.Precise.Z) / 2.0f,
+                      pl.Precise.Y + (pl.Precise.W - pl.Precise.Y) * 0.4f);
+        }
+        float errX = tp.x - center.x, errY = tp.y - center.y;
+        float err = sqrtf(errX * errX + errY * errY);
+        if (options.aimingRange > 0 && err > (float) options.aimingRange) continue;
+        float score = (options.priority == 1) ? err : pl.Distance;
+        if (score < bestScore) {
+            bestScore = score;
+            target = tp;
+            found = true;
+        }
+    }
+    if (!found) {
+        aimTouchRelease(esp);
+        return;
+    }
+
+    // Drag towards the target: error-scaled step, smoothed, per-frame clamp;
+    // the finger never leaves the Touch Range circle around its base point.
+    float ex = target.x - center.x, ey = target.y - center.y;
+    float speed = (float) (options.aimingSpeed > 0 ? options.aimingSpeed : 20) / 40.0f;
+    float smooth = 1.0f - (float) (options.aimSmooth > 0 ? options.aimSmooth : 18) / 150.0f;
+    float stepX = ex * speed * smooth;
+    float stepY = ey * speed * smooth;
+    const float maxStep = 90.0f;
+    if (stepX > maxStep) stepX = maxStep; else if (stepX < -maxStep) stepX = -maxStep;
+    if (stepY > maxStep) stepY = maxStep; else if (stepY < -maxStep) stepY = -maxStep;
+
+    if (aimFingerX < 0.0f) {
+        aimFingerX = baseX;
+        aimFingerY = baseY;
+    }
+    aimFingerX += stepX;
+    aimFingerY += stepY;
+    float dx = aimFingerX - baseX, dy = aimFingerY - baseY;
+    float rr = sqrtf(dx * dx + dy * dy);
+    float maxR = options.touchRange > 0 ? (float) options.touchRange : 300.0f;
+    if (rr > maxR) {
+        aimFingerX = baseX + dx / rr * maxR;
+        aimFingerY = baseY + dy / rr * maxR;
+    }
+    esp.AimTouch(aimFingerX, aimFingerY, true);
+    aimFingerDown = true;
+}
 
 bool isPositionValid(Vec2 position) {
     return (position.x > request.ScreenWidth || position.y > request.ScreenHeight || position.x < 0.0f || position.y < 0.0f);
@@ -69,6 +161,9 @@ void DrawESP(ESP esp, int screenWidth, int screenHeight) {
     request.ScreenHeight = screenHeight;
     request.ScreenWidth = screenWidth;
     request.options = options;
+    // Touch simulation runs overlay-side now (same-uid input injection, no
+    // root): never let the game side double-drag the camera.
+    request.options.aimTouch = false;
     request.Mode = InitMode;
 
     send((void *) &request, sizeof(request));
@@ -332,6 +427,10 @@ void DrawESP(ESP esp, int screenWidth, int screenHeight) {
             }
         }
     }
+
+    // App-side aim touch (Aim Touch mode): drags the camera finger onto the
+    // best target; lifts the finger when disarmed or no target is in the FOV.
+    runAimTouch(esp, response, center);
 
     if (botCount + playerCount > 0) {
         esp.DrawEnemyCount(Color(255, 175, 20),

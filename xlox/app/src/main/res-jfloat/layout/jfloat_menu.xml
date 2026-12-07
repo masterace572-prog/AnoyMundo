@@ -20,10 +20,15 @@
 			android:layout_height="wrap_content"
 			android:orientation="vertical">
 
+
+
 			<ImageView
-				android:layout_width="50dp"
-				android:layout_height="50dp"
-				android:src="@drawable/jfloat_ic_floating"
+				android:layout_width="44dp"
+				android:layout_height="44dp"
+				android:background="@drawable/jfloat_bg_icon"
+				android:clipToOutline="true"
+				android:scaleType="fitXY"
+				android:src="@drawable/ic_launcher"
 				tools:ignore="ContentDescription"/>
 
 		</RelativeLayout>
@@ -32,33 +37,72 @@
 
 	<RelativeLayout
 		android:id="@+id/espView"
-		android:layout_width="match_parent"
-		android:layout_height="match_parent"
+		android:layout_width="wrap_content"
+		android:layout_height="340dp"
 		android:visibility="visible">
 
 		<LinearLayout
 			android:layout_width="wrap_content"
 			android:layout_height="match_parent"
-			android:orientation="horizontal">
+			android:background="@drawable/jfloat_bg_panel"
+			android:orientation="vertical">
+
+				<RelativeLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:background="@drawable/jfloat_bg_header"
+					android:orientation="horizontal">
+
+					<TextView
+						android:id="@+id/textview_subx"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_centerVertical="true"
+						android:paddingVertical="6dp"
+						android:paddingHorizontal="12dp"
+						android:text="Display"
+						android:fontFamily="@font/jfloat_font_x"
+						android:textColor="#E6EAF2"
+						android:textSize="13sp"
+						android:layout_marginLeft="5dp"
+						android:layout_weight="1"
+						android:padding="4dp"/>
+
+					<TextView
+						android:id="@+id/closeBtn"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="⨉"
+						android:fontFamily="@font/jfloat_font_x"
+						android:textColor="#FF6B7A"
+						android:padding="10dp"
+						android:textSize="14sp"
+						android:layout_alignParentEnd="true"
+						android:layout_centerVertical="true"
+						android:layout_marginEnd="10dp"/>
+
+				</RelativeLayout>
 
 			<LinearLayout
-				android:layout_width="60dp"
-				android:layout_height="match_parent"
-				android:background="#192231"
-				android:layout_weight="1.0"
-				android:gravity="top|center"
-				android:orientation="vertical">
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:background="@drawable/jfloat_bg_tabbar"
+				android:gravity="center_vertical"
+				android:paddingLeft="6dp"
+				android:paddingRight="6dp"
+				android:orientation="horizontal">
 
 				<LinearLayout
 					android:id="@+id/bg_playerBtn"
-					android:layout_width="match_parent"
-					android:layout_height="50dp"
+					android:layout_width="0dp"
+					android:layout_height="40dp"
+					android:layout_weight="1"
 					android:gravity="center">
 
 					<ImageView
 						android:id="@+id/playerBtn"
-						android:layout_width="30.0dip"
-						android:layout_height="30.0dip"
+						android:layout_width="22.0dip"
+						android:layout_height="22.0dip"
 						android:src="@drawable/jfloat_esp"
 						tools:ignore="ContentDescription"/>
 
@@ -66,14 +110,15 @@
 
 				<LinearLayout
 					android:id="@+id/bg_pickupBtn"
-					android:layout_width="match_parent"
-					android:layout_height="50dp"
+					android:layout_width="0dp"
+					android:layout_height="40dp"
+					android:layout_weight="1"
 					android:gravity="center">
 
 					<ImageView
 						android:id="@+id/pickupBtn"
-						android:layout_width="30.0dip"
-						android:layout_height="30.0dip"
+						android:layout_width="22.0dip"
+						android:layout_height="22.0dip"
 						android:src="@drawable/jfloat_loot"
 						tools:ignore="ContentDescription"/>
 
@@ -81,14 +126,15 @@
 
 				<LinearLayout
 					android:id="@+id/bg_trackBtn"
-					android:layout_width="match_parent"
-					android:layout_height="50dp"
+					android:layout_width="0dp"
+					android:layout_height="40dp"
+					android:layout_weight="1"
 					android:gravity="center">
 
 					<ImageView
 						android:id="@+id/trackBtn"
-						android:layout_width="30.0dip"
-						android:layout_height="30.0dip"
+						android:layout_width="22.0dip"
+						android:layout_height="22.0dip"
 						android:src="@drawable/jfloat_track"
 						tools:ignore="ContentDescription"/>
 
@@ -96,14 +142,15 @@
 				
 					<LinearLayout
 					android:id="@+id/bg_setting"
-					android:layout_width="match_parent"
-					android:layout_height="50dp"
+					android:layout_width="0dp"
+					android:layout_height="40dp"
+					android:layout_weight="1"
 					android:gravity="center">
 
 					<ImageView
 						android:id="@+id/setBtn"
-						android:layout_width="30.0dip"
-						android:layout_height="30.0dip"
+						android:layout_width="22.0dip"
+						android:layout_height="22.0dip"
 						android:src="@drawable/jfloat_esp"
 						tools:ignore="ContentDescription"/>
 
@@ -115,63 +162,32 @@
 
 			<LinearLayout
 				android:id="@+id/layout_main_view"
-				android:layout_width="wrap_content"
+				android:layout_width="250dp"
 				android:layout_height="match_parent"
-				android:background="#1e2a3e"
+				android:background="@android:color/transparent"
 				android:layout_weight="5.0"
 				android:orientation="vertical"
 				android:visibility="visible">
 
-				<RelativeLayout
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:orientation="horizontal">
-
-					<TextView
-						android:id="@+id/textview_subx"
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:layout_centerVertical="true"
-						android:paddingVertical="5dp"
-						android:paddingHorizontal="10dp"
-						android:text="Display"
-						android:fontFamily="@font/jfloat_font_x"
-						android:textColor="#FFFFFF"
-						android:textSize="17sp"
-						android:layout_marginLeft="5dp"
-						android:layout_weight="1"
-						android:padding="4dp"/>
-
-					<TextView
-						android:id="@+id/closeBtn"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:text="⨉"
-						android:fontFamily="@font/jfloat_font_x"
-						android:textColor="#0cf5c6"
-						android:textSize="12dp"
-						android:layout_alignParentEnd="true"
-						android:layout_centerVertical="true"
-						android:layout_marginEnd="10dp"/>
-
-				</RelativeLayout>
 
 				<ScrollView
 					android:id="@+id/contentView"
 					android:layout_width="match_parent"
 					android:layout_height="match_parent"
-					android:background="#1e2a3e">
+					android:background="@android:color/transparent">
 
 					<LinearLayout
 						android:layout_width="match_parent"
 						android:layout_height="wrap_content"
 						android:orientation="vertical"
-						android:paddingTop="8dp">
+						android:paddingLeft="10dp"
+						android:paddingRight="10dp"
+						android:paddingTop="6dp"
+						android:paddingBottom="14dp">
 
 						<LinearLayout
 							android:layout_width="match_parent"
 							android:layout_height="wrap_content"
-							android:layout_marginLeft="10dp"
 							android:orientation="vertical">
 
 							<LinearLayout
@@ -206,69 +222,64 @@
 									android:id="@+id/radioFPS"
 									android:layout_width="match_parent"
 									android:layout_height="wrap_content"
-									android:orientation="vertical"
-									android:paddingStart="10dp">
+									android:orientation="horizontal"
+									android:paddingStart="10dp" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps30"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:checked="true"
 										android:tag="1"
-										android:text="30 FPS"
+										android:text="30"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps45"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="2"
-										android:text="45 FPS"
+										android:text="45"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps60"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="3"
-										android:text="60 FPS"
+										android:text="60"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps90"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="5"
-										android:text="90 FPS"
+										android:text="90"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/fps120"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="5"
-										android:text="120 FPS"
+										android:text="120"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
 										android:theme="@style/PKSwitch"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -306,55 +317,61 @@
 										<CheckBox
 											android:id="@+id/isHealth"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Health"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 										<CheckBox
 											android:id="@+id/isTeamID"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Team ID"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 										<CheckBox
 											android:id="@+id/isHead"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Red dots"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 										<CheckBox
 											android:id="@+id/isEnemyWeapon"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Weapon"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 										<CheckBox
 											android:id="@+id/isBack"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Edge warning"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 										<CheckBox
 											android:id="@+id/isGrenadeWarning"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Grenade alert"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 									</LinearLayout>
@@ -367,28 +384,31 @@
 										<CheckBox
 											android:id="@+id/isName"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Name"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 										<CheckBox
 											android:id="@+id/isDist"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Distance"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 
 										<CheckBox
 											android:id="@+id/isSkelton"
 											android:layout_width="match_parent"
-											android:layout_height="wrap_content"
+											android:layout_height="30dp"
+											android:textSize="12sp"
 											android:text="Skeletons"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:theme="@style/PKSwitch"/>
 											
 									</LinearLayout>
@@ -429,43 +449,40 @@
 									android:id="@+id/radiooBox"
 									android:layout_width="match_parent"
 									android:layout_height="wrap_content"
-									android:orientation="vertical"
+									android:orientation="horizontal"
 									android:paddingStart="10dp"
-									android:theme="@style/PKSwitch">
+									android:theme="@style/PKSwitch" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/BoxOff"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:checked="true"
 										android:tag="0"
 										android:text="Off"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/BoxStroke"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="1"
 										android:text="Legacy mode"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/BoxFilled"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="2"
 										android:text="Precise mode"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="@drawable/jfloat_seg_text"
 										android:textSize="14sp"
-										android:alpha="0.8"/>
+										android:alpha="0.8" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -502,51 +519,47 @@
 									android:id="@+id/radiooLine"
 									android:layout_width="match_parent"
 									android:layout_height="wrap_content"
-									android:orientation="vertical"
+									android:orientation="horizontal"
 									android:paddingStart="10dp"
 									android:paddingBottom="10dp"
-									android:theme="@style/PKSwitch">
+									android:theme="@style/PKSwitch" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineOff"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:checked="true"
 										android:tag="0"
 										android:fontFamily="@font/jfloat_font_x"
 										android:text="Off"
-										android:textColor="#ffffff"
-										android:textSize="14sp"/>
+										android:textColor="@drawable/jfloat_seg_text"
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineTop"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="1"
 										android:text="Top line"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
-										android:textSize="14sp"/>
+										android:textColor="@drawable/jfloat_seg_text"
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineCenter"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="2"
 										android:text="Center line"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
-										android:textSize="14sp"/>
+										android:textColor="@drawable/jfloat_seg_text"
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/LineBottom"
-										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content" android:layout_height="32dp"
 										android:tag="3"
 										android:text="Bottom line"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
-										android:textSize="14sp"/>
+										android:textColor="@drawable/jfloat_seg_text"
+										android:textSize="14sp" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -615,7 +628,7 @@
 											android:checked="true"
 											android:text="AquaRail"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -626,7 +639,7 @@
 											android:checked="true"
 											android:text="Boat"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -637,7 +650,7 @@
 											android:checked="true"
 											android:text="Bus"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -648,7 +661,7 @@
 											android:checked="true"
 											android:text="Glider"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -659,7 +672,7 @@
 											android:checked="true"
 											android:text="Mirado"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -670,7 +683,7 @@
 											android:checked="true"
 											android:text="PickUp"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -681,7 +694,7 @@
 											android:checked="true"
 											android:text="Scooter"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -692,7 +705,7 @@
 											android:checked="true"
 											android:text="Tuk"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -703,7 +716,7 @@
 											android:checked="true"
 											android:text="Snowbike"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -714,7 +727,7 @@
 											android:checked="true"
 											android:text="Bigfoot"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -732,7 +745,7 @@
 											android:checked="true"
 											android:text="BRDM"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -743,7 +756,7 @@
 											android:checked="true"
 											android:text="Buggy"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -754,7 +767,7 @@
 											android:checked="true"
 											android:text="Dacia"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -765,7 +778,7 @@
 											android:checked="true"
 											android:text="CoupeRB"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -776,7 +789,7 @@
 											android:checked="true"
 											android:text="ATV"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -787,7 +800,7 @@
 											android:checked="true"
 											android:text="LadaNiva"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -798,7 +811,7 @@
 											android:checked="true"
 											android:text="Bike"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -809,7 +822,7 @@
 											android:checked="true"
 											android:text="Rony"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -820,7 +833,7 @@
 											android:checked="true"
 											android:text="Snowmobile"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -831,7 +844,7 @@
 											android:checked="true"
 											android:text="UAZ"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -842,7 +855,7 @@
 											android:checked="true"
 											android:text="UTV"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -853,7 +866,7 @@
 											android:checked="true"
 											android:text="Trike"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -864,7 +877,7 @@
 											android:checked="true"
 											android:text="Jet"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -875,7 +888,7 @@
 											android:checked="true"
 											android:text="Motor Glider"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -886,7 +899,7 @@
 											android:checked="true"
 											android:text="Tempo"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -897,7 +910,7 @@
 											android:checked="true"
 											android:text="Truck"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -908,7 +921,7 @@
 											android:checked="true"
 											android:text="Monster"
 											android:fontFamily="@font/jfloat_font_x"
-											android:textColor="#ffffff"
+											android:textColor="#DCE1EC"
 											android:textSize="14sp"
 											android:theme="@style/PKSwitch"/>
 
@@ -944,7 +957,7 @@
 										android:text="Flare Gun"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/GhillieSuit"
@@ -954,7 +967,7 @@
 										android:text="Ghillie Suit"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/AirDrop"
@@ -964,7 +977,7 @@
 										android:text="AirDrop"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/DropPlane"
@@ -974,7 +987,7 @@
 										android:text="DropPlane"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Loot"
@@ -984,7 +997,7 @@
 										android:text="Loot"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Crate"
@@ -994,7 +1007,7 @@
 										android:text="Crate"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1015,7 +1028,7 @@
 										android:text="Hollow"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/reddot"
@@ -1025,7 +1038,7 @@
 										android:text="Red Dot"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/canted"
@@ -1035,7 +1048,7 @@
 										android:text="Canted"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/twox"
@@ -1045,7 +1058,7 @@
 										android:text="2x"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/threex"
@@ -1055,7 +1068,7 @@
 										android:text="3x"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/fourx"
@@ -1065,7 +1078,7 @@
 										android:text="4x"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/sixx"
@@ -1075,7 +1088,7 @@
 										android:text="6x"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/eightx"
@@ -1085,7 +1098,7 @@
 										android:text="8x"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1107,7 +1120,7 @@
 										android:text="AUG"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/M762"
@@ -1117,7 +1130,7 @@
 										android:text="M762"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/SCARL"
@@ -1127,7 +1140,7 @@
 										android:text="SCAR-L"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/M416"
@@ -1137,7 +1150,7 @@
 										android:text="M416"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/HoneyBadger"
@@ -1147,7 +1160,7 @@
 										android:text="Honey Badger"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/FAMAS"
@@ -1157,7 +1170,7 @@
 										android:text="FAMAS"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ACE32"
@@ -1167,7 +1180,7 @@
 										android:text="ACE32"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/M16A4"
@@ -1177,7 +1190,7 @@
 										android:text="M16A4"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Mk47Mutant"
@@ -1187,7 +1200,7 @@
 										android:text="Mk47 Mutant"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/G36C"
@@ -1197,7 +1210,7 @@
 										android:text="G36C"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/QBZ"
@@ -1207,7 +1220,7 @@
 										android:text="QBZ"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/AKM"
@@ -1217,7 +1230,7 @@
 										android:text="AKM"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Groza"
@@ -1227,7 +1240,7 @@
 										android:text="Groza"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Bizon"
@@ -1236,7 +1249,7 @@
 										android:text="Bizon"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/TommyGun"
@@ -1245,7 +1258,7 @@
 										android:text="TommyGun"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/MP5K"
@@ -1254,7 +1267,7 @@
 										android:text="MP5K"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/UMP"
@@ -1264,7 +1277,7 @@
 										android:text="UMP"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Vector"
@@ -1273,7 +1286,7 @@
 										android:text="Vector"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Uzi"
@@ -1282,7 +1295,7 @@
 										android:text="Uzi"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/P90"
@@ -1292,7 +1305,7 @@
 										android:text="P90"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/DP28"
@@ -1302,7 +1315,7 @@
 										android:text="DP28"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/M249"
@@ -1312,7 +1325,7 @@
 										android:text="M249"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/MG3"
@@ -1322,7 +1335,7 @@
 										android:text="MG3"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1344,7 +1357,7 @@
 										android:text="AWM"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/QBU"
@@ -1354,7 +1367,7 @@
 										android:text="QBU"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/SLR"
@@ -1364,7 +1377,7 @@
 										android:text="SLR"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/SKS"
@@ -1374,7 +1387,7 @@
 										android:text="SKS"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Mini14"
@@ -1384,7 +1397,7 @@
 										android:text="Mini14"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/M24"
@@ -1394,7 +1407,7 @@
 										android:text="M24"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Kar98k"
@@ -1404,7 +1417,7 @@
 										android:text="Kar98k"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/VSS"
@@ -1413,7 +1426,7 @@
 										android:text="VSS"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Win94"
@@ -1422,7 +1435,7 @@
 										android:text="Win94"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Mk14"
@@ -1432,7 +1445,7 @@
 										android:text="Mk14"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Mosin"
@@ -1442,7 +1455,7 @@
 										android:text="Mosin"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Mk12"
@@ -1452,7 +1465,7 @@
 										android:text="Mk12"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/LynxAMR"
@@ -1462,7 +1475,7 @@
 										android:text="Lynx AMR"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1483,7 +1496,7 @@
 										android:text="S12K"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/DBS"
@@ -1492,7 +1505,7 @@
 										android:text="DBS"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/M1014"
@@ -1502,7 +1515,7 @@
 										android:text="M1014"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/NS2000"
@@ -1512,7 +1525,7 @@
 										android:text="NS2000"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/S686"
@@ -1521,7 +1534,7 @@
 										android:text="S686"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/S1897"
@@ -1530,7 +1543,7 @@
 										android:text="S1897"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Sickle"
@@ -1539,7 +1552,7 @@
 										android:text="Sickle"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Machete"
@@ -1548,7 +1561,7 @@
 										android:text="Machete"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/CrossBow"
@@ -1557,7 +1570,7 @@
 										android:text="CrossBow"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Pan"
@@ -1566,7 +1579,7 @@
 										android:text="Pan"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Knife"
@@ -1576,7 +1589,7 @@
 										android:text="Knife"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Crowbar"
@@ -1585,7 +1598,7 @@
 										android:text="Crowbar"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1606,7 +1619,7 @@
 										android:text="SawedOff"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/R1895"
@@ -1615,7 +1628,7 @@
 										android:text="R1895"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/DesertEagle"
@@ -1624,7 +1637,7 @@
 										android:text="Desert Eagle"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Vz61"
@@ -1633,7 +1646,7 @@
 										android:text="Vz61"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Scorpion"
@@ -1643,7 +1656,7 @@
 										android:text="Scorpion"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/P92"
@@ -1652,7 +1665,7 @@
 										android:text="P92"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/P18C"
@@ -1661,7 +1674,7 @@
 										android:text="P18C"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/R45"
@@ -1670,7 +1683,7 @@
 										android:text="R45"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/P1911"
@@ -1679,7 +1692,7 @@
 										android:text="P1911"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1700,7 +1713,7 @@
 										android:text="7.62"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ffACP"
@@ -1709,7 +1722,7 @@
 										android:text="45ACP"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ffs"
@@ -1718,15 +1731,16 @@
 										android:text="5.56"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/nmm"
 										android:layout_width="wrap_content"
-										android:layout_height="wrap_content"
+										android:layout_height="30dp"
+											android:textSize="12sp"
 										android:text="9mm"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
+										android:textColor="#DCE1EC"
 										tools:ignore="InOrMmUsage"/>
 
 									<CheckBox
@@ -1736,7 +1750,7 @@
 										android:text="300Magnum"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/otGuage"
@@ -1745,7 +1759,7 @@
 										android:text="12 Guage"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Arrow"
@@ -1754,7 +1768,7 @@
 										android:text="Arrow"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1774,7 +1788,7 @@
 										android:text="Bag L 1"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Baglvl2"
@@ -1783,7 +1797,7 @@
 										android:text="Bag L 2"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Baglvl3"
@@ -1792,7 +1806,7 @@
 										android:text="Bag L 3"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Helmetlvl1"
@@ -1801,7 +1815,7 @@
 										android:text="Helmet 1"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Helmetlvl2"
@@ -1810,7 +1824,7 @@
 										android:text="Helmet 2"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Helmetlvl3"
@@ -1819,7 +1833,7 @@
 										android:text="Helmet 3"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Vestlvl1"
@@ -1828,7 +1842,7 @@
 										android:text="Vest L 1"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Vestlvl2"
@@ -1837,7 +1851,7 @@
 										android:text="Vest L 2"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Vestlvl3"
@@ -1846,7 +1860,7 @@
 										android:text="Vest L 3"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1867,7 +1881,7 @@
 										android:text="PainKiller"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Adrenaline"
@@ -1876,7 +1890,7 @@
 										android:text="Adrenaline"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Bandage"
@@ -1885,7 +1899,7 @@
 										android:text="Bandage"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/FirstAidKit"
@@ -1894,7 +1908,7 @@
 										android:text="FirstAidKit"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/EnergyDrink"
@@ -1903,7 +1917,7 @@
 										android:text="Energy Drink"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Medkit"
@@ -1912,7 +1926,7 @@
 										android:text="Medkit"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1933,7 +1947,7 @@
 										android:text="Stung"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Grenade"
@@ -1942,7 +1956,7 @@
 										android:text="Grenade"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Smoke"
@@ -1951,7 +1965,7 @@
 										android:text="Smoke"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Molotov"
@@ -1960,7 +1974,7 @@
 										android:text="Molotov"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<TextView
 										android:layout_width="match_parent"
@@ -1980,7 +1994,7 @@
 										android:text="Flash Hider Ar"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ArCompensator"
@@ -1989,7 +2003,7 @@
 										android:text="Ar Compensator"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/CompensatorSMG"
@@ -1998,7 +2012,7 @@
 										android:text="Compensator SMG"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/TacticalStock"
@@ -2007,7 +2021,7 @@
 										android:text="Tactical Stock"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Duckbill"
@@ -2016,7 +2030,7 @@
 										android:text="Duckbill"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/FlashHiderSniper"
@@ -2025,7 +2039,7 @@
 										android:text="Flash Hider Snp"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/SuppressorSMG"
@@ -2034,7 +2048,7 @@
 										android:text="Suppressor SMG"
 										android:textSize="14sp"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/HalfGrip"
@@ -2043,7 +2057,7 @@
 										android:text="Half Grip"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/Choke"
@@ -2052,7 +2066,7 @@
 										android:text="Choke"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/StockMicroUZI"
@@ -2061,7 +2075,7 @@
 										android:text="Stock Micro UZI"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/SniperCompensator"
@@ -2070,7 +2084,7 @@
 										android:text="SniperCompensator"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/SuppressorSniper"
@@ -2079,7 +2093,7 @@
 										android:text="Sup Sniper"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/SuppressorAr"
@@ -2088,7 +2102,7 @@
 										android:text="Suppressor Ar"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ExQdSniper"
@@ -2097,7 +2111,7 @@
 										android:text="Ex.Qd.Sniper"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/QdSMG"
@@ -2106,7 +2120,7 @@
 										android:text="Qd.SMG"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ExSMG"
@@ -2115,7 +2129,7 @@
 										android:text="Ex.SMG"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/QdSniper"
@@ -2124,7 +2138,7 @@
 										android:text="Qd.Sniper"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ExSniper"
@@ -2133,7 +2147,7 @@
 										android:text="Ex.Sniper"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ExAr"
@@ -2142,7 +2156,7 @@
 										android:text="Ex.Ar"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ExQdAr"
@@ -2151,7 +2165,7 @@
 										android:text="Ex.Qd.Ar"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/QdAr"
@@ -2160,7 +2174,7 @@
 										android:text="Qd.Ar"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ExQdSMG"
@@ -2169,7 +2183,7 @@
 										android:text="Ex.Qd.SMG"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/QuiverCrossBow"
@@ -2178,7 +2192,7 @@
 										android:text="Quiver CrossBow"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/BulletLoop"
@@ -2187,7 +2201,7 @@
 										android:text="Bullet Loop"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/ThumbGrip"
@@ -2196,7 +2210,7 @@
 										android:text="Thumb Grip"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/LaserSight"
@@ -2205,7 +2219,7 @@
 										android:text="Laser Sight"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/AngledGrip"
@@ -2214,7 +2228,7 @@
 										android:text="Angled Grip"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/LightGrip"
@@ -2223,7 +2237,7 @@
 										android:text="Light Grip"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/GasCan"
@@ -2232,7 +2246,7 @@
 										android:text="Gas Can"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/FlashHiderSMG"
@@ -2241,7 +2255,7 @@
 										android:text="Flash Hider SMG"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/VerticalGrip"
@@ -2250,7 +2264,7 @@
 										android:text="Vertical Grip"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 									<CheckBox
 										android:id="@+id/CheekPad"
@@ -2259,7 +2273,7 @@
 										android:text="CheekPad"
 										android:fontFamily="@font/jfloat_font_x"
 										android:textSize="14sp"
-										android:textColor="#ffffff"/>
+										android:textColor="#DCE1EC"/>
 
 								</LinearLayout>
 
@@ -2273,41 +2287,46 @@
 								android:theme="@style/PKSwitch2"
 								android:visibility="gone">
 
-								<Switch
-									android:id="@+id/aimbot"
-									android:layout_width="match_parent"
-									android:layout_height="wrap_content"
-									android:textStyle="normal"
-									android:layout_gravity="center"
-									android:layout_marginLeft="10dp"
-									android:layout_marginTop="10dp"
-									android:checked="false"
-									android:textSize="18sp"
-									android:text="Show Aimbot"
-									android:fontFamily="@font/jfloat_font_x"
-									android:textColor="#FFFFFF"
-									tools:ignore="UseSwitchCompatOrMaterialXml"/>
-									
-					        	<Switch android:id="@+id/aimTouchEx" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Simulation 3.0" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
-                                <Switch android:id="@+id/psilent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="BulletTrack" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
-
 								<TextView
-									android:id="@+id/textView5"
 									android:layout_width="match_parent"
 									android:layout_height="wrap_content"
-									android:layout_marginLeft="10dp"
-									android:layout_marginTop="20dp"
+									android:layout_marginTop="4dp"
+									android:paddingTop="4dp"
+									android:paddingBottom="6dp"
+									android:text="Aim Mode"
+									android:fontFamily="@font/jfloat_font_x"
+									android:textColor="#8E99AE"
+									android:textSize="13sp"
+									android:textStyle="bold"
+									android:background="@drawable/jfloat_bg_section"/>
+
+								<RadioGroup
+									android:id="@+id/aimModeGroup"
+									android:layout_width="match_parent"
+									android:layout_height="wrap_content"
+									android:orientation="horizontal"
+									android:layout_marginTop="6dp">
+
+									<RadioButton android:id="@+id/aimModeBot" android:button="@null" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:text="Aimbot 3.0" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill" android:singleLine="true"/>
+									<RadioButton android:id="@+id/aimModeTouch" android:button="@null" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:text="Aim Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill" android:singleLine="true"/>
+									<RadioButton android:id="@+id/aimModeBullet" android:button="@null" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:text="Bullet Track" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:textSize="11sp" android:background="@drawable/jfloat_seg_pill" android:singleLine="true"/>
+								</RadioGroup>
+
+								<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView
+									android:id="@+id/textView5"
+									android:layout_width="0dp"
+									android:layout_height="wrap_content"
+										android:layout_weight="1"
 									android:text="Fov Circle"
 									android:fontFamily="@font/jfloat_font_x"
-									android:textColor="#ffffff"
-									android:textSize="15sp"
-									android:textStyle="normal"/>
+									android:textColor="#E6EAF2"
+									android:textSize="13sp"
+									android:textStyle="normal"/><TextView android:id="@+id/rangeVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="200" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
 
 								<SeekBar
 									android:id="@+id/range"
 									android:layout_width="match_parent"
-									android:layout_height="match_parent"
-									android:layout_weight="1"
+									android:layout_height="wrap_content"
 									android:max="1500"
 									android:progress="200"
 									android:theme="@style/PKSwitch2"/>
@@ -2316,53 +2335,58 @@
 									android:id="@+id/textView7"
 									android:layout_width="match_parent"
 									android:layout_height="wrap_content"
+										android:paddingTop="4dp"
+										android:paddingBottom="6dp"
+										android:background="@drawable/jfloat_bg_section"
 									android:layout_marginLeft="10dp"
 									android:text="Tracking Position"
-									android:textColor="#ffffff"
-									android:textSize="15sp"
+									android:textColor="#8E99AE"
+									android:textSize="13sp"
 									android:fontFamily="@font/jfloat_font_x"
-									android:textStyle="normal"/>
+									android:textStyle="bold"/>
 
-								<RadioGroup
+								<RadioGroup android:orientation="horizontal"
 									android:id="@+id/aimbotmode"
 									android:layout_width="match_parent"
 									android:layout_height="match_parent"
-									android:theme="@style/PKSwitch2"
-									android:layout_marginLeft="15dp">
+									android:theme="@style/PKSwitch2" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content"
+										android:layout_height="32dp"
+											android:textSize="11sp"
 										android:layout_marginTop="8dp"
 										android:layout_weight="1"
 										android:checked="true"
 										android:tag="1"
 										android:text="Head"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton2"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content"
+										android:layout_height="32dp"
+											android:textSize="11sp"
 										android:layout_marginTop="8dp"
 										android:tag="2"
 										android:text="Body"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton3"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content"
+										android:layout_height="32dp"
+											android:textSize="11sp"
 										android:layout_marginTop="8dp"
 										android:layout_weight="3"
 										android:tag="3"
 										android:text="Pelvis"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"
-										tools:ignore="HardcodedText"/>
+										android:textColor="@drawable/jfloat_seg_text"
+										tools:ignore="HardcodedText" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -2370,41 +2394,45 @@
 									android:id="@+id/textView8"
 									android:layout_width="match_parent"
 									android:layout_height="wrap_content"
+										android:paddingTop="4dp"
+										android:paddingBottom="6dp"
+										android:background="@drawable/jfloat_bg_section"
 									android:layout_marginLeft="10dp"
 									android:text="Tracking Priority"
 									android:fontFamily="@font/jfloat_font_x"
-									android:textColor="#ffffff"
-									android:textSize="15sp"
-									android:textStyle="normal"/>
+									android:textColor="#8E99AE"
+									android:textSize="13sp"
+									android:textStyle="bold"/>
 
-								<RadioGroup
+								<RadioGroup android:orientation="horizontal"
 									android:id="@+id/aimby"
 									android:layout_width="match_parent"
 									android:layout_height="match_parent"
-									android:layout_marginLeft="15dp"
-									android:theme="@style/PKSwitch2">
+									android:theme="@style/PKSwitch2" android:layout_marginTop="6dp">
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton9"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content"
+										android:layout_height="32dp"
+											android:textSize="11sp"
 										android:layout_marginTop="8dp"
 										android:layout_weight="1"
 										android:checked="true"
 										android:tag="1"
 										android:text="CrossHair Priority"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
-									<RadioButton
+									<RadioButton android:button="@null"
 										android:id="@+id/radioButton4"
-										android:layout_width="match_parent"
-										android:layout_height="wrap_content"
+										android:layout_width="wrap_content"
+										android:layout_height="32dp"
+											android:textSize="11sp"
 										android:layout_marginTop="8dp"
 										android:tag="0"
 										android:text="Distance Priority"
 										android:fontFamily="@font/jfloat_font_x"
-										android:textColor="#ffffff"/>
+										android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
 
 								</RadioGroup>
 
@@ -2420,53 +2448,79 @@
 									android:theme="@style/PKSwitch2"
 									tools:ignore="HardcodedText,UseSwitchCompatOrMaterialXml"/>
 
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:layout_marginTop="12dp" android:text="Aim Distance" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Aim Distance" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimDistVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="600" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimDist" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" android:progress="600" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Aim When" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
-                                <RadioGroup android:id="@+id/aimWhen" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="15dp" android:theme="@style/PKSwitch2">
-                                    <RadioButton android:id="@+id/aimWhenAds" android:layout_width="match_parent" android:layout_height="wrap_content" android:tag="1" android:text="ADS" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff"/>
-                                    <RadioButton android:id="@+id/aimWhenFire" android:layout_width="match_parent" android:layout_height="wrap_content" android:tag="2" android:text="Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff"/>
-                                    <RadioButton android:id="@+id/aimWhenBoth" android:layout_width="match_parent" android:layout_height="wrap_content" android:checked="true" android:tag="3" android:text="ADS + Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff"/>
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+										android:paddingTop="4dp"
+										android:paddingBottom="6dp"
+										android:background="@drawable/jfloat_bg_section" android:layout_marginLeft="10dp" android:text="Aim When" android:textStyle="bold"
+										android:fontFamily="@font/jfloat_font_x" android:textColor="#8E99AE" android:textSize="13sp"/>
+                                <RadioGroup android:id="@+id/aimWhen" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:theme="@style/PKSwitch2" android:layout_marginTop="6dp">
+                                    <RadioButton android:button="@null" android:id="@+id/aimWhenAds" android:layout_width="wrap_content" android:layout_height="32dp"
+											android:textSize="11sp" android:tag="1" android:text="ADS" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
+                                    <RadioButton android:button="@null" android:id="@+id/aimWhenFire" android:layout_width="wrap_content" android:layout_height="32dp"
+											android:textSize="11sp" android:tag="2" android:text="Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
+                                    <RadioButton android:button="@null" android:id="@+id/aimWhenBoth" android:layout_width="wrap_content" android:layout_height="32dp"
+											android:textSize="11sp" android:checked="true" android:tag="3" android:text="ADS + Fire" android:fontFamily="@font/jfloat_font_x" android:textColor="@drawable/jfloat_seg_text" android:background="@drawable/jfloat_seg_pill" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginEnd="4dp" android:singleLine="true"/>
                                 </RadioGroup>
                                 <Switch android:id="@+id/aimAI" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:checked="true" android:text="Aim AI" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
                                 <Switch android:id="@+id/prediction" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Prediction" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Prediction Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Prediction Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimSpeedVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="660" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimSpeed" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="2000" android:progress="660" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Aim Smooth" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Aim Smooth" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimSmoothVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="18" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimSmooth" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="18" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Range" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch Range" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/touchRangeVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="300" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/touchRange" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="800" android:progress="300" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch X" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch X" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/touchXVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="650" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/touchX" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="2000" android:progress="650" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Y" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch Y" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/touchYVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="1400" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/touchY" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="2500" android:progress="1400" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Touch Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Touch Speed" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/aimingSpeedVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="20" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/aimingSpeed" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="20" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Recoil Comp" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Recoil Comp" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/recComVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="50" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/recCom" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="50" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="ADS Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="ADS Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/recCom1Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="35" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/recCom1" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="35" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Fire Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Fire Recoil Touch" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/recCom2Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="35" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/recCom2" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="35" android:theme="@style/PKSwitch2"/>
                                 <Switch android:id="@+id/customScope" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Custom Scope Recoil" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="FPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:id="@+id/customScopePanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="FPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope0Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope0" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="TPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="TPP No Scope" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope1Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope1" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Hipfire" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Hipfire" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope2Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope2" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="Red Dot / Holo" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="Red Dot / Holo" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope3Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope3" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="2x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="2x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope4Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope4" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="3x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="3x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope5Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope5" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="4x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="4x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope6Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope6" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="6x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="6x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope7Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
                                 <SeekBar android:id="@+id/scope7" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:text="8x" android:fontFamily="@font/jfloat_font_x" android:textColor="#ffffff" android:textSize="15sp"/>
-                                <SeekBar android:id="@+id/scope8" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/>
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content"
+										android:layout_weight="1" android:text="8x" android:fontFamily="@font/jfloat_font_x" android:textColor="#E6EAF2" android:textSize="13sp"/><TextView android:id="@+id/scope8Val" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
+                                <SeekBar android:id="@+id/scope8" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:theme="@style/PKSwitch2"/></LinearLayout>
 
 
 							</LinearLayout>
@@ -2480,21 +2534,21 @@
 								android:paddingStart="?android:listPreferredItemPaddingLeft"
 								android:paddingEnd="?android:listPreferredItemPaddingRight">
 						    
-							<TextView
-								android:layout_width="match_parent"
+							<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:paddingLeft="2dp" android:paddingRight="2dp"><TextView
+								android:layout_width="0dp"
 								android:layout_height="wrap_content"
+										android:layout_weight="1"
 								android:textStyle="normal"
 								android:textSize="16sp"
-								android:textColor="#ffffff"
+								android:textColor="#E6EAF2"
 								android:text="Wide View"
 								android:fontFamily="@font/jfloat_font_x"
-								android:layout_weight="1.0"/>
+								/><TextView android:id="@+id/wideViewVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="34dp" android:gravity="end" android:text="0" android:fontFamily="@font/jfloat_font_x" android:textColor="#4C8DFF" android:textSize="12sp" android:textStyle="bold"/></LinearLayout>
 
 							<SeekBar
 								android:id="@+id/wideView"
 								android:layout_width="match_parent"
-								android:layout_height="match_parent"
-								android:layout_weight="1"
+								android:layout_height="wrap_content"
 								android:max="5"
 								android:progress="0"
 								android:theme="@style/PKSwitch2"/>
@@ -2507,7 +2561,7 @@
 								android:text="Antiban"
 								android:fontFamily="@font/jfloat_font_x"
 								android:textSize="14sp"
-								android:textColor="#ffffff"
+								android:textColor="#DCE1EC"
 								android:theme="@style/PKSwitch2"/>
 
 								

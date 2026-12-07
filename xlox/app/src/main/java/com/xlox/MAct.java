@@ -2053,10 +2053,14 @@ public class MAct extends AppCompatActivity {
             busy = false;
             Log.w(TAG, "Post-launch state refresh failed (the game is running)", t);
         }
-        // Java floating mode: the sock64 ESP daemon attaches to the running
-        // game, then the floating menu opens ~5 s later.
+        // Java floating mode: the game must be fully up before the sock64 ESP
+        // daemon attaches (its memory scan needs the game's maps ready), so the
+        // daemon starts a few seconds after the launch. The supervisor then
+        // also waits for the game's PID report. The floating menu follows.
         if (javaMode()) {
-            FloatRuntime.startDaemon(this);
+            main.postDelayed(() -> {
+                if (Ui.alive(MAct.this)) FloatRuntime.startDaemon(this);
+            }, FloatRuntime.DAEMON_DELAY_MS);
             FloatRuntime.scheduleMenu(this);
         }
     }

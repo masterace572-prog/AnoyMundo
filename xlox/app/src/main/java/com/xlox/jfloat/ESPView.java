@@ -75,9 +75,10 @@ public class ESPView extends View implements Runnable {
 	private volatile boolean running = true;
 
 	/** Stop the draw loop (service teardown); safe to call more than once. */
-	public void halt() {
+    public void halt() {
 		running = false;
 		if (mThread != null) mThread.interrupt();
+		AimTouchInjector.release();
 	}
 
     public ESPView(Context context) {
@@ -105,6 +106,9 @@ public class ESPView extends View implements Runnable {
             return;
         }
         if (!Overlay.nativeLoaded || !Overlay.isConnected()) {
+            // No daemon attached: also make sure no injected aim finger is
+            // left pressed inside the game.
+            AimTouchInjector.release();
             // No sock64 daemon attached yet: show a tiny status so it is clear
             // the overlay is alive and waiting (disappears once ESP draws).
             // The second/third line is the daemon's own last output, so
@@ -130,6 +134,12 @@ public class ESPView extends View implements Runnable {
 
         time.setTime(System.currentTimeMillis());    
         Overlay.DrawOn(this, canvas);
+        // Live daemon diagnostic (small, top-left): build tag, forced PID,
+        // whether /proc/<pid>/mem is readable without root, sock64 liveness.
+        String live = FloatRuntime.liveDiag();
+        if (live != null && !live.isEmpty()) {
+            DrawText(canvas, 255, 170, 200, 255, live, 210, 130, 20);
+        }
     }
 
     @Override
@@ -587,6 +597,13 @@ public class ESPView extends View implements Runnable {
         boxFillPaint.setColor(Color.rgb(r, g, b));
         boxFillPaint.setAlpha(a);
         cvs.drawCircle(posX, posY, radius, boxFillPaint);
+    }
+
+    /** Called from the native draw loop (app-side aim touch): move the
+     * virtual aim finger to (posX, posY), or lift it when engaged=false.
+     * Just queues the event - injection happens on its own thread. */
+    public void AimTouch(float posX, float posY, boolean engaged) {
+        AimTouchInjector.update(posX, posY, engaged);
     }
 
     private String getItemName(String s) {
