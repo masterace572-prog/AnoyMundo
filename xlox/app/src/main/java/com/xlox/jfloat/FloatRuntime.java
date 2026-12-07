@@ -93,7 +93,7 @@ public final class FloatRuntime {
 
     /** Bumped on every build that changes the overlay diag, so a device
      * report's tag unambiguously identifies the build it came from. */
-    private static final String DIAG_BUILD = "p5";
+    private static final String DIAG_BUILD = "p6";
 
     /** su availability for this launch (reset on every startDaemon). */
     private static volatile Boolean rootState;
@@ -261,8 +261,9 @@ public final class FloatRuntime {
             }
             Log.i(TAG, "sock64 ESP daemon started (attempt " + attempts + ")");
             liveDiag = DIAG_BUILD + (pidForced ? "F" : "-") + " pid=" + (gamePid > 0 ? gamePid : 0)
+                    + " dp=" + (procReport != null ? fieldOf(procReport, "dp=") : "?")
                     + " " + memProbe + " sock=up" + (root ? " root=OK" : " root=no")
-                    + (!root && memProbe.contains("DENIED") ? " NEED-ROOT" : "");
+                    + (!root && memProbe.contains("EACCES") ? " NEED-ROOT" : "");
             daemonStatus = lastDaemonLine.isEmpty()
                     ? "sock64 running, scanning for the game" : lastDaemonLine;
             // Drain the daemon's output into logcat (a full pipe would stall
@@ -289,8 +290,9 @@ public final class FloatRuntime {
                 if (daemon == process) daemon = null;
             }
             liveDiag = DIAG_BUILD + (pidForced ? "F" : "-") + " pid=" + (gamePid > 0 ? gamePid : 0)
+                    + " dp=" + (procReport != null ? fieldOf(procReport, "dp=") : "?")
                     + " " + memProbe + " sock=down(" + code + ")" + (root ? " root=OK" : " root=no")
-                    + (!root && memProbe.contains("DENIED") ? " NEED-ROOT" : "");
+                    + (!root && memProbe.contains("EACCES") ? " NEED-ROOT" : "");
             if (!active || Thread.currentThread().isInterrupted()) break;
             boolean wasConnected = Overlay.nativeLoaded && Overlay.isConnected();
             if (wasConnected) {
@@ -391,7 +393,9 @@ public final class FloatRuntime {
      * Can this process read the game's memory without root? Exactly what
      * sock64 needs: /proc/<pid>/maps for the layout, then /proc/<pid>/mem at
      * the first mapped address. Returns a short token for the overlay diag:
-     * "mem=OK" | "mem=DENIED" | "mem=EOF" | "maps=DENIED" | "maps=EMPTY" | "mem=?".
+     * "mem=OK" | "maps=<errno>" | "mem=<errno>" | "mem=?". The errno decides
+     * the fix: EPERM = target not dumpable (we set PR_SET_DUMPABLE in-game),
+     * EACCES = SELinux denial, ENOENT = stale/wrong pid.
      */
     private static String probeGameMemory(int pid) {
         if (pid <= 0) return "mem=?";
@@ -399,7 +403,7 @@ public final class FloatRuntime {
         try (BufferedReader reader = new BufferedReader(new FileReader("/proc/" + pid + "/maps"))) {
             firstMap = reader.readLine();
         } catch (Throwable t) {
-            return "maps=DENIED";
+            return "maps=" + errnoOf(t);
         }
         if (firstMap == null || firstMap.isEmpty()) return "maps=EMPTY";
         long start;
@@ -414,8 +418,17 @@ public final class FloatRuntime {
             byte[] b = new byte[4];
             return mem.read(b) > 0 ? "mem=OK" : "mem=EOF";
         } catch (Throwable t) {
-            return "mem=DENIED";
+            return "mem=" + errnoOf(t);
         }
+    }
+
+    /** The errno token from an IOException message ("... open failed: EACCES (...)"). */
+    private static String errnoOf(Throwable t) {
+        String m = String.valueOf(t.getMessage());
+        for (String e : new String[]{"EACCES", "EPERM", "ENOENT", "ELOOP", "EIO", "ESRCH"}) {
+            if (m.contains(e)) return e;
+        }
+        return "ERR";
     }
 
     /** The game process's OS name exactly as the kernel reports it to an

@@ -37,6 +37,9 @@ public class BoxApplication extends Application
 
     public static native String getSdkKey();
 
+    /** Marks this process dumpable (Java floating mode ESP); returns PR_GET_DUMPABLE. */
+    public static native int nativeSetDumpable();
+
     public static BoxApplication gApp;
 
     public static boolean ENABLE_IMGUI = false;
@@ -178,15 +181,29 @@ public class BoxApplication extends Application
         boolean renamed = wanted.equals(after);
         Log.i(LOAD_TAG, "Game process cmdline \"" + before + "\" -> \"" + after + "\""
                 + (renamed ? "" : " (rename FAILED)"));
+        // Non-root ESP: the loader's sock64 reads this process's memory from a
+        // sibling. The kernel refuses same-uid ptrace with EPERM while this
+        // process is not dumpable - mark it (Java mode only, where the ESP
+        // daemon runs). dp= in the report carries the outcome to the loader.
+        int dumpable = -1;
+        if (LaunchMode.isJava(ctx)) {
+            try {
+                dumpable = nativeSetDumpable();
+            } catch (Throwable t) {
+                Log.w(LOAD_TAG, "Could not mark the game process dumpable", t);
+            }
+        }
         // NOTE: /proc/self/cmdline can be virtualized by the container, so
         // "after" is only what THIS process sees. The PID below is a raw
         // syscall (unhookable); the loader reads /proc/<pid>/cmdline itself
         // to learn the kernel-truth name and patches sock64 accordingly.
         writeProcStatus(ctx, "pid=" + android.os.Process.myPid()
                 + " cb=" + processName + "|" + processName2
-                + " os=" + before + "->" + after + (renamed ? " rn=OK" : " rn=FAIL"));
+                + " os=" + before + "->" + after + (renamed ? " rn=OK" : " rn=FAIL")
+                + " dp=" + dumpable);
         if (procNameThreadStarted) return;
         procNameThreadStarted = true;
+        final int dp = dumpable;
         Thread reassert = new Thread(() -> {
             // The container may rewrite cmdline later during start-up: keep
             // the name in place so a daemon (re)start always finds the game,
@@ -212,7 +229,8 @@ public class BoxApplication extends Application
                     last = now;
                     writeProcStatus(ctx, "pid=" + android.os.Process.myPid()
                             + " cb=" + processName + "|" + processName2
-                            + " os=" + before + "->" + now + (wanted.equals(now) ? " rn=OK" : " rn=FAIL"));
+                            + " os=" + before + "->" + now + (wanted.equals(now) ? " rn=OK" : " rn=FAIL")
+                            + " dp=" + dp);
                 }
             }
         }, "jfloat-procname");
