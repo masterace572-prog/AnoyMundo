@@ -83,6 +83,7 @@
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
                 android:textSize="32sp"
+                app:fontFamily="@font/inter_semibold"
                 android:textStyle="bold"
                 app:lineHeight="39sp"
                 android:text="@string/v3_sign_in" />
@@ -161,7 +162,7 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="@dimen/helper_line">
+                android:minHeight="16dp">
 
                 <TextView
                     android:id="@+id/keyError"
@@ -236,6 +237,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/v3_continue"
+                    android:textStyle="bold"
+                    app:fontFamily="@font/inter_semibold"
                     android:textColor="#101012"
                     android:textSize="17sp"
                     android:minHeight="52dp"
@@ -274,20 +277,33 @@
                             android:layout_weight="1"
                             android:background="#2B2B30" />
                     </LinearLayout>
-                    <com.google.android.material.button.MaterialButton
+                    <LinearLayout
                         android:id="@+id/getKey"
-                        style="@style/Widget.Anoy.Button.Text.Auth"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:contentDescription="@string/get_key_description"
-                        android:text="@string/v3_buy"
-                        android:layout_marginTop="10dp"
-                        android:textColor="#F4F4F5"
-                        app:icon="@drawable/v3_telegram"
-                        app:iconGravity="textStart"
-                        app:iconSize="22dp"
-                        app:iconPadding="8dp"
-                        app:iconTint="@null" />
+                        android:minHeight="48dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:contentDescription="@string/get_key_description">
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/v3_telegram" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/v3_buy"
+                            android:fontFamily="@font/inter_semibold"
+                            android:importantForAccessibility="no"
+                            android:textSize="15sp"
+                            android:textColor="#F4F4F5" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

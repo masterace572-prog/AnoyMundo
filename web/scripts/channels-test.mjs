@@ -257,7 +257,7 @@ test('a ZIP larger than the old upload cap publishes only to Kenny; invalid uplo
   assert.equal(health.status, 200);
   assert.equal(health.data.checks.lib_channel.ok, true, 'health accepts two current releases instead of a single-row query');
   assert.match(health.data.checks.lib_channel.detail, /anoy: 1\.1.*kenny: 7\.1/);
-  assert.match(health.data.checks.schema.detail, /15\/15/);
+  assert.match(health.data.checks.schema.detail, /14\/14/);
   const kennyBefore = await manifest('kenny');
   assert.equal(kennyBefore.version, '7.1'); assert.equal(kennyBefore.file_name, 'libbgmi.so');
   assert.deepEqual(await manifest('anoy'), anoyBefore, 'query parameters cannot redirect an owner write');
@@ -423,7 +423,8 @@ test('health probes only small identifiers and reports an unavailable table expl
   try {
     const healthy = await anon.request('/api/health');
     assert.equal(healthy.status, 200);
-    assert.ok(selected.length >= 15);
+    assert.equal(new Set(selected.map(([table]) => table)).size, 14);
+    assert.ok(!selected.some(([table]) => table === 'api_keys'), 'retired API keys are never queried');
     assert.ok(selected.every(([, columns]) => !columns.includes('*')), 'health never reads stored library/password/key contents');
     database.from = table => table === 'auth_attempt'
       ? { select: () => ({ limit: async () => ({ data: null, error: { message: 'Simulated unavailable table' } }) }) }
@@ -431,7 +432,7 @@ test('health probes only small identifiers and reports an unavailable table expl
     const unavailable = await anon.request('/api/health');
     assert.equal(unavailable.status, 500);
     assert.equal(unavailable.data.ok, false);
-    assert.match(unavailable.data.checks.schema.detail, /14\/15.*auth_attempt/);
+    assert.match(unavailable.data.checks.schema.detail, /13\/14.*auth_attempt/);
   } finally { database.from = from; }
 });
 
