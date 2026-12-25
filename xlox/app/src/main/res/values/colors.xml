@@ -36,7 +36,6 @@
     <color name="action_light">#FFF4F4F4</color>
     <color name="action_light_text">#FF09090B</color>
     <color name="telegram">#FF2AABEC</color>
-    <color name="key_visibility_tint">#FFA1A1AA</color>
 
     <!-- Panel notice -->
     <color name="notice_bg">#FF1C1810</color>
