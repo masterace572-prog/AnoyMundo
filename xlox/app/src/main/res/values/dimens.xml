@@ -50,8 +50,9 @@
     <dimen name="focus_stroke">1.5dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="button_height">56dp</dimen>
+    <dimen name="login_button_height">52dp</dimen>
     <dimen name="button_height_sheet">48dp</dimen>
-    <dimen name="field_height">56dp</dimen>
+    <dimen name="field_height">54dp</dimen>
     <dimen name="row_height">52dp</dimen>
     <dimen name="row_padding">16dp</dimen>
     <dimen name="dot">6dp</dimen>
@@ -122,7 +123,7 @@
     <dimen name="nav_capsule_radius">28dp</dimen>
     <!-- Visual inset only: the two navigation targets remain at least 48dp. -->
     <dimen name="nav_indicator_inset">2dp</dimen>
-    <dimen name="login_top_space">48dp</dimen>
+    <dimen name="login_top_space">64dp</dimen>
     <dimen name="text_login_key">15sp</dimen>
     <dimen name="text_splash_wordmark">42dp</dimen>
 </resources>

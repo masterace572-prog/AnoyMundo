@@ -471,12 +471,12 @@ jobs:
               errors.append('Re-download sheet: Cancel did not close it')
           if 'Library 1.13 installed' not in line('redownload done texts'):
               errors.append('Re-download: no "Library 1.13 installed": ' + line('redownload done texts')[:300])
-          # Sign in: "Login" button and "Don't have a licence? Buy one".
+          # Sign in: "Continue" button and "Don't have a licence? Buy licence on Telegram".
           lg = line('login texts')
-          if 'text="Login"' not in lg or 'have a licence?' not in lg or 'text="Buy one"' not in lg:
-              errors.append('sign in: Login / "Don\'t have a licence? Buy one" missing: ' + lg[:400])
-          if line('login button') != 'Login':
-              errors.append('sign in: the button does not read Login: %r' % line('login button'))
+          if 'text="Continue"' not in lg or 'have a licence?' not in lg or 'text="Buy licence on Telegram"' not in lg:
+              errors.append('sign in: Continue / "Don\'t have a licence? Buy licence on Telegram" missing: ' + lg[:400])
+          if line('login button') != 'Continue':
+              errors.append('sign in: the button does not read Continue: %r' % line('login button'))
           if not re.search(r'typical phone: game card bottom \d+, launch bar top \d+: clear', t):
               errors.append('GAME card is covered by the Launch bar on a 411 x 914 dp phone')
           # ---- 2.2.0 ----

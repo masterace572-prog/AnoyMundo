@@ -32,6 +32,12 @@
     <color name="danger">#FFFF5C55</color>
     <color name="danger_tint">#FF2A1210</color>
 
+    <!-- Sign-in light action and the Telegram licence link. -->
+    <color name="action_light">#FFF4F4F4</color>
+    <color name="action_light_text">#FF09090B</color>
+    <color name="telegram">#FF2AABEC</color>
+    <color name="key_visibility_tint">#FFA1A1AA</color>
+
     <!-- Panel notice -->
     <color name="notice_bg">#FF1C1810</color>
     <color name="notice_stroke">#FF3D2E14</color>

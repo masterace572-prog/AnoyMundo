@@ -38,21 +38,21 @@
     <string name="try_again">Try again</string>
 
     <!-- Login -->
-    <string name="login_title">Login</string>
-    <string name="login_subtitle">Enter the licence key you received to continue.</string>
+    <string name="login_title">Sign in</string>
+    <string name="login_subtitle">Enter your licence key to continue.</string>
     <string name="licence_key">Licence key</string>
-    <string name="licence_key_hint">ANOY-7D-XXXXX</string>
+    <string name="licence_key_hint">Licence key</string>
     <string name="paste_key_description">Paste licence key</string>
     <string name="show_key_description">Show licence key</string>
     <string name="hide_key_description">Hide licence key</string>
     <string name="key_state_visible">Key visible</string>
     <string name="key_state_hidden">Key hidden</string>
-    <string name="sign_in">Login</string>
+    <string name="sign_in">Continue</string>
     <string name="signing_in">Logging in…</string>
     <string name="still_logging_in">Still logging in…</string>
     <string name="signed_in">Logged in</string>
     <string name="need_key">Need a licence key?</string>
-    <string name="get_key">Buy one</string>
+    <string name="get_key">Buy licence on Telegram</string>
     <string name="get_key_lead">Don\'t have a licence?</string>
     <string name="clipboard_empty">Clipboard has no licence key.</string>
     <string name="error_key_empty">Enter your licence key.</string>

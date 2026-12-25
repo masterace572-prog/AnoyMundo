@@ -819,6 +819,13 @@
     <style name="Widget.Anoy.Button.Auth" parent="Widget.Anoy.Button.Dashboard">
         <item name="android:minHeight">@dimen/button_height</item>
     </style>
+    <style name="Widget.Anoy.Button.Auth.Continue" parent="Widget.Anoy.Button.Dashboard">
+        <item name="android:minHeight">@dimen/login_button_height</item>
+        <item name="backgroundTint">@color/action_light</item>
+        <item name="android:textColor">@color/action_light_text</item>
+        <item name="cornerRadius">@dimen/radius_control</item>
+        <item name="rippleColor">@color/ripple_none</item>
+    </style>
     <style name="Widget.Anoy.Button.Text.Auth" parent="Widget.Anoy.Button.Text">
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="fontFamily">@font/inter_medium</item>
