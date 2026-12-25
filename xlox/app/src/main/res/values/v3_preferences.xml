@@ -1,0 +1,75 @@
+<resources>
+    <style name="V3Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+    <style name="V3Label" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#F8F8FA</item>
+    </style>
+    <style name="V3Value" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">5dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">#A7A7B1</item>
+    </style>
+    <style name="V3Icon" parent="">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_marginEnd">14dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="V3Group" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/v3_card</item>
+    </style>
+    <style name="V3Section" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">3dp</item>
+        <item name="android:layout_marginTop">28dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">#B5B5BF</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <string name="v3_theme">Theme</string>
+    <string name="v3_text">Text size</string>
+    <string name="v3_vibration">Vibration</string>
+    <string name="v3_appearance">Appearance</string>
+    <string name="v3_update">Check for updates</string>
+    <string name="v3_storage">Storage</string>
+    <string name="v3_app">App</string>
+    <string name="v3_support">Support</string>
+    <string name="v3_about_label">About %1$s</string>
+    <string name="v3_licences">Open-source licences</string>
+    <string name="v3_about">About</string>
+    <string name="v3_dark">Dark</string>
+    <string name="v3_black">AMOLED</string>
+    <string name="v3_default">Default</string>
+    <string name="v3_large">Large</string>
+    <string name="v3_larger">Larger</string>
+    <string name="v3_oss">AndroidX, Material Components and Lottie for Android are distributed under the Apache License 2.0. Zip4j uses the same licence.</string>
+    <string name="v3_view">View licence</string>
+    <string name="v3_details">App info</string>
+    <string name="v3_vib_on">Vibration on</string>
+    <string name="v3_vib_off">Vibration off</string>
+    <string name="v3_version">v%1$s</string>
+</resources>

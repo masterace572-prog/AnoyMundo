@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v3_sign_in">Sign in</string>
+    <string name="v3_key_help">Enter your licence key to continue.</string>
+    <string name="v3_continue">Continue</string>
+    <string name="v3_buy">Buy licence on Telegram</string>
+    <dimen name="v3_login_space">66dp</dimen>
+</resources>

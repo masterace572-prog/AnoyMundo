@@ -461,16 +461,17 @@ public class MAct extends AppCompatActivity {
             }, HOME_STORAGE_ASK_DELAY_MS);
         }
         setupNavigation(savedInstanceState);
+        V3Settings.bind(this);
+        findViewById(R.id.v3Gear).setOnClickListener(v -> navigation.select(HomeSettingsPager.SETTINGS, true));
+        findViewById(R.id.v3Back).setOnClickListener(v -> closeSettings());
     }
 
-    /** Status bar above both pages; only navigation owns the bottom inset. */
+    /** Status bar above both pages; reserve the bottom gesture inset on both pages. */
     private void setupInsets() {
         View root = findViewById(R.id.mainRoot);
         Ui.maxWidth(findViewById(R.id.mainContent), 600);
-        View bottomNavigation = findViewById(R.id.bottomNavigationHost);
         Ui.onInsets(root, (bars, bottom, ime) -> {
-            root.setPadding(bars.left, bars.top, bars.right, 0);
-            Ui.padBottom(bottomNavigation, bars.bottom);
+            root.setPadding(bars.left, bars.top, bars.right, bars.bottom);
         });
     }
 
@@ -1102,7 +1103,7 @@ public class MAct extends AppCompatActivity {
 
     private void showCountdownText(String text, int colourRes) {
         if (!text.contentEquals(timeLeftValue.getText())) timeLeftValue.setText(text);
-        int colour = ContextCompat.getColor(this, colourRes);
+        int colour = colourRes == R.color.text_primary ? 0xFFFFB016 : ContextCompat.getColor(this, colourRes);
         if (timeLeftValue.getCurrentTextColor() != colour) timeLeftValue.setTextColor(colour);
     }
 
@@ -1304,7 +1305,17 @@ public class MAct extends AppCompatActivity {
             game.title.setContentDescription(version != null
                     ? getString(R.string.game_version_named, gameName(game), version) : null);
             game.version.setVisibility(version != null ? View.VISIBLE : View.GONE);
-            if (version != null) game.version.setText(getString(R.string.splash_version, version));
+            if (version != null) {
+                String caption = getString(R.string.splash_version, version);
+                if (libraryVersionValue != null) {
+                    String lib = libraryVersionValue.getText().toString();
+                    if (!lib.isEmpty() && !lib.equals(getString(R.string.settings_library_none))
+                            && !lib.equals(getString(R.string.dash))) {
+                        caption = getString(R.string.v3_game_caption, caption, lib);
+                    }
+                }
+                game.version.setText(caption);
+            }
             boolean available = libraryAvailable(game);
             if (game.runtime.isRunning()) {
                 setDot(game.state, getString(R.string.state_running), R.color.success, R.color.text_primary);
@@ -1318,7 +1329,7 @@ public class MAct extends AppCompatActivity {
             } else if (game.obbState == AppManager.ObbState.MISSING) {
                 setDot(game.state, getString(R.string.state_obb_missing), R.color.warning, R.color.text_secondary);
             } else if (readyToLaunch(game)) {
-                setDot(game.state, getString(R.string.state_ready), R.color.success, R.color.text_primary);
+                setDot(game.state, getString(R.string.state_ready), R.color.success, R.color.success);
             } else if (game.checkingObb) {
                 setDot(game.state, getString(R.string.state_checking_files), 0, R.color.text_secondary);
             } else if (game.obbState == AppManager.ObbState.UNKNOWN) {
@@ -1630,20 +1641,20 @@ public class MAct extends AppCompatActivity {
             CharSequence label = stop ? getString(R.string.game_stop_named, gameName(game))
                     : expired ? getString(R.string.sign_in_again)
                     : !game.installed ? getString(R.string.game_install_named, gameName(game))
-                    : getString(R.string.game_launch_named, gameName(game));
+                    : getString(R.string.v3_launch_action);
             Ui.setLoading(game.action, false, label);
             game.action.setEnabled(!blocked);
             game.action.setBackgroundTintList(ContextCompat.getColorStateList(this,
-                    stop ? R.color.tonal_bg_on_black : R.color.button_bg));
+                    stop ? R.color.tonal_bg_on_black : R.color.v3_action_bg));
             game.action.setTextColor(ContextCompat.getColorStateList(this,
-                    stop ? R.color.danger_text : R.color.button_text));
+                    stop ? R.color.danger_text : R.color.v3_action_text));
             boolean play = !expired && game.installed;
             if (stop || play) {
                 game.action.setIconResource(stop ? R.drawable.ic_stop : R.drawable.ic_play);
                 game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.icon_inline));
                 game.action.setIconPadding(Ui.dp(this, 8));
                 game.action.setIconTint(ContextCompat.getColorStateList(this,
-                        stop ? R.color.danger_text : R.color.button_text));
+                        stop ? R.color.danger_text : R.color.v3_action_text));
             } else {
                 game.action.setIcon(null);
             }
@@ -1658,10 +1669,10 @@ public class MAct extends AppCompatActivity {
         } else {
             MaterialButton action = launchTarget.action;
             action.setEnabled(true);
-            action.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.button_bg));
-            action.setTextColor(ContextCompat.getColorStateList(this, R.color.button_text));
+            action.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.v3_action_bg));
+            action.setTextColor(ContextCompat.getColorStateList(this, R.color.v3_action_text));
             action.setIconSize(getResources().getDimensionPixelSize(R.dimen.button_progress));
-            action.setIconTint(ContextCompat.getColorStateList(this, R.color.button_text));
+            action.setIconTint(ContextCompat.getColorStateList(this, R.color.v3_action_text));
             Ui.setLoading(action, true, label);
         }
         refreshPrimary();
@@ -2170,7 +2181,11 @@ public class MAct extends AppCompatActivity {
 
     /** A smaller greeting; the kicker retains each flavor's wordmark. */
     private void setupHeader() {
-        ((TextView) findViewById(R.id.homeTitle)).setText(R.string.home_title);
+        if (!"anoy".equals(BuildConfig.RELEASE_CHANNEL)) {
+            findViewById(R.id.homeTitle).setVisibility(View.GONE);
+            findViewById(R.id.v3Watermark).setVisibility(View.GONE);
+            findViewById(R.id.v3BrandIcon).setVisibility(View.GONE);
+        }
     }
 
     // ---------------------------------------------------------------- settings

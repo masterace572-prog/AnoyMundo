@@ -30,7 +30,6 @@ import com.xlox.ui.LicenceKeyVisibility;
 import com.xlox.ui.PermissionSheet;
 import com.xlox.ui.Ui;
 import com.xlox.ui.UpdateGate;
-import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
@@ -152,6 +151,9 @@ public class LogAct extends AppCompatActivity {
                 R.string.clipboard_empty}) {
             fieldErrors.add(getString(id));
         }
+        if (getResources().getConfiguration().screenHeightDp < 680) {
+            findViewById(R.id.loginWatermark).setVisibility(View.GONE);
+        }
         setupInsets();
 
         keyInput.setFilters(new InputFilter[]{new KeyFilter(), new InputFilter.LengthFilter(MAX_KEY_LENGTH)});
@@ -226,7 +228,7 @@ public class LogAct extends AppCompatActivity {
             footer.setVisibility(ime ? View.GONE : View.VISIBLE);
             View top = findViewById(R.id.loginTopSpace);
             ViewGroup.LayoutParams lp = top.getLayoutParams();
-            int want = getResources().getDimensionPixelSize(ime ? R.dimen.space_16 : R.dimen.login_top_space);
+            int want = getResources().getDimensionPixelSize(ime ? R.dimen.space_16 : R.dimen.v3_login_space);
             if (lp.height != want) {
                 lp.height = want;
                 top.setLayoutParams(lp);
@@ -332,7 +334,7 @@ public class LogAct extends AppCompatActivity {
     }
 
     private void updateLoginEnabled() {
-        // While signing in the pill stays blue (loading); taps are ignored by
+        // While signing in the button remains visible; taps are ignored by
         // attemptSignIn and by Ui.setLoading.
         loginButton.setEnabled(signingIn || (gatePassed && keyInput.getText().toString().trim().length() > 0));
     }
@@ -396,11 +398,8 @@ public class LogAct extends AppCompatActivity {
     }
 
     private void updateVersionFooter() {
-        String lib = LibManager.installedVersion(this);
         TextView footer = findViewById(R.id.versionFooter);
-        // While the library check runs and nothing is installed yet: "…".
-        footer.setText(getString(R.string.version_footer, BuildConfig.VERSION_NAME,
-                lib != null ? lib : gatePassed ? getString(R.string.not_installed_short) : getString(R.string.ellipsis)));
+        footer.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));
     }
 
     // --------------------------------------------------------------- sign in
@@ -488,7 +487,7 @@ public class LogAct extends AppCompatActivity {
         // Loading: the label is replaced by the 18 dp spinner; width unchanged.
         // After 8 s the spinner gains "Still logging in…".
         main.removeCallbacks(slowLogin);
-        Ui.setLoading(loginButton, busy, busy ? "" : getString(R.string.sign_in));
+        Ui.setLoading(loginButton, busy, busy ? "" : getString(R.string.v3_continue));
         loginButton.setContentDescription(busy ? getString(R.string.signing_in) : null);
         if (busy) main.postDelayed(slowLogin, SLOW_LOGIN_MS);
         updateLoginEnabled();

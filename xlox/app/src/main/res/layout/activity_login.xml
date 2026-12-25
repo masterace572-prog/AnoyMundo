@@ -1,23 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Loader sign-in: the same black, Manrope and quiet blue controls as Home.
-     The form scrolls above the IME; icon hit targets stay 48dp, keys scroll in-place. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/loginRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/black">
+    android:background="#09090B">
 
-    <TextView
-        android:id="@+id/loginBrand"
-        style="@style/Text.Dashboard.Brand"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/brand_row_height"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="4dp"
         android:gravity="center_vertical"
-        android:paddingStart="@dimen/screen_padding"
-        android:paddingEnd="@dimen/screen_padding"
-        android:text="@string/brand_name" />
+        android:orientation="horizontal">
+        <ImageView
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/v3_logo" />
+
+        <LinearLayout
+            android:id="@+id/loginBrand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:gravity="start"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_semibold"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.04"
+                android:text="@string/app_name"
+                android:textAllCaps="true"
+                android:textColor="#F8F8FA"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:fontFamily="@font/inter_semibold"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.5"
+                android:text="@string/splash_hax"
+                android:textAllCaps="true"
+                android:textColor="#FFB016"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
 
     <ScrollView
         android:id="@+id/loginScroll"
@@ -32,14 +67,14 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingEnd="@dimen/screen_padding"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
             android:paddingBottom="@dimen/space_24">
 
             <Space
                 android:id="@+id/loginTopSpace"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/login_top_space" />
+                android:layout_height="@dimen/v3_login_space" />
 
             <TextView
                 android:id="@+id/loginTitle"
@@ -47,7 +82,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:text="@string/login_title" />
+                android:textSize="32sp"
+                android:textStyle="bold"
+                app:lineHeight="39sp"
+                android:text="@string/v3_sign_in" />
 
             <TextView
                 android:id="@+id/loginSubtitle"
@@ -56,62 +94,64 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_8"
-                android:text="@string/login_subtitle" />
+                android:text="@string/v3_key_help" />
 
-            <TextView
-                android:id="@+id/keyLabel"
-                style="@style/Text.Dashboard.Meta.Medium"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_28"
-                android:labelFor="@id/userkey"
-                android:text="@string/licence_key" />
-
-            <!-- No leading decoration: give the key the remaining width, with two
-                 equally-sized, separately-labelled trailing icon controls. -->
             <LinearLayout
-                android:id="@+id/keyField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="@dimen/field_height"
-                android:layout_marginTop="@dimen/space_8"
-                android:addStatesFromChildren="true"
-                android:background="@drawable/bg_field"
+                android:layout_marginTop="26dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingEnd="@dimen/space_4">
-
-                <EditText
-                    android:id="@+id/userkey"
-                    style="@style/Text.Auth.Key"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:id="@+id/keyField"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:autofillHints="password"
-                    android:background="@null"
-                    android:hint="@string/licence_key_hint"
-                    android:imeOptions="actionDone|flagNoExtractUi"
-                    android:importantForAutofill="no"
-                    android:inputType="textPassword|textNoSuggestions"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    android:scrollHorizontally="true"
-                    android:gravity="start|center_vertical"
-                    android:minHeight="@dimen/field_height"
-                    android:paddingStart="@dimen/space_16"
-                    android:paddingEnd="@dimen/space_4"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_tertiary" />
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:addStatesFromChildren="true"
+                    android:background="@drawable/v3_field"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingEnd="4dp">
 
-                <ImageButton
-                    android:id="@+id/toggleKey"
-                    style="@style/IconButton.Inline"
-                    android:contentDescription="@string/show_key_description"
-                    app:srcCompat="@drawable/ic_eye"
-                    app:tint="@color/key_visibility_tint" />
+                    <EditText
+                        android:id="@+id/userkey"
+                        style="@style/Text.Dashboard.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:autofillHints="password"
+                        android:background="@null"
+                        android:hint="@string/licence_key"
+                        android:imeOptions="actionDone|flagNoExtractUi"
+                        android:importantForAutofill="no"
+                        android:inputType="textPassword|textNoSuggestions"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:scrollHorizontally="true"
+                        android:gravity="start|center_vertical"
+                        android:minHeight="@dimen/field_height"
+                        android:paddingStart="@dimen/space_16"
+                        android:paddingEnd="@dimen/space_4"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="#B7B7BF" />
 
+                    <ImageButton
+                        android:id="@+id/toggleKey"
+                        style="@style/IconButton.Inline"
+                        android:contentDescription="@string/show_key_description"
+                        app:srcCompat="@drawable/ic_eye"
+                        app:tint="@color/key_visibility_tint" />
+
+                </LinearLayout>
                 <ImageButton
                     android:id="@+id/pasteKey"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="10dp"
+                    android:padding="17dp"
+                    android:background="@drawable/v3_field"
+                    app:tint="#F8F8FA"
                     style="@style/IconButton.Inline"
                     android:contentDescription="@string/paste_key_description"
                     app:srcCompat="@drawable/ic_clipboard" />
@@ -187,7 +227,6 @@
                 android:id="@+id/loginActions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
                 android:orientation="vertical"
                 android:tag="snackbar_anchor">
 
@@ -196,39 +235,65 @@
                     style="@style/Widget.Anoy.Button.Auth"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/sign_in" />
+                    android:text="@string/v3_continue"
+                    android:textColor="#101012"
+                    android:textSize="17sp"
+                    android:minHeight="52dp"
+                    app:cornerRadius="14dp"
+                    app:iconTint="#101012"
+                    app:backgroundTint="#F4F4F5" />
 
-                <!-- A short, centred lead and one 48dp link remain readable at large
-                     font sizes, without compressing the field or login control. -->
                 <LinearLayout
                     android:id="@+id/getKeyRow"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/space_12"
+                    android:layout_marginTop="38dp"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
-
-                    <TextView
-                        style="@style/Text.Dashboard.Meta"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:importantForAccessibility="no"
-                        android:text="@string/get_key_lead" />
-
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="#2B2B30" />
+                        <TextView
+                            style="@style/Text.Dashboard.Meta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:gravity="center"
+                            android:text="@string/get_key_lead" />
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="#2B2B30" />
+                    </LinearLayout>
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/getKey"
                         style="@style/Widget.Anoy.Button.Text.Auth"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="@string/get_key_description"
-                        android:text="@string/get_key" />
+                        android:text="@string/v3_buy"
+                        android:layout_marginTop="10dp"
+                        android:textColor="#F4F4F5"
+                        app:icon="@drawable/v3_telegram"
+                        app:iconGravity="textStart"
+                        app:iconSize="22dp"
+                        app:iconPadding="8dp"
+                        app:iconTint="@null" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Versions: pinned 24 dp above the navigation inset; hidden with the keyboard. -->
+    <!-- Version: pinned 24 dp above the navigation inset; hidden with the keyboard. -->
     <FrameLayout
         android:id="@+id/loginFooter"
         android:layout_width="match_parent"
@@ -236,11 +301,20 @@
         android:paddingTop="@dimen/space_8"
         android:paddingBottom="@dimen/space_24">
 
+        <ImageView
+            android:id="@+id/loginWatermark"
+            android:layout_width="110dp"
+            android:layout_height="110dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="36dp"
+            android:alpha="0.08"
+            android:importantForAccessibility="no"
+            android:src="@drawable/v3_logo" />
         <TextView
             android:id="@+id/versionFooter"
             style="@style/Text.Dashboard.Footer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal" />
+            android:layout_gravity="bottom|center_horizontal" />
     </FrameLayout>
 </LinearLayout>

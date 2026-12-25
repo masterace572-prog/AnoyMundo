@@ -174,20 +174,25 @@ public final class Ui {
 
     // ------------------------------------------------------------------ haptics
 
+    private static boolean hapticsEnabled(View view) {
+        return view != null && view.getContext().getSharedPreferences("v3_display", 0)
+                .getBoolean("haptics", true);
+    }
+
     public static void tap(View view) {
-        if (view != null) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        if (hapticsEnabled(view)) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
 
     /** Success: CONFIRM on API 30+, VIRTUAL_KEY before. */
     public static void confirm(View view) {
-        if (view == null) return;
+        if (!hapticsEnabled(view)) return;
         view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
     }
 
     /** Error: REJECT on API 30+, LONG_PRESS before. */
     public static void rejectHaptic(View view) {
-        if (view == null) return;
+        if (!hapticsEnabled(view)) return;
         view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS);
     }

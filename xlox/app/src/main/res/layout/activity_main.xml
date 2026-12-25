@@ -1,34 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Persistent capsule below two full, opaque, horizontally sliding pages. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/mainRoot"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainRoot" android:tag="snackbar_anchor"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
+    android:background="#09090B"
     android:orientation="vertical">
-
     <com.xlox.ui.HomeSettingsPager
         android:id="@+id/homeSettingsPager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:overScrollMode="never">
-
-        <include layout="@layout/page_home" />
-        <include layout="@layout/page_settings" />
+        <include layout="@layout/page_home"/>
+        <include layout="@layout/page_settings"/>
     </com.xlox.ui.HomeSettingsPager>
-
     <FrameLayout
         android:id="@+id/bottomNavigationHost"
-        android:tag="snackbar_anchor"
+        
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/black"
         android:paddingStart="@dimen/screen_padding"
         android:paddingTop="@dimen/space_8"
         android:paddingEnd="@dimen/screen_padding"
-        android:paddingBottom="@dimen/space_16">
-
+        android:paddingBottom="@dimen/space_16"
+        android:visibility="gone">
         <com.xlox.ui.CapsuleNavigation
             android:id="@+id/bottomCapsule"
             android:layout_width="wrap_content"
@@ -38,20 +35,17 @@
             android:layoutDirection="ltr"
             android:minHeight="@dimen/button_height"
             android:padding="@dimen/space_4">
-
             <View
                 android:id="@+id/navigationIndicator"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:background="@drawable/bg_nav_indicator"
-                android:importantForAccessibility="no" />
-
+                android:importantForAccessibility="no"/>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
-
                 <TextView
                     android:id="@+id/navigationHome"
                     style="@style/Text.Dashboard.Body.Medium"
@@ -67,8 +61,7 @@
                     android:paddingTop="@dimen/space_8"
                     android:paddingEnd="@dimen/space_8"
                     android:paddingBottom="@dimen/space_8"
-                    android:text="@string/navigation_home" />
-
+                    android:text="@string/navigation_home"/>
                 <TextView
                     android:id="@+id/navigationSettings"
                     style="@style/Text.Dashboard.Body.Medium"
@@ -84,7 +77,7 @@
                     android:paddingTop="@dimen/space_8"
                     android:paddingEnd="@dimen/space_8"
                     android:paddingBottom="@dimen/space_8"
-                    android:text="@string/settings" />
+                    android:text="@string/settings"/>
             </LinearLayout>
         </com.xlox.ui.CapsuleNavigation>
     </FrameLayout>

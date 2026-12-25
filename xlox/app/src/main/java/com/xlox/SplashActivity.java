@@ -15,7 +15,6 @@ import android.view.animation.LinearInterpolator;
 import android.view.animation.PathInterpolator;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
-import android.graphics.Rect;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -35,62 +34,26 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Loader-only startup typography on black, sharing Home's Manrope and blue.
- * One 2.85s clock drives composited alpha/translation: arrive, lift the name,
- * then a small fade-through/vertical exchange from Loader to Hax. Words are
- * measured once and the changing slot never requests layout during a frame.
- *
- * The app-update check still runs asynchronously. BOTH the film and the check
- * must finish before hand-off: a failure keeps its reason and retry, slow
- * checks keep their existing status/detail thresholds. Reduced motion holds
- * the welcome and then cuts straight to the final lockup. Waiting after the
- * film uses only the status arc, not a second perpetual decorative animation.
+ * Fade from the Android startup mark into the V3 stacked wordmark.
+ * The film and the asynchronous update check must both finish before hand-off.
  */
 public class SplashActivity extends AppCompatActivity {
 
     // ---- Timeline (ms). Tuned together: change one, check the others. ----
     /** System-splash wordmark cross-fades out as the lockup arrives. */
     private static final long MARK_FADE_MS = 220L;
-    /** Arrive: opacity only. The kicker first, the name 120 ms later. */
     private static final long ARRIVE_FADE_MS = 400L;
     private static final long NAME_AT_MS = 120L;
-    /** Leave: the greeting fades out and drifts up. Never clipped or scaled. */
-    private static final long CUT_AT_MS = 1150L;
-    private static final long CUT_MS = 520L;
-    private static final float CUT_DRIFT_DP = 8f;
-    /** Move: "Anoy Loader" glides into the space the greeting left. */
-    private static final long MOVE_AT_MS = CUT_AT_MS + 50L;
-    private static final long MOVE_MS = 520L;
-    /**
-     * Swap: "Loader" and "Hax" cross-dissolve in the same slot (start edges
-     * aligned) while the pair re-centres. It starts as the move settles, so the
-     * whole cut reads as one continuous gesture.
-     */
-    private static final long SWAP_AT_MS = MOVE_AT_MS + 360L;
-    private static final long SWAP_MS = 450L;
-    /** Fade-through, not two opaque words superimposed in the same slot. */
-    private static final float LOADER_OUT_END = 0.60f;
-    private static final float HAX_IN_START = 0.30f;
-    private static final float WORD_DRIFT_DP = 6f;
     /** Version fades in early; the status line at ~600 ms. */
     private static final long VERSION_AT_MS = 260L;
     private static final long VERSION_MS = 320L;
     private static final long STATUS_AT_MS = 600L;
     private static final long STATUS_MS = 280L;
-    /** End of the film = hand-off (plus the 320 ms activity cross-fade). */
-    private static final long FILM_MS = 2850L;
-    /** Reduced motion: hold the welcome, cut to the final line, hold, hand off. */
-    private static final long REDUCED_WELCOME_MS = 1000L;
-    private static final long REDUCED_FINAL_MS = 700L;
+    private static final long FILM_MS = 1500L;
     /** Safety net if the first frame never arrives. */
     private static final long SAFETY_MS = FILM_MS + 2500L;
 
     private static final Interpolator FAST_OUT_SLOW_IN = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
-    /**
-     * Symmetric ease-in-out for the cross-dissolve and its slide: no
-     * front-loaded jump, so the change is spread over the whole swap.
-     */
-    private static final Interpolator DISSOLVE = new PathInterpolator(0.45f, 0f, 0.55f, 1f);
 
     /** Debug builds only: hold the splash (used by the screenshot QA). */
     public static final String EXTRA_HOLD = "qa_hold";
@@ -135,10 +98,7 @@ public class SplashActivity extends AppCompatActivity {
     private View root;
     private View mark;
     private View lockup;
-    private TextView greeting;
     private View name;
-    private TextView loader;
-    private TextView hax;
     private TextView version;
     private View statusBar;
     private View statusRow;
@@ -157,12 +117,6 @@ public class SplashActivity extends AppCompatActivity {
     private String qaUpdate;
     private AppUpdater.Release qaReal;
     private ValueAnimator film;
-    private float driftPx;
-    private float wordDriftPx;
-    /** Measured after layout: vertical move to the centre, horizontal re-centre. */
-    private float moveDy;
-    private float recentreDx;
-    private boolean measured;
     private boolean opened;
     private boolean hold;
 
@@ -197,10 +151,7 @@ public class SplashActivity extends AppCompatActivity {
             root = findViewById(R.id.splashRoot);
             mark = findViewById(R.id.splashMark);
             lockup = findViewById(R.id.splashLockup);
-            greeting = findViewById(R.id.splashGreeting);
             name = findViewById(R.id.splashName);
-            loader = findViewById(R.id.splashLoader);
-            hax = findViewById(R.id.splashHax);
             version = findViewById(R.id.splashVersion);
             version.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));
             statusBar = findViewById(R.id.splashStatusBar);
@@ -214,25 +165,12 @@ public class SplashActivity extends AppCompatActivity {
                 Ui.tap(v);
                 startCheck();
             });
-            driftPx = Ui.dp(this, CUT_DRIFT_DP);
-            wordDriftPx = Ui.dp(this, WORD_DRIFT_DP);
-            // One real word space between "Anoy" and the Loader/Hax slot.
-            TextView anoy = findViewById(R.id.splashAnoy);
-            View slotView = findViewById(R.id.splashSlot);
-            ViewGroup.MarginLayoutParams slot = (ViewGroup.MarginLayoutParams) slotView.getLayoutParams();
-            slot.setMarginStart(Math.round(anoy.getPaint().measureText(" ")));
-            slotView.setLayoutParams(slot);
-            final int footerMargin = getResources().getDimensionPixelSize(R.dimen.space_32);
-            final int versionTop = getResources().getDimensionPixelSize(R.dimen.screen_padding);
-            final int versionEnd = getResources().getDimensionPixelSize(R.dimen.screen_padding);
+            final int footerMargin = Ui.dp(this, 56);
             Ui.onInsets(root, (bars, bottom, ime) -> {
-                // Only re-lays out when an inset really changes - never per frame.
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) version.getLayoutParams();
-                int top = versionTop + bars.top;
-                int end = versionEnd + Math.max(bars.left, bars.right);
-                if (lp.topMargin != top || lp.getMarginEnd() != end) {
-                    lp.topMargin = top;
-                    lp.setMarginEnd(end);
+                int versionBottom = Ui.dp(this, 24) + bars.bottom;
+                if (lp.bottomMargin != versionBottom) {
+                    lp.bottomMargin = versionBottom;
                     version.setLayoutParams(lp);
                 }
                 ViewGroup.MarginLayoutParams sp = (ViewGroup.MarginLayoutParams) statusBar.getLayoutParams();
@@ -289,11 +227,9 @@ public class SplashActivity extends AppCompatActivity {
                     if (done) return;
                     done = true;
                     applyTime(FILM_MS);
-                    setTextLayers(false);
                     onFilmDone();
                 }
             });
-            setTextLayers(true);
             film.start();
         });
         handler.postDelayed(next, SAFETY_MS);
@@ -509,85 +445,18 @@ public class SplashActivity extends AppCompatActivity {
         finish();
     }
 
-    /** Measures the moves from the laid-out views; false if layout is unusable. */
     private boolean measure() {
-        if (measured) return true;
-        if (root.getHeight() == 0 || name.getHeight() == 0) return false;
-        TextView anoy = findViewById(R.id.splashAnoy);
-        // Use the actual bundled face's cap band, not the old Inter metrics.
-        Rect caps = new Rect();
-        anoy.getPaint().getTextBounds("H", 0, 1, caps);
-        float capCentre = lockup.getTop() + name.getTop() + anoy.getTop() + anoy.getBaseline()
-                + (caps.top + caps.bottom) / 2f;
-        // Once the kicker has left, the name settles on the lockup's centre line
-        // (~42 % of the height), so the screen keeps its composition.
-        moveDy = lockup.getTop() + lockup.getHeight() / 2f - capCentre;
-        // "Hax" sits where "Loader" starts; shift the pair so "Anoy Hax" is centred.
-        recentreDx = (loader.getWidth() - hax.getWidth()) / 2f;
-        measured = true;
-        return true;
+        return root.getHeight() > 0 && name.getHeight() > 0;
     }
 
-    /** Sets every view for film time t (ms). Pure: the same t gives the same frame. */
     private void applyTime(long t) {
         mark.setAlpha(1f - progress(t, 0, MARK_FADE_MS, FAST_OUT_SLOW_IN));
-
-        lockup.setAlpha(1f);
-        float arrive = progress(t, 0, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN);
+        lockup.setAlpha(progress(t, 0, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN));
         name.setAlpha(progress(t, NAME_AT_MS, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN));
-
-        // Greeting leaves: fade + gentle upward drift, sub-pixel. It stays
-        // VISIBLE until its alpha is exactly 0.
-        float leave = progress(t, CUT_AT_MS, CUT_MS, FAST_OUT_SLOW_IN);
-        greeting.setAlpha(arrive * (1f - leave));
-        greeting.setTranslationY(-leave * driftPx);
-        greeting.setVisibility(leave >= 1f ? View.INVISIBLE : View.VISIBLE);
-
-        // The name glides into the space the greeting left.
-        name.setTranslationY(progress(t, MOVE_AT_MS, MOVE_MS, FAST_OUT_SLOW_IN) * moveDy);
-
-        // An intentional fade-through keeps the two words legible. Both remain
-        // in the measured slot, with a small opposing drift, so no text/layout
-        // changes or per-frame allocations interrupt the gesture.
-        float swap = linear(t, SWAP_AT_MS, SWAP_MS);
-        float out = DISSOLVE.getInterpolation(window(swap, 0f, LOADER_OUT_END));
-        float in = DISSOLVE.getInterpolation(window(swap, HAX_IN_START, 1f));
-        name.setTranslationX(DISSOLVE.getInterpolation(swap) * recentreDx);
-        loader.setAlpha(1f - out);
-        loader.setTranslationY(-out * wordDriftPx);
-        hax.setAlpha(in);
-        hax.setTranslationY((1f - in) * wordDriftPx);
-
         version.setAlpha(progress(t, VERSION_AT_MS, VERSION_MS, FAST_OUT_SLOW_IN));
         // Once shown, the status line stays (it may carry an error and Try again).
         float status = progress(t, STATUS_AT_MS, STATUS_MS, FAST_OUT_SLOW_IN);
         if (statusBar.getAlpha() < status) statusBar.setAlpha(status);
-    }
-
-    /**
-     * Individual text layers only while moving. A parent layer around the
-     * changing children would need re-rendering as those children animate.
-     * No scaling, blur, layout animation or permanent offscreen textures.
-     */
-    private void setTextLayers(boolean on) {
-        int type = on ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE;
-        for (View v : new View[] {greeting, findViewById(R.id.splashAnoy), loader, hax}) {
-            if (v != null && v.getLayerType() != type) v.setLayerType(type, null);
-        }
-    }
-
-    /** Raw 0..1 progress of t through [start, start + duration]. */
-    private static float linear(long t, long start, long duration) {
-        if (t <= start) return 0f;
-        if (t >= start + duration) return 1f;
-        return (t - start) / (float) duration;
-    }
-
-    /** Re-maps p so it runs 0..1 across [from, to] and is clamped outside. */
-    private static float window(float p, float from, float to) {
-        if (p <= from) return 0f;
-        if (p >= to) return 1f;
-        return (p - from) / (to - from);
     }
 
     private static float progress(long t, long start, long duration, Interpolator easing) {
@@ -596,23 +465,10 @@ public class SplashActivity extends AppCompatActivity {
         return easing.getInterpolation((t - start) / (float) duration);
     }
 
-    /** Reduced motion: welcome, then the final line, then hand off. No movement. */
+    /** Reduced motion presents the final frame without a transition. */
     private void playReduced() {
-        root.post(() -> {
-            if (!Ui.alive(this)) return;
-            if (!measure()) {
-                statusBar.setAlpha(1f);
-                onFilmDone();
-                return;
-            }
-            applyTime(CUT_AT_MS); // welcome lockup, settled, system mark gone
-            handler.postDelayed(() -> {
-                if (!Ui.alive(this)) return;
-                applyTime(FILM_MS);
-                handler.postDelayed(next, REDUCED_FINAL_MS);
-            }, REDUCED_WELCOME_MS);
-        });
-        handler.postDelayed(next, REDUCED_WELCOME_MS + REDUCED_FINAL_MS + 2500L);
+        applyTime(FILM_MS);
+        handler.postDelayed(next, FILM_MS);
     }
 
     private void openLogin() {
@@ -636,7 +492,6 @@ public class SplashActivity extends AppCompatActivity {
         }
         if (statusMark != null) statusMark.cancelAnimation();
         checker.shutdownNow();
-        setTextLayers(false);
         super.onDestroy();
     }
 }
