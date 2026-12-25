@@ -473,7 +473,7 @@ public class HomeSettingsNavigationTest {
         assertEquals(ContextCompat.getColor(activity, R.color.surface_1),
                 bgmi.getCardBackgroundColor().getDefaultColor());
         assertEquals(ContextCompat.getColor(activity, R.color.hairline),
-                bgmi.getStrokeColor().getDefaultColor());
+                bgmi.getStrokeColor());
         assertEquals(Ui.dp(activity, 1), bgmi.getStrokeWidth());
         assertEquals(0, note.getCardBackgroundColor().getDefaultColor());
         assertEquals(0, note.getStrokeWidth());
