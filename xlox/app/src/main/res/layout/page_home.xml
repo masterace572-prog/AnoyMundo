@@ -134,7 +134,7 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:layout_marginTop="17dp"
-                    android:layout_marginBottom="34dp">
+                    android:layout_marginBottom="39dp">
                     <TextView
                         android:id="@+id/serverValue"
                         android:layout_width="0dp"
@@ -289,6 +289,8 @@
                         android:visibility="gone"/>
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/primaryAction"
+                        android:textStyle="bold"
+                        app:fontFamily="@font/inter_semibold"
                         style="@style/Widget.Anoy.Button.Dashboard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

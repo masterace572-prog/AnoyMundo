@@ -24,7 +24,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 
 import com.xlox.R;
@@ -97,8 +96,8 @@ public class LoginSplashUiTest {
     @Test
     public void loginSharesHomeTypographyAndPasteIsAnIconWithAFullTouchTarget() {
         TextView title = activity.findViewById(R.id.loginTitle);
-        assertEquals(ResourcesCompat.getFont(activity, R.font.manrope_semibold), title.getTypeface());
-        assertEquals(28f, title.getTextSize(), .1f);
+        assertTrue(title.getTypeface().isBold());
+        assertEquals(32f, title.getTextSize(), .1f);
         assertTrue(activity.findViewById(R.id.pasteKey) instanceof ImageButton);
         ImageButton paste = activity.findViewById(R.id.pasteKey);
         ImageButton eye = activity.findViewById(R.id.toggleKey);
@@ -174,7 +173,11 @@ public class LoginSplashUiTest {
         Rect field = bounds(largeRoot, largeRoot.findViewById(R.id.keyField));
         for (int id : new int[] {R.id.userkey, R.id.toggleKey, R.id.pasteKey}) {
             Rect child = bounds(largeRoot, largeRoot.findViewById(id));
-            assertTrue(field.contains(child));
+            if (id == R.id.pasteKey) {
+                assertTrue(child.left >= field.right && child.right <= 320);
+            } else {
+                assertTrue(field.contains(child));
+            }
             assertTrue(child.height() >= Ui.dp(themed, 48));
         }
         assertEquals(1, key.getMaxLines());

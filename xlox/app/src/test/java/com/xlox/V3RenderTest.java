@@ -32,6 +32,15 @@ public class V3RenderTest {
     com.google.android.material.button.MaterialButton btn=root.findViewById(R.id.primaryAction);
     btn.setBackgroundTintList(h.getColorStateList(R.color.v3_action_bg));btn.setTextColor(h.getColorStateList(R.color.v3_action_text));
    }
+   for(int id:new int[]{R.id.versionFooter,R.id.splashVersion,R.id.v3Version}){
+    TextView v=root.findViewById(id);if(v!=null)v.setText("v"+BuildConfig.VERSION_NAME);
+   }
+   if(layout==R.layout.page_settings){
+    int[] ids={R.id.v3AboutLabel,R.id.v3StorageValue,R.id.v3ThemeValue,R.id.v3TextValue};
+    String[] labels={"About Anoy Hax","1.2 GB","Dark","Default"};
+    for(int i=0;i<ids.length;i++)((TextView)root.findViewById(ids[i])).setText(labels[i]);
+    ((android.widget.CompoundButton)root.findViewById(R.id.v3VibrationSwitch)).setChecked(true);
+   }
    root.measure(View.MeasureSpec.makeMeasureSpec(390,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(788,View.MeasureSpec.EXACTLY));
    root.layout(0,0,390,788);
    Bitmap b=Bitmap.createBitmap(390,788,Bitmap.Config.ARGB_8888);
