@@ -696,8 +696,25 @@
         <item name="android:letterSpacing">0.48</item>
     </style>
 
-    <style name="Text.Dashboard.Greeting" parent="Text.Dashboard.Meta">
-        <item name="android:textColor">@color/text_tertiary</item>
+    <style name="Text.Dashboard.Wordmark" parent="Text.Dashboard">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:letterSpacing">0.16</item>
+    </style>
+
+    <style name="Text.Dashboard.Wordmark.Accent" parent="Text.Dashboard.Wordmark">
+        <item name="android:textColor">@color/accent</item>
+    </style>
+
+    <style name="Text.Dashboard.Greeting" parent="Text.Dashboard">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="lineHeight">22sp</item>
+        <item name="android:textColor">@color/text_primary</item>
     </style>
 
     <style name="Text.Dashboard.Meta">
