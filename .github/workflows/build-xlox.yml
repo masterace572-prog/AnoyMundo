@@ -435,6 +435,12 @@ jobs:
               'This candidate returns to the 2.4.3 UI with BGMI only (BGMI Air removed) and blocks Launch when the installed BGMI version does not match the panel game_version. Validate on a real device before promoting. It does not change live panel selections.' >> /tmp/release-notes.md
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # A web-only fix or a rollback can rebuild a version already on GitHub.
+            # Never replace published assets during an automatic push.
+            if [ "$GITHUB_EVENT_NAME" = push ]; then
+              echo "::notice::Existing release $RELEASE_TAG preserved. No APKs published."
+              exit 0
+            fi
             TARGET=$(gh release view "$RELEASE_TAG" --json targetCommitish --jq .targetCommitish)
             [ "$TARGET" = '${{ github.sha }}' ] || { echo '::error::This version belongs to a different commit. Bump versionCode; the existing release is untouched.'; exit 1; }
             gh release upload "$RELEASE_TAG" dist/Anoy-XLOX-loader.apk dist/KennyPvt-loader.apk dist/SHA256SUMS.txt --clobber
