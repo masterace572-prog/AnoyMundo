@@ -12,6 +12,11 @@ name: Android UI QA
 # artifact only; nothing is committed to the branch.
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/860ce399-anoymundo]
+    paths:
+      - 'xlox/**'
+      - '.github/workflows/android-ui-qa.yml'
 
 permissions:
   contents: read
