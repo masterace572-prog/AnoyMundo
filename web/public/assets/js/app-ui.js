@@ -120,52 +120,22 @@
   window.addEventListener('pageshow', function () { $$('[data-busy="1"]').forEach(clearBusy); });
 
   /* ---------------------------------------------------------- JSON fetch */
-  // Bound the entire request, not just receipt of the response headers.
-  // The race also resolves the UI if an older browser cannot abort fetch.
-  function requestJson(url, options, timeoutMs, controller) {
-    var ctrl = controller || (window.AbortController ? new AbortController() : null);
-    var timer;
-    var deadline = new Promise(function (_, reject) {
-      timer = setTimeout(function () {
-        reject(new Error('Request timed out.'));
-        if (ctrl) ctrl.abort();
-      }, timeoutMs);
-    });
-    var work = Promise.resolve().then(function () {
-      return fetch(url, Object.assign({}, options, ctrl ? { signal: ctrl.signal } : {}));
-    }).then(function (res) {
-      if (res.status === 401 || res.redirected) return { res: res, json: null };
-      return res.json().then(function (json) {
-        if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('Invalid server response.');
-        return { res: res, json: json };
-      });
-    });
-    return Promise.race([work, deadline]).then(function (v) {
-      clearTimeout(timer); return v;
-    }, function (e) {
-      clearTimeout(timer); throw e;
-    });
-  }
-
   function post(url, data) {
     var body = new URLSearchParams();
     Object.keys(data || {}).forEach(function (k) { body.append(k, data[k]); });
-    return requestJson(url, {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+    return fetch(url, {
       method: 'POST', body: body, credentials: 'same-origin',
-      headers: { Accept: 'application/json' }
-    }, 25000).then(function (reply) {
-      var res = reply.res, json = reply.json;
-      if (res.status === 401 || res.redirected) throw new Error('Session ended. Sign in and check the result.');
-      if (!res.ok || json.ok === false) {
-        if (res.status >= 500) throw new Error('The operation was not confirmed. Check the current state before retrying.');
-        throw new Error(json.error || ('Request failed (' + res.status + ').'));
-      }
-      // Every JSON mutation must explicitly acknowledge success.
-      if (json.ok !== true) throw new Error('The operation was not confirmed. Check the current state before retrying.');
-      return json;
-    }, function () {
-      throw new Error('The operation was not confirmed. Check the current state before retrying.');
-    });
+      headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (!res.ok || json.ok === false) throw new Error(json.error || ('Request failed (' + res.status + ').'));
+        return json;
+      });
+    }, function (err) {
+      throw new Error(err && err.name === 'AbortError' ? 'The server took too long. Please try again.' : 'Network error. Check your connection.');
+    }).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
   }
 
   function copyText(text) {
@@ -213,13 +183,6 @@
       if (!t) return;
       if (t.closest('[data-nav-open]')) { document.body.classList.add('nav-open'); return; }
       if (t.closest('[data-nav-close]')) { document.body.classList.remove('nav-open'); return; }
-      var signout = t.closest('[data-confirm-signout]');
-      if (signout) {
-        e.preventDefault();
-        confirmDialog('Sign out?', 'End your current session.', 'Sign out', true)
-          .then(function (ok) { if (ok) location.assign(signout.href); });
-        return;
-      }
       var dismiss = t.closest('[data-dismiss]');
       if (dismiss) { var a = dismiss.closest('.alert'); if (a) a.remove(); return; }
       var toggle = t.closest('[data-toggle-password]');
@@ -330,18 +293,9 @@
         if (form.dataset.submitting === '1') { e.preventDefault(); return; }
         if (e.defaultPrevented) return;
         form.dataset.submitting = '1';
-        var submissionRun = String(Number(form.dataset.submissionRun || 0) + 1);
-        form.dataset.submissionRun = submissionRun;
         var btn = e.submitter || form.querySelector('[type=submit]');
         setBusy(btn, btn && btn.getAttribute('data-busy-label'));
-        setTimeout(function () {
-          if (form.dataset.submitting !== '1' || form.dataset.submissionRun !== submissionRun) return;
-          clearBusy(btn);
-          // A lost response does not cancel a write. Keep the submission locked
-          // on this page until the user checks the result / navigates away.
-          if (btn) btn.disabled = true;
-          if (form.id !== 'generate-form') toast('No confirmation received. Check the current state before submitting again.', true, { persistent: true });
-        }, 30000);
+        setTimeout(function () { form.dataset.submitting = ''; clearBusy(btn); }, 30000);
       });
     });
 
@@ -479,7 +433,6 @@
     var who = String(window.ANOY_KEYS.user || '');
     var state = { page: 1, per: 25, q: '', status: '', pages: 1, seq: 0, rows: [], selecting: false };
     var picked = {};
-    var listRequest = null;
     var search = document.getElementById('keys-search');
     var filter = document.getElementById('keys-status');
     var prev = document.getElementById('keys-prev');
@@ -731,18 +684,16 @@
       prev.disabled = true; next.disabled = true;
       var cached = readCache(url);
       if (cached) { state.pages = cached.pages || 1; render(cached); } else skeleton();
-      if (listRequest) listRequest.abort();
-      listRequest = window.AbortController ? new AbortController() : null;
-      requestJson(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } }, 12000, listRequest)
-        .then(function (reply) {
-          if (seq !== state.seq) return null;
-          var res = reply.res, json = reply.json;
+      fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (res) {
           if (res.status === 401 || res.redirected) { location.href = '/login'; throw new Error('Logged out'); }
-          if (!res.ok || !json.ok) throw new Error(json.error || 'Could not load keys.');
-          return json;
+          return res.json().then(function (json) {
+            if (!res.ok || !json.ok) throw new Error(json.error || 'Could not load keys.');
+            return json;
+          });
         })
         .then(function (data) {
-          if (seq !== state.seq || !data) return;
+          if (seq !== state.seq) return;
           state.pages = data.pages || 1;
           if (state.page > state.pages && data.total) { state.page = state.pages; return load(); }
           writeCache(url, data);
@@ -839,83 +790,6 @@
     if (barSubmit) document.body.classList.add('has-bottom-bar');
     var reqId = document.getElementById('request_id');
     if (reqId && !reqId.value) reqId.value = randomId();
-    // Store only the opaque order ID in this tab, never the keys or form data.
-    var pendingStorage = 'anoy.pending-key-order:' + form.getAttribute('data-account-id');
-    var pendingId = '';
-    var recovery = null;
-    try { pendingId = sessionStorage.getItem(pendingStorage) || ''; } catch (e) { /* storage off */ }
-    function clearPending() {
-      pendingId = '';
-      try { sessionStorage.removeItem(pendingStorage); } catch (e) { /* storage off */ }
-      if (recovery && recovery.parentNode) recovery.parentNode.removeChild(recovery);
-      recovery = null;
-      form.dataset.submitting = '';
-      clearBusy(submit); clearBusy(barSubmit);
-      if (reqId) reqId.value = randomId();
-      update();
-    }
-    function showRecovery() {
-      if (!pendingId || recovery) return;
-      recovery = el('section', { className: 'card', role: 'status', 'aria-live': 'polite' });
-      var title = el('h2', { className: 'card-title' }, 'Check your last order');
-      var detail = el('p', { className: 'card-sub' }, 'The previous order has not been confirmed here. Check its result before creating another.');
-      var check = el('button', { type: 'button', className: 'btn btn-primary' }, 'Check request status');
-      var dismiss = el('button', { type: 'button', className: 'btn btn-secondary' }, 'Start a new order');
-      recovery.appendChild(title); recovery.appendChild(detail);
-      recovery.appendChild(check); recovery.appendChild(dismiss);
-      form.parentNode.insertBefore(recovery, form);
-      update();
-      check.addEventListener('click', function () {
-        if (!pendingId) return;
-        window.stop(); // Stops browser navigation, not a committed server write.
-        var id = pendingId;
-        setBusy(check, 'Checking…');
-        requestJson('/keys/order-status?request_id=' + encodeURIComponent(id), {
-          credentials: 'same-origin', headers: { Accept: 'application/json' }
-        }, 12000).then(function (reply) {
-          if (pendingId !== id) return;
-          if (reply.res.status === 401 || reply.res.redirected) {
-            detail.textContent = 'Session ended. Sign in again to check this order.';
-            return;
-          }
-          if (!reply.res.ok || !reply.json || reply.json.ok !== true) throw new Error('Status unavailable.');
-          if (reply.json.state === 'confirmed') {
-            clearPending();
-            toast('Order confirmed. Open Keys to see your new keys.', false, { persistent: true });
-          } else if (reply.json.state === 'rejected') {
-            clearPending();
-            toast('The previous order was rejected. You can submit a new order.', true);
-          } else {
-            detail.textContent = 'No confirmed result yet. The request may still finish. Check again or inspect your keys before starting a new order.';
-          }
-        }).catch(function () {
-          if (pendingId === id) detail.textContent = 'Could not check the order. Keep the reference and try checking again.';
-        }).then(function () { clearBusy(check); });
-      });
-      dismiss.addEventListener('click', function () {
-        confirmDialog('Start another order?', 'The earlier order may still have succeeded. Check your keys and balance first. A new order can create additional keys.', 'Start new order', false)
-          .then(function (ok) { if (ok) { window.stop(); clearPending(); } });
-      });
-    }
-    var orderRef = form.getAttribute('data-order-ref');
-    var orderOutcome = form.getAttribute('data-order-outcome');
-    if (pendingId && orderRef === pendingId && (orderOutcome === 'confirmed' || orderOutcome === 'rejected')) clearPending();
-    else if (pendingId) showRecovery();
-    window.addEventListener('pageshow', function (e) {
-      if (!e.persisted) return;
-      try { pendingId = sessionStorage.getItem(pendingStorage) || ''; } catch (err) { /* storage off */ }
-      if (pendingId) showRecovery();
-      else if (recovery) clearPending();
-      else { form.dataset.submitting = ''; update(); }
-    });
-    form.addEventListener('submit', function (e) {
-      if (!reqId) return;
-      if (pendingId) { e.preventDefault(); showRecovery(); return; }
-      pendingId = reqId.value;
-      try { sessionStorage.setItem(pendingStorage, pendingId); } catch (err) { /* storage off */ }
-      var submitted = pendingId;
-      setTimeout(function () { if (pendingId === submitted) showRecovery(); }, 12000);
-    }, true);
 
     function isCustom() { var r = form.querySelector('[name=custom]:checked'); return !!(r && r.value === '1'); }
     function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
@@ -947,7 +821,7 @@
         ? s.length >= min && s.length <= max && /^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/.test(s)
         : new RegExp('^[A-Z0-9]{' + min + ',' + max + '}$').test(s));
       var validCount = custom || (n >= 1 && n <= 100);
-      submit.disabled = !!pendingId || short || !validCustom || !validCount || d < 1 || d > 100;
+      submit.disabled = short || !validCustom || !validCount || d < 1 || d > 100;
       if (barSubmit && barSubmit.dataset.busy !== '1') barSubmit.disabled = submit.disabled;
     }
     form.addEventListener('input', update);
@@ -970,7 +844,7 @@
     var u;
     try { u = new URL(a.href, location.href); } catch (e) { return null; }
     if (u.origin !== location.origin || !/^https?:$/.test(u.protocol)) return null;
-    if (NO_PREFETCH.test(u.pathname) || u.pathname === '/keys/order-status') return null;
+    if (NO_PREFETCH.test(u.pathname)) return null;
     if (u.pathname === location.pathname && u.search === location.search) return null;
     return u.pathname + u.search;
   }
@@ -990,28 +864,18 @@
     }
   }
   var progress = (function () {
-    var bar, timer, deadline, notice;
-    function stop() {
-      clearTimeout(timer); clearTimeout(deadline);
-      if (bar) bar.classList.remove('run');
-      if (notice && notice.parentNode) notice.parentNode.removeChild(notice);
-      notice = null;
-    }
+    var bar, timer;
     return {
       start: function () {
-        stop();
         bar = bar || $('.nav-progress');
         if (!bar) return;
+        clearTimeout(timer);
         timer = setTimeout(function () { bar.classList.add('run'); }, 120);
-        deadline = setTimeout(function () {
-          bar.classList.remove('run');
-          notice = toast('Still waiting for the server. If you submitted a change, check its result before trying again.', true, { persistent: true });
-          var cancel = el('button', { type: 'button', className: 'btn btn-secondary btn-sm' }, 'Stop waiting');
-          cancel.addEventListener('click', function () { window.stop(); stop(); });
-          notice.appendChild(cancel);
-        }, 32000);
       },
-      stop: stop
+      stop: function () {
+        clearTimeout(timer);
+        if (bar) bar.classList.remove('run');
+      }
     };
   })();
   function initShell() {
@@ -1087,60 +951,7 @@
   function ready(fn) {
     if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn);
   }
-  function initTheme() {
-    var root = document.documentElement;
-    var controls = $$('[data-theme-toggle]');
-    var choices = $$('[data-theme-choice]');
-    var media = window.matchMedia('(prefers-color-scheme: light)');
-    var preference = root.dataset.themePref;
-    function apply(pref, persist) {
-      preference = ['system','light','dark'].indexOf(pref) >= 0 ? pref : 'system';
-      var effective = preference === 'system' ? (media.matches ? 'light' : 'dark') : preference;
-      root.dataset.themePref = preference;
-      root.dataset.theme = effective;
-      if (persist) {
-        try { localStorage.removeItem('anoy.theme'); } catch(e) {}
-        try {
-          document.cookie = 'anoy_theme=' + preference + '; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
-        } catch(e) {}
-      }
-      var meta = $('meta[name="theme-color"]');
-      if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
-      choices.forEach(function (c) { c.checked = c.value === preference; });
-      controls.forEach(function (b) {
-        var label = effective === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
-        b.title = label;
-        b.setAttribute('aria-label', label);
-      });
-    }
-    apply(preference, false);
-    choices.forEach(function (choice) {
-      choice.addEventListener('change', function () { if (choice.checked) apply(choice.value, true); });
-    });
-    controls.forEach(function (b) {
-      b.addEventListener('click', function () { apply(root.dataset.theme === 'light' ? 'dark' : 'light', true); });
-    });
-    function followSystem() { if (preference === 'system') apply('system', false); }
-    if (media.addEventListener) media.addEventListener('change', followSystem);
-    else if (media.addListener) media.addListener(followSystem);
-  }
   ready(function () {
-    initTheme();
-    var caption = $('[data-page-caption]');
-    var heading = $('.page-title');
-    var bar = $('.topbar');
-    if (caption && heading && bar && typeof IntersectionObserver === 'function') {
-      caption.textContent = heading.textContent.trim();
-      document.body.classList.add('qd-has-page-heading');
-      function updateCaption() {
-        document.body.classList.toggle('qd-heading-scrolled',
-          heading.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom);
-      }
-      updateCaption();
-      var observer = new IntersectionObserver(updateCaption, {rootMargin:'-54px 0px 0px 0px',threshold:[0,1]});
-      observer.observe(heading);
-      window.addEventListener('resize', updateCaption);
-    }
     initGeneric();
     initShell();
     initKeysList();

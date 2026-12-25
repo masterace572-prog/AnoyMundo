@@ -169,13 +169,6 @@ try {
   ok(out.keys.length === 3 && out.keys.every((k) => /^ANOY-7D-[A-Z0-9]{5}$/.test(k)), `random keys use USER-7D-XXXXX (${out.keys.join(', ')})`);
   ok(/No charge \(unlimited balance\)/.test(out.page.body), 'Owner is not charged');
   const ownerKey = out.keys[0];
-  r = await request('/keys/order-status?request_id=req-owner-random-0001');
-  ok(r.status === 200 && r.body?.ok === true && r.body.state === 'confirmed' && Object.keys(r.body).length === 2, 'confirmed order status returns no sensitive data');
-  ok(/^[0-9a-f]{16}$/.test(r.response.headers.get('x-request-id') || ''), 'API responses include a request reference');
-  r = await request('/keys/order-status?request_id=unknown-request-0001');
-  ok(r.status === 200 && r.body?.state === 'unknown', 'missing order is unconfirmed, not failed');
-  r = await request('/keys/order-status?request_id=bad');
-  ok(r.status === 400, 'invalid order reference rejected');
 
   // 5. custom keys (the reported bug): no count field posted at all
   r = await request('/keys/generate', { method: 'POST', headers: SAME, body: form({ game: 'PUBG', duration: '24', max_devices: '2', custom: '1', custom_key: 'anoy-1d-vip01', request_id: 'req-owner-custom-0001' }) });
@@ -238,20 +231,9 @@ try {
   // 9. server settings
   r = await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', radios: 'on', myInput: 'Under maintenance' }) });
   ok(r.status === 302, 'maintenance toggle saves');
-  r = await request('/api/service-status');
-  ok(r.status === 200 && r.body?.maintenance === true && r.body?.message === 'Under maintenance', 'public status reflects active maintenance');
-  ok(/no-store/.test(r.response.headers.get('cache-control') || ''), 'service status is not cached');
-  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', radios: 'on', myInput: 'Under maintenance', maintenance_eta: '2026-12-05T18:00' }) });
-  r = await request('/api/service-status');
-  ok(r.body?.expected_end_at === '2026-12-05T12:30:00.000Z' && r.body?.expected_end_label?.includes('6:00 PM IST'), 'maintenance ETA round trips in IST');
-  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', radios: 'on', myInput: 'Under maintenance', maintenance_eta: 'invalid' }) });
-  r = await request('/api/service-status');
-  ok(r.body?.expected_end_at === '2026-12-05T12:30:00.000Z', 'invalid ETA preserves saved setting');
   r = await request('/connect', { method: 'POST', body: form({ game: 'PUBG', user_key: ownerKey, serial: 'TESTDEVICE001' }) });
   ok(/maintenance/i.test(r.body?.reason || ''), '/connect honours maintenance mode');
-  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', myInput: '', maintenance_eta: '' }) });
-  r = await request('/api/service-status');
-  ok(r.body?.maintenance === false && r.body?.expected_end_at === null, 'maintenance clears only after explicit disable');
+  await request('/server', { method: 'POST', headers: SAME, body: form({ status_form: '1', myInput: '' }) });
   r = await request('/server', { method: 'POST', headers: SAME, body: form({ floating_form: '1', _ftext: 'Short status line' }) });
   r = await request('/server');
   ok(/Short status line/.test(r.body) && !/name="_ftextr" value="Safe" checked/.test(r.body), 'turning Safe OFF changes the mod status');
@@ -317,8 +299,6 @@ try {
   }
   r = await request('/keys/api');
   ok(r.body?.total === 0, 'a reseller sees only their own keys');
-  r = await request('/keys/order-status?request_id=req-owner-random-0001');
-  ok(r.status === 200 && r.body?.state === 'unknown', 'a reseller cannot probe another account order');
   r = await request('/keys/reset', { method: 'POST', headers: SAME, body: form({ userkey: ownerKey }) });
   ok(r.status === 404 && !('devices_max' in (r.body || {})), "a reseller cannot reset (or even probe) someone else's key");
   r = await request('/keys/ban', { method: 'POST', headers: SAME, body: form({ userkey: ownerKey, ban: '1' }) });
@@ -511,7 +491,7 @@ try {
 
   // 14. static assets
   r = await request('/assets/css/ui.css');
-  ok(r.status === 200 && /--bg:\s*#000000/.test(r.body) && !/gradient\(/.test(r.body), 'ui.css is served (Quiet Dark palette, no gradients)');
+  ok(r.status === 200 && /--bg:\s*#000/.test(r.body) && !/gradient\(/.test(r.body), 'ui.css is served (black, no gradients)');
   r = await request('/assets/js/app-ui.js');
   ok(r.status === 200 && r.body.includes('initKeysList'), 'app-ui.js is served');
   r = await request('/favicon.svg');

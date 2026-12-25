@@ -3,11 +3,8 @@ name: Build Anoy and KennyPvt APKs
 # One workflow, two separately installable branded APKs. Publishing an APK to
 # GitHub NEVER changes either owner's panel library or live APK-update choice.
 # No automatic pruning: either channel may still point at an older release/tag.
-# Push and pull_request runs only build, lint, test and archive artifacts; they
-# NEVER create, replace or delete a release. Production publishing requires an
-# explicit manual run: Actions > Build Anoy and KennyPvt APKs > Run workflow
-# with publish_release=true. The explicit 2.4.3 backup input / [verify-2.4.3]
-# push archives prior-release assets only; it never replaces a release.
+# The explicit 2.4.3 backup input / [verify-2.4.3] push archives assets only.
+# That verify-only marker also disables publishing; it never replaces a release.
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +17,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, arena/dda4cc57-anoymundo, arena/04d250a6-anoymundo]
+    branches: [main, arena/dda4cc57-anoymundo]
     paths:
       - 'xlox/**'
       - 'web/**'
@@ -245,7 +242,7 @@ jobs:
               for name, count in expected.items():
                   actual = suites.get((variant, name))
                   assert actual is not None and actual['tests'] >= count, (variant, name, actual)
-          assert totals['tests'] >= 180, 'Both brands must run all 56 navigation + 18 login/splash + 16 OBB tests on Android 21 and 28.'
+          assert totals['tests'] >= 180, 'Both brands must run all 28 navigation/presentation + 9 login/splash + 8 OBB tests on Android 21 and 28.'
           assert totals['failures'] == totals['errors'] == totals['skipped'] == 0, summary
           print('::notice title=Android host test totals::' + summary)
           PYNAV
@@ -405,11 +402,8 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-
       - name: Publish both APKs in ONE GitHub release (no pruning)
-        # Explicit release action only: ordinary pushes and pull requests build,
-        # test and archive artifacts but NEVER publish or touch a GitHub release.
-        if: env.XLOX_SIGNED == 'true' && github.event_name == 'workflow_dispatch' && inputs.publish_release
+        if: env.XLOX_SIGNED == 'true' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[verify-2.4.3]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
         working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ github.token }}

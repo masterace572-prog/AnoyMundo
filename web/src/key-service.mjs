@@ -287,11 +287,11 @@ export async function createKeysForUser(user, opts = {}) {
       console.error('[anoymundo] create_keys_atomic failed:', error.message);
       result = {
         ok: false, code: 'service_unavailable',
-        message: 'Key generation was not confirmed. Check your last order before submitting again.',
+        message: 'Key generation is temporarily unavailable. No keys were created and nothing was charged.',
       };
     } else {
       try { result = typeof data === 'string' ? JSON.parse(data) : data; }
-      catch { result = { ok: false, code: 'service_unavailable', message: 'Unexpected response. Check your last order before submitting again.' }; }
+      catch { result = { ok: false, code: 'service_unavailable', message: 'Unexpected response. Nothing was charged.' }; }
     }
   }
 
@@ -299,7 +299,7 @@ export async function createKeysForUser(user, opts = {}) {
     return {
       ok: false,
       code: result?.code || 'service_unavailable',
-      message: result?.message || 'Key generation was not confirmed. Check your last order before submitting again.',
+      message: result?.message || 'Could not create keys. Nothing was charged.',
       errors: { duration: result?.message || 'Please try again.' },
       price: plan.total,
       required: result?.required,

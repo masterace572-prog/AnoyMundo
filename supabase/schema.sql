@@ -105,8 +105,7 @@ create table if not exists public.modname (
 create table if not exists public.onoff (
   id      serial primary key,
   status  varchar(5)   not null default 'off',
-  myinput varchar(500) not null default '',
-  expected_end_at timestamptz
+  myinput varchar(500) not null default ''
 );
 
 create table if not exists public.credit (

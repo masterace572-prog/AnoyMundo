@@ -67,7 +67,7 @@ if (/gradient\(/.test(uiCss)) errors.push('ui.css contains a gradient');
 // 2.3.4: flat look - no shadows, no press-scale.
 if (/box-shadow:\s*(?!none)[^;]*\d/.test(uiCss)) errors.push('ui.css contains a box-shadow');
 if (/:active[^{]*\{[^}]*scale\(/.test(uiCss)) errors.push('ui.css contains a press-scale');
-if (!/--bg:\s*#000000/.test(uiCss) || !/--blue:\s*#0a84ff/i.test(uiCss) || !/data-theme="light"/.test(uiCss)) errors.push('ui.css must keep the Quiet Dark palette and light theme');
+if (!/--bg:\s*#000/.test(uiCss) || !/--blue:\s*#0a84ff/i.test(uiCss)) errors.push('ui.css must keep the black / blue palette');
 
 // ---- views: no CDN, no logo, no PHP, no legacy frameworks -------------------
 const viewsDir = path.join(root, 'views');
