@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp" android:height="28dp"
+    android:viewportWidth="22" android:viewportHeight="28">
+    <!-- Transparent space within the viewport keeps SwitchCompat from clipping the track. -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M11,3 A11,11 0,1 1,11,25 A11,11 0,1 1,11,3 Z" />
+</vector>

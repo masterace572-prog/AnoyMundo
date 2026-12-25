@@ -82,7 +82,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:textSize="32sp"
+                android:textSize="32sp" android:letterSpacing="-0.03"
                 app:fontFamily="@font/inter_semibold"
                 android:textStyle="bold"
                 app:lineHeight="39sp"
@@ -90,6 +90,7 @@
 
             <TextView
                 android:id="@+id/loginSubtitle"
+                app:fontFamily="@font/inter_regular"
                 style="@style/Text.Dashboard.Body"
                 android:textColor="@color/text_secondary"
                 android:layout_width="match_parent"
@@ -117,6 +118,7 @@
 
                     <EditText
                         android:id="@+id/userkey"
+                app:fontFamily="@font/inter_regular"
                         style="@style/Text.Dashboard.Body"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -270,7 +272,7 @@
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
                             android:gravity="center"
-                            android:text="@string/get_key_lead" />
+                            app:fontFamily="@font/inter_regular" android:text="@string/get_key_lead" />
                         <View
                             android:layout_width="0dp"
                             android:layout_height="1dp"
@@ -328,6 +330,7 @@
             android:src="@drawable/v3_logo" />
         <TextView
             android:id="@+id/versionFooter"
+                app:fontFamily="@font/inter_regular"
             style="@style/Text.Dashboard.Footer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

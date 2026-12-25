@@ -2,7 +2,7 @@
     <style name="V3Row" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">50dp</item>
+        <item name="android:minHeight">52dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:paddingStart">16dp</item>
@@ -17,7 +17,8 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:letterSpacing">-0.012</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textColor">#F8F8FA</item>
     </style>
@@ -25,8 +26,9 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">5dp</item>
+        <item name="fontFamily">@font/inter_regular</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:textColor">#A7A7B1</item>
+        <item name="android:textColor">#B8B8C1</item>
     </style>
     <style name="V3Icon" parent="">
         <item name="android:layout_width">20dp</item>
@@ -44,10 +46,11 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">3dp</item>
-        <item name="android:layout_marginTop">30dp</item>
+        <item name="android:layout_marginTop">24dp</item>
         <item name="android:layout_marginBottom">10dp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">#B5B5BF</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">-0.012</item>
+        <item name="android:textColor">#ADADB8</item>
         <item name="android:textSize">13sp</item>
     </style>
     <string name="v3_theme">Theme</string>

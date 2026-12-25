@@ -53,12 +53,10 @@ final class V3Settings {
         View vibration = activity.findViewById(R.id.v3Vibration);
         SwitchCompat toggle = activity.findViewById(R.id.v3VibrationSwitch);
         toggle.setChecked(prefs.getBoolean("haptics", true));
-        describe(vibration, toggle.isChecked());
-        vibration.setOnClickListener(v -> {
-            toggle.toggle();
-            prefs.edit().putBoolean("haptics", toggle.isChecked()).apply();
-            describe(v, toggle.isChecked());
-            Ui.tap(v);
+        vibration.setOnClickListener(v -> toggle.toggle());
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            prefs.edit().putBoolean("haptics", checked).apply();
+            Ui.tap(button);
         });
         TextView label = activity.findViewById(R.id.v3AboutLabel);
         label.setText(activity.getString(R.string.v3_about_label, activity.getString(R.string.brand_name)));
@@ -101,10 +99,6 @@ final class V3Settings {
                 // Devices that restrict storage stats still offer the system details page.
             }
         }, "SettingsStorage").start();
-    }
-
-    private void describe(View row, boolean enabled) {
-        row.setContentDescription(activity.getString(enabled ? R.string.v3_vib_on : R.string.v3_vib_off));
     }
 
     private void choice(int id, int title, String key, String[] options) {

@@ -1,4 +1,8 @@
 <resources>
     <string name="v3_launch_action">Launch</string>
     <string name="v3_game_caption">%1$s  ·  Lib %2$s</string>
+    <string name="v4_server">Server status</string>
+    <string name="v4_active">Licence active</string>
+    <string name="v4_soon">Licence expiring</string>
+    <string name="v4_expired">Licence expired</string>
 </resources>
