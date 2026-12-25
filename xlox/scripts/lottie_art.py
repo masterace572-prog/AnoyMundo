@@ -9,7 +9,7 @@ Splash status only (2.3.8) - quiet motion, stroke only, no fills, no overshoot:
   anoy_arc.json    24 x 24, 2.4 s loop. One white arc (r 7.5, 70 % opacity)
                    turning once per loop while its length breathes 25-38 %.
                    Splash "Checking for updates…".
-  anoy_check.json  24 x 24, 0.7 s one-shot. Blue #0A84FF ring (same r 7.5 as
+  anoy_check.json  24 x 24, 0.7 s one-shot. Amber #FFB016 ring (same r 7.5 as
                    the arc, so arc -> check reads as one motion) draws from
                    12 o'clock, the tick follows; done by 0.57 s, then holds.
                    Splash "Up to date".
@@ -25,8 +25,8 @@ from pathlib import Path
 RAW = Path(__file__).resolve().parents[1] / "app/src/main/res/raw"
 FR = 60
 STROKE = 1.75
-WHITE = [1, 1, 1, 1]
-BLUE = [10 / 255, 132 / 255, 1, 1]  # #0A84FF, the palette's accent
+WHITE = [248 / 255, 248 / 255, 250 / 255, 1]  # #F8F8FA, primary text
+BLUE = [1, 176 / 255, 22 / 255, 1]  # #FFB016, the palette's accent
 
 # Ease out without overshoot (cubic-bezier 0.2, 0, 0, 1) and a gentle in-out.
 EASE_OUT = ({"x": [0.2], "y": [0.0]}, {"x": [0.0], "y": [1.0]})

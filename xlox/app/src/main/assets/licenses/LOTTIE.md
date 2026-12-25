@@ -6,7 +6,7 @@ status line (2.3.7; splash only since 2.3.8), played by `com.xlox.ui.Motion`:
 | File | Use | Length | Size |
 |---|---|---|---|
 | `anoy_arc.json` | Quiet white arc: splash "Checking for updates…" (loop) | 2.4 s (144 frames) | ~1 KB |
-| `anoy_check.json` | Blue #0A84FF ring + tick that draw in, then hold: splash "Up to date" (one-shot) | 0.7 s (42 frames) | ~2 KB |
+| `anoy_check.json` | Amber #FFB016 ring + tick that draw in, then hold: splash "Up to date" (one-shot) | 0.7 s (42 frames) | ~2 KB |
 
 All are **original work authored in this repository** for the loader family. They
 are not derived from LottieFiles or any third-party animation. They are
@@ -22,8 +22,8 @@ startup badge; its flavor includes separate provenance in `KENNY_ARTWORK.md`.
 `xlox/scripts/kenny_icons.py` prepares only that flavor's images; the historical
 `brand_wordmark.py` entry point delegates to it and cannot restore old vectors.
 
-Art direction: stroke only (1.75–2 dp), white on black, blue `#0A84FF` only
-for the done check; no fills, glow, bounce or overshoot; 60 fps, simple paths
+Art direction: stroke only (1.75–2 dp), off-white on the near-black canvas,
+amber `#FFB016` only for the done check; no fills, glow, bounce or overshoot; 60 fps, simple paths
 and trim paths only. Under reduced motion (animator scale 0) nothing moves:
 the arc is one still frame and the one-shots show their last frame. No images, no masks, no expressions, so they render identically in
 hardware mode on API 21–37.

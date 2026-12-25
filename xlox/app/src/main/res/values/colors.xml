@@ -1,60 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  2.3.0 design tokens (UI redesign specification, section 2.1). The only file
-  allowed to hold raw hex colours. Names follow the spec's token names.
--->
+<!-- Anoy Hax V3 palette: warm amber on a near-black canvas. Only this file
+     declares raw colours; every screen and component consumes these tokens. -->
 <resources>
     <!-- Surfaces -->
-    <color name="background">#FF000000</color>
-    <color name="surface_1">#FF151517</color>
-    <color name="surface_2">#FF1C1C1F</color>
-    <color name="surface_3">#FF26262A</color>
-    <!-- Support-info preview block: just under surface-2 (spec 3.8). -->
-    <color name="surface_well">#FF0E0E10</color>
-    <color name="hairline">#FF2C2C30</color>
-    <color name="divider">#FF212125</color>
-    <!-- Sheet drag handle (spec 3.9). -->
-    <color name="handle">#FF3A3A3E</color>
-    <color name="progress_track">#FF26262A</color>
+    <color name="background">#FF09090B</color>
+    <color name="surface_1">#FF161619</color>
+    <color name="surface_2">#FF18181B</color>
+    <color name="surface_3">#FF222226</color>
+    <color name="surface_well">#FF111114</color>
+    <color name="hairline">#FF28282C</color>
+    <color name="divider">#FF232327</color>
+    <color name="handle">#FF3A3A40</color>
+    <color name="progress_track">#FF28282C</color>
 
     <!-- Text -->
-    <color name="text_primary">#FFF5F5F7</color>
-    <color name="text_secondary">#FF9A9AA1</color>
-    <!-- Metadata only (footer versions, placeholders, unit labels).
-         2.3.4: #85858C (was #6C6C72) for contrast on black and surface-1. -->
-    <color name="text_tertiary">#FF85858C</color>
-    <!-- The wordmark itself stays pure white. -->
-    <color name="wordmark">#FFFFFFFF</color>
+    <color name="text_primary">#FFF8F8FA</color>
+    <color name="text_secondary">#FFA1A1AA</color>
+    <color name="text_tertiary">#FF71717A</color>
+    <color name="wordmark">#FFF8F8FA</color>
 
-    <!-- Accent -->
-    <color name="accent">#FF0A84FF</color>
-    <color name="accent_pressed">#FF0974E0</color>
-    <color name="accent_tint">#FF0F2236</color>
-    <color name="accent_border">#FF1D3B59</color>
-    <color name="on_accent">#FFFFFFFF</color>
+    <!-- Amber accent -->
+    <color name="accent">#FFFFB016</color>
+    <color name="accent_pressed">#FFE69A00</color>
+    <color name="accent_tint">#FF2B2414</color>
+    <color name="accent_border">#FF5C461C</color>
+    <color name="on_accent">#FF09090B</color>
 
     <!-- Status -->
-    <color name="success">#FF30D158</color>
-    <color name="warning">#FFFF9F0A</color>
-    <color name="danger">#FFFF453A</color>
+    <color name="success">#FF4ADE80</color>
+    <color name="warning">#FFFFB016</color>
+    <color name="danger">#FFFF5C55</color>
     <color name="danger_tint">#FF2A1210</color>
 
-    <!-- Panel notice (very low-chroma warm) -->
-    <color name="notice_bg">#FF1A160C</color>
-    <color name="notice_stroke">#FF2D2511</color>
+    <!-- Panel notice -->
+    <color name="notice_bg">#FF1C1810</color>
+    <color name="notice_stroke">#FF3D2E14</color>
     <color name="notice_text">#FFEDE6D3</color>
-    <color name="notice_icon">#FFFF9F0A</color>
-    <!-- Notice kicker: warning at ~85 %. -->
-    <color name="notice_kicker">#D9FF9F0A</color>
+    <color name="notice_icon">#FFFFB016</color>
+    <color name="notice_kicker">#D9FFB016</color>
 
     <!-- Effects -->
     <color name="scrim">#A3000000</color>
-    <!-- Press feedback is a fill change to surface-3, not a ripple wash. -->
     <color name="ripple_none">#00000000</color>
     <color name="transparent">#00000000</color>
 
-    <!-- Fixed names the build checks and the white vector glyphs rely on. -->
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="blue">#FF0A84FF</color>
+    <!-- Fixed names retained by the existing UI and its checks. -->
+    <color name="black">#FF09090B</color>
+    <color name="white">#FFF8F8FA</color>
+    <color name="blue">#FFFFB016</color>
 </resources>

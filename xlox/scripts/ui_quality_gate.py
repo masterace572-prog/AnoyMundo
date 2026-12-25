@@ -13,8 +13,8 @@ Gates
   4. Colours only come from the palette in values/colors.xml.
   5. Text never gets a filled background (2.3.0: no chips at all; only the
      danger error block and the hairline help circle, which are controls).
-  6. Window and screens are black, primary text is off-white #F5F5F7, buttons
-     are blue with the 16 dp radius.
+  6. Window and screens use the V3 canvas, primary text is off-white #F8F8FA,
+     primary buttons are amber with the 14 dp radius.
   7. Layouts contain no hardcoded user-visible text or raw text sizes.
   8. Brief rules: no purple / teal / bg_tile_*, no emoji, no default spinner,
      no Toast, no dynamic colour; Material / splashscreen / Lottie present at
@@ -277,7 +277,7 @@ for chip in sorted(RES.glob("drawable/bg_chip_*.xml")):
     text_bg.append(f"{rel(chip)}: 2.3.0 has no chips or pills - status is a 6 dp dot + text")
 gate("Text has no filled background of its own", text_bg)
 
-# --------------------------------------------- 6. black / white / blue theme
+# --------------------------------------------- 6. V3 near-black / off-white / amber theme
 
 
 def colour(name: str) -> str:
@@ -285,38 +285,38 @@ def colour(name: str) -> str:
 
 
 theme = []
-if colour("black") not in ("#000000", "#FF000000"):
-    theme.append(f"@color/black is {colour('black')}")
-if colour("white") not in ("#FFFFFF", "#FFFFFFFF"):
+if colour("black") not in ("#09090B", "#FF09090B"):
+    theme.append(f"@color/black is {colour('black')} (expected the V3 canvas)")
+if colour("white") not in ("#F8F8FA", "#FFF8F8FA"):
     theme.append(f"@color/white is {colour('white')}")
-if not colour("blue").startswith(("#0A84FF", "#FF0A84FF", "#007AFF")):
-    theme.append(f"@color/blue is {colour('blue')} (expected iOS blue)")
-if not re.search(r'<style name="AppTheme"[^>]*>.*?name="android:windowBackground">@color/black<', styles_src, re.S):
-    theme.append("AppTheme windowBackground is not @color/black")
+if colour("blue") not in ("#FFB016", "#FFFFB016"):
+    theme.append(f"@color/blue is {colour('blue')} (expected V3 amber)")
+if not re.search(r'<style name="AppTheme"[^>]*>.*?name="android:windowBackground">@color/background<', styles_src, re.S):
+    theme.append("AppTheme windowBackground is not @color/background")
 if not re.search(r'name="android:textColorPrimary">@color/(white|text_primary)<', styles_src):
-    theme.append("primary text colour is not white")
-if colour("text_primary") and colour("text_primary") not in ("#F5F5F7", "#FFF5F5F7"):
+    theme.append("primary text colour is not off-white")
+if colour("text_primary") not in ("#F8F8FA", "#FFF8F8FA"):
     theme.append(f"text_primary is {colour('text_primary')}")
 m_btn = re.search(r'<style name="Widget.Anoy.Button" [^>]*>(.*?)</style>', styles_src, re.S)
 btn_bg = (RES / "color/button_bg.xml").read_text() if (RES / "color/button_bg.xml").exists() else ""
 if not m_btn or "@color/button_bg" not in m_btn.group(1) or "@dimen/button_radius" not in m_btn.group(1):
-    theme.append("Widget.Anoy.Button is not a button_bg tinted pill with button_radius")
+    theme.append("Widget.Anoy.Button is not a button_bg tinted rounded control")
 if "@color/blue" not in btn_bg:
-    theme.append("color/button_bg is not blue")
-if not re.search(r'<dimen name="button_radius">16dp<', (RES / "values/dimens.xml").read_text()):
-    theme.append("button_radius must be 16dp (2.3.0 spec)")
+    theme.append("color/button_bg is not amber")
+if not re.search(r'<dimen name="button_radius">14dp<', (RES / "values/dimens.xml").read_text()):
+    theme.append("button_radius must be 14dp (V3 spec)")
 for f in layouts:
     src = f.read_text()
-    # Root element only. No background at all is fine: the theme window is black
-    # (checked above), and not repainting it avoids overdraw.
+    # Root element only. No background at all is fine: the theme window uses the
+    # V3 canvas (checked above), and not repainting it avoids overdraw.
     from xml.dom import minidom
     root = minidom.parseString(src.encode()).documentElement
     root_bg = root.getAttribute("android:background")
     # Sheet layouts (dialog_*, sheet_*) inherit the sheet surface.
-    if root_bg and root_bg != "@color/black" and not (
+    if root_bg and root_bg not in ("@color/black", "@color/background") and not (
             f.name.startswith(("sheet_", "dialog_")) and root_bg == "@drawable/bg_sheet"):
         theme.append(f"{rel(f)}: root background {root_bg}")
-gate("Black background, white text, rounded blue buttons", theme)
+gate("Near-black background, off-white text, rounded amber buttons", theme)
 
 # -------------------------------------------- 7. layouts use resources only
 literals = []

@@ -461,6 +461,7 @@ public class MAct extends AppCompatActivity {
             }, HOME_STORAGE_ASK_DELAY_MS);
         }
         setupNavigation(savedInstanceState);
+        findViewById(R.id.settingsBackButton).setOnClickListener(v -> closeSettings());
     }
 
     /** Status bar above both pages; only navigation owns the bottom inset. */
@@ -1075,7 +1076,7 @@ public class MAct extends AppCompatActivity {
         long hours = (total % 86400L) / 3600L;
         long minutes = (total % 3600L) / 60L;
         long seconds = total % 60L;
-        showCountdownText(formatCountdown(days, hours, minutes, seconds), R.color.text_primary);
+        showCountdownText(formatCountdown(days, hours, minutes, seconds), R.color.accent);
         long minute = total / 60L;
         if (minute != lastA11yMinute) {
             StringBuilder left = new StringBuilder();
@@ -1129,7 +1130,7 @@ public class MAct extends AppCompatActivity {
     /** Home's status and Settings > Licence > Status show the same dot + word. */
     private void applyLook(TextView view, int look) {
         if (look == LOOK_ACTIVE) {
-            setDot(view, getString(R.string.active), R.color.success, R.color.text_secondary);
+            setDot(view, getString(R.string.active), R.color.success, R.color.text_primary);
         } else if (look == LOOK_SOON) {
             setDot(view, getString(R.string.expires_soon), R.color.warning, R.color.text_secondary);
         } else if (look == LOOK_EXPIRED) {

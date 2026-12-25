@@ -459,7 +459,7 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void announcementMatchesGameCardsAndKeepsBlueAccentsWithAWhiteServerMessage() {
+    public void announcementIsOpenAndKeepsAmberAccentsWithAWhiteServerMessage() {
         MaterialCardView note = activity.findViewById(R.id.panelNoteCard);
         MaterialCardView bgmi = activity.findViewById(R.id.gameCard);
         TextView heading = activity.findViewById(R.id.panelNoteKicker);
@@ -470,9 +470,12 @@ public class HomeSettingsNavigationTest {
         message.setText("Example announcement from the server.");
         note.setVisibility(View.VISIBLE);
         layout(360, 800);
-        assertEquals(bgmi.getCardBackgroundColor().getDefaultColor(),
-                note.getCardBackgroundColor().getDefaultColor());
-        assertEquals(bgmi.getStrokeWidth(), note.getStrokeWidth());
+        assertEquals(ContextCompat.getColor(activity, R.color.surface_1),
+                bgmi.getCardBackgroundColor().getDefaultColor());
+        assertEquals(ContextCompat.getColor(activity, R.color.hairline),
+                bgmi.getStrokeColor().getDefaultColor());
+        assertEquals(Ui.dp(activity, 1), bgmi.getStrokeWidth());
+        assertEquals(0, note.getCardBackgroundColor().getDefaultColor());
         assertEquals(0, note.getStrokeWidth());
         assertEquals(ContextCompat.getColor(activity, R.color.accent), heading.getCurrentTextColor());
         assertNotNull(ImageViewCompat.getImageTintList(icon));
@@ -484,7 +487,7 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void compactExpiryAndGlobalStatusesStayInTheTopRightHeader() {
+    public void compactMembershipAndGlobalStatusesStayInTheDashboardHeader() {
         TextView active = activity.findViewById(R.id.statusValue);
         TextView safe = activity.findViewById(R.id.serverValue);
         StatusText.set(active, "Active", R.color.success, R.color.text_secondary);
@@ -497,14 +500,13 @@ public class HomeSettingsNavigationTest {
         Rect server = bounds(safe);
         assertNotNull(header.findViewById(R.id.licenceSummary));
         assertNotNull(header.findViewById(R.id.headerStatuses));
-        assertTrue(expiry.left >= title.right);
+        assertTrue(expiry.left >= bounds(activity.findViewById(R.id.licenceLabel)).right);
         assertTrue(status.top >= expiry.bottom);
         assertEquals(status.top + active.getBaseline(), server.top + safe.getBaseline());
         assertTrue(server.left > status.right);
         assertEquals(expiry.right, server.right);
         assertTrue(bounds(activity.findViewById(R.id.gameCard)).top >= bounds(header).bottom);
-        assertTrue(activity.<TextView>findViewById(R.id.timeLeftValue).getTextSize()
-                < activity.<TextView>findViewById(R.id.homeTitle).getTextSize());
+        assertTrue(title.left >= bounds(activity.findViewById(R.id.homeKicker)).left);
     }
 
     @Test
@@ -535,11 +537,11 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void staticDashboardFontsLoadOnSupportedAndroidAndTabsUseWhiteOnBlueText() {
-        assertNotNull(ResourcesCompat.getFont(activity, R.font.manrope_regular));
-        assertNotNull(ResourcesCompat.getFont(activity, R.font.manrope_medium));
-        assertNotNull(ResourcesCompat.getFont(activity, R.font.manrope_semibold));
-        assertEquals(22f, activity.<TextView>findViewById(R.id.homeTitle).getTextSize(), 0.1f);
+    public void staticDashboardFontsLoadOnSupportedAndroidAndTabsUseDarkTextOnAmber() {
+        assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_regular));
+        assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_medium));
+        assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_semibold));
+        assertEquals(13f, activity.<TextView>findViewById(R.id.homeTitle).getTextSize(), 0.1f);
         assertEquals(13f, activity.<TextView>findViewById(R.id.timeLeftValue).getTextSize(), 0.1f);
         assertEquals(ContextCompat.getColor(activity, R.color.on_accent),
                 activity.<TextView>findViewById(R.id.navigationHome).getCurrentTextColor());

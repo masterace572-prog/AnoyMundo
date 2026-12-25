@@ -97,8 +97,8 @@ public class LoginSplashUiTest {
     @Test
     public void loginSharesHomeTypographyAndPasteIsAnIconWithAFullTouchTarget() {
         TextView title = activity.findViewById(R.id.loginTitle);
-        assertEquals(ResourcesCompat.getFont(activity, R.font.manrope_semibold), title.getTypeface());
-        assertEquals(28f, title.getTextSize(), .1f);
+        assertEquals(ResourcesCompat.getFont(activity, R.font.inter_semibold), title.getTypeface());
+        assertEquals(34f, title.getTextSize(), .1f);
         assertTrue(activity.findViewById(R.id.pasteKey) instanceof ImageButton);
         ImageButton paste = activity.findViewById(R.id.pasteKey);
         ImageButton eye = activity.findViewById(R.id.toggleKey);
@@ -242,7 +242,7 @@ public class LoginSplashUiTest {
             assertTrue(loader.getTranslationY() < 0f);
             assertTrue(hax.getTranslationY() > 0f);
             assertEquals(ContextCompat.getColor(splash, R.color.accent), hax.getCurrentTextColor());
-            assertEquals(ResourcesCompat.getFont(splash, R.font.manrope_semibold), loader.getTypeface());
+            assertEquals(ResourcesCompat.getFont(splash, R.font.inter_semibold), loader.getTypeface());
             int width = name.getWidth();
             int height = name.getHeight();
             // The debug frame uses this same pure function. Exercise a frame

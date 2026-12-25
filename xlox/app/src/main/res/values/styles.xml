@@ -40,7 +40,7 @@
         <item name="colorOnError">@color/on_accent</item>
         <item name="colorErrorContainer">@color/danger_tint</item>
         <item name="colorOnErrorContainer">@color/danger</item>
-        <item name="android:colorBackground">@color/black</item>
+        <item name="android:colorBackground">@color/background</item>
         <item name="colorOnBackground">@color/text_primary</item>
         <item name="colorSurface">@color/surface_1</item>
         <item name="colorOnSurface">@color/text_primary</item>
@@ -71,9 +71,9 @@
         <item name="android:textColorLink">@color/accent</item>
         <item name="android:fontFamily">@font/inter_regular</item>
         <item name="fontFamily">@font/inter_regular</item>
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:statusBarColor">@color/black</item>
-        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
         <item name="android:windowAnimationStyle">@style/AnoyWindowAnimation</item>
         <item name="materialButtonStyle">@style/Widget.Anoy.Button</item>
         <item name="materialCardViewStyle">@style/Widget.Anoy.Card</item>
@@ -88,11 +88,11 @@
          Anoy wordmark (the launcher icon's outlines), and SplashActivity starts
          on the same image, so there is only one splash. -->
     <style name="AppTheme.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/black</item>
+        <item name="windowSplashScreenBackground">@color/background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
-        <item name="android:statusBarColor">@color/black</item>
-        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
     </style>
 
     <!-- Screen transitions: 280 ms crossfade (medium). -->
@@ -651,21 +651,27 @@
         <item name="trackCornerRadius">0.75dp</item>
     </style>
 
-    <!-- Loader screens share static Manrope weights back to Android 21 through
-         AppCompat. Keys and support previews retain the dedicated monospace face. -->
+    <!-- V3 uses the licensed Inter family back to Android 21. Keys and support
+         previews retain their dedicated monospace faces. -->
     <style name="Text.Dashboard" parent="Text">
-        <item name="android:fontFamily">@font/manrope_regular</item>
-        <item name="fontFamily">@font/manrope_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="lineHeight">22sp</item>
     </style>
 
     <style name="Text.Dashboard.Title">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_dashboard_title</item>
-        <item name="lineHeight">28sp</item>
+        <item name="lineHeight">29sp</item>
         <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="Text.Dashboard.SettingsTitle" parent="Text.Dashboard.Title">
+        <item name="android:textSize">@dimen/text_settings_title</item>
+        <item name="lineHeight">33sp</item>
+        <item name="android:letterSpacing">-0.022</item>
     </style>
 
     <style name="Text.Dashboard.GameTitle" parent="Text.Dashboard.Title">
@@ -675,12 +681,23 @@
     </style>
 
     <style name="Text.Dashboard.Brand" parent="Text.Dashboard">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
-        <item name="android:textSize">@dimen/text_micro</item>
-        <item name="lineHeight">18sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:letterSpacing">0.04</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/text_brand</item>
+        <item name="lineHeight">29sp</item>
+        <item name="android:textColor">@color/wordmark</item>
+        <item name="android:letterSpacing">0.025</item>
+    </style>
+
+    <style name="Text.Dashboard.Hax" parent="Text.Dashboard.Brand">
+        <item name="android:textSize">@dimen/text_body_s</item>
+        <item name="lineHeight">15sp</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:letterSpacing">0.48</item>
+    </style>
+
+    <style name="Text.Dashboard.Greeting" parent="Text.Dashboard.Meta">
+        <item name="android:textColor">@color/text_tertiary</item>
     </style>
 
     <style name="Text.Dashboard.Meta">
@@ -690,19 +707,25 @@
     </style>
 
     <style name="Text.Dashboard.Meta.Medium">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
+    </style>
+
+    <style name="Text.Dashboard.Membership" parent="Text.Dashboard.Meta.Medium">
+        <item name="android:textSize">@dimen/text_membership</item>
+        <item name="lineHeight">21sp</item>
+        <item name="android:textColor">@color/text_primary</item>
     </style>
 
     <style name="Text.Dashboard.Expiry" parent="Text.Dashboard.Meta.Medium">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/accent</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
     <style name="Text.Dashboard.Body" parent="Text.Dashboard" />
     <style name="Text.Dashboard.Body.Medium">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
     </style>
 
     <style name="Text.Dashboard.Section" parent="Text.Dashboard.Meta.Medium">
@@ -740,16 +763,23 @@
         <item name="lineHeight">21sp</item>
     </style>
 
-    <!-- Same surface and border treatment as the game cards; blue stays in the heading/icon. -->
-    <style name="Widget.Anoy.Card.Announcement" parent="Widget.Anoy.Card" />
+    <!-- V3 announcements sit directly on the canvas; game cards carry the border. -->
+    <style name="Widget.Anoy.Card.Announcement" parent="Widget.Anoy.Card">
+        <item name="cardBackgroundColor">@color/transparent</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+    <style name="Widget.Anoy.Card.Game" parent="Widget.Anoy.Card">
+        <item name="strokeColor">@color/hairline</item>
+        <item name="strokeWidth">@dimen/hairline</item>
+    </style>
     <style name="Widget.Anoy.Group.Dashboard" parent="Widget.Anoy.Group">
         <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Anoy.Card</item>
     </style>
     <style name="Widget.Anoy.Button.Dashboard" parent="Widget.Anoy.Button">
         <item name="android:minHeight">@dimen/touch_target</item>
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textAppearance">@style/TextAppearance.Anoy.DashboardButton</item>
     </style>
@@ -758,8 +788,8 @@
         <item name="android:textColor">@color/danger_text</item>
     </style>
     <style name="TextAppearance.Anoy.DashboardButton" parent="TextAppearance.Anoy.Button">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_body</item>
     </style>
     <style name="Row.Dashboard" parent="Row">
@@ -775,8 +805,9 @@
 
     <!-- Login and Splash extend the Home typography, not the game runtime. -->
     <style name="Text.Auth.Title" parent="Text.Dashboard.Title">
-        <item name="android:textSize">@dimen/text_title_l</item>
-        <item name="lineHeight">34sp</item>
+        <item name="android:textSize">@dimen/text_login_title_v3</item>
+        <item name="lineHeight">41sp</item>
+        <item name="android:letterSpacing">-0.025</item>
     </style>
     <style name="Text.Auth.Key" parent="Text.MonoKey">
         <item name="android:textSize">@dimen/text_login_key</item>
@@ -787,20 +818,23 @@
         <item name="android:minHeight">@dimen/button_height</item>
     </style>
     <style name="Widget.Anoy.Button.Text.Auth" parent="Widget.Anoy.Button.Text">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textAppearance">@style/TextAppearance.Anoy.AuthLink</item>
     </style>
     <style name="TextAppearance.Anoy.AuthLink" parent="TextAppearance.Anoy.TextButton">
-        <item name="android:fontFamily">@font/manrope_medium</item>
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
     </style>
     <style name="Text.Splash.Wordmark" parent="Text.Wordmark">
-        <item name="android:fontFamily">@font/manrope_semibold</item>
-        <item name="fontFamily">@font/manrope_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_splash_wordmark</item>
     </style>
     <style name="Text.Splash.Kicker" parent="Text.Dashboard.Brand">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="lineHeight">18sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textAllCaps">false</item>
     </style>

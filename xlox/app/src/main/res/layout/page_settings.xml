@@ -6,7 +6,7 @@
     android:id="@+id/settingsPage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
+    android:background="@color/background"
     android:clickable="true"
     android:focusable="false">
     <ScrollView
@@ -20,9 +20,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="@dimen/screen_padding"
+            android:paddingStart="@dimen/gutter_wide"
             android:paddingTop="@dimen/space_16"
-            android:paddingEnd="@dimen/screen_padding"
+            android:paddingEnd="@dimen/gutter_wide"
             android:paddingBottom="@dimen/space_24">
             <LinearLayout
                 android:id="@+id/settingsHeader"
@@ -30,11 +30,28 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
+                <FrameLayout
+                    android:id="@+id/settingsBackButton"
+                    android:layout_width="@dimen/settings_back_size"
+                    android:layout_height="@dimen/settings_back_size"
+                    android:layout_marginStart="@dimen/icon_button_edge"
+                    android:clickable="true"
+                    android:contentDescription="@string/settings_back"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="@dimen/icon_top_bar"
+                        android:layout_height="@dimen/icon_top_bar"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/ic_chevron_left"
+                        app:tint="@color/text_primary" />
+                </FrameLayout>
                 <TextView
                     android:id="@+id/settingsTitle"
-                    style="@style/Text.Dashboard.Title"
+                    style="@style/Text.Dashboard.SettingsTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_8"
                     android:accessibilityHeading="true"
                     android:text="@string/settings"
                     android:layout_weight="1" />
