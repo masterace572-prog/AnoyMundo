@@ -1,0 +1,42 @@
+package com.xlox;
+import android.app.Application;
+import android.graphics.*;
+import android.view.*;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import java.io.FileOutputStream;
+@RunWith(RobolectricTestRunner.class)
+@Config(application=Application.class,sdk=33,qualifiers="w390dp-h844dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class V3RenderTest {
+ public static class Host extends AppCompatActivity {
+   protected void onCreate(android.os.Bundle state){setTheme(R.style.AppTheme);super.onCreate(state);}
+ }
+ @Test public void render() throws Exception {
+  Host h=Robolectric.buildActivity(Host.class).setup().get();
+  for(int layout:new int[]{R.layout.activity_login,R.layout.activity_splash,R.layout.page_home,R.layout.page_settings}){
+   View root=h.getLayoutInflater().inflate(layout,new FrameLayout(h),false);
+   if(layout==R.layout.activity_splash){
+    root.findViewById(R.id.splashMark).setAlpha(0);
+    for(int id:new int[]{R.id.splashLockup,R.id.splashName,R.id.splashVersion})root.findViewById(id).setAlpha(1);
+   }
+   if(layout==R.layout.page_home){
+    int[] ids={R.id.serverValue,R.id.statusValue,R.id.timeLeftValue,R.id.gameStateValue,R.id.gameVersion,R.id.primaryAction,R.id.panelNote};
+    String[] labels={"Safe","Active","12 days left","Ready","v4.7.0 · Lib 0.8","Launch","Library updated. Servers are stable."};
+    for(int i=0;i<ids.length;i++){TextView t=root.findViewById(ids[i]);t.setText(labels[i]);t.setVisibility(View.VISIBLE);}
+    root.findViewById(R.id.panelNoteCard).setVisibility(View.VISIBLE);
+    com.google.android.material.button.MaterialButton btn=root.findViewById(R.id.primaryAction);
+    btn.setBackgroundTintList(h.getColorStateList(R.color.v3_action_bg));btn.setTextColor(h.getColorStateList(R.color.v3_action_text));
+   }
+   root.measure(View.MeasureSpec.makeMeasureSpec(390,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(788,View.MeasureSpec.EXACTLY));
+   root.layout(0,0,390,788);
+   Bitmap b=Bitmap.createBitmap(390,788,Bitmap.Config.ARGB_8888);
+   root.draw(new Canvas(b));
+   try(FileOutputStream o=new FileOutputStream("/tmp/v3-"+h.getResources().getResourceEntryName(layout)+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+  }
+ }
+}

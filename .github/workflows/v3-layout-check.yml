@@ -21,3 +21,11 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;34.0.0' 'ndk;24.0.8215888'
       - run: bash gradlew :app:compileAnoyDebugJavaWithJavac :app:compileKennyDebugJavaWithJavac --no-daemon --console=plain
         working-directory: xlox
+      - name: Render standalone layouts
+        working-directory: xlox
+        run: |
+          bash gradlew :app:testAnoyDebugUnitTest --tests com.xlox.V3RenderTest --console=plain --stacktrace
+          for image in /tmp/v3-*.png; do
+            echo "FRAME $(basename "$image")"
+            base64 -w 3000 "$image" | sed 's/^/IMG /'
+          done
