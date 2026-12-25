@@ -17,6 +17,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;34.0.0' 'ndk;24.0.8215888'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;34.0.0' 'ndk;24.0.8215888'
       - run: bash gradlew :app:compileAnoyDebugJavaWithJavac :app:compileKennyDebugJavaWithJavac --no-daemon --console=plain
         working-directory: xlox
