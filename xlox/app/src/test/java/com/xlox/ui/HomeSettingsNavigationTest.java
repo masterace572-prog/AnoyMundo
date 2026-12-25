@@ -522,9 +522,11 @@ public class HomeSettingsNavigationTest {
         server.setTextSize(24f);
         // Host legacy graphics does not provide device-accurate glyph widths.
         // Explicit intrinsic minima exercise the real wrap/layout branch on
-        // both APIs rather than relying on that rasterizer's font metrics.
-        active.setMinWidth(Ui.dp(activity, 100));
-        server.setMinWidth(Ui.dp(activity, 100));
+        // both APIs rather than relying on that rasterizer's font metrics. The
+        // V3 header gives the pair only the row space left after the label, so
+        // the pinned width must exceed that bounded column to force stacking.
+        active.setMinWidth(Ui.dp(activity, 120));
+        server.setMinWidth(Ui.dp(activity, 120));
         layout(320, 800);
         Rect first = bounds(active);
         Rect second = bounds(server);

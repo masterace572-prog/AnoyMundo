@@ -122,34 +122,43 @@
                     android:orientation="horizontal">
                     <TextView
                         style="@style/Text.Dashboard.Meta.Medium"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:importantForAccessibility="no"
-                        android:text="@string/service_status" />
-                    <com.xlox.ui.StatusPairLayout
-                        android:id="@+id/headerStatuses"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_12">
-                        <TextView
-                            android:id="@+id/statusValue"
-                            style="@style/Text.Dashboard.Meta.Medium"
+                        android:importantForAccessibility="no"
+                        android:text="@string/service_status" />
+                    <!-- The status pair takes the rest of the row, so long values
+                         stack inside their own column instead of squeezing the
+                         label away. The wrapper measures it with a bounded
+                         width; StatusPairLayout itself stays wrap_content. -->
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_12"
+                        android:layout_weight="1">
+                        <com.xlox.ui.StatusPairLayout
+                            android:id="@+id/headerStatuses"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:drawablePadding="@dimen/space_4"
-                            android:gravity="end|center_vertical"
-                            android:importantForAccessibility="no"
-                            android:text="@string/dash" />
-                        <TextView
-                            android:id="@+id/serverValue"
-                            style="@style/Text.Dashboard.Meta.Medium"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:drawablePadding="@dimen/space_4"
-                            android:gravity="end|center_vertical"
-                            android:text="@string/dash" />
-                    </com.xlox.ui.StatusPairLayout>
+                            android:layout_gravity="end">
+                            <TextView
+                                android:id="@+id/statusValue"
+                                style="@style/Text.Dashboard.Meta.Medium"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:drawablePadding="@dimen/space_4"
+                                android:gravity="end|center_vertical"
+                                android:importantForAccessibility="no"
+                                android:text="@string/dash" />
+                            <TextView
+                                android:id="@+id/serverValue"
+                                style="@style/Text.Dashboard.Meta.Medium"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:drawablePadding="@dimen/space_4"
+                                android:gravity="end|center_vertical"
+                                android:text="@string/dash" />
+                        </com.xlox.ui.StatusPairLayout>
+                    </FrameLayout>
                 </LinearLayout>
             </LinearLayout>
 
