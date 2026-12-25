@@ -145,7 +145,7 @@ export async function handleHealth(res, deep = false) {
     const expected = {
       users: 'id_users', keys_code: 'id_keys', history: 'id_history', referral_code: 'id_reff',
       feature: 'id', modname: 'id', onoff: 'id', _ftext: 'id', credit: 'id', lib: 'id',
-      client_release: 'id', app_release: 'id', auth_attempt: 'id', api_keys: 'id', key_orders: 'request_id',
+      client_release: 'id', app_release: 'id', auth_attempt: 'id', key_orders: 'request_id',
     };
     // Check presence with ONE lightweight column/row. A HEAD count selecting
     // '*' can still make PostgREST process every historical base64 release.
