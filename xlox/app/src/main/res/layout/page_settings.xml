@@ -35,7 +35,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:textColor="#F8F8FA"
-                    android:textSize="27sp"
+                    android:textSize="28sp"
+                    app:fontFamily="@font/inter_semibold"
+                    android:letterSpacing="-0.028"
                     android:textStyle="bold"
                     android:text="@string/settings"/>
             </LinearLayout>
@@ -71,17 +73,21 @@
                     android:layout_marginStart="50dp"
                     android:layout_marginEnd="16dp"
                     android:background="#2A2A2E"/>
-                <LinearLayout style="@style/V3Row" android:id="@+id/v3Vibration">
+                <LinearLayout style="@style/V3Row" android:id="@+id/v3Vibration" android:focusable="false" android:importantForAccessibility="no">
                     <ImageView style="@style/V3Icon" android:src="@drawable/v3_pref_buzz"/>
-                    <TextView style="@style/V3Label" android:text="@string/v3_vibration"/>
+                    <TextView style="@style/V3Label" android:importantForAccessibility="no" android:text="@string/v3_vibration"/>
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/v3VibrationSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:importantForAccessibility="no"
-                        android:clickable="false"
-                        android:focusable="false"
+                        android:contentDescription="@string/v3_vibration"
                         android:saveEnabled="false"
+                        android:thumb="@drawable/v4_switch_thumb"
+                        android:background="@null"
+                        app:track="@drawable/v4_switch_track"
+                        app:showText="false"
+                        app:splitTrack="false"
+                        app:switchMinWidth="50dp"
                         app:thumbTint="@color/v3_thumb"
                         app:trackTint="@color/v3_track"/>
                 </LinearLayout>

@@ -26,10 +26,15 @@ public class V3RenderTest {
    }
    if(layout==R.layout.page_home){
     int[] ids={R.id.serverValue,R.id.statusValue,R.id.timeLeftValue,R.id.gameStateValue,R.id.gameVersion,R.id.primaryAction,R.id.panelNote};
-    String[] labels={"Safe","Active","12 days left","Ready","v4.7.0 · Lib 0.8","Launch","Library updated. Servers are stable."};
+    String[] labels={"Safe","Licence active","12d 04h","Ready","v4.7.0 · Lib 0.8","Launch","Library updated. Servers are stable."};
     for(int i=0;i<ids.length;i++){TextView t=root.findViewById(ids[i]);t.setText(labels[i]);t.setVisibility(View.VISIBLE);}
+    TextView sv=root.findViewById(R.id.serverValue);
+    sv.setBackgroundResource(R.drawable.v4_good);
+    com.xlox.ui.StatusText.set(sv,"Safe",R.color.success,R.color.success);
+    com.xlox.ui.StatusText.set(root.findViewById(R.id.gameStateValue),"Ready",R.color.success,R.color.success);
     root.findViewById(R.id.panelNoteCard).setVisibility(View.VISIBLE);
     com.google.android.material.button.MaterialButton btn=root.findViewById(R.id.primaryAction);
+    btn.setIconResource(R.drawable.ic_play);btn.setIconTint(h.getColorStateList(R.color.v3_action_text));btn.setIconSize(20);btn.setIconPadding(8);
     btn.setBackgroundTintList(h.getColorStateList(R.color.v3_action_bg));btn.setTextColor(h.getColorStateList(R.color.v3_action_text));
    }
    for(int id:new int[]{R.id.versionFooter,R.id.splashVersion,R.id.v3Version}){
@@ -44,7 +49,15 @@ public class V3RenderTest {
    root.measure(View.MeasureSpec.makeMeasureSpec(390,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(788,View.MeasureSpec.EXACTLY));
    root.layout(0,0,390,788);
    Bitmap b=Bitmap.createBitmap(390,788,Bitmap.Config.ARGB_8888);
+   root.jumpDrawablesToCurrentState();
    root.draw(new Canvas(b));
+   if(layout==R.layout.page_settings){
+    android.widget.CompoundButton toggle=root.findViewById(R.id.v3VibrationSwitch);
+    toggle.setChecked(false);toggle.jumpDrawablesToCurrentState();
+    Bitmap off=Bitmap.createBitmap(390,788,Bitmap.Config.ARGB_8888);
+    root.draw(new Canvas(off));
+    try(FileOutputStream file=new FileOutputStream("/tmp/v3-toggle_off.png")){Bitmap.createBitmap(off,20,185,350,90).compress(Bitmap.CompressFormat.PNG,100,file);}
+   }
    try(FileOutputStream o=new FileOutputStream("/tmp/v3-"+h.getResources().getResourceEntryName(layout)+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
   }
  }

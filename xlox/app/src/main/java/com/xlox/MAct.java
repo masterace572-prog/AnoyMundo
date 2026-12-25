@@ -838,11 +838,14 @@ public class MAct extends AppCompatActivity {
         status = tidyPanelText(status);
         if (status == null || status.isEmpty() || loading) {
             // Unknown (or still loading): a tertiary dash, no dot.
+            serverValue.setBackgroundResource(0);
             setDot(serverValue, getString(R.string.dash), 0, R.color.text_tertiary);
         } else {
             String lower = status.toLowerCase(Locale.US);
             boolean safe = lower.contains("safe") && !lower.contains("unsafe") && !lower.contains("not safe");
-            setDot(serverValue, status, safe ? R.color.success : R.color.warning, R.color.text_primary);
+            serverValue.setBackgroundResource(safe ? R.drawable.v4_good : 0);
+            setDot(serverValue, status, safe ? R.color.success : R.color.warning,
+                    safe ? R.color.success : R.color.text_primary);
         }
         String rawNote = preview ? qaNote() : readNative(NativeField.CREDIT);
         String note = tidyNote(rawNote);
@@ -1119,15 +1122,19 @@ public class MAct extends AppCompatActivity {
     private static final int LOOK_EXPIRED = 2;
     private static final int LOOK_SOON = 3;
 
-    /** Licence status: a 6 dp dot + word (Caption 500); nothing but a dash when unknown. */
+    /** Keep the home heading and the detailed licence status in sync. */
     private void setStatusLook(int look) {
         if (look == statusLook) return;
         statusLook = look;
-        applyLook(statusValue, look);
+        statusValue.setText(look == LOOK_ACTIVE ? R.string.v4_active
+                : look == LOOK_SOON ? R.string.v4_soon
+                : look == LOOK_EXPIRED ? R.string.v4_expired : R.string.section_licence);
+        statusValue.setTextColor(look == LOOK_EXPIRED ? ContextCompat.getColor(this, R.color.danger)
+                : look == LOOK_SOON ? ContextCompat.getColor(this, R.color.warning) : 0xfff5f5f8);
         if (licenceStatusValue != null) applyLook(licenceStatusValue, look);
     }
 
-    /** Home's status and Settings > Licence > Status show the same dot + word. */
+    /** Settings retains a compact status beside its licence details. */
     private void applyLook(TextView view, int look) {
         if (look == LOOK_ACTIVE) {
             setDot(view, getString(R.string.active), R.color.success, R.color.text_secondary);
