@@ -718,6 +718,8 @@
     </style>
 
     <style name="Text.Dashboard.Expiry" parent="Text.Dashboard.Meta.Medium">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="lineHeight">18sp</item>
         <item name="android:textColor">@color/accent</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>

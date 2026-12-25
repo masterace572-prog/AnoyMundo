@@ -496,6 +496,9 @@ public class HomeSettingsNavigationTest {
         View header = activity.findViewById(R.id.mainHeader);
         Rect title = bounds(activity.findViewById(R.id.homeTitle));
         Rect expiry = bounds(activity.findViewById(R.id.timeLeftValue));
+        // V3 puts the countdown in a padded pill; the pill, not the text inside
+        // it, shares the right edge with the two status values.
+        Rect expiryPill = bounds((View) activity.findViewById(R.id.timeLeftValue).getParent());
         Rect status = bounds(active);
         Rect server = bounds(safe);
         assertNotNull(header.findViewById(R.id.licenceSummary));
@@ -504,7 +507,7 @@ public class HomeSettingsNavigationTest {
         assertTrue(status.top >= expiry.bottom);
         assertEquals(status.top + active.getBaseline(), server.top + safe.getBaseline());
         assertTrue(server.left > status.right);
-        assertEquals(expiry.right, server.right);
+        assertEquals(expiryPill.right, server.right);
         assertTrue(bounds(activity.findViewById(R.id.gameCard)).top >= bounds(header).bottom);
         assertTrue(title.left >= bounds(activity.findViewById(R.id.homeKicker)).left);
     }
