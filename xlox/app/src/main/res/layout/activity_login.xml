@@ -232,6 +232,7 @@
                         android:layout_height="wrap_content"
                         android:contentDescription="@string/need_key"
                         android:text="@string/get_key"
+                        android:textColor="@color/text_primary"
                         app:icon="@drawable/ic_telegram"
                         app:iconGravity="textStart"
                         app:iconSize="@dimen/icon_small"
