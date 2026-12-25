@@ -525,8 +525,8 @@ public class HomeSettingsNavigationTest {
         // both APIs rather than relying on that rasterizer's font metrics. The
         // V3 header gives the pair only the row space left after the label, so
         // the pinned width must exceed that bounded column to force stacking.
-        active.setMinWidth(Ui.dp(activity, 120));
-        server.setMinWidth(Ui.dp(activity, 120));
+        active.setMinWidth(Ui.dp(activity, 150));
+        server.setMinWidth(Ui.dp(activity, 150));
         layout(320, 800);
         Rect first = bounds(active);
         Rect second = bounds(server);
