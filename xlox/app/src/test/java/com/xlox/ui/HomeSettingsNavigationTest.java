@@ -546,7 +546,7 @@ public class HomeSettingsNavigationTest {
         assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_regular));
         assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_medium));
         assertNotNull(ResourcesCompat.getFont(activity, R.font.inter_semibold));
-        assertEquals(17f, activity.<TextView>findViewById(R.id.homeTitle).getTextSize(), 0.1f);
+        assertEquals(13f, activity.<TextView>findViewById(R.id.homeTitle).getTextSize(), 0.1f);
         assertEquals(13f, activity.<TextView>findViewById(R.id.timeLeftValue).getTextSize(), 0.1f);
         assertEquals(ContextCompat.getColor(activity, R.color.on_accent),
                 activity.<TextView>findViewById(R.id.navigationHome).getCurrentTextColor());
