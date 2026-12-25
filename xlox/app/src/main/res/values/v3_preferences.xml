@@ -46,7 +46,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">3dp</item>
-        <item name="android:layout_marginTop">26dp</item>
+        <item name="android:layout_marginTop">24dp</item>
         <item name="android:layout_marginBottom">10dp</item>
         <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:letterSpacing">-0.012</item>
