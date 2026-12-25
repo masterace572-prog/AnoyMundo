@@ -38,6 +38,8 @@
     <dimen name="sheet_radius">28dp</dimen>
     <dimen name="button_radius">14dp</dimen>
     <dimen name="brand_mark">52dp</dimen>
+    <!-- Header text column: brand mark plus its 12dp gap. -->
+    <dimen name="header_text_indent">64dp</dimen>
     <dimen name="membership_height">52dp</dimen>
     <dimen name="time_pill_height">28dp</dimen>
     <dimen name="watermark_size">110dp</dimen>
