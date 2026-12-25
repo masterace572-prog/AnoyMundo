@@ -1,0 +1,49 @@
+name: Standalone preview
+on:
+  push:
+    branches: [preview/standalone-4.5.0]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Build and verify offline APK
+        shell: bash
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          SDK="$ANDROID_HOME/platforms/android-35/android.jar"
+          if [ ! -f "$SDK" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          mkdir gen classes dex
+          aapt2 compile --dir res -o res.zip
+          aapt2 link -I "$SDK" --manifest AndroidManifest.xml --java gen -o base.apk -A assets res.zip
+          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$SDK" -d classes Preview.java $(find gen -name '*.java')
+          jar cf app.jar -C classes .
+          d8 --min-api 26 --lib "$SDK" --output dex app.jar
+          zip -qj base.apk dex/classes.dex
+          zipalign -f -p 4 base.apk aligned.apk
+          KEY="$(openssl rand -hex 20)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/preview.p12" -storepass "$KEY" -keypass "$KEY" -alias preview -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=Anoy Preview'
+          APK=Anoy-Hax-Preview-4.5.0.apk
+          apksigner sign --ks "$RUNNER_TEMP/preview.p12" --ks-pass "pass:$KEY" --out "$APK" aligned.apk
+          apksigner verify --verbose "$APK"
+          zipalign -c 4 "$APK"
+          aapt2 dump badging "$APK" | head -n 6
+          aapt2 dump permissions "$APK" > permissions.txt
+          cat permissions.txt
+          if grep -q uses-permission permissions.txt; then exit 1; fi
+          unzip -tq "$APK"
+          sha256sum "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Anoy-Hax-Preview-4.5.0
+          path: Anoy-Hax-Preview-4.5.0.apk
+          retention-days: 3

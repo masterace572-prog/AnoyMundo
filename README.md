@@ -1,1 +1,0 @@
-# Anoy Loader Project
