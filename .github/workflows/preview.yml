@@ -25,7 +25,7 @@ jobs:
           mkdir gen classes dex
           aapt2 compile --dir res -o res.zip
           aapt2 link -I "$SDK" --manifest AndroidManifest.xml --java gen -o base.apk -A assets res.zip
-          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$SDK" -d classes Preview.java $(find gen -name '*.java')
+          javac -encoding UTF-8 --release 8 -classpath "$SDK" -d classes Preview.java $(find gen -name '*.java')
           jar cf app.jar -C classes .
           d8 --min-api 26 --lib "$SDK" --output dex app.jar
           zip -qj base.apk dex/classes.dex
@@ -36,7 +36,7 @@ jobs:
           apksigner sign --ks "$RUNNER_TEMP/preview.p12" --ks-pass "pass:$KEY" --out "$APK" aligned.apk
           apksigner verify --verbose "$APK"
           zipalign -c 4 "$APK"
-          aapt2 dump badging "$APK" | head -n 6
+          aapt2 dump badging "$APK" | sed -n '1,6p'
           aapt2 dump permissions "$APK" > permissions.txt
           cat permissions.txt
           if grep -q uses-permission permissions.txt; then exit 1; fi
