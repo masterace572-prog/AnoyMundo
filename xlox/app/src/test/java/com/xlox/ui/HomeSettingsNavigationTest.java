@@ -23,7 +23,7 @@ import androidx.viewpager.widget.ViewPager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.xlox.R;
-import com.xlox.utils.Ui;
+import com.xlox.ui.Ui;
 
 import java.time.Duration;
 

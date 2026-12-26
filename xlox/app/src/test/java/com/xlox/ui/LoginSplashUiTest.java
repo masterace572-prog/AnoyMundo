@@ -29,7 +29,7 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 
 import com.xlox.R;
-import com.xlox.utils.Ui;
+import com.xlox.ui.Ui;
 import com.xlox.SplashActivity;
 
 import java.lang.reflect.Method;
