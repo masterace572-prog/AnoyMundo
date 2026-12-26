@@ -2265,6 +2265,21 @@ public class MAct extends AppCompatActivity {
                     appearance.getSt(Prefs.KEY_TEXT_SCALE, Prefs.TEXT_DEFAULT))
                     ? R.string.text_size_large : R.string.text_size_default);
         }
+        // App group: Storage and Open-source licences open their own sheets.
+        View storage = findViewById(R.id.settingsStorageRow);
+        if (storage != null) {
+            storage.setOnClickListener(v -> {
+                Ui.tap(v);
+                showStorageSheet();
+            });
+        }
+        View licences = findViewById(R.id.settingsLicencesRow);
+        if (licences != null) {
+            licences.setOnClickListener(v -> {
+                Ui.tap(v);
+                Ui.sheet(this, LayoutInflater.from(this).inflate(R.layout.sheet_licences, null, false), true).show();
+            });
+        }
         View account = findViewById(R.id.settingsAccountRow);
         if (account != null) account.setOnClickListener(v -> { Ui.tap(v); openAccountSheet(); });
         View device = findViewById(R.id.settingsDeviceRow);
@@ -2342,6 +2357,13 @@ public class MAct extends AppCompatActivity {
      * reports the tapped index. The app ships one theme, so that sheet has a single
      * (already selected) entry; Text size offers Default and Large.
      */
+    /** Storage sheet: the real cache size, measured when it opens. */
+    private void showStorageSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_storage, null, false);
+        ((TextView) sheetView.findViewById(R.id.storageCacheValue)).setText(formatBytes(cacheBytes()));
+        Ui.sheet(this, sheetView, true).show();
+    }
+
     /** Index reported when the user taps an option. */
     private interface OnPick {
         void onPick(int index);

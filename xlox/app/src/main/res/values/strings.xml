@@ -294,6 +294,16 @@
     <string name="text_size_default">Default</string>
     <string name="text_size_large">Large</string>
     <string name="settings_selected">Selected</string>
+    <string name="settings_storage_cache">Cache</string>
+    <string name="settings_storage_note">Temporary files Anoy can rebuild. Nothing here is your licence.</string>
+    <string name="licence_inter">Inter</string>
+    <string name="licence_jetbrains">JetBrains Mono</string>
+    <string name="licence_manrope">Manrope</string>
+    <string name="licence_lottie">Lottie</string>
+    <string name="licence_ofl">SIL OFL 1.1</string>
+    <string name="licence_apache">Apache 2.0</string>
+    <string name="licences_note">Full texts ship inside the app under assets/licenses.</string>
+
     <string name="settings_account_title">Licence</string>
     <string name="settings_device_title">Device</string>
     <string name="settings_account">Account and licence</string>

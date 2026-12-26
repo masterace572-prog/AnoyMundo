@@ -27,4 +27,5 @@
     <string name="perm_why_all_files">KennyPvt needs this to prepare game files.</string>
     <string name="perm_why_install">KennyPvt needs this to install the library update and prepare game files.</string>
     <string name="perm_step_turn_on">Turn it on for KennyPvt, then come back.</string>
+    <string name="settings_storage_note">Temporary files KennyPvt can rebuild. Nothing here is your licence.</string>
 </resources>
