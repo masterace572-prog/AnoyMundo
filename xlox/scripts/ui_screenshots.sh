@@ -228,20 +228,9 @@ install_apk "$APK"
 grant
 
 # ---------------------------------------------------------------- 1. splash
-# Still frames of the ~3 s film (qa_frame = film time in seconds):
-#   0.00 hand-off frame (= system splash wordmark)   0.25 arriving
-#   0.80 welcome lockup   1.40 greeting fading upward, name gliding to centre
-#   1.82 "Hax" arriving over a still-solid "Loader" (overlap starts)
-#   1.95 both words overlapping mid cross-dissolve, re-centring
-#   2.40 final "Anoy Hax"
-for f in 0.00 0.25 0.80 1.40 1.82 1.95 2.40; do
-    stop_app
-    adb shell am start -W -n $PKG/.SplashActivity --ef qa_frame "$f" >> "$LOG" 2>&1 || fatal "cannot start SplashActivity"
-    sleep 1.2
-    shot "splash_t$(echo "$f" | tr -d '.')"
-done
-# Reduced motion (animations are off on the QA emulator): the welcome lockup
-# holds for 1 s, then cuts straight to "Anoy Hax" (held, no hand-off).
+# Figma V3: one static centered group (112dp Velocity A, ANOY 35/800, HAX 16/700)
+# that fades in together, version bottom-center. There is no film, so the QA
+# checks the resting frame, the reduced-motion hold and the live cold start.
 stop_app
 adb shell am start -W -n $PKG/.SplashActivity --ez qa_hold true >> "$LOG" 2>&1 || fatal "cannot start SplashActivity"
 sleep 0.3
@@ -249,16 +238,6 @@ shot splash_reduced_welcome
 sleep 1.7
 shot splash
 
-# ----------------------------------- 1b. splash status line + app update (2.2.0)
-# The check's answers, simulated (qa_app_update, debug only, no network), on
-# the final film frame; the version sits top right.
-for st in up_to_date available fail; do
-    stop_app
-    adb shell am start -W -n $PKG/.SplashActivity --ef qa_frame 2.40 --es qa_app_update "$st" >> "$LOG" 2>&1 || true
-    sleep 2.2
-    shot "splash_status_$st"
-    log "splash status $st texts: $(texts)"
-done
 # Normal update: changelog, Update now + Not now; a simulated download ends in
 # a clear failure with Retry; Not now continues to sign in.
 stop_app
@@ -361,24 +340,20 @@ sleep 0.8
 shot login_key_visible
 
 # ------------------------------------------------- 4. airplane mode (real)
-# Splash: the app update check can't run -> reason + Retry, never a silent
-# continue; back online, Retry goes on to sign in.
+# Figma V3: the splash never blocks on the update check. Offline it must still
+# hand off to sign in - no dead end, no fake "up to date" state.
 airplane enable
 stop_app
 adb shell am start -n $PKG/.SplashActivity >> "$LOG" 2>&1 || true
-if wait_for_id splashRetry 40; then
-    sleep 1.5
-    shot splash_check_failed_live
-    log "splash offline texts: $(texts)"
-    log "splash offline focus: $(focus)"
+if wait_for_id keyField 45 || wait_for_id gateTitle 5; then
+    log "splash offline: handed off to sign in"
 else
-    log "WARN: splash Retry not shown offline"
+    log "WARN: splash offline did not reach sign in"
 fi
+log "splash offline texts: $(texts)"
+log "splash offline focus: $(focus)"
 airplane disable
 sleep 2
-tap_id splashRetry || true
-if wait_for_id keyField 60 || wait_for_id gateTitle 5; then log "splash retry: passed"; else log "WARN: splash retry did not continue"; fi
-log "splash retry focus: $(focus)"
 stop_app
 airplane enable
 stop_app
@@ -436,8 +411,13 @@ shot home_under_day
 # IST: the panel's expiry instant (ISO UTC, as /connect sends it) must read in
 # Indian time on this UTC emulator - the same text the website shows.
 open_home --es qa_expiry 2026-11-14T17:00:00.000Z
-log "expiry_ist texts: $(texts)"
 shot home_expiry_ist
+# Figma V3 moved the exact expiry into the account sheet (Settings > About > Account).
+open_settings --es qa_expiry 2026-11-14T17:00:00.000Z
+tap_id settingsAccountRow || true
+sleep 1.2
+log "expiry_ist texts: $(texts)"
+shot account_expiry_ist
 open_home --ez qa_loading true
 shot home_loading
 open_home --es qa_status "'Unsafe - detection active'"
@@ -543,7 +523,7 @@ log "game_closed running texts: $(texts)"
 sleep 14
 shot home_game_closed
 log "game_closed after texts: $(texts)"
-log "game_closed log: $(adb logcat -d -v tag -s MAct:V 2>/dev/null | grep -E 'Game:|Launch failed' | tr -d '\r' | tr '\n' '|')"
+log "game_closed log: $(adb logcat -d -v tag -s MAct:V 2>/dev/null | grep -E 'Game:|Container state changed|Launch failed' | tr -d '\r' | tr '\n' '|')"
 
 # Licence refresh on return to home (qa_refresh simulates the panel's answer;
 # the refresh itself, the countdown and the card are the real code).

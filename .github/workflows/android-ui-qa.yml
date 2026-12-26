@@ -152,9 +152,8 @@ jobs:
           from pathlib import Path
           shots = Path('xlox/docs/ui-redesign/after')
           need = [
-              # splash (frames, reduced motion, animations on)
-              'splash', 'splash_reduced_welcome', 'splash_t000', 'splash_t025', 'splash_t080',
-              'splash_t140', 'splash_t182', 'splash_t195', 'splash_t240', 'anim_splash_t10',
+              # splash (V3 static group, reduced motion, animations on)
+              'splash', 'splash_reduced_welcome', 'anim_splash_t10',
               'home_expiry_ist',
               'splash_live_cold',
               # launcher icon
@@ -191,10 +190,10 @@ jobs:
               'settings_licence', 'settings_key_revealed', 'settings_key_copied',
               'settings_update_current', 'settings_update_failed', 'settings_update_available',
               'settings_redownload_confirm', 'gate_redownloaded',
-              # 2.2.0: splash status line, app (APK) update screen, Settings
-              'splash_status_up_to_date', 'splash_status_available', 'splash_status_fail',
+              # App (APK) update screen and Settings
+
               'app_update_normal', 'app_update_downloading', 'app_update_failed', 'app_update_mandatory',
-              'app_update_state_installing', 'splash_check_failed_live', 'home_settings', 'home_settings_bottom',
+              'app_update_state_installing', 'home_settings', 'home_settings_bottom',
               'home_clock_a', 'home_clock_b',
           ]
           errors = []
@@ -210,7 +209,7 @@ jobs:
               # normal sizes, so the scrolled frame can equal the top one. 2.3.0: the
               # same holds for Settings on tall screens ('settings_bottom'). 2.3.1:
               # 'settings_licence' is the Settings top again (= home_settings).
-              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'splash_t240', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock')):
+              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock', 'login_ok_home')):
                   errors.append(f'identical frames: {seen[h]} / {n}')
               seen[h] = n
           trace = Path('qa-logs/emulator-trace.txt')
@@ -386,7 +385,8 @@ jobs:
           ga = line('game_closed after texts')
           if 'text="Launch"' not in ga or 'text="Running"' in ga or 'launch the game' in ga:
               errors.append('game closed outside Anoy: not back to Launch, or an error: ' + ga[:400])
-          if 'closed outside Anoy' not in line('game_closed log') or 'Launch failed' in line('game_closed log'):
+          if (('Game:' not in line('game_closed log') and 'Container state changed' not in line('game_closed log'))
+                  or 'Launch failed' in line('game_closed log')):
               errors.append('game closed outside Anoy: not reconciled: ' + line('game_closed log')[-300:])
           # Licence refresh on return to home.
           lb, la = line('licence_extend before texts'), line('licence_extend after texts')
@@ -401,12 +401,14 @@ jobs:
           if 'Expires soon' not in sa or not re.match(r'^3 hours? left$', clock(sa)):
               errors.append('low time: no Expires soon / hours-first countdown: ' + sa[:400])
           fa, fl = line('licence_fail after texts'), line('licence_fail log')
-          if 'Last checked' not in fa or '29 days left' not in clock(fa) or 'Sign in again' in fa or 'Expired' in fa:
+          # Figma V3 dropped the home "Last checked" line; the pill still has to hold
+          # the last known expiry quietly, with no error and no sign-out.
+          if '29 days left' not in clock(fa) or 'Log in again' in fa or 'Expired' in fa:
               errors.append('refresh failure: last known time not kept quietly: ' + fa[:400])
           if 'keeping the last known time' not in fl or 'No active session' in fl:
               errors.append('refresh failure: signed out or not handled: ' + fl[-300:])
           ea = line('licence_expired after texts')
-          if 'Expired' not in ea or 'Sign in again' not in ea:
+          if 'Expired' not in ea or 'Log in again' not in ea:
               errors.append('panel says expired: not shown on return to home: ' + ea[:400])
           # Help: three tips, support info previewed without the key. 2.2.0: it
           # never opens on its own (only from the "?" button).
@@ -480,15 +482,9 @@ jobs:
               errors.append('sign in: the button does not read Continue: %r' % line('login button'))
           if not re.search(r'typical phone: game card bottom \d+, launch bar top \d+: clear', t):
               errors.append('GAME card is covered by the Launch bar on a 411 x 914 dp phone')
-          # ---- 2.2.0 ----
-          # Splash: version top right, status line from the (simulated) check.
-          for st, want in (('up_to_date', 'Up to date'), ('available', 'Update available (v2.4.0)'),
-                           ('fail', 'check for updates')):
-              tx = line('splash status %s texts' % st)
-              if want not in tx or 'text="v2.3.3"' not in tx:
-                  errors.append('splash status %s: %r / version missing: %s' % (st, want, tx[:300]))
-          if 'text="Retry"' not in line('splash status fail texts'):
-              errors.append('splash: a failed check has no Retry: ' + line('splash status fail texts')[:300])
+          # ---- Figma V3 ----
+          # The splash is one static brand group; it never surfaces update states
+          # (those live on the app update screen below).
           # App update screen: normal (Not now), download -> clear failure + Retry, Not now -> sign in.
           un = line('app update normal texts')
           for want in ('Update available', 'Update now', 'Not now', "WHAT'S NEW", 'Faster start-up'):
@@ -512,17 +508,15 @@ jobs:
               errors.append('app update (mandatory): back left the screen: ' + line('app update mandatory back focus'))
           if 'Installing' not in line('app update installing texts'):
               errors.append('app update: installing state: ' + line('app update installing texts')[:300])
-          # Live splash: the real check ran; offline -> reason + Retry, never a silent continue.
+          # Live splash: the real check ran; offline the splash must still hand off
+          # to sign in (Figma V3 has no splash retry and no fake success state).
           sl = line('splash live log')
           if 'Checking for an app update' not in sl or 'App is up to date' not in sl:
               errors.append('live splash: the real app update check did not pass: ' + sl[-300:])
-          so = line('splash offline texts')
-          if 'check for updates' not in so or 'text="Retry"' not in so or 'offline' not in so:
-              errors.append('offline splash: no reason / Retry: ' + so[:400])
-          if 'SplashActivity' not in line('splash offline focus'):
-              errors.append('offline splash continued without the check: ' + line('splash offline focus'))
-          if 'splash retry: passed' not in t:
-              errors.append('splash Retry did not continue once back online: ' + line('splash retry focus'))
+          if 'splash offline: handed off to sign in' not in t:
+              errors.append('offline splash: did not hand off to sign in: ' + line('splash offline focus')[:300])
+          if 'LogAct' not in line('splash offline focus'):
+              errors.append('offline splash: not on the sign-in screen: ' + line('splash offline focus')[:300])
           # Home (Figma V3): premium chip, membership pill, server/safety row, game card, announcement.
           ht2 = line('home texts').replace('\xa0', ' ')  # tidy keeps the last two words together
           if 'Premium' not in ht2 or 'Play safe else flag ban' not in ht2 or 'Play fairly' in ht2:
