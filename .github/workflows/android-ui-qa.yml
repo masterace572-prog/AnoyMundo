@@ -209,7 +209,7 @@ jobs:
                                 f'({p.stat().st_size if p else -1} bytes)')
           smallest = sorted(((p.stat().st_size, p.stem) for p in files.values()))[:12]
           errors.append('PNG count: %d; smallest: %s' % (
-              len(files), ', '.join('%s=%d' % (s, n) for s, n in smallest)))
+              len(files), ', '.join('%s=%d' % (n, s) for s, n in smallest)))
           seen = {}
           for n, p in files.items():
               h = hashlib.md5(p.read_bytes()).hexdigest()
