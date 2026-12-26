@@ -729,7 +729,7 @@ stop_app
 adb shell pm clear $PKG >/dev/null 2>&1 || true   # fresh install: empty container
 grant
 adb shell rm -rf $GOBB >/dev/null 2>&1 || true
-adb shell mkdir -p $GOBB
+adb shell mkdir -p $GOBB >/dev/null 2>&1 || log "WARN: could not create the OBB folder"
 adb shell dd if=/dev/zero of=$GOBB/main.20.$GAME.obb bs=1048576 count=320 >/dev/null 2>&1 || log "WARN: could not create main OBB"
 adb shell dd if=/dev/zero of=$GOBB/main.19.$GAME.obb bs=1048576 count=2 >/dev/null 2>&1 || true   # older main: ignored
 adb shell dd if=/dev/zero of=$GOBB/patch.20.$GAME.obb bs=1048576 count=24 >/dev/null 2>&1 || log "WARN: could not create patch OBB"
@@ -802,7 +802,7 @@ perm_explain() { # $1 = name: screenshot + texts of the explanation sheet, then 
 perm_log() { adb logcat -d -v tag -s AppManager:V MAct:V StorageAccess:V 2>/dev/null | grep -E '^./AppManager|^./StorageAccess|^./MAct.*(Launch|Permission)' | grep -v '	at ' | tr -d '\r' | tr '\n' '|'; }
 
 # Allow all three; the container copy is removed first so the copy really runs.
-adb shell mkdir -p $GOBB
+adb shell mkdir -p $GOBB >/dev/null 2>&1 || log "WARN: could not create the OBB folder"
 adb shell dd if=/dev/zero of=$GOBB/main.20.$GAME.obb bs=1048576 count=64 >/dev/null 2>&1 || log "WARN: could not create main OBB"
 perm_reset
 adb shell rm -rf /sdcard/Android/obb/$PKG/scopedStorage >> "$LOG" 2>&1 || log "WARN: could not clear the container OBB"
