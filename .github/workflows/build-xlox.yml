@@ -235,7 +235,7 @@ jobs:
           print(summary)
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
               out.write(summary + '\n')
-          expected = {'com.xlox.ui.HomeSettingsNavigationTest': 19,
+          expected = {'com.xlox.ui.HomeSettingsNavigationTest': 20,
                       'com.xlox.ui.LoginSplashUiTest': 10,
                       'com.xlox.utils.AppManagerObbStateTest': 16}
           for variant in ('testAnoyDebugUnitTest', 'testKennyDebugUnitTest'):

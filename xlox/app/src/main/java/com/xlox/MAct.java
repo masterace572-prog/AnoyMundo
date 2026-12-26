@@ -2273,7 +2273,16 @@ public class MAct extends AppCompatActivity {
         });
         applyPanelStatus();
         renderLicenceKey();
-        Ui.sheet(this, sheetView, true).show();
+        BottomSheetDialog accountSheet = Ui.sheet(this, sheetView, true);
+        View signOut = sheetView.findViewById(R.id.accountSignOut);
+        if (signOut != null) {
+            signOut.setOnClickListener(v -> {
+                Ui.tap(v);
+                accountSheet.dismiss();
+                confirmSignOut();
+            });
+        }
+        accountSheet.show();
     }
 
     /** Device & app info secondary sheet: model, Android, library version. */

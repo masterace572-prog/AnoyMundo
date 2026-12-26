@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Account & licence (secondary sheet): the saved key, status and expiry. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/accountSheetRoot"
     style="@style/Sheet.Draggable">
 
@@ -105,4 +106,28 @@
         android:paddingStart="@dimen/row_padding"
         android:paddingEnd="@dimen/row_padding"
         android:visibility="gone" />
+
+    <!-- Figma V3: Sign out lives here, not on the Settings page. -->
+    <LinearLayout
+        android:id="@+id/accountSignOut"
+        style="@style/Row.Settings"
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/space_16"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground">
+        <TextView
+            style="@style/Text.Settings.Label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_14"
+            android:layout_weight="1"
+            android:text="@string/sign_out" />
+        <ImageView
+            android:layout_width="@dimen/icon_small"
+            android:layout_height="@dimen/icon_small"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ah_navigation"
+            app:tint="@color/ah_muted" />
+    </LinearLayout>
 </LinearLayout>

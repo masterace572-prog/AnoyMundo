@@ -475,6 +475,8 @@ shot home_settings_bottom
 log "settings bottom texts: $(texts)"
 tap_id settingsAccountRow || true
 sleep 1.2
+tap_id accountSignOut || true
+sleep 1.2
 shot home_signout_sheet
 log "signout sheet texts: $(texts)"
 tap_id signOutConfirm || true
@@ -488,6 +490,8 @@ log "signout saved key: $(saved_key)"
 open_settings --es qa_saved_key ANOY-30D-QA7K2
 scroll_settings
 tap_id settingsAccountRow || true
+sleep 1.0
+tap_id accountSignOut || true
 sleep 1.2
 tap_id signOutForget || true
 wait_for_id keyField 45 || log "WARN: forget this key did not reach sign in"

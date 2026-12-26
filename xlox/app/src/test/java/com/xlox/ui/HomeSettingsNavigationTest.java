@@ -383,4 +383,12 @@ public class HomeSettingsNavigationTest {
         View kicker = activity.findViewById(R.id.panelNoteKicker);
         assertEquals(View.GONE, kicker.getVisibility());
     }
+
+    @Test
+    public void accountSheetExposesSignOut() {
+        // Figma V3: Sign out moved off the Settings page into the account sheet.
+        View sheet = LayoutInflater.from(activity).inflate(R.layout.sheet_account, null);
+        assertNotNull(sheet.findViewById(R.id.accountSignOut));
+        assertNotNull(sheet.findViewById(R.id.licenceKeyRow));
+    }
 }
