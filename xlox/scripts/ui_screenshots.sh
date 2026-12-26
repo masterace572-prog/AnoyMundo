@@ -25,7 +25,7 @@ mkdir -p ../qa-logs "$OUT"
 rm -f "$OUT"/*.png "$OUT"/*.mp4
 : > "$LOG"
 
-log() { echo "$*"; echo "$*" >> "$LOG"; }
+log() { echo "$*"; echo "$*" >> "$LOG" || true; }
 fatal() { echo "::error::$*"; log "FATAL: $*"; exit 1; }
 
 APKSIGNER=$(ls "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/nonexistent}}"/build-tools/*/apksigner 2>/dev/null | sort | tail -1 || true)
