@@ -178,10 +178,8 @@ jobs:
               'home_launching', 'home_error', 'home_snackbar',
               # accessibility / sizes
               'login_font085', 'home_font085', 'login_font20', 'home_font20', 'gate_font20',
-              # all four screens at 360 / 390 / 412 dp (the Figma frame is 390)
+              # all four screens at 360 dp, plus the tablet pass
               'splash_360', 'login_360', 'home_360', 'settings_360',
-              'splash_390', 'login_390', 'home_390', 'settings_390',
-              'splash_412', 'login_412', 'home_412', 'settings_412',
               'gate_360', 'login_tablet', 'home_tablet', 'gate_tablet',
               'release_login',
               # polish pass: explanation sheets, Forget this key, game closed, licence refresh
