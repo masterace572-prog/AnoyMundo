@@ -48,13 +48,12 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('@+id/settingsButton', home)
         self.assertIn('@+id/helpButton', settings)
 
-    def test_sign_out_keeps_its_confirmation_handler_and_is_centered_red(self):
-        sign_out = ids('page_settings.xml')['@+id/signOut']
-        self.assertEqual(sign_out.tag, 'com.google.android.material.button.MaterialButton')
-        self.assertEqual(sign_out.get(A + 'gravity'), 'center')
-        self.assertEqual(sign_out.get(A + 'textColor'), '@color/danger_text')
+    def test_sign_out_moves_into_the_account_sheet(self):
+        # Figma V3: no Sign out on the Settings page; the About group opens the account sheet.
+        self.assertNotIn('@+id/signOut', ids('page_settings.xml'))
         main = (JAVA / 'MAct.java').read_text()
-        self.assertIn('findViewById(R.id.signOut).setOnClickListener', main)
+        self.assertIn('findViewById(R.id.settingsAccountRow)', main)
+        self.assertIn('openAccountSheet()', main)
         self.assertIn('confirmSignOut();', main)
         self.assertIn('new Prefs(this).remove(PREF_USER)', main)
         self.assertIn('findViewById(R.id.helpButton).setOnClickListener', main)

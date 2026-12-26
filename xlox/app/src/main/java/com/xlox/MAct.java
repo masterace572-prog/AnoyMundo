@@ -395,10 +395,7 @@ public class MAct extends AppCompatActivity {
         setupHeader();
         setupSettings();
 
-        findViewById(R.id.signOut).setOnClickListener(v -> {
-            Ui.tap(v);
-            confirmSignOut();
-        });
+        // Figma V3: Sign out lives in the Account secondary sheet (openAccountSheet).
         // Help opens only from the "?" button - never on its own.
         findViewById(R.id.helpButton).setOnClickListener(v -> {
             Ui.tap(v);

@@ -185,11 +185,11 @@ open_home() {
     sleep 1.5
 }
 
-# Home preview, then Settings in the persistent bottom capsule (2.4.3).
+# Home preview, then Settings via the header gear (Figma V3).
 open_settings() {
     # shellcheck disable=SC2068
     open_home $@
-    tap_id navigationSettings || true
+    tap_id settingsButton || true
     wait_for_id settingsPage 6 || log "WARN: settings page missing"
     sleep 0.8
 }
@@ -467,12 +467,13 @@ saved_key() { adb shell run-as $PKG cat shared_prefs/settings.xml 2>/dev/null | 
 open_settings --es qa_saved_key ANOY-30D-QA7K2
 shot home_settings
 log "settings texts: $(texts)"
-log "settings licence rows: key=$(node_text licenceKeyValue) status=$(node_text licenceStatusValue) expires=$(node_text licenceExpiresValue) library=$(node_text libraryVersionValue)"
-log "settings access group: $(has_id stateGroup && echo present || echo gone)"
+log "settings storage texts: $(texts)"
+log "settings vibration texts: $(texts)"
+log "settings account row: $(has_id settingsAccountRow && echo present || echo gone)"
 scroll_settings
 shot home_settings_bottom
 log "settings bottom texts: $(texts)"
-tap_id signOut || true
+tap_id settingsAccountRow || true
 sleep 1.2
 shot home_signout_sheet
 log "signout sheet texts: $(texts)"
@@ -486,7 +487,7 @@ log "signout key field:$(key_text)"
 log "signout saved key: $(saved_key)"
 open_settings --es qa_saved_key ANOY-30D-QA7K2
 scroll_settings
-tap_id signOut || true
+tap_id settingsAccountRow || true
 sleep 1.2
 tap_id signOutForget || true
 wait_for_id keyField 45 || log "WARN: forget this key did not reach sign in"

@@ -471,10 +471,10 @@ jobs:
               errors.append('Re-download sheet: Cancel did not close it')
           if 'Library 1.13 installed' not in line('redownload done texts'):
               errors.append('Re-download: no "Library 1.13 installed": ' + line('redownload done texts')[:300])
-          # Sign in: "Continue" button and "Don't have a licence? Buy licence on Telegram".
+          # Sign in: "Continue" button and "Don't have a licence? Get one on Telegram".
           lg = line('login texts')
-          if 'text="Continue"' not in lg or 'have a licence?' not in lg or 'text="Buy licence on Telegram"' not in lg:
-              errors.append('sign in: Continue / "Don\'t have a licence? Buy licence on Telegram" missing: ' + lg[:400])
+          if 'text="Continue"' not in lg or 'have a licence?' not in lg or 'Get one on Telegram' not in lg:
+              errors.append('sign in: Continue / "Don\'t have a licence? Get one on Telegram" missing: ' + lg[:400])
           if line('login button') != 'Continue':
               errors.append('sign in: the button does not read Continue: %r' % line('login button'))
           if not re.search(r'typical phone: game card bottom \d+, launch bar top \d+: clear', t):
@@ -522,29 +522,30 @@ jobs:
               errors.append('offline splash continued without the check: ' + line('splash offline focus'))
           if 'splash retry: passed' not in t:
               errors.append('splash Retry did not continue once back online: ' + line('splash retry focus'))
-          # Home: "Welcome back", the panel's own note, game version line; no Device card / sign-out on home.
+          # Home (Figma V3): premium chip, membership pill, server/safety row, game card, announcement.
           ht2 = line('home texts').replace('\xa0', ' ')  # tidy keeps the last two words together
-          if 'Welcome back' not in ht2 or 'Play safe else flag ban' not in ht2 or 'Play fairly' in ht2:
+          if 'Premium' not in ht2 or 'Play safe else flag ban' not in ht2 or 'Play fairly' in ht2:
               errors.append('home header / notice: %s' % ht2[:400])
-          if 'text="Device"' in ht2 or 'text="Sign out"' in ht2 or 'text="Anoy"' in ht2:
-              errors.append('home still shows Device / Sign out / "Anoy" title: ' + ht2[:400])
-          if not re.search(r'^\d+d \d\dh \d\dm \d\ds$', clock(ht2)):
-              errors.append('home countdown is not one "29d 21h 05m 03s" line: ' + ht2[:300])
-          if 'EXPIRES IN' not in ht2.upper() or 'ANNOUNCEMENT' not in ht2.upper():
-              errors.append('home: no EXPIRES IN kicker / ANNOUNCEMENT kicker: ' + ht2[:300])
+          if 'text="Welcome back"' in ht2 or 'text="Device"' in ht2 or 'text="Sign out"' in ht2 or 'text="Anoy"' in ht2:
+              errors.append('home still shows the greeting / Device / Sign out / "Anoy" title: ' + ht2[:400])
+          if 'text="Premium"' not in ht2 or 'days left' not in ht2:
+              errors.append('home: no membership chip / "days left" pill: ' + ht2[:300])
           if 'text="days"' in ht2 or 'text="sec"' in ht2:
               errors.append('home: the old countdown columns are still there: ' + ht2[:300])
-          if 'ANOY HAX' not in ht2.upper() or 'text="BGMI"' not in ht2:
-              errors.append('home: no ANOY HAX kicker / BGMI title: ' + ht2[:300])
-          # The countdown really ticks (frozen elsewhere in QA): two frames 2 s apart differ.
+          if 'Server stable' not in ht2 or 'Secure' not in ht2 or 'text="BGMI"' not in ht2 or 'Ready' not in ht2:
+              errors.append('home: no server/safety row, BGMI title or Ready status: ' + ht2[:300])
+          if 'Welcome back' in ht2 or 'ANNOUNCEMENT' in ht2.upper() or 'ANOY HAX' in ht2.upper():
+              errors.append('home: the removed greeting / kicker is still present: ' + ht2[:300])
+          # The membership pill really ticks (frozen elsewhere in QA): two frames 2 s apart differ.
           ca, cb = files.get('home_clock_a'), files.get('home_clock_b')
           if ca and cb and ca.read_bytes() == cb.read_bytes():
-              errors.append('home countdown did not tick: home_clock_a and home_clock_b are identical')
-          # Settings (2.3.1): licence, updates, device, report, version, Sign out; no Access group.
+              errors.append('membership pill did not tick: home_clock_a and home_clock_b are identical')
+          # Settings (Figma V3): Appearance, App, Support and About groups; account,
+          # device and Sign out live in the secondary sheets.
           sx = line('settings texts') + ' ' + line('settings bottom texts')
-          for want in ('Settings', 'Licence key', 'Check for app updates', 'Re-download library', 'Library version',
-                       'Model', 'Android', 'Report on Telegram', 'Copy support info', 'App version', '2.3.3 (12)',
-                       'Sign out'):
+          for want in ('Settings', 'APPEARANCE', 'APP', 'SUPPORT', 'ABOUT', 'Theme', 'Text size',
+                       'Vibration', 'Check for updates', 'Re-download library', 'Storage',
+                       'Report on Telegram', 'About Anoy Hax', 'Open-source licences'):
               if want not in sx:
                   errors.append('Settings: %r missing: %s' % (want, sx[:500]))
           for gone in ('All files access', 'Game files (OBB)', 'ACCESS AND FILES', 'Launch copies the game files'):
@@ -552,10 +553,12 @@ jobs:
                   errors.append('Settings still shows the Access and files group (%r)' % gone)
           if 'text="Launch"' in sx or 'text="Stop"' in sx:
               errors.append('Settings shows Launch / Stop: ' + sx[:300])
-          sr = line('settings licence rows')
-          if (not re.search(r'key=ANOY\u2022{6}A7K2 status=Active expires=\d+ \w{3} \d{4}, \d+:\d\d [AP]M IST library=', sr)
-                  or line('settings access group') != 'gone'):
-              errors.append('Settings licence rows / Access group: %s / %s' % (sr, line('settings access group')))
+          # The V3 Settings surface keeps the storage row and the vibration switch.
+          sv = line('settings storage texts') + ' ' + line('settings vibration texts')
+          if 'GB' not in sv and 'MB' not in sv and 'KB' not in sv:
+              errors.append('Settings: no cache size on the Storage row: %s' % sv[:300])
+          if 'Vibration' not in sv:
+              errors.append('Settings: no Vibration switch: %s' % sv[:300])
           m = re.search(r'licence card description: content-desc="([^"]*)"', t)
           if not m or not m.group(1).startswith('Licence active,'):
               errors.append('licence card is not read as one sentence: ' + (m.group(1) if m else 'missing'))

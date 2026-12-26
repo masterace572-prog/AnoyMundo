@@ -465,16 +465,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/signOut"
-                style="@style/Widget.Anoy.Button.Dashboard.SignOut"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/ah_action_height"
-                android:layout_marginTop="@dimen/space_24"
-                android:gravity="center"
-                android:textColor="@color/danger_text"
-                android:text="@string/sign_out" />
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

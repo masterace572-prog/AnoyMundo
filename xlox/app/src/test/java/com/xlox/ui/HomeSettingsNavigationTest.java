@@ -272,10 +272,10 @@ public class HomeSettingsNavigationTest {
         assertNotNull(activity.findViewById(R.id.appVersionValue));
         assertNotNull(activity.findViewById(R.id.settingsAccountRow));
         assertNotNull(activity.findViewById(R.id.settingsDeviceRow));
-        MaterialButton signOut = activity.findViewById(R.id.signOut);
-        assertEquals(Gravity.CENTER, signOut.getGravity());
-        assertEquals(ContextCompat.getColor(activity, R.color.danger_text), signOut.getCurrentTextColor());
-        assertEquals(activity.getString(R.string.sign_out), signOut.getText().toString());
+        // Figma V3: no Sign out on the Settings page; the About group opens the account sheet.
+        assertNull(activity.findViewById(R.id.signOut));
+        assertNotNull(activity.findViewById(R.id.settingsStorageRow));
+        assertNotNull(activity.findViewById(R.id.settingsVibration));
     }
 
     @Test
