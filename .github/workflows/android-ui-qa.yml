@@ -8,10 +8,23 @@ name: Android UI QA
 #
 # 2.3.2: manual only (Actions > Android UI QA > Run workflow). Pushes run the
 # fast build-xlox.yml, which now carries the static UI gates and the
-# permissions check. Screenshots and logs are uploaded as the "ui-qa"
-# artifact only; nothing is committed to the branch.
+# permissions check. The full dump and the logs go to the "ui-qa" artifact.
+#
+# 2.4.5: the four screens at the size under test are also copied to
+# xlox/docs/ui-redesign-review/<size>/ and pushed back to the branch, so the
+# review set is visible on the branch itself instead of only inside the
+# artifact (the rest of the capture stays out of git). `size` selects 360 /
+# 390 / 412 / tablet; one size per run, because resizing the emulator between
+# passes breaks its screencap surface.
 on:
   workflow_dispatch:
+    inputs:
+      size:
+        description: 'Screen size under test (the four screens are captured at this width)'
+        required: false
+        default: '360'
+        type: choice
+        options: ['360', '390', '412', 'tablet']
   push:
     branches: [arena/860ce399-anoymundo]
     paths:
@@ -19,7 +32,7 @@ on:
       - '.github/workflows/android-ui-qa.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-ui-qa-${{ github.ref }}
@@ -29,6 +42,9 @@ jobs:
   qa:
     runs-on: ubuntu-24.04
     timeout-minutes: 110
+    env:
+      # The four screens are captured at this width (360 by default on push).
+      QA_SIZE: ${{ github.event.inputs.size || '360' }}
     defaults:
       run:
         working-directory: xlox
@@ -115,7 +131,6 @@ jobs:
       - name: Emulator screenshots
         run: |
           set -eu
-          export QA_SIZE="${QA_SIZE:-360}"
           SDK="$ANDROID_SDK_ROOT"
           export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
           if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm || true; fi
@@ -585,6 +600,27 @@ jobs:
               sys.exit(1)
           print('screenshot validation passed:', sorted(files))
           PY
+
+      - name: Publish the four screens at this size for review
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -u
+          SIZE="${QA_SIZE:-360}"
+          OUT="xlox/docs/ui-redesign-review/$SIZE"
+          mkdir -p "$OUT"
+          for n in splash login home settings gate; do
+            src="xlox/docs/ui-redesign/after/${n}_${SIZE}.png"
+            [ -f "$src" ] && cp "$src" "$OUT/${n}_${SIZE}.png"
+          done
+          ls -l "$OUT" || true
+          git config user.name "anoy-qa-bot"
+          git config user.email "anoy-qa-bot@users.noreply.github.com"
+          git add -f "$OUT"
+          if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
+          git commit -q -m "QA: the four screens at ${SIZE} dp [skip ci]"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload screenshots and logs
         if: always()
