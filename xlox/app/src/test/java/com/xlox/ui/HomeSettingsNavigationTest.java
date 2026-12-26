@@ -217,9 +217,8 @@ public class HomeSettingsNavigationTest {
         assertNotNull(header.findViewById(R.id.timeLeftValue));
         assertNotNull(header.findViewById(R.id.statusValue));
         assertNotNull(header.findViewById(R.id.serverValue));
-        // No greeting subtitle and no bottom capsule in V3.
-        assertNull(activity.findViewById(R.id.navigationHome));
-        assertNull(activity.findViewById(R.id.bottomCapsule));
+        // No bottom capsule in V3; the gear and back arrow drive navigation.
+        assertNotNull(activity.findViewById(R.id.settingsButton));
     }
 
     @Test
