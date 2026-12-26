@@ -86,7 +86,10 @@ shot() {
     name="$1"
     dismiss_anr
     sleep 0.4
-    adb exec-out screencap -p > "$OUT/$name.png" || log "WARN: screencap failed for $name"
+    # adb exec-out over the CI pipe truncates the PNG (run 88: 0-byte files
+    # from the middle of the walkthrough on), so capture to the device and pull.
+    adb shell screencap -p /sdcard/anoy_qa.png >/dev/null 2>&1 || log "WARN: screencap failed for $name"
+    adb pull /sdcard/anoy_qa.png "$OUT/$name.png" >/dev/null 2>&1 || log "WARN: pull failed for $name"
     log "focus for $name: $(focus)"
     log "captured $name.png ($(wc -c < "$OUT/$name.png") bytes)"
 }
@@ -677,7 +680,8 @@ adb shell am start -W -n $PKG/.SplashActivity >> "$LOG" 2>&1 || true
 sleep 1.5
 adb shell input keyevent 187 || true          # recents
 sleep 2
-adb exec-out screencap -p > "$OUT/icon_recents.png" || true
+adb shell screencap -p /sdcard/anoy_qa_icon.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_icon.png "$OUT/icon_recents.png" >/dev/null 2>&1 || true
 log "captured icon_recents.png"
 adb shell input keyevent 3 || true            # home
 sleep 1
@@ -691,7 +695,8 @@ for shape in default circle squircle roundedrect teardrop; do
     sleep 1
     adb shell input swipe 540 1900 540 300 300 || true   # open the app drawer
     sleep 2
-    adb exec-out screencap -p > "$OUT/icon_drawer_$shape.png" || true
+    adb shell screencap -p /sdcard/anoy_qa_icon.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_icon.png "$OUT/icon_drawer_$shape.png" >/dev/null 2>&1 || true
     log "captured icon_drawer_$shape.png"
     log "drawer icon $shape: $(dump_ui | grep -o 'content-desc="Anoy[^"]*"[^>]*bounds="[^"]*"' | head -1)"
     adb shell input keyevent 3 || true
@@ -725,9 +730,11 @@ obb_case() { # $1 = tag
     adb logcat -c || true
     obb_start
     sleep 0.7
-    adb exec-out screencap -p > "$OUT/home_$1_mid.png" || true
+    adb shell screencap -p /sdcard/anoy_qa_obb.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_obb.png "$OUT/home_$1_mid.png" >/dev/null 2>&1 || true
     sleep 0.3
-    adb exec-out screencap -p > "$OUT/home_$1_mid2.png" || true
+    adb shell screencap -p /sdcard/anoy_qa_obb.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_obb.png "$OUT/home_$1_mid2.png" >/dev/null 2>&1 || true
     log "$1 mid texts: $(texts)"
     sleep 7
     log "$1 focus: $(focus)"
@@ -801,7 +808,8 @@ perm_start() {
 }
 perm_explain() { # $1 = name: screenshot + texts of the explanation sheet, then Continue
     sleep 1
-    adb exec-out screencap -p > "$OUT/$1.png" || true
+    adb shell screencap -p /sdcard/anoy_qa_perm.png >/dev/null 2>&1 || true
+    adb pull /sdcard/anoy_qa_perm.png "$OUT/$1.png" >/dev/null 2>&1 || true
     log "$1 focus: $(focus)"
     log "$1 texts: $(texts)"
     tap_id permExplainContinue || true
@@ -818,12 +826,14 @@ perm_start
 log "perm_allow pid before: $(adb shell pidof $PKG | tr -d '\r')"
 perm_explain perm_explain_all_files
 log "perm_allow step1 focus: $(focus)"
-adb exec-out screencap -p > "$OUT/perm_all_files.png" || true
+adb shell screencap -p /sdcard/anoy_qa_perm_all_files.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_perm_all_files.png "$OUT/perm_all_files.png" >/dev/null 2>&1 || true
 adb shell appops set $PKG MANAGE_EXTERNAL_STORAGE allow >/dev/null 2>&1 || true
 adb shell input keyevent 4 || true
 sleep 3
 log "perm_allow step2 focus: $(focus)"
-adb exec-out screencap -p > "$OUT/perm_files.png" || true
+adb shell screencap -p /sdcard/anoy_qa_perm_files.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_perm_files.png "$OUT/perm_files.png" >/dev/null 2>&1 || true
 for i in 1 2 3 4; do
     case "$(focus)" in
         *permissioncontroller*) tap_res "$ALLOW_RE" || true; sleep 2 ;;
@@ -832,11 +842,13 @@ for i in 1 2 3 4; do
 done
 perm_explain perm_explain_install
 log "perm_allow step3 focus: $(focus)"
-adb exec-out screencap -p > "$OUT/perm_install.png" || true
+adb shell screencap -p /sdcard/anoy_qa_perm_install.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_perm_install.png "$OUT/perm_install.png" >/dev/null 2>&1 || true
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
 adb shell input keyevent 4 || true
 sleep 1.2
-adb exec-out screencap -p > "$OUT/home_perm_restarting.png" || true
+adb shell screencap -p /sdcard/anoy_qa_perm.png >/dev/null 2>&1 || true
+adb pull /sdcard/anoy_qa_perm.png "$OUT/home_perm_restarting.png" >/dev/null 2>&1 || true
 sleep 8
 log "perm_allow final focus: $(focus)"
 log "perm_allow pid after: $(adb shell pidof $PKG | tr -d '\r')"
