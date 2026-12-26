@@ -2266,9 +2266,9 @@ public class MAct extends AppCompatActivity {
                     ? R.string.text_size_large : R.string.text_size_default);
         }
         // App group: Storage and Open-source licences open their own sheets.
-        View storage = findViewById(R.id.settingsStorageRow);
-        if (storage != null) {
-            storage.setOnClickListener(v -> {
+        View storageRow = findViewById(R.id.settingsStorageRow);
+        if (storageRow != null) {
+            storageRow.setOnClickListener(v -> {
                 Ui.tap(v);
                 showStorageSheet();
             });
