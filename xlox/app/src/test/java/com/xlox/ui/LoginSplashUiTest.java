@@ -240,7 +240,7 @@ public class LoginSplashUiTest {
         layout(splash, 360, 800);
         Rect lockup = bounds(splash, splash.findViewById(R.id.splashLockup));
         assertTrue(lockup.left > 0 && lockup.right < 360);
-        assertNotNull(splash.findViewById(R.id.splashMark).getDrawable());
+        assertNotNull(splash.<ImageView>findViewById(R.id.splashMark).getDrawable());
         assertEquals(activity.getString(R.string.app_name),
                 splash.<TextView>findViewById(R.id.splashAnoy).getText().toString());
         assertEquals(activity.getString(R.string.splash_hax),
