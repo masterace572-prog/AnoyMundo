@@ -124,22 +124,22 @@
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_secondary" />
                     <ImageButton
-                        android:id="@+id/pasteKey"
+                        android:id="@+id/toggleKey"
                         style="@style/IconButton.Inline"
-                        android:contentDescription="@string/paste_key_description"
-                        app:srcCompat="@drawable/ic_clipboard"
-                        app:tint="@color/text_secondary" />
+                        android:contentDescription="@string/show_key_description"
+                        app:srcCompat="@drawable/ic_eye"
+                        app:tint="@color/key_visibility_tint" />
                 </LinearLayout>
                 <ImageButton
-                    android:id="@+id/toggleKey"
+                    android:id="@+id/pasteKey"
                     style="@style/IconButton.Inline"
                     android:layout_width="@dimen/field_height"
                     android:layout_height="@dimen/field_height"
                     android:layout_marginStart="@dimen/space_12"
                     android:background="@drawable/bg_field"
-                    android:contentDescription="@string/show_key_description"
-                    app:srcCompat="@drawable/ic_eye"
-                    app:tint="@color/key_visibility_tint" />
+                    android:contentDescription="@string/paste_key_description"
+                    app:srcCompat="@drawable/ic_clipboard"
+                    app:tint="@color/text_secondary" />
             </LinearLayout>
 
             <FrameLayout

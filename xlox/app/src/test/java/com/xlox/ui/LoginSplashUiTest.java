@@ -110,9 +110,9 @@ public class LoginSplashUiTest {
         }
         EditText key = activity.findViewById(R.id.userkey);
         assertTrue(key.getWidth() > Ui.dp(activity, 150));
-        // Figma order: key, paste icon inside the field, then the eye square.
-        assertTrue(bounds(root, key).right <= bounds(root, paste).left);
-        assertTrue(bounds(root, paste).right <= bounds(root, eye).left);
+        // Figma order: key, eye inside the field, then the paste square.
+        assertTrue(bounds(root, key).right <= bounds(root, eye).left);
+        assertTrue(bounds(root, eye).right <= bounds(root, paste).left);
     }
 
     @Test
@@ -173,15 +173,15 @@ public class LoginSplashUiTest {
         new LicenceKeyVisibility(key, largeRoot.findViewById(R.id.toggleKey));
         layout(largeRoot, 320, 640);
         Rect field = bounds(largeRoot, largeRoot.findViewById(R.id.keyField));
-        for (int id : new int[] {R.id.userkey, R.id.pasteKey}) {
+        for (int id : new int[] {R.id.userkey, R.id.toggleKey}) {
             Rect child = bounds(largeRoot, largeRoot.findViewById(id));
             assertTrue(field.contains(child));
             assertTrue(child.height() >= Ui.dp(themed, 48));
         }
-        // The eye is its own square button beside the field (Figma sign-in).
-        Rect eye = bounds(largeRoot, largeRoot.findViewById(R.id.toggleKey));
-        assertTrue(eye.width() >= Ui.dp(themed, 48));
-        assertTrue(eye.height() >= Ui.dp(themed, 48));
+        // Paste is its own square button beside the field (Figma sign-in).
+        Rect paste = bounds(largeRoot, largeRoot.findViewById(R.id.pasteKey));
+        assertTrue(paste.width() >= Ui.dp(themed, 48));
+        assertTrue(paste.height() >= Ui.dp(themed, 48));
         assertEquals(1, key.getMaxLines());
         assertTrue(key.getWidth() > Ui.dp(themed, 120));
         assertTrue(key.getTextSize() <= Ui.dp(themed, 15 * 1.5f) + 1);
