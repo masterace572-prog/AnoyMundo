@@ -671,7 +671,6 @@
     <style name="Text.Dashboard.SettingsTitle.V3" parent="Text.Dashboard.Title">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 700</item>
         <item name="android:fontWeight">700</item>
         <item name="android:textSize">27sp</item>
         <item name="lineHeight">33sp</item>
@@ -808,13 +807,11 @@
     <style name="Text.Dashboard.Brand.V3" parent="Text.Dashboard.Brand">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 800</item>
         <item name="android:fontWeight">800</item>
     </style>
     <style name="Text.Dashboard.Hax.V3" parent="Text.Dashboard.Hax">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 700</item>
         <item name="android:fontWeight">700</item>
     </style>
     <style name="Text.Dashboard.Status" parent="Text.Dashboard.Meta.Medium">
@@ -825,7 +822,6 @@
     <style name="Text.Dashboard.GameTitle.V3" parent="Text.Dashboard.GameTitle">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 700</item>
         <item name="android:fontWeight">700</item>
         <item name="android:textSize">21sp</item>
         <item name="lineHeight">25sp</item>
@@ -931,7 +927,6 @@
     <style name="Text.Auth.Title.V3" parent="Text.Dashboard.Title">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 700</item>
         <item name="android:fontWeight">700</item>
         <item name="android:textSize">32sp</item>
         <item name="lineHeight">39sp</item>
@@ -947,14 +942,12 @@
     <style name="TextAppearance.Anoy.BuyLink" parent="TextAppearance.Anoy.AuthLink">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 600</item>
         <item name="android:fontWeight">600</item>
         <item name="android:textSize">15sp</item>
     </style>
     <style name="TextAppearance.Anoy.Continue" parent="TextAppearance.Anoy.DashboardButton">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 700</item>
         <item name="android:fontWeight">700</item>
         <item name="android:textSize">17sp</item>
     </style>
@@ -993,7 +986,6 @@
     <style name="Text.Splash.Anoy" parent="Text.Splash.Wordmark">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 800</item>
         <item name="android:fontWeight">800</item>
         <item name="android:textSize">35sp</item>
         <item name="lineHeight">42sp</item>
@@ -1003,7 +995,6 @@
     <style name="Text.Splash.Hax" parent="Text.Splash.Wordmark">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
-        <item name="android:fontVariationSettings">'wght' 700</item>
         <item name="android:fontWeight">700</item>
         <item name="android:textSize">16sp</item>
         <item name="lineHeight">19sp</item>
