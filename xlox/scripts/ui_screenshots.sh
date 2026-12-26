@@ -22,7 +22,7 @@ RELEASE_APK=app/build/outputs/apk/anoy/release/app-anoy-release.apk
 PKG=com.xlox
 
 mkdir -p ../qa-logs "$OUT"
-rm -f "$OUT"/*.png "$OUT"/*.mp4
+rm -f "$OUT"/*.png "$OUT"/*.mp4 "$OUT"/INDEX.txt
 : > "$LOG"
 
 log() { echo "$*"; echo "$*" >> "$LOG" || true; }
@@ -82,6 +82,8 @@ print("%d %d" % ((int(m.group(1)) + int(m.group(3))) // 2, (int(m.group(2)) + in
     return 0
 }
 
+# Every capture is recorded in INDEX.txt (name, bytes, focused window) so a
+# blank frame can be diagnosed from the published review set alone.
 shot() {
     name="$1"
     dismiss_anr
@@ -90,8 +92,11 @@ shot() {
     # from the middle of the walkthrough on), so capture to the device and pull.
     adb shell screencap -p /sdcard/anoy_qa.png >/dev/null 2>&1 || log "WARN: screencap failed for $name"
     adb pull /sdcard/anoy_qa.png "$OUT/$name.png" >/dev/null 2>&1 || log "WARN: pull failed for $name"
-    log "focus for $name: $(focus)"
-    log "captured $name.png ($(wc -c < "$OUT/$name.png") bytes)"
+    bytes=$(wc -c < "$OUT/$name.png" 2>/dev/null || echo 0)
+    f=$(focus)
+    log "focus for $name: $f"
+    log "captured $name.png ($bytes bytes)"
+    printf '%s\t%s\t%s\n' "$name" "$bytes" "$f" >> "$OUT/INDEX.txt" || true
 }
 
 dump_ui() {

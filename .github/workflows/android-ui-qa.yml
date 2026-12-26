@@ -613,6 +613,10 @@ jobs:
             src="xlox/docs/ui-redesign/after/${n}_${SIZE}.png"
             [ -f "$src" ] && cp "$src" "$OUT/${n}_${SIZE}.png"
           done
+          # The capture index (name / bytes / focused window) and the emulator
+          # trace are what a blank frame is diagnosed from.
+          cp xlox/docs/ui-redesign/after/INDEX.txt "$OUT/INDEX.txt" 2>/dev/null || true
+          cp qa-logs/emulator-trace.txt "$OUT/emulator-trace.txt" 2>/dev/null || true
           ls -l "$OUT" || true
           git config user.name "anoy-qa-bot"
           git config user.email "anoy-qa-bot@users.noreply.github.com"
