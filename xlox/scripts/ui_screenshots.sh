@@ -610,8 +610,14 @@ done
 adb shell settings put system font_scale 1.0
 
 # ------------------------------------------------- 10. 360 dp and tablet
-# The four screens at 360 dp (the narrowest phone the layout must hold). The
-# display is reset before the next pass so the emulator's surface stays valid.
+# All four screens at 360 / 390 / 412 dp: the Figma frames are 390 dp, so the
+# two neighbours prove the layout holds on a small and a large phone. One pass
+# per display configuration: resizing between passes breaks the emulator's
+# screencap surface (run 88), so each configuration is its own run.
+# All four screens at 360 / 390 / 412 dp: the Figma frames are 390 dp, so the
+# two neighbours prove the layout holds on a small and a large phone. One pass
+# per display configuration: resizing between passes breaks the emulator's
+# screencap surface (run 88), so each configuration is its own run.
 size_pass() {
     label="$1"; size="$2"; density="$3"
     adb shell wm size "$size" || true
@@ -629,12 +635,13 @@ size_pass() {
     shot "settings_$label"
     open_gate required
     shot "gate_$label"
-    adb shell wm size reset || true
-    adb shell wm density reset || true
-    sleep 2
 }
-size_pass 360 720x1440 320
-size_pass tablet 1600x2560 320
+case "${QA_SIZE:-360}" in
+    390)    size_pass 390 780x1560 320 ;;
+    412)    size_pass 412 824x1648 320 ;;
+    tablet) size_pass tablet 1600x2560 320 ;;
+    *)      size_pass 360 720x1440 320 ;;
+esac
 adb shell wm size reset || true
 adb shell wm density reset || true
 sleep 2

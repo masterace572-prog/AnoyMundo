@@ -115,6 +115,7 @@ jobs:
       - name: Emulator screenshots
         run: |
           set -eu
+          export QA_SIZE="${QA_SIZE:-360}"
           SDK="$ANDROID_SDK_ROOT"
           export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
           if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm || true; fi
@@ -148,9 +149,10 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           python3 - <<'PY'
-          import hashlib, re, sys
+          import hashlib, os, re, sys
           from pathlib import Path
           shots = Path('xlox/docs/ui-redesign/after')
+          size = os.environ.get('QA_SIZE', '360')
           need = [
               # splash (V3 static group, reduced motion, animations on)
               'splash', 'splash_reduced_welcome', 'anim_splash_t10',
@@ -178,9 +180,9 @@ jobs:
               'home_launching', 'home_error', 'home_snackbar',
               # accessibility / sizes
               'login_font085', 'home_font085', 'login_font20', 'home_font20', 'gate_font20',
-              # all four screens at 360 dp, plus the tablet pass
-              'splash_360', 'login_360', 'home_360', 'settings_360',
-              'gate_360', 'login_tablet', 'home_tablet', 'gate_tablet',
+              # all four screens at the size under test (360 by default)
+              'splash_' + size, 'login_' + size, 'home_' + size,
+              'settings_' + size, 'gate_' + size,
               'release_login',
               # polish pass: explanation sheets, Forget this key, game closed, licence refresh
               'perm_explain_all_files', 'perm_explain_install', 'home_perm_not_now', 'forget_key_done',
