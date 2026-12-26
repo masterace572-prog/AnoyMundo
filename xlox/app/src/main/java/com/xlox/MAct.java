@@ -2225,6 +2225,20 @@ public class MAct extends AppCompatActivity {
                 });
             }
         }
+        View theme = findViewById(R.id.settingsThemeRow);
+        if (theme != null) {
+            theme.setOnClickListener(v -> {
+                Ui.tap(v);
+                showOptionSheet(getString(R.string.settings_theme), getString(R.string.theme_dark));
+            });
+        }
+        View textSize = findViewById(R.id.settingsTextSizeRow);
+        if (textSize != null) {
+            textSize.setOnClickListener(v -> {
+                Ui.tap(v);
+                showOptionSheet(getString(R.string.settings_text_size), getString(R.string.text_size_default));
+            });
+        }
         View account = findViewById(R.id.settingsAccountRow);
         if (account != null) account.setOnClickListener(v -> { Ui.tap(v); openAccountSheet(); });
         View device = findViewById(R.id.settingsDeviceRow);
@@ -2295,6 +2309,23 @@ public class MAct extends AppCompatActivity {
             });
         }
         accountSheet.show();
+    }
+
+    /**
+     * Appearance options (Theme, Text size). The app ships one theme and one text
+     * size, so the sheet states the real current value rather than offering choices
+     * that would not change anything.
+     */
+    private void showOptionSheet(String title, String value) {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_option, null, false);
+        ((TextView) sheetView.findViewById(R.id.optionTitle)).setText(title);
+        ((TextView) sheetView.findViewById(R.id.optionValue)).setText(value);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        sheetView.findViewById(R.id.optionRow).setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+        });
+        sheet.show();
     }
 
     /** Device & app info secondary sheet: model, Android, library version. */
