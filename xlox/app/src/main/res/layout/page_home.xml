@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- V3 dashboard: open membership/status rows, one bordered game card and a quiet watermark. -->
+<!-- Figma V3 dashboard: app bar with gear, membership row, 1dp rule, server +
+     safety statuses, game card with a white Launch action, quiet announcement. -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -18,9 +19,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="@dimen/gutter_wide"
+            android:paddingStart="@dimen/ah_gutter"
             android:paddingTop="@dimen/space_16"
-            android:paddingEnd="@dimen/gutter_wide"
+            android:paddingEnd="@dimen/ah_gutter"
             android:paddingBottom="@dimen/space_24">
 
             <LinearLayout
@@ -39,7 +40,7 @@
                         android:layout_width="@dimen/brand_mark"
                         android:layout_height="@dimen/brand_mark"
                         android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_brand_mark" />
+                        app:srcCompat="@drawable/ah_velocity_a" />
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -48,13 +49,13 @@
                         android:orientation="vertical">
                         <TextView
                             android:id="@+id/homeKicker"
-                            style="@style/Text.Dashboard.Brand"
+                            style="@style/Text.Dashboard.Brand.V3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/app_name"
                             android:textAllCaps="true" />
                         <TextView
-                            style="@style/Text.Dashboard.Hax"
+                            style="@style/Text.Dashboard.Hax.V3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_2"
@@ -62,16 +63,25 @@
                             android:text="@string/splash_hax"
                             android:textAllCaps="true" />
                     </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/settingsButton"
+                        style="@style/IconButton.Inline"
+                        android:layout_width="@dimen/ah_gear_touch"
+                        android:layout_height="@dimen/ah_gear_touch"
+                        android:padding="@dimen/ah_gear_padding"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/settings"
+                        app:srcCompat="@drawable/ah_gear"
+                        app:tint="@color/text_primary" />
                 </LinearLayout>
 
+                <!-- Greeting subtitle removed in V3; id kept for state logic. -->
                 <TextView
                     android:id="@+id/homeTitle"
                     style="@style/Text.Dashboard.Greeting"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/header_text_indent"
-                    android:layout_marginTop="@dimen/space_8"
-                    android:accessibilityHeading="true"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:visibility="gone"
                     android:text="@string/home_title" />
 
                 <LinearLayout
@@ -84,11 +94,12 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
                     <ImageView
-                        android:layout_width="@dimen/icon_inline"
-                        android:layout_height="@dimen/icon_inline"
+                        android:layout_width="@dimen/ah_status_icon"
+                        android:layout_height="@dimen/ah_status_icon"
                         android:layout_marginEnd="@dimen/space_8"
                         android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_membership" />
+                        app:srcCompat="@drawable/ah_license"
+                        app:tint="@color/text_primary" />
                     <TextView
                         android:id="@+id/licenceLabel"
                         style="@style/Text.Dashboard.Membership"
@@ -116,60 +127,50 @@
                     </FrameLayout>
                 </LinearLayout>
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/hairline"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:background="@color/ah_rule"
+                    android:importantForAccessibility="no" />
+
                 <LinearLayout
                     android:id="@+id/headerAccount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_16"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
-                    <TextView
-                        style="@style/Text.Dashboard.Meta.Medium"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                    <ImageView
+                        android:layout_width="@dimen/ah_status_icon"
+                        android:layout_height="@dimen/ah_status_icon"
                         android:importantForAccessibility="no"
-                        android:text="@string/service_status" />
-                    <!-- The status pair takes the rest of the row, so long values
-                         stack inside their own column instead of squeezing the
-                         label away. The wrapper measures it with a bounded
-                         width; StatusPairLayout itself stays wrap_content. -->
-                    <FrameLayout
+                        app:srcCompat="@drawable/ah_server"
+                        app:tint="@color/ah_status_text" />
+                    <TextView
+                        android:id="@+id/statusValue"
+                        style="@style/Text.Dashboard.Status"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_12"
-                        android:layout_weight="1">
-                        <com.xlox.ui.StatusPairLayout
-                            android:id="@+id/headerStatuses"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end">
-                            <TextView
-                                android:id="@+id/statusValue"
-                                style="@style/Text.Dashboard.Meta.Medium"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:drawablePadding="@dimen/space_4"
-                                android:gravity="end|center_vertical"
-                                android:importantForAccessibility="no"
-                                android:text="@string/dash" />
-                            <TextView
-                                android:id="@+id/serverValue"
-                                style="@style/Text.Dashboard.Meta.Medium"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:drawablePadding="@dimen/space_4"
-                                android:gravity="end|center_vertical"
-                                android:text="@string/dash" />
-                        </com.xlox.ui.StatusPairLayout>
-                    </FrameLayout>
+                        android:layout_marginStart="@dimen/space_8"
+                        android:layout_weight="1"
+                        android:text="@string/dash" />
+                    <ImageView
+                        android:layout_width="@dimen/ah_status_icon"
+                        android:layout_height="@dimen/ah_status_icon"
+                        android:layout_marginStart="@dimen/space_8"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/ah_safety"
+                        app:tint="@color/ah_status_text" />
+                    <TextView
+                        android:id="@+id/serverValue"
+                        style="@style/Text.Dashboard.Status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_8"
+                        android:text="@string/dash" />
                 </LinearLayout>
             </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/hairline"
-                android:layout_marginTop="@dimen/space_20"
-                android:background="@color/divider"
-                android:importantForAccessibility="no" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/gameUpdateCard"
@@ -215,7 +216,7 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/gameCard"
-                style="@style/Widget.Anoy.Card.Game"
+                style="@style/Widget.Anoy.Card.Game.V3"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_20">
@@ -235,12 +236,9 @@
                             android:layout_width="@dimen/game_tile"
                             android:layout_height="@dimen/game_tile"
                             android:contentDescription="@string/game_icon_description"
-                            android:padding="@dimen/game_icon_inset"
                             android:scaleType="centerCrop"
-                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Anoy.GameTile"
-                            app:srcCompat="@drawable/ic_game_bgmi"
-                            app:strokeColor="@color/hairline"
-                            app:strokeWidth="@dimen/hairline" />
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Anoy.GameTile.V3"
+                            app:srcCompat="@drawable/ic_game_bgmi" />
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -249,7 +247,7 @@
                             android:orientation="vertical">
                             <TextView
                                 android:id="@+id/gameValue"
-                                style="@style/Text.Dashboard.GameTitle"
+                                style="@style/Text.Dashboard.GameTitle.V3"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/game_name" />
@@ -259,18 +257,17 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_2"
-                                android:fontFeatureSettings="tnum"
-                                android:visibility="gone" />
-                            <TextView
-                                android:id="@+id/gameStateValue"
-                                style="@style/Text.Dashboard.Meta.Medium"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_4"
-                                android:drawablePadding="@dimen/space_8"
-                                android:gravity="center_vertical"
-                                android:text="@string/dash" />
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
+                        <TextView
+                            android:id="@+id/gameStateValue"
+                            style="@style/Text.Dashboard.Status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_8"
+                            android:drawablePadding="@dimen/space_4"
+                            android:gravity="center_vertical"
+                            android:text="@string/dash" />
                     </LinearLayout>
                     <TextView
                         android:id="@+id/statusMessage"
@@ -290,7 +287,7 @@
                         android:visibility="gone" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/primaryAction"
-                        style="@style/Widget.Anoy.Button.Dashboard"
+                        style="@style/Widget.Anoy.Button.Launch"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_16"
@@ -311,16 +308,17 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:paddingStart="@dimen/space_4"
-                    android:paddingTop="@dimen/space_12"
+                    android:paddingTop="@dimen/space_8"
                     android:paddingEnd="@dimen/space_4"
-                    android:paddingBottom="@dimen/space_12">
+                    android:paddingBottom="@dimen/space_8">
                     <ImageView
                         android:id="@+id/panelNoteIcon"
-                        android:layout_width="@dimen/icon_inline"
-                        android:layout_height="@dimen/icon_inline"
+                        android:layout_width="@dimen/ah_status_icon"
+                        android:layout_height="@dimen/ah_status_icon"
+                        android:layout_marginTop="@dimen/space_2"
                         android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_megaphone"
-                        app:tint="@color/accent" />
+                        app:srcCompat="@drawable/ah_megaphone"
+                        app:tint="@color/ah_muted" />
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -330,30 +328,29 @@
                         <TextView
                             android:id="@+id/panelNoteKicker"
                             style="@style/Text.Dashboard.AnnouncementTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:importantForAccessibility="no"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:visibility="gone"
                             android:text="@string/announcement" />
                         <TextView
                             android:id="@+id/panelNote"
                             style="@style/Text.Dashboard.Notice"
-                            android:textColor="@color/white"
+                            android:textColor="@color/ah_notice"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
                             android:importantForAccessibility="no" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <ImageView
-                android:layout_width="@dimen/watermark_size"
-                android:layout_height="@dimen/watermark_size"
+                android:layout_width="@dimen/ah_watermark"
+                android:layout_height="@dimen/ah_watermark"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/space_24"
                 android:alpha="0.08"
                 android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ic_brand_mark" />
+                app:srcCompat="@drawable/ah_velocity_a" />
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

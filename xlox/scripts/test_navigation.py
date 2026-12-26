@@ -18,20 +18,19 @@ def ids(layout):
 
 
 class NavigationWiring(unittest.TestCase):
-    def test_home_and_settings_are_sibling_pages_above_a_persistent_capsule(self):
+    def test_home_and_settings_are_two_pages_with_gear_and_back(self):
         root = ET.parse(RES / 'layout/activity_main.xml').getroot()
         self.assertEqual(root.tag, 'LinearLayout')
         self.assertEqual(root[0].tag, 'com.xlox.ui.HomeSettingsPager')
-        self.assertEqual(root[0].get(A + 'layout_height'), '0dp')
-        self.assertEqual(root[0].get(A + 'layout_weight'), '1')
+        self.assertEqual(root[0].get(A + 'layout_height'), 'match_parent')
         self.assertEqual([e.get('layout') for e in root[0]], ['@layout/page_home', '@layout/page_settings'])
-        self.assertEqual(root[1].get(A + 'id'), '@+id/bottomNavigationHost')
-        self.assertEqual(root[1].get(A + 'tag'), 'snackbar_anchor')
-        nav = ids('activity_main.xml')
-        self.assertEqual(nav['@+id/navigationHome'].get(A + 'text'), '@string/navigation_home')
-        self.assertEqual(nav['@+id/navigationSettings'].get(A + 'text'), '@string/settings')
-        # The decoration must not dictate a wrap_content capsule's intrinsic height.
-        self.assertEqual(nav['@+id/navigationIndicator'].get(A + 'layout_height'), '0dp')
+        # V3 has no bottom capsule / tab labels.
+        self.assertNotIn('@+id/bottomNavigationHost', ids('activity_main.xml'))
+        self.assertNotIn('@+id/navigationHome', ids('activity_main.xml'))
+        home = ids('page_home.xml')
+        settings = ids('page_settings.xml')
+        self.assertIn('@+id/settingsButton', home)
+        self.assertIn('@+id/settingsBackButton', settings)
 
     def test_pages_are_opaque_and_keep_launch_actions_inside_home(self):
         for layout in ('page_home.xml', 'page_settings.xml'):
@@ -46,7 +45,7 @@ class NavigationWiring(unittest.TestCase):
         for key in ('airPrimaryAction', 'airGameCard'):
             self.assertNotIn('@+id/' + key, home)
         self.assertNotIn('@+id/helpButton', home)
-        self.assertNotIn('@+id/settingsButton', home)
+        self.assertIn('@+id/settingsButton', home)
         self.assertIn('@+id/helpButton', settings)
 
     def test_sign_out_keeps_its_confirmation_handler_and_is_centered_red(self):
@@ -72,9 +71,8 @@ class NavigationWiring(unittest.TestCase):
         self.assertNotIn('.setAlpha(', pager)
         nav = (JAVA / 'ui/HomeSettingsNavigation.java').read_text()
         self.assertIn('pager.setCurrentItem(page, animate && !Ui.reducedMotion', nav)
-        self.assertIn('updateProgress(position + offset)', nav)
-        self.assertIn('capsule.setProgress(progress)', nav)
         self.assertIn('View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS', nav)
+        self.assertNotIn('CapsuleNavigation', nav)
 
     def test_back_countdown_and_key_masking_follow_page_state_not_visibility(self):
         main = (JAVA / 'MAct.java').read_text()
@@ -92,7 +90,7 @@ class NavigationWiring(unittest.TestCase):
 
     def test_navigation_insets_are_not_added_twice_to_the_pages(self):
         main = (JAVA / 'MAct.java').read_text()
-        self.assertIn('Ui.padBottom(bottomNavigation, bars.bottom)', main)
+        self.assertIn('root.setPadding(bars.left, bars.top, bars.right, bottom)', main)
         self.assertNotIn('Ui.padBottom(settingsContent, bars.bottom)', main)
         self.assertNotIn('Ui.padBottom(actionPanel, bars.bottom)', main)
         self.assertNotIn('R.id.actionBar', main)
@@ -122,17 +120,16 @@ class NavigationWiring(unittest.TestCase):
                      'game_air_coming_soon_detail', 'coming_soon'):
             self.assertNotIn(gone, strings)
 
-    def test_expiry_and_global_status_are_in_header_and_active_segment_is_amber(self):
+    def test_expiry_and_two_service_statuses_are_in_header(self):
         home = ids('page_home.xml')
         header_ids = {e.get(A + 'id') for e in home['@+id/mainHeader'].iter()}
         for name in ('licenceSummary', 'timeLeftValue', 'statusValue', 'serverValue'):
             self.assertIn('@+id/' + name, header_ids)
         self.assertNotIn('@+id/licenceCard', home)
         self.assertNotIn('@+id/expiresValue', home)
-        self.assertIn('@+id/licenceExpiresValue', ids('page_settings.xml'))
-        indicator = ET.parse(RES / 'drawable/bg_nav_indicator.xml').getroot()
-        self.assertEqual(indicator.find('solid').get(A + 'color'), '@color/accent')
-        self.assertIn('R.color.on_accent', (JAVA / 'ui/HomeSettingsNavigation.java').read_text())
+        # Account expiry moved to the account secondary sheet.
+        self.assertIn('@+id/licenceExpiresValue', ids('sheet_account.xml'))
+        self.assertNotIn('@+id/licenceExpiresValue', ids('page_settings.xml'))
 
     def test_announcement_is_open_with_amber_heading_icon_and_white_message(self):
         home = ids('page_home.xml')
@@ -143,11 +140,11 @@ class NavigationWiring(unittest.TestCase):
         overrides = {item.get('name'): item.text for item in card}
         self.assertEqual(overrides['cardBackgroundColor'], '@color/transparent')
         self.assertEqual(overrides.get('strokeWidth', base['strokeWidth']), base['strokeWidth'])
-        self.assertEqual(home['@+id/panelNote'].get(A + 'textColor'), '@color/white')
+        self.assertEqual(home['@+id/panelNote'].get(A + 'textColor'), '@color/ah_notice')
         heading = styles['Text.Dashboard.AnnouncementTitle']
         self.assertEqual(next(e.text for e in heading if e.get('name') == 'android:textColor'), '@color/accent')
         icon = home['@+id/panelNoteCard'].find('.//ImageView')
-        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/accent')
+        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/ah_muted')
 
     def test_swipes_arbitrate_actual_events_before_child_scroll_interception(self):
         pager = (JAVA / 'ui/HomeSettingsPager.java').read_text()
@@ -164,20 +161,6 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('diagonalSwipeFromScrolledSettingsContentReachesHome', host)
         self.assertIn('diagonalSwipeStartingOnLaunchCancelsTheButtonAndTapStillWorks', host)
         self.assertIn('verticalSwipeStartingOnGameButtonKeepsItsScrollAndNeverLaunches', host)
-
-    def test_capsule_drags_use_one_tab_pitch_and_keep_visual_insets_separate(self):
-        capsule = (JAVA / 'ui/CapsuleNavigation.java').read_text()
-        nav = (JAVA / 'ui/HomeSettingsNavigation.java').read_text()
-        self.assertIn('onInterceptTouchEvent(MotionEvent event)', capsule)
-        self.assertIn('MotionEvent.ACTION_CANCEL', capsule)
-        self.assertIn('nav_indicator_inset', capsule)
-        self.assertIn('progress * segmentWidth', capsule)
-        self.assertNotIn('progress * indicator.getWidth()', capsule)
-        for required in ('capsule.setDragListener(', 'pager.beginFakeDrag()',
-                         'pager.fakeDragBy(-dx * pager.getWidth() / capsule.getSegmentWidth())',
-                         'pager.endFakeDrag()', 'select(capsuleStartPage, true)',
-                         'capsule.setDragListener(null)'):
-            self.assertIn(required, nav)
 
     def test_login_icon_controls_and_masking_do_not_reset_the_input_type(self):
         login = ids('activity_login.xml')
@@ -209,7 +192,7 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('if (!filmDone || hold || handingOff) return false', splash)
         self.assertIn('check = Check.FAILED', splash)
         home = ids('page_home.xml')
-        self.assertEqual(home['@+id/headerStatuses'].tag, 'com.xlox.ui.StatusPairLayout')
+        self.assertIn('@+id/settingsButton', home)
 
     def test_static_dashboard_fonts_are_licensed_pinned_and_not_variable(self):
         fonts = {

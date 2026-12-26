@@ -192,6 +192,7 @@ public class MAct extends AppCompatActivity {
     private final ExecutorService ioExecutor =
             Executors.newSingleThreadExecutor(r -> new Thread(r, "anoy-home-io"));
     /** Settings > Licence (2.3.1). */
+    private View licenceKeyRow;
     private TextView licenceKeyValue;
     private android.widget.ImageButton licenceKeyEye;
     private TextView licenceStatusValue;
@@ -393,9 +394,6 @@ public class MAct extends AppCompatActivity {
         gameTitle.setText(R.string.game_name);
         setupHeader();
         setupSettings();
-        ((TextView) findViewById(R.id.modelValue)).setText(deviceName());
-        ((TextView) findViewById(R.id.androidValue)).setText(getString(R.string.android_version,
-                Build.VERSION.RELEASE, Build.VERSION.SDK_INT));
 
         findViewById(R.id.signOut).setOnClickListener(v -> {
             Ui.tap(v);
@@ -464,14 +462,12 @@ public class MAct extends AppCompatActivity {
         findViewById(R.id.settingsBackButton).setOnClickListener(v -> closeSettings());
     }
 
-    /** Status bar above both pages; only navigation owns the bottom inset. */
+    /** Status bar above both pages; the system gesture inset pads the bottom once. */
     private void setupInsets() {
         View root = findViewById(R.id.mainRoot);
         Ui.maxWidth(findViewById(R.id.mainContent), 600);
-        View bottomNavigation = findViewById(R.id.bottomNavigationHost);
         Ui.onInsets(root, (bars, bottom, ime) -> {
-            root.setPadding(bars.left, bars.top, bars.right, 0);
-            Ui.padBottom(bottomNavigation, bars.bottom);
+            root.setPadding(bars.left, bars.top, bars.right, bottom);
         });
     }
 
@@ -2177,28 +2173,12 @@ public class MAct extends AppCompatActivity {
     // ---------------------------------------------------------------- settings
 
     private void setupSettings() {
-        licenceKeyValue = findViewById(R.id.licenceKeyValue);
-        licenceKeyEye = findViewById(R.id.licenceKeyEye);
-        licenceStatusValue = findViewById(R.id.licenceStatusValue);
-        licenceExpiresValue = findViewById(R.id.licenceExpiresValue);
-        libraryVersionValue = findViewById(R.id.libraryVersionValue);
         checkUpdateSpinner = findViewById(R.id.checkUpdateSpinner);
         checkUpdateIcon = findViewById(R.id.checkUpdateIcon);
         checkUpdateValue = findViewById(R.id.checkUpdateValue);
         checkUpdateGlyph = findViewById(R.id.checkUpdateGlyph);
         checkUpdateCaption = findViewById(R.id.checkUpdateCaption);
         renderAppCheckCaption();
-        if (statusLook >= 0) applyLook(licenceStatusValue, statusLook);
-        licenceKeyEye.setOnClickListener(v -> {
-            Ui.tap(v);
-            keyRevealed = !keyRevealed;
-            main.removeCallbacks(restoreKey);
-            renderLicenceKey();
-        });
-        findViewById(R.id.licenceKeyRow).setOnClickListener(v -> {
-            Ui.tap(v);
-            copyLicenceKey();
-        });
         findViewById(R.id.checkUpdateRow).setOnClickListener(v -> {
             Ui.tap(v);
             checkAppUpdate();
@@ -2209,6 +2189,8 @@ public class MAct extends AppCompatActivity {
         });
         ((TextView) findViewById(R.id.appVersionValue)).setText(getString(R.string.settings_version_value,
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
+        TextView storage = findViewById(R.id.settingsStorageValue);
+        if (storage != null) storage.setText(formatBytes(cacheBytes()));
         // Insets: mainRoot pads the status bar and sides; setupInsets pads the bottom.
         Ui.maxWidth(findViewById(R.id.settingsContent), 600);
         findViewById(R.id.settingsTelegram).setOnClickListener(v -> {
@@ -2219,6 +2201,26 @@ public class MAct extends AppCompatActivity {
             Ui.tap(v);
             showSupportInfo();
         });
+        android.widget.Switch vibration = findViewById(R.id.settingsVibration);
+        if (vibration != null) {
+            Prefs prefs = new Prefs(this);
+            vibration.setChecked(prefs.getBool("vibration", true));
+            vibration.setOnCheckedChangeListener((button, checked) -> {
+                prefs.setBool("vibration", checked);
+                if (checked) Ui.confirm(button);
+            });
+            View row = findViewById(R.id.settingsVibrationRow);
+            if (row != null) {
+                row.setOnClickListener(v -> {
+                    Ui.tap(v);
+                    vibration.setChecked(!vibration.isChecked());
+                });
+            }
+        }
+        View account = findViewById(R.id.settingsAccountRow);
+        if (account != null) account.setOnClickListener(v -> { Ui.tap(v); openAccountSheet(); });
+        View device = findViewById(R.id.settingsDeviceRow);
+        if (device != null) device.setOnClickListener(v -> { Ui.tap(v); openDeviceSheet(); });
         settingsBack = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
@@ -2226,6 +2228,66 @@ public class MAct extends AppCompatActivity {
             }
         };
         getOnBackPressedDispatcher().addCallback(this, settingsBack);
+    }
+
+    private long cacheBytes() {
+        long total = 0;
+        for (java.io.File dir : new java.io.File[] {getCacheDir(), getExternalCacheDir()}) {
+            if (dir != null) total += dirSize(dir);
+        }
+        return total;
+    }
+
+    private long dirSize(java.io.File dir) {
+        long total = 0;
+        java.io.File[] files = dir.listFiles();
+        if (files != null) {
+            for (java.io.File f : files) total += f.isDirectory() ? dirSize(f) : f.length();
+        }
+        return total;
+    }
+
+    private String formatBytes(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        double mb = bytes / (1024.0 * 1024.0);
+        if (mb < 1024) return String.format(java.util.Locale.US, "%.1f MB", mb);
+        return String.format(java.util.Locale.US, "%.2f GB", mb / 1024.0);
+    }
+
+    /** Account & licence secondary sheet: binds the key/status/expiry rows. */
+    private void openAccountSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_account, null, false);
+        licenceKeyValue = sheetView.findViewById(R.id.licenceKeyValue);
+        licenceKeyEye = sheetView.findViewById(R.id.licenceKeyEye);
+        licenceStatusValue = sheetView.findViewById(R.id.licenceStatusValue);
+        licenceExpiresValue = sheetView.findViewById(R.id.licenceExpiresValue);
+        licenceChecked = sheetView.findViewById(R.id.licenceChecked);
+        licenceKeyRow = sheetView.findViewById(R.id.licenceKeyRow);
+        if (statusLook >= 0) applyLook(licenceStatusValue, statusLook);
+        licenceKeyEye.setOnClickListener(v -> {
+            Ui.tap(v);
+            keyRevealed = !keyRevealed;
+            main.removeCallbacks(restoreKey);
+            renderLicenceKey();
+        });
+        sheetView.findViewById(R.id.licenceKeyRow).setOnClickListener(v -> {
+            Ui.tap(v);
+            copyLicenceKey();
+        });
+        applyPanelStatus();
+        renderLicenceKey();
+        Ui.sheet(this, sheetView, true).show();
+    }
+
+    /** Device & app info secondary sheet: model, Android, library version. */
+    private void openDeviceSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_device, null, false);
+        libraryVersionValue = sheetView.findViewById(R.id.libraryVersionValue);
+        ((TextView) sheetView.findViewById(R.id.modelValue)).setText(deviceName());
+        ((TextView) sheetView.findViewById(R.id.androidValue)).setText(getString(R.string.android_version,
+                Build.VERSION.RELEASE, Build.VERSION.SDK_INT));
+        refreshLibraryVersion();
+        Ui.sheet(this, sheetView, true).show();
     }
 
     // ------------------------------------------------------ settings: licence
@@ -2259,14 +2321,17 @@ public class MAct extends AppCompatActivity {
         boolean has = !key.isEmpty();
         licenceKeyValue.setText(has ? (keyRevealed ? key : maskKey(key)) : getString(R.string.dash));
         licenceKeyValue.setTextColor(ContextCompat.getColor(this, has ? R.color.text_secondary : R.color.text_tertiary));
-        licenceKeyEye.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
-        licenceKeyEye.setImageResource(keyRevealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
-        licenceKeyEye.setContentDescription(getString(keyRevealed ? R.string.licence_key_hide : R.string.licence_key_show));
-        View row = findViewById(R.id.licenceKeyRow);
-        row.setEnabled(has);
-        row.setContentDescription(!has ? getString(R.string.licence_key)
-                : keyRevealed ? getString(R.string.licence_key_shown_description, key)
-                : getString(R.string.licence_key_hidden_description));
+        if (licenceKeyEye != null) {
+            licenceKeyEye.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
+            licenceKeyEye.setImageResource(keyRevealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
+            licenceKeyEye.setContentDescription(getString(keyRevealed ? R.string.licence_key_hide : R.string.licence_key_show));
+        }
+        if (licenceKeyRow != null) {
+            licenceKeyRow.setEnabled(has);
+            licenceKeyRow.setContentDescription(!has ? getString(R.string.licence_key)
+                    : keyRevealed ? getString(R.string.licence_key_shown_description, key)
+                    : getString(R.string.licence_key_hidden_description));
+        }
     }
 
     /** Tapping the row copies the full key; the value says "Copied" for ~1.2 s. */
@@ -2289,6 +2354,7 @@ public class MAct extends AppCompatActivity {
             return;
         }
         Log.d(TAG, "Settings: licence key copied");
+        if (licenceKeyValue == null) return;
         licenceKeyValue.setText(R.string.licence_key_copied);
         licenceKeyValue.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
         licenceKeyValue.announceForAccessibility(getString(R.string.licence_key_copied));
@@ -2500,6 +2566,13 @@ public class MAct extends AppCompatActivity {
         settingsBack.setEnabled(navigation.currentPage() == HomeSettingsPager.SETTINGS);
         maskLicenceKey();
         refreshLibraryVersion();
+        View gear = findViewById(R.id.settingsButton);
+        if (gear != null) {
+            gear.setOnClickListener(v -> {
+                Ui.tap(v);
+                if (navigation != null) navigation.select(HomeSettingsPager.SETTINGS, true);
+            });
+        }
     }
 
     private void maskLicenceKey() {

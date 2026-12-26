@@ -97,8 +97,8 @@ public class LoginSplashUiTest {
     @Test
     public void loginSharesHomeTypographyAndPasteIsAnIconWithAFullTouchTarget() {
         TextView title = activity.findViewById(R.id.loginTitle);
-        assertEquals(ResourcesCompat.getFont(activity, R.font.inter_semibold), title.getTypeface());
-        assertEquals(34f, title.getTextSize(), .1f);
+        assertEquals(ResourcesCompat.getFont(activity, R.font.ah_inter), title.getTypeface());
+        assertEquals(32f, title.getTextSize(), .1f);
         assertTrue(activity.findViewById(R.id.pasteKey) instanceof ImageButton);
         ImageButton paste = activity.findViewById(R.id.pasteKey);
         ImageButton eye = activity.findViewById(R.id.toggleKey);

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device & app info (secondary sheet): model, Android, bundled library. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/deviceSheetRoot"
+    style="@style/Sheet.Draggable">
+
+    <View style="@style/SheetHandle" />
+
+    <TextView
+        style="@style/Text.Kicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_section_device" />
+
+    <TextView
+        style="@style/Text.TitleM"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/kicker_gap"
+        android:accessibilityHeading="true"
+        android:text="@string/settings_device_title" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:background="@drawable/bg_well"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_4"
+        android:paddingEnd="@dimen/space_4"
+        android:paddingTop="@dimen/space_4"
+        android:paddingBottom="@dimen/space_4">
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_model" />
+            <TextView
+                android:id="@+id/modelValue"
+                style="@style/Text.Dashboard.RowValue.SingleLine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+        <View style="@style/RowDivider" />
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_android" />
+            <TextView
+                android:id="@+id/androidValue"
+                style="@style/Text.Dashboard.RowValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+        <View style="@style/RowDivider" />
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_library_version" />
+            <TextView
+                android:id="@+id/libraryVersionValue"
+                style="@style/Text.Dashboard.Meta"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1"
+                android:fontFeatureSettings="tnum"
+                android:gravity="end"
+                android:text="@string/dash" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

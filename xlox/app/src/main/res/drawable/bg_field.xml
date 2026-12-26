@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Key field: 56 dp, surface-2, radius 16. Hairline at rest, 1.5 dp accent on
-     focus (120 ms), danger on error (state_activated). No glow, no ring. -->
+<!-- Key field: 56 dp, surface fill, radius 14. Flat at rest (Figma), accent on
+     focus (120 ms), danger on error (state_activated). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android"
     android:enterFadeDuration="120"
     android:exitFadeDuration="120">
@@ -8,21 +8,20 @@
         <shape android:shape="rectangle">
             <solid android:color="@color/surface_1" />
             <stroke android:width="@dimen/focus_stroke" android:color="@color/danger" />
-            <corners android:radius="@dimen/radius_control" />
+            <corners android:radius="@dimen/ah_action_radius" />
         </shape>
     </item>
     <item android:state_focused="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/surface_1" />
             <stroke android:width="@dimen/focus_stroke" android:color="@color/accent" />
-            <corners android:radius="@dimen/radius_control" />
+            <corners android:radius="@dimen/ah_action_radius" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/surface_1" />
-            <stroke android:width="@dimen/hairline" android:color="@color/hairline" />
-            <corners android:radius="@dimen/radius_control" />
+            <corners android:radius="@dimen/ah_action_radius" />
         </shape>
     </item>
 </selector>

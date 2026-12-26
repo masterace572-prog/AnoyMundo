@@ -36,6 +36,26 @@
     <color name="action_light">#FFF4F4F4</color>
     <color name="action_light_text">#FF09090B</color>
     <color name="telegram">#FF2AABEC</color>
+    <color name="ah_white">#FFFFFFFF</color>
+    <color name="ah_key_icon">#FFBEBEC6</color>
+    <color name="ah_muted">#FFA7A7B1</color>
+    <color name="ah_on_primary">#FF101012</color>
+    <color name="ah_telegram">#FF2AABEE</color>
+    <color name="ah_success">#FF55E389</color>
+    <color name="ah_icon">#FFE0E0E6</color>
+    <color name="ah_surface">#FF161619</color>
+    <color name="ah_divider">#FF2A2A2E</color>
+    <color name="ah_pill">#FF241D10</color>
+    <color name="ah_game_tile">#FF25252A</color>
+    <color name="ah_rule">#FF28282D</color>
+    <color name="ah_hairline">#FF2B2B30</color>
+    <color name="ah_status_text">#FFC7C7CE</color>
+    <color name="ah_notice">#FFB8B8C0</color>
+    <color name="ah_tile_label">#FFABABB4</color>
+    <color name="ah_section">#FFB5B5BF</color>
+    <color name="ah_hint">#FFB7B7BF</color>
+    <color name="ah_subtitle">#FFB1B1BA</color>
+    <color name="ah_version">#FF909099</color>
 
     <!-- Panel notice -->
     <color name="notice_bg">#FF1C1810</color>

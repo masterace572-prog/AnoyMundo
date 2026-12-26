@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- V3 splash: the brand mark and stacked lockup share the existing film. -->
+<!-- V3 splash: one centered group (112dp Velocity A, ANOY 35/800, HAX 16/700)
+     that fades together, version bottom-center, error/retry only when needed. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/splashRoot"
@@ -9,88 +10,72 @@
     android:clipChildren="false">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:id="@+id/splashLockup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:alpha="0"
         android:clipChildren="false"
-        android:orientation="vertical">
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="42" />
-        <LinearLayout
-            android:id="@+id/splashLockup"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingEnd="@dimen/screen_padding">
+        <ImageView
+            android:id="@+id/splashMark"
+            android:layout_width="@dimen/ah_splash_mark"
+            android:layout_height="@dimen/ah_splash_mark"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ah_velocity_a" />
+        <TextView
+            android:id="@+id/splashAnoy"
+            style="@style/Text.Splash.Anoy"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/app_name" />
+        <TextView
+            android:id="@+id/splashHax"
+            style="@style/Text.Splash.Hax"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
             android:alpha="0"
-            android:clipChildren="false"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingEnd="@dimen/screen_padding">
-            <ImageView
-                android:id="@+id/splashMark"
-                android:layout_width="@dimen/watermark_size"
-                android:layout_height="@dimen/watermark_size"
-                android:layout_marginBottom="@dimen/space_20"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ic_brand_mark" />
-            <TextView
-                android:id="@+id/splashGreeting"
-                style="@style/Text.Splash.Kicker"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/splash_greeting" />
-            <LinearLayout
-                android:id="@+id/splashName"
-                android:clipChildren="false"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/splashAnoy"
-                    style="@style/Text.Splash.Wordmark"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/app_name" />
-                <FrameLayout
-                    android:id="@+id/splashSlot"
-                    android:clipChildren="false"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_8">
-                    <TextView
-                        android:id="@+id/splashLoader"
-                        style="@style/Text.Splash.Wordmark"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/splash_loader" />
-                    <TextView
-                        android:id="@+id/splashHax"
-                        style="@style/Text.Splash.Wordmark"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:alpha="0"
-                        android:textColor="@color/accent"
-                        android:text="@string/splash_hax" />
-                </FrameLayout>
-            </LinearLayout>
-        </LinearLayout>
-        <Space
-            android:layout_width="match_parent"
+            android:text="@string/splash_hax" />
+        <!-- Retained for the animator's bindings; hidden in the V3 resting frame. -->
+        <TextView
+            android:id="@+id/splashGreeting"
+            style="@style/Text.Splash.Kicker"
+            android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_weight="58" />
+            android:visibility="gone"
+            android:text="@string/splash_greeting" />
+        <LinearLayout
+            android:id="@+id/splashName"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/splashSlot"
+                android:layout_width="0dp"
+                android:layout_height="0dp">
+                <TextView
+                    android:id="@+id/splashLoader"
+                    style="@style/Text.Splash.Wordmark"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:text="@string/splash_loader" />
+            </FrameLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <TextView
         android:id="@+id/splashVersion"
-        style="@style/Text.Dashboard.Footer"
+        style="@style/Text.Splash.Version"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="@dimen/screen_padding"
-        android:layout_marginEnd="@dimen/screen_padding"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="@dimen/space_24"
         android:alpha="0" />
 
     <LinearLayout
@@ -98,7 +83,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="@dimen/space_32"
+        android:layout_marginBottom="@dimen/space_48"
         android:alpha="0"
         android:gravity="center_horizontal"
         android:orientation="vertical"

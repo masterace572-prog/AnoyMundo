@@ -38,4 +38,12 @@ public class Prefs {
     public void remove(String key) {
         sp.edit().remove(key).apply();
     }
+
+    public boolean getBool(String key, boolean fallback) {
+        return sp().getBoolean(key, fallback);
+    }
+
+    public void setBool(String key, boolean value) {
+        sp().edit().putBoolean(key, value).apply();
+    }
 }

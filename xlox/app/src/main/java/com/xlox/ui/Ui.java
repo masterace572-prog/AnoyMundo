@@ -175,7 +175,10 @@ public final class Ui {
     // ------------------------------------------------------------------ haptics
 
     public static void tap(View view) {
-        if (view != null) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        if (view == null) return;
+        // Settings > Appearance > Vibration (default on).
+        if (!new com.xlox.utils.Prefs(view.getContext()).getBool("vibration", true)) return;
+        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
 
     /** Success: CONFIRM on API 30+, VIRTUAL_KEY before. */
