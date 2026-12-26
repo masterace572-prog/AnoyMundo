@@ -15,7 +15,6 @@ import android.view.animation.LinearInterpolator;
 import android.view.animation.PathInterpolator;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
-import android.graphics.Rect;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -157,11 +156,6 @@ public class SplashActivity extends AppCompatActivity {
     private String qaUpdate;
     private AppUpdater.Release qaReal;
     private ValueAnimator film;
-    private float driftPx;
-    private float wordDriftPx;
-    /** Measured after layout: vertical move to the centre, horizontal re-centre. */
-    private float moveDy;
-    private float recentreDx;
     private boolean measured;
     private boolean opened;
     private boolean hold;
@@ -214,14 +208,6 @@ public class SplashActivity extends AppCompatActivity {
                 Ui.tap(v);
                 startCheck();
             });
-            driftPx = Ui.dp(this, CUT_DRIFT_DP);
-            wordDriftPx = Ui.dp(this, WORD_DRIFT_DP);
-            // One real word space between "Anoy" and the Loader/Hax slot.
-            TextView anoy = findViewById(R.id.splashAnoy);
-            View slotView = findViewById(R.id.splashSlot);
-            ViewGroup.MarginLayoutParams slot = (ViewGroup.MarginLayoutParams) slotView.getLayoutParams();
-            slot.setMarginStart(Math.round(anoy.getPaint().measureText(" ")));
-            slotView.setLayoutParams(slot);
             final int footerMargin = getResources().getDimensionPixelSize(R.dimen.space_32);
             final int versionTop = getResources().getDimensionPixelSize(R.dimen.screen_padding);
             final int versionEnd = getResources().getDimensionPixelSize(R.dimen.screen_padding);
@@ -509,57 +495,24 @@ public class SplashActivity extends AppCompatActivity {
         finish();
     }
 
-    /** Measures the moves from the laid-out views; false if layout is unusable. */
+    /**
+     * True once the V3 lockup (mark + ANOY + HAX) has been laid out. The old film
+     * measured the hidden, zero-height splashName; the static V3 group needs only
+     * the lockup itself, so a collapsed name can no longer stall the splash.
+     */
     private boolean measure() {
         if (measured) return true;
-        if (root.getHeight() == 0 || name.getHeight() == 0) return false;
-        TextView anoy = findViewById(R.id.splashAnoy);
-        // Use the actual bundled face's cap band, not the old Inter metrics.
-        Rect caps = new Rect();
-        anoy.getPaint().getTextBounds("H", 0, 1, caps);
-        float capCentre = lockup.getTop() + name.getTop() + anoy.getTop() + anoy.getBaseline()
-                + (caps.top + caps.bottom) / 2f;
-        // Once the kicker has left, the name settles on the lockup's centre line
-        // (~42 % of the height), so the screen keeps its composition.
-        moveDy = lockup.getTop() + lockup.getHeight() / 2f - capCentre;
-        // "Hax" sits where "Loader" starts; shift the pair so "Anoy Hax" is centred.
-        recentreDx = (loader.getWidth() - hax.getWidth()) / 2f;
+        if (root.getHeight() == 0 || lockup.getHeight() == 0) return false;
         measured = true;
         return true;
     }
 
     /** Sets every view for film time t (ms). Pure: the same t gives the same frame. */
     private void applyTime(long t) {
-        mark.setAlpha(1f - progress(t, 0, MARK_FADE_MS, FAST_OUT_SLOW_IN));
-
-        lockup.setAlpha(1f);
-        float arrive = progress(t, 0, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN);
-        name.setAlpha(progress(t, NAME_AT_MS, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN));
-
-        // Greeting leaves: fade + gentle upward drift, sub-pixel. It stays
-        // VISIBLE until its alpha is exactly 0.
-        float leave = progress(t, CUT_AT_MS, CUT_MS, FAST_OUT_SLOW_IN);
-        greeting.setAlpha(arrive * (1f - leave));
-        greeting.setTranslationY(-leave * driftPx);
-        greeting.setVisibility(leave >= 1f ? View.INVISIBLE : View.VISIBLE);
-
-        // The name glides into the space the greeting left.
-        name.setTranslationY(progress(t, MOVE_AT_MS, MOVE_MS, FAST_OUT_SLOW_IN) * moveDy);
-
-        // An intentional fade-through keeps the two words legible. Both remain
-        // in the measured slot, with a small opposing drift, so no text/layout
-        // changes or per-frame allocations interrupt the gesture.
-        float swap = linear(t, SWAP_AT_MS, SWAP_MS);
-        float out = DISSOLVE.getInterpolation(window(swap, 0f, LOADER_OUT_END));
-        float in = DISSOLVE.getInterpolation(window(swap, HAX_IN_START, 1f));
-        name.setTranslationX(DISSOLVE.getInterpolation(swap) * recentreDx);
-        loader.setAlpha(1f - out);
-        loader.setTranslationY(-out * wordDriftPx);
-        hax.setAlpha(in);
-        hax.setTranslationY((1f - in) * wordDriftPx);
-
+        // Figma V3: the centered group (Velocity A mark, ANOY, HAX) fades in as one
+        // piece and then holds. The version follows it in. Nothing else moves.
+        lockup.setAlpha(progress(t, 0, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN));
         version.setAlpha(progress(t, VERSION_AT_MS, VERSION_MS, FAST_OUT_SLOW_IN));
-        // Once shown, the status line stays (it may carry an error and Try again).
         float status = progress(t, STATUS_AT_MS, STATUS_MS, FAST_OUT_SLOW_IN);
         if (statusBar.getAlpha() < status) statusBar.setAlpha(status);
     }

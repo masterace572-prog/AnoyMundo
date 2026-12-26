@@ -861,17 +861,26 @@
         <item name="android:letterSpacing">0</item>
         <item name="android:textAllCaps">false</item>
     </style>
+    <!-- Labels wrap to two lines at large font sizes instead of being squeezed
+         to nothing by the trailing value; the value ellipsises rather than
+         pushing the label off the row. -->
     <style name="Text.Settings.Label" parent="Text.Dashboard">
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="fontFamily">@font/inter_medium</item>
         <item name="android:textSize">15sp</item>
         <item name="lineHeight">18sp</item>
         <item name="android:textColor">@color/text_primary</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:breakStrategy">high_quality</item>
     </style>
     <style name="Text.Settings.Value" parent="Text.Dashboard">
         <item name="android:textSize">14sp</item>
         <item name="lineHeight">17sp</item>
         <item name="android:textColor">@color/ah_muted</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxWidth">140dp</item>
     </style>
     <style name="Row.Settings" parent="">
         <item name="android:layout_width">match_parent</item>

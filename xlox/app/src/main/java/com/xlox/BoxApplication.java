@@ -2,6 +2,8 @@ package com.xlox;
 
 import android.app.Application;
 import android.content.Context;
+
+import com.xlox.utils.Prefs;
 import android.util.Log;
 
 import com.xlox.utils.LibManager;
@@ -44,7 +46,8 @@ public class BoxApplication extends Application
 
     @Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
+        // Text size preference (Settings > Appearance) applies to every screen.
+        super.attachBaseContext(Prefs.fontScaled(base));
         MetaCore.setProcessLifecycleCallback(this);
     }
 

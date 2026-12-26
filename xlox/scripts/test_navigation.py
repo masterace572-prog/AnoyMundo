@@ -184,8 +184,17 @@ class NavigationWiring(unittest.TestCase):
         frame = splash.split('private void applyTime(long t)', 1)[1].split('private void setTextLayers', 1)[0]
         for forbidden in ('setText(', 'setLayoutParams(', 'requestLayout(', 'new ValueAnimator'):
             self.assertNotIn(forbidden, frame)
-        self.assertIn('loader.setTranslationY(', frame)
-        self.assertIn('hax.setTranslationY(', frame)
+        # Figma V3: the centered group fades in and holds. The old film moved the
+        # hidden splashName/loader/hax layers, which no longer exist visually.
+        self.assertIn('lockup.setAlpha(', frame)
+        self.assertIn('version.setAlpha(', frame)
+        self.assertNotIn('name.setAlpha(', frame)
+        self.assertNotIn('loader.setTranslationY(', frame)
+        self.assertNotIn('hax.setTranslationY(', frame)
+        # measure() must not depend on the collapsed splashName view.
+        measure = splash.split('private boolean measure()', 1)[1].split('private void applyTime', 1)[0]
+        self.assertNotIn('name.getHeight()', measure)
+        self.assertNotIn('name.getTop()', measure)
         self.assertIn('film.removeAllListeners()', splash)
         self.assertIn('film.removeAllUpdateListeners()', splash)
         self.assertIn('if (!filmDone || hold || handingOff) return false', splash)

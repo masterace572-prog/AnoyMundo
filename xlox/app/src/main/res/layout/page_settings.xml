@@ -89,6 +89,7 @@
                             android:layout_weight="1"
                             android:text="@string/settings_theme" />
                         <TextView
+                            android:id="@+id/settingsThemeValue"
                             style="@style/Text.Settings.Value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -121,6 +122,7 @@
                             android:layout_weight="1"
                             android:text="@string/settings_text_size" />
                         <TextView
+                            android:id="@+id/settingsTextSizeValue"
                             style="@style/Text.Settings.Value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -371,32 +373,6 @@
                             android:layout_marginStart="@dimen/space_14"
                             android:layout_weight="1"
                             android:text="@string/settings_help" />
-                        <ImageView
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_muted" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
-                        android:id="@+id/settingsCopySupport"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_clipboard"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_copy_support" />
                         <ImageView
                             android:layout_width="@dimen/icon_small"
                             android:layout_height="@dimen/icon_small"

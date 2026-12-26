@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <size android:width="18dp" android:height="18dp" />
-    <solid android:color="@color/ah_on_primary" />
-</shape>
+<!-- Figma switch thumb: an 18dp circle that keeps a 3dp inset from the track's
+     edges at both ends. The inset is part of the drawable, so the thumb's travel
+     (track 40 - thumb 24 = 16dp) lands it 3dp inside on each side. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="@dimen/ah_switch_inset"
+    android:insetRight="@dimen/ah_switch_inset"
+    android:insetTop="@dimen/ah_switch_inset"
+    android:insetBottom="@dimen/ah_switch_inset">
+    <shape android:shape="oval">
+        <size android:width="@dimen/ah_switch_thumb" android:height="@dimen/ah_switch_thumb" />
+        <solid android:color="@color/background" />
+    </shape>
+</inset>
