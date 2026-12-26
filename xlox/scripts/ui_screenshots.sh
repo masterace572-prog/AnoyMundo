@@ -610,19 +610,29 @@ done
 adb shell settings put system font_scale 1.0
 
 # ------------------------------------------------- 10. 360 dp and tablet
+# All four screens at 360 / 390 / 412 dp: the Figma frames are 390 dp, so the
+# two neighbours prove the layout holds on a small and a large phone.
 size_pass() {
     label="$1"; size="$2"; density="$3"
     adb shell wm size "$size" || true
     adb shell wm density "$density" || true
     sleep 3
+    stop_app
+    adb shell am start -W -n $PKG/.SplashActivity --ez qa_hold true >> "$LOG" 2>&1 || true
+    sleep 2
+    shot "splash_$label"
     open_login
     shot "login_$label"
     open_home
     shot "home_$label"
+    open_settings
+    shot "settings_$label"
     open_gate required
     shot "gate_$label"
 }
 size_pass 360 720x1440 320
+size_pass 390 780x1560 320
+size_pass 412 824x1648 320
 size_pass tablet 1600x2560 320
 adb shell wm size reset || true
 adb shell wm density reset || true
