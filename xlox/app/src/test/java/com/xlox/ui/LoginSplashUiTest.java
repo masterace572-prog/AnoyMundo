@@ -29,6 +29,7 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 
 import com.xlox.R;
+import com.xlox.utils.Ui;
 import com.xlox.SplashActivity;
 
 import java.lang.reflect.Method;
@@ -272,5 +273,18 @@ public class LoginSplashUiTest {
         } finally {
             splashController.pause().stop().destroy();
         }
+    }
+
+    @Test
+    public void loginFieldIsFlexibleWithEyeInsideAndPasteOutside() {
+        ViewGroup l = (ViewGroup) LayoutInflater.from(activity).inflate(R.layout.activity_login, null);
+        layout(l, 390, 844);
+        Rect field = bounds(l, l.findViewById(R.id.keyField));
+        Rect eye = bounds(l, l.findViewById(R.id.toggleKey));
+        Rect paste = bounds(l, l.findViewById(R.id.pasteKey));
+        assertTrue(field.contains(eye));
+        assertFalse(field.contains(paste));
+        assertTrue(paste.right <= 390 - Ui.dp(l.getContext(), 24));
+        assertTrue(paste.width() >= Ui.dp(l.getContext(), 48));
     }
 }

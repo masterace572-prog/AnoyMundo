@@ -23,6 +23,7 @@ import androidx.viewpager.widget.ViewPager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.xlox.R;
+import com.xlox.utils.Ui;
 
 import java.time.Duration;
 
@@ -348,5 +349,39 @@ public class HomeSettingsNavigationTest {
         pager = activity.findViewById(R.id.homeSettingsPager);
         layout(360, 800);
         assertEquals(HomeSettingsPager.SETTINGS, activity.navigation.currentPage());
+    }
+
+    @Test
+    public void gearButtonHasAFortyEightDpTouchTarget() {
+        View gear = activity.findViewById(R.id.settingsButton);
+        assertTrue(gear.getWidth() >= Ui.dp(activity, 48));
+        assertTrue(gear.getHeight() >= Ui.dp(activity, 48));
+    }
+
+    @Test
+    public void membershipTimePillIsAmberOnADarkFill() {
+        View pill = (View) activity.findViewById(R.id.timeLeftValue).getParent();
+        assertNotNull(pill.getBackground());
+        TextView value = activity.findViewById(R.id.timeLeftValue);
+        assertEquals(ContextCompat.getColor(activity, R.color.accent), value.getCurrentTextColor());
+    }
+
+    @Test
+    public void settingsRowsHaveFiftyDpMinimumHeight() {
+        View row = activity.findViewById(R.id.settingsTelegram);
+        assertTrue(row.getHeight() >= Ui.dp(activity, 50));
+    }
+
+    @Test
+    public void vibrationSwitchTrackIsFortyByTwentyFour() {
+        android.widget.Switch sw = activity.findViewById(R.id.settingsVibration);
+        assertEquals(Ui.dp(activity, 40), sw.getLayoutParams().width);
+        assertEquals(Ui.dp(activity, 24), sw.getLayoutParams().height);
+    }
+
+    @Test
+    public void announcementHasNoRedundantHeading() {
+        View kicker = activity.findViewById(R.id.panelNoteKicker);
+        assertEquals(View.GONE, kicker.getVisibility());
     }
 }
