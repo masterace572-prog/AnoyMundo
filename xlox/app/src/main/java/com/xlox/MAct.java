@@ -2284,6 +2284,7 @@ public class MAct extends AppCompatActivity {
         });
         applyPanelStatus();
         renderLicenceKey();
+        renderCountdown(); // the sheet's own expiry row, not the next home tick
         BottomSheetDialog accountSheet = Ui.sheet(this, sheetView, true);
         View signOut = sheetView.findViewById(R.id.accountSignOut);
         if (signOut != null) {

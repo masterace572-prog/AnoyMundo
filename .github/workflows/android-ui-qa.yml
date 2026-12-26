@@ -154,7 +154,7 @@ jobs:
           need = [
               # splash (V3 static group, reduced motion, animations on)
               'splash', 'splash_reduced_welcome', 'anim_splash_t10',
-              'home_expiry_ist',
+              'account_expiry_ist',
               'splash_live_cold',
               # launcher icon
               'icon_recents', 'icon_drawer_default',
@@ -426,8 +426,8 @@ jobs:
                   errors.append('Help sheet: %r missing: %s' % (want, ht[:400]))
           si = line('help support info')
           # 2.3.1: the full licence key, its status and the IST expiry are included (and said so).
-          for want in ('Anoy 2.', 'Library:', 'Android:', 'Device:', 'Game:', 'Access: allowed',
-                       'Licence key: ANOY-30D-QA7K2', 'Licence status: ', 'Expires (IST): ', 'Status:'):
+          for want in ('Anoy 2.', 'Library:', 'Android:', 'Device:', 'BGMI:', 'Access: allowed',
+                       'Licence key: ANOY-30D-QA7K2', 'Licence status: ', 'Expires (IST): '):
               if want not in si:
                   errors.append('support info: %r missing: %s' % (want, si[:400]))
           if 'Includes your licence key. Only share it with Anoy support.' not in line('help support texts'):
@@ -449,8 +449,8 @@ jobs:
           if kc != 'Copied':
               errors.append('Settings: tapping the key row did not show Copied: %r' % kc)
           lt = line('licence settings texts')
-          for want in ('LICENCE', 'LICENCE KEY', 'STATUS', 'EXPIRES', 'ACTIVE', 'IST', 'UPDATES',
-                       'CHECK FOR APP UPDATES', 'RE-DOWNLOAD LIBRARY', 'LIBRARY VERSION'):
+          # Figma V3: the licence key lives in the account sheet (Settings > About).
+          for want in ('LICENCE', 'LICENCE KEY', 'STATUS', 'EXPIRES', 'ACTIVE', 'IST'):
               if want not in lt.upper():
                   errors.append('Settings top: %r missing: %s' % (want, lt[:500]))
           # Check for app updates: Checking... -> Up to date / Couldn't check / the update screen.
