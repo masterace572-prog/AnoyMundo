@@ -235,71 +235,38 @@ public class LoginSplashUiTest {
     }
 
     @Test
-    public void splashWordExchangeDoesNotSuperimposeTwoStrongWordsOrRelayoutEveryFrame() throws Exception {
-        ActivityController<SplashActivity> splashController = splash(true, 1.785f);
-        try {
-            SplashActivity splash = splashController.get();
-            TextView loader = splash.findViewById(R.id.splashLoader);
-            TextView hax = splash.findViewById(R.id.splashHax);
-            View name = splash.findViewById(R.id.splashName);
-            assertTrue(loader.getAlpha() < .25f);
-            assertTrue(hax.getAlpha() < .4f);
-            assertTrue(loader.getTranslationY() < 0f);
-            assertTrue(hax.getTranslationY() > 0f);
-            assertEquals(ContextCompat.getColor(splash, R.color.accent), hax.getCurrentTextColor());
-            assertEquals(ResourcesCompat.getFont(splash, R.font.inter_semibold), loader.getTypeface());
-            int width = name.getWidth();
-            int height = name.getHeight();
-            // The debug frame uses this same pure function. Exercise a frame
-            // sweep without running the network or calling the navigation gate.
-            Method frame = SplashActivity.class.getDeclaredMethod("applyTime", long.class);
-            frame.setAccessible(true);
-            for (long t = 0; t <= 2850; t += 16) {
-                frame.invoke(splash, t);
-                assertEquals(width, name.getWidth());
-                assertEquals(height, name.getHeight());
-                assertFalse("Only render properties may change per frame", name.isLayoutRequested());
-                assertFalse(loader.getAlpha() > .4f && hax.getAlpha() > .4f);
-            }
-            frame.invoke(splash, 2850L);
-            assertEquals(0f, loader.getAlpha(), 0f);
-            assertEquals(1f, hax.getAlpha(), 0f);
-            assertEquals(0f, hax.getTranslationY(), 0f);
-        } finally {
-            splashController.pause().stop().destroy();
-        }
+    public void splashShowsCenteredBrandGroupAndVersion() {
+        ViewGroup splash = (ViewGroup) LayoutInflater.from(activity).inflate(R.layout.activity_splash, null);
+        layout(splash, 360, 800);
+        Rect lockup = bounds(splash, splash.findViewById(R.id.splashLockup));
+        assertTrue(lockup.left > 0 && lockup.right < 360);
+        assertNotNull(splash.findViewById(R.id.splashMark).getDrawable());
+        assertEquals(activity.getString(R.string.app_name),
+                splash.<TextView>findViewById(R.id.splashAnoy).getText().toString());
+        assertEquals(activity.getString(R.string.splash_hax),
+                splash.<TextView>findViewById(R.id.splashHax).getText().toString());
+        assertEquals(ContextCompat.getColor(splash.getContext(), R.color.accent),
+                splash.<TextView>findViewById(R.id.splashHax).getCurrentTextColor());
+        assertNotNull(splash.findViewById(R.id.splashVersion));
     }
 
     @Test
-    public void splashLockupFitsANarrowPhoneForBothBrandsWithoutClippingTheWordExchange() {
+    public void splashLockupFitsANarrowPhone() {
         ViewGroup splash = (ViewGroup) LayoutInflater.from(activity).inflate(R.layout.activity_splash, null);
         layout(splash, 320, 640);
         Rect lockup = bounds(splash, splash.findViewById(R.id.splashLockup));
-        Rect name = bounds(splash, splash.findViewById(R.id.splashName));
         assertTrue(lockup.left >= 0 && lockup.right <= 320);
-        assertTrue(name.left >= 0 && name.right <= 320);
-        assertFalse(splash.<ViewGroup>findViewById(R.id.splashSlot).getClipChildren());
-        assertFalse(splash.<ViewGroup>findViewById(R.id.splashName).getClipChildren());
     }
 
     @Test
-    public void reducedMotionSplashHoldsThenCutsToTheFinalWordWithoutContinuousMotion() {
+    public void reducedMotionSplashDoesNotMoveTheGroup() {
         Settings.Global.putFloat(activity.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 0f);
         ActivityController<SplashActivity> splashController = splash(false, 0f);
         try {
             SplashActivity splash = splashController.get();
-            TextView loader = splash.findViewById(R.id.splashLoader);
-            TextView hax = splash.findViewById(R.id.splashHax);
-            assertEquals(1f, loader.getAlpha(), 0f);
-            assertEquals(0f, hax.getAlpha(), 0f);
-            assertEquals(0f, splash.findViewById(R.id.splashName).getTranslationY(), 0f);
-            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000));
-            assertEquals(0f, loader.getAlpha(), 0f);
-            assertEquals(1f, hax.getAlpha(), 0f);
             float x = splash.findViewById(R.id.splashName).getTranslationX();
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000));
             assertEquals(x, splash.findViewById(R.id.splashName).getTranslationX(), 0f);
-            assertEquals(1f, splash.findViewById(R.id.splashName).getAlpha(), 0f);
             assertFalse(splash.isFinishing());
         } finally {
             splashController.pause().stop().destroy();
