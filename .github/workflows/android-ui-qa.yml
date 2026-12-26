@@ -554,13 +554,14 @@ jobs:
               errors.append('Settings shows Launch / Stop: ' + sx[:300])
           # The V3 Settings surface keeps the storage row and the vibration switch.
           sv = line('settings storage texts') + ' ' + line('settings vibration texts')
-          if 'GB' not in sv and 'MB' not in sv and 'KB' not in sv:
+          if not re.search(r'\d+(\.\d+)? ?[KMG]?B\b', sv):
               errors.append('Settings: no cache size on the Storage row: %s' % sv[:300])
           if 'Vibration' not in sv:
               errors.append('Settings: no Vibration switch: %s' % sv[:300])
+          # Figma V3: the key row in the account sheet still reads as one sentence.
           m = re.search(r'licence card description: content-desc="([^"]*)"', t)
-          if not m or not m.group(1).startswith('Licence active,'):
-              errors.append('licence card is not read as one sentence: ' + (m.group(1) if m else 'missing'))
+          if not m or not m.group(1).startswith('Licence key,'):
+              errors.append('licence key row is not read as one sentence: ' + (m.group(1) if m else 'missing'))
           for name in ('logcat.txt', 'logcat-sizes.txt', 'release-logcat.txt'):
               p = Path('qa-logs') / name
               text = p.read_text(errors='replace') if p.exists() else ''

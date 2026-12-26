@@ -950,6 +950,7 @@ open_settings --es qa_saved_key ANOY-30D-QA7K2
 tap_id settingsAccountRow || true
 sleep 1.2
 log "licence masked: $(node_text licenceKeyValue)"
+log "licence card description: $(dump_ui | grep -o 'resource-id="com.xlox:id/licenceKeyRow"[^>]*' | grep -o 'content-desc="[^"]*"')"
 log "licence settings texts: $(texts)"
 shot settings_licence
 tap_id licenceKeyEye || true
