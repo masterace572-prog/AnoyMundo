@@ -210,7 +210,7 @@ jobs:
               # normal sizes, so the scrolled frame can equal the top one. 2.3.0: the
               # same holds for Settings on tall screens ('settings_bottom'). 2.3.1:
               # 'settings_licence' is the Settings top again (= home_settings).
-              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'splash_t240', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence')):
+              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'splash_t240', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock')):
                   errors.append(f'identical frames: {seen[h]} / {n}')
               seen[h] = n
           trace = Path('qa-logs/emulator-trace.txt')
@@ -287,9 +287,10 @@ jobs:
           def line(tag):
               m = re.search(r'^%s: (.*)$' % re.escape(tag), t, re.M)
               return m.group(1) if m else ''
-          # 2.3.1: the countdown is one line again: "29d 21h 05m 03s", under a day "3h 00m 29s".
+          # Figma V3: the header shows the membership pill, day granularity
+          # ("29 days left"), falling back to hours/minutes under a day.
           def clock(tx):
-              m = re.search(r'text="(\d+d \d\dh \d\dm \d\ds|\d+h \d\dm \d\ds)"', tx)
+              m = re.search(r'text="(\d+ days? left|\d+ hours? left|\d+ minutes? left)"', tx)
               return m.group(1) if m else ''
           if 'com.xlox' in line('perm_allow step1 focus') or 'ettings' not in line('perm_allow step1 focus'):
               errors.append('Launch did not open the All files access page: ' + line('perm_allow step1 focus'))
@@ -390,17 +391,17 @@ jobs:
           # Licence refresh on return to home.
           lb, la = line('licence_extend before texts'), line('licence_extend after texts')
           # now + 60 days can render within the same millisecond (exactly 60d 00h 00m 00s).
-          if ('29d 21h' not in clock(lb) or not re.match(r'(59d 23h|60d 00h 00m 00s)', clock(la))
+          if ('29 days left' not in clock(lb) or not re.match(r'(59 days left|60 days left)', clock(la))
                   or 'expiry changed' not in line('licence_extend log')):
               errors.append('panel extension not reflected on return to home: %s -> %s' % (lb[:200], la[:200]))
           if 'Expires soon' in lb:
               errors.append('29 days left shown as Expires soon')
           sa = line('licence_soon after texts')
           # 2.3.0: no Renew button (Help covers renewing); no days column under a day.
-          if 'Expires soon' not in sa or not re.search(r'^0?3h 0\dm \d\ds$', clock(sa)):
+          if 'Expires soon' not in sa or not re.match(r'^3 hours? left$', clock(sa)):
               errors.append('low time: no Expires soon / hours-first countdown: ' + sa[:400])
           fa, fl = line('licence_fail after texts'), line('licence_fail log')
-          if 'Last checked' not in fa or '29d 21h' not in clock(fa) or 'Sign in again' in fa or 'Expired' in fa:
+          if 'Last checked' not in fa or '29 days left' not in clock(fa) or 'Sign in again' in fa or 'Expired' in fa:
               errors.append('refresh failure: last known time not kept quietly: ' + fa[:400])
           if 'keeping the last known time' not in fl or 'No active session' in fl:
               errors.append('refresh failure: signed out or not handled: ' + fl[-300:])
@@ -536,10 +537,12 @@ jobs:
               errors.append('home: no server/safety row, BGMI title or Ready status: ' + ht2[:300])
           if 'Welcome back' in ht2 or 'ANNOUNCEMENT' in ht2.upper() or 'ANOY HAX' in ht2.upper():
               errors.append('home: the removed greeting / kicker is still present: ' + ht2[:300])
-          # The membership pill really ticks (frozen elsewhere in QA): two frames 2 s apart differ.
-          ca, cb = files.get('home_clock_a'), files.get('home_clock_b')
-          if ca and cb and ca.read_bytes() == cb.read_bytes():
-              errors.append('membership pill did not tick: home_clock_a and home_clock_b are identical')
+          # Figma V3: the pill is day-granular, so it is stable across seconds. What
+          # matters is that it is derived from the real expiry, not a fixed string.
+          ca, cb = line('home_clock_a texts'), line('home_clock_b texts')
+          for tag, tx in (('home_clock_a', ca), ('home_clock_b', cb)):
+              if '29 days left' not in tx:
+                  errors.append('%s: membership pill is not the real expiry: %s' % (tag, tx[:300]))
           # Settings (Figma V3): Appearance, App, Support and About groups; account,
           # device and Sign out live in the secondary sheets.
           sx = line('settings texts') + ' ' + line('settings bottom texts')

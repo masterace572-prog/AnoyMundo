@@ -371,6 +371,19 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+    <!-- Figma V3 membership pill: "12 days left" (day granularity, amber). -->
+    <plurals name="membership_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="membership_hours_left">
+        <item quantity="one">%1$d hour left</item>
+        <item quantity="other">%1$d hours left</item>
+    </plurals>
+    <plurals name="membership_minutes_left">
+        <item quantity="one">%1$d minute left</item>
+        <item quantity="other">%1$d minutes left</item>
+    </plurals>
     <plurals name="a11y_hours">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>

@@ -924,14 +924,16 @@ stop_app
 adb shell pm clear $PKG >/dev/null 2>&1 || true
 grant
 adb logcat -c || true
-# 2.2.0: the countdown really ticks (the clock is frozen everywhere else in
-# QA so uiautomator can reach an idle screen): two frames 2 s apart differ.
+# Figma V3: the header shows a day-granular membership pill, so the two frames
+# below are stable by design. They prove the pill comes from the real expiry.
 stop_app
 adb shell am start -W -n $PKG/.MAct --ez qa_preview true >> "$LOG" 2>&1 || true
 sleep 2.5
 shot home_clock_a
+log "home_clock_a texts: $(texts)"
 sleep 2
 shot home_clock_b
+log "home_clock_b texts: $(texts)"
 # 2.2.0: Help never opens on its own - only from the "?" button.
 open_home
 sleep 1.5

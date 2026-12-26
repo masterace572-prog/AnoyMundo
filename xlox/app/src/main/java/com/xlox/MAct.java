@@ -1069,7 +1069,7 @@ public class MAct extends AppCompatActivity {
         long hours = (total % 86400L) / 3600L;
         long minutes = (total % 3600L) / 60L;
         long seconds = total % 60L;
-        showCountdownText(formatCountdown(days, hours, minutes, seconds), R.color.accent);
+        showCountdownText(membershipPill(days, hours, minutes), R.color.accent);
         long minute = total / 60L;
         if (minute != lastA11yMinute) {
             StringBuilder left = new StringBuilder();
@@ -1087,11 +1087,21 @@ public class MAct extends AppCompatActivity {
         }
     }
 
-    /** Two useful units fit the header; exact expiry is available in Settings. */
-    static String formatCountdown(long days, long hours, long minutes, long seconds) {
-        if (days > 0) return String.format(Locale.US, "%dd %02dh", days, hours);
-        if (hours > 0) return String.format(Locale.US, "%dh %02dm", hours, minutes);
-        return String.format(Locale.US, "%dm %02ds", minutes, seconds);
+    /**
+     * Figma V3 membership pill: day granularity ("12 days left"), falling back to
+     * hours and then minutes so a short licence still reads honestly.
+     */
+    private String membershipPill(long days, long hours, long minutes) {
+        if (days > 0) {
+            return getResources().getQuantityString(R.plurals.membership_days_left,
+                    (int) days, (int) days);
+        }
+        if (hours > 0) {
+            return getResources().getQuantityString(R.plurals.membership_hours_left,
+                    (int) hours, (int) hours);
+        }
+        return getResources().getQuantityString(R.plurals.membership_minutes_left,
+                (int) minutes, (int) minutes);
     }
 
     private void showCountdownText(String text, int colourRes) {
@@ -1621,10 +1631,11 @@ public class MAct extends AppCompatActivity {
             if (game.action == null) continue;
             if (busy && game == launchTarget) continue; // Keep its live copy/launch label and spinner.
             boolean stop = game.runtime.isRunning(); // Stopping is always allowed, including after expiry.
-            CharSequence label = stop ? getString(R.string.game_stop_named, gameName(game))
+            // Figma V3: the card already names the game, so the action reads Launch / Stop.
+            CharSequence label = stop ? getString(R.string.stop)
                     : expired ? getString(R.string.sign_in_again)
                     : !game.installed ? getString(R.string.game_install_named, gameName(game))
-                    : getString(R.string.game_launch_named, gameName(game));
+                    : getString(R.string.launch);
             Ui.setLoading(game.action, false, label);
             game.action.setEnabled(!blocked);
             game.action.setBackgroundTintList(ContextCompat.getColorStateList(this,
