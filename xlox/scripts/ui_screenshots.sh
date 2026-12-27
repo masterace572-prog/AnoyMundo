@@ -20,6 +20,10 @@ RELEASE_APK=app/build/outputs/apk/anoy/release/app-anoy-release.apk
 # Without the signing secrets Gradle names the release build *-unsigned.apk.
 [ -f "$RELEASE_APK" ] || RELEASE_APK=app/build/outputs/apk/anoy/release/app-anoy-release-unsigned.apk
 PKG=com.xlox
+# Keep the display awake: screencap writes no frame while it is asleep, which
+# blanked single captures scattered through the walkthrough.
+adb shell svc power stayon true >/dev/null 2>&1 || true
+adb shell input keyevent 224 >/dev/null 2>&1 || true   # wake up
 
 mkdir -p ../qa-logs "$OUT"
 rm -f "$OUT"/*.png "$OUT"/*.mp4 "$OUT"/INDEX.txt
@@ -95,6 +99,8 @@ shot() {
     try=0
     while [ "$try" -lt 3 ]; do
         try=$((try + 1))
+        adb shell input keyevent 224 >/dev/null 2>&1 || true   # wake up
+        sleep 0.5
         adb shell screencap -p /sdcard/anoy_qa.png >/dev/null 2>&1 || true
         adb pull /sdcard/anoy_qa.png "$OUT/$name.png" >/dev/null 2>&1 || true
         [ -s "$OUT/$name.png" ] && break

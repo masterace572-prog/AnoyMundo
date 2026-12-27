@@ -225,17 +225,13 @@ jobs:
           smallest = sorted(((p.stat().st_size, p.stem) for p in files.values()))[:12]
           errors.append('PNG count: %d; smallest: %s' % (
               len(files), ', '.join('%s=%d' % (n, s) for s, n in smallest)))
-          # The capture index (name / bytes / focused window) goes into the
-          # step summary, which the API can read without the artifact.
+          # The capture index (name / bytes / focused window) is reported as an
+          # annotation: it is the only way to see a capture from outside.
           idx = shots / 'INDEX.txt'
-          summary = Path(os.environ.get('GITHUB_STEP_SUMMARY', '/dev/null'))
-          with summary.open('a') as fh:
-              fh.write('### Capture index (%d files)\n\n```\n' % len(files))
-              if idx.exists():
-                  fh.write(idx.read_text(errors='replace'))
-              else:
-                  fh.write('INDEX.txt missing\n')
-              fh.write('```\n')
+          if idx.exists():
+              errors.append('CAPTURE INDEX:\n' + idx.read_text(errors='replace'))
+          else:
+              errors.append('CAPTURE INDEX: missing')
           seen = {}
           for n, p in files.items():
               h = hashlib.md5(p.read_bytes()).hexdigest()
@@ -615,6 +611,8 @@ jobs:
       - name: Publish the four screens at this size for review
         if: always()
         working-directory: ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u
           SIZE="${QA_SIZE:-360}"
@@ -638,6 +636,7 @@ jobs:
           if ! out=$(git commit -q -m "QA: the four screens at ${SIZE} dp [skip ci]" 2>&1); then
             echo "::error::publish: git commit: $out"; exit 1
           fi
+          echo "::notice::publish: token length ${#GITHUB_TOKEN}"
           if ! out=$(git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
               "HEAD:${GITHUB_REF_NAME}" 2>&1); then
             echo "::error::publish: git push: ${out//$'\n'/ | }"
