@@ -400,6 +400,102 @@ for f in layouts:
             btns.append(f"{rel(f)}: plain <{tag}> {el.getAttribute('android:id')}")
 gate("Buttons are MaterialButtons with Anoy styles", btns)
 
+# ------------------------------------------- 11. branding is never invisible
+# A wordmark view that keeps android:alpha="0" in the layout is invisible for
+# good: the animator only fades the parent, so the child never comes back.
+invisible = []
+splash = RES / "layout/activity_splash.xml"
+if splash.exists():
+    doc = minidom.parse(str(splash))
+
+    def descendants(el):
+        for node in el.childNodes:
+            if node.nodeType == node.ELEMENT_NODE:
+                yield node
+                yield from descendants(node)
+
+    lockup = [e for e in doc.getElementsByTagName("LinearLayout")
+              if e.getAttribute("android:id") == "@+id/splashLockup"]
+    if not lockup:
+        invisible.append("activity_splash.xml: no @+id/splashLockup group")
+    for group in lockup:
+        for el in descendants(group):
+            ident = el.getAttribute("android:id")
+            if el.getAttribute("android:alpha") == "0":
+                invisible.append(
+                    f"activity_splash.xml: {ident or el.tagName} keeps android:alpha=\"0\" "
+                    f"inside the lockup, so it can never appear")
+styles_xml = (RES / "values/styles.xml").read_text()
+for style, want in (("Text.Splash.Anoy", "android:textAllCaps\">true"),
+                    ("Text.Splash.Hax", "@color/accent")):
+    block = re.search(r'<style name="%s".*?</style>' % re.escape(style), styles_xml, re.S)
+    if not block or want not in block.group(0):
+        invisible.append(f"styles.xml: {style} is not the approved splash wordmark")
+strings_xml = (RES / "values/strings.xml").read_text()
+if re.search(r'<string name="splash_hax">HAX</string>', strings_xml) is None:
+    invisible.append('strings.xml: splash_hax must read "HAX"')
+gate("Splash branding is visible and approved", invisible)
+
+# ------------------------------------- 12. one width cap per view hierarchy
+# Ui.maxWidth() centres a view by padding it against its parent's width. Calling
+# it on a view *and* on a child of that view measures the same width twice and
+# squeezes the child (tablet login: Continue / Telegram clipped).
+parents: dict[str, str] = {}
+for f in layouts:
+    doc = minidom.parse(str(f))
+    stack = []
+
+    def walk(node, owner_id):
+        for child in node.childNodes:
+            if child.nodeType != child.ELEMENT_NODE:
+                continue
+            ident = child.getAttribute("android:id")
+            if ident:
+                parents[f"{f.name}:{ident}"] = owner_id
+            walk(child, ident or owner_id)
+
+    walk(doc.documentElement, "")
+cap = []
+for java in JAVA.rglob("*.java"):
+    text = java.read_text()
+    for m in re.finditer(r"Ui\.maxWidth\(findViewById\(R\.id\.(\w+)\)", text):
+        target, layout = m.group(1), None
+        for f in layouts:
+            if f'@+id/{target}' in f.read_text():
+                layout = f.name
+                break
+        if not layout:
+            continue
+        ancestor = parents.get(f"{layout}:@+id/{target}", "")
+        while ancestor:
+            if (java.read_text().count(f"Ui.maxWidth(findViewById(R.id.{ancestor.lstrip('@+id/')})")
+                    or re.search(r"Ui\.maxWidth\(findViewById\(R\.id\.%s\)"
+                                 % re.escape(ancestor.lstrip('@+id/')), text)):
+                cap.append(f"{rel(java)}: Ui.maxWidth on {target} nests inside {ancestor}")
+                break
+            ancestor = parents.get(f"{layout}:{ancestor}", "")
+gate("Width caps are not nested (tablet login clipping)", cap)
+
+# --------------------------------------------- 13. text cannot collapse away
+# A 0dp width with no weight measures nothing: the label renders as an empty
+# strip, which no file-size check can see.
+squeezed = []
+for f in layouts:
+    doc = minidom.parse(str(f))
+    for tag in ("TextView", "Switch", "com.google.android.material.button.MaterialButton"):
+        for el in doc.getElementsByTagName(tag):
+            node, hidden = el, False
+            while node is not None and node.nodeType == node.ELEMENT_NODE:
+                if node.getAttribute("android:visibility") == "gone":
+                    hidden = True  # a deliberately collapsed placeholder
+                    break
+                node = node.parentNode
+            if hidden:
+                continue
+            if el.getAttribute("android:layout_width") == "0dp" and not el.getAttribute("android:layout_weight"):
+                squeezed.append(f"{rel(f)}: <{tag}> {el.getAttribute('android:id')} is 0dp wide with no weight")
+gate("No 0dp-wide text without a weight", squeezed)
+
 print()
 print(f"{checks - len(failures)}/{checks} gates passed")
 sys.exit(1 if failures else 0)

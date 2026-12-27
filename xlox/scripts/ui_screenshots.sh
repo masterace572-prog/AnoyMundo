@@ -88,6 +88,13 @@ print("%d %d" % ((int(m.group(1)) + int(m.group(3))) // 2, (int(m.group(2)) + in
 
 # Every capture is recorded in INDEX.txt (name, bytes, focused window) so a
 # blank frame can be diagnosed from the published review set alone.
+# Text that measures a few pixels is clipped or invisible: a screenshot's file
+# size cannot see that, so the hierarchy's measured bounds are checked instead.
+clip_check() { # $1 = label for the log
+    bad=$(dump_ui | python3 scripts/check_clipped.py)
+    if [ -n "$bad" ]; then log "CLIP $1: $bad"; else log "clip check $1: ok"; fi
+}
+
 shot() {
     name="$1"
     dismiss_anr
@@ -293,6 +300,7 @@ sleep 0.3
 shot splash_reduced_welcome
 sleep 1.7
 shot splash
+clip_check splash
 
 # Normal update: changelog, Update now + Not now; a simulated download ends in
 # a clear failure with Retry; Not now continues to sign in.
@@ -377,6 +385,7 @@ log "splash live log: $(adb logcat -d -v tag -s SplashActivity:V 2>/dev/null | g
 wait_for_id keyField 10 || log "WARN: sign-in form missing after the gate"
 hide_keyboard
 shot login
+clip_check login
 log "login texts: $(texts)"
 log "login button: $(node_text login)"
 tap_id userkey || tap_id keyField || true
@@ -453,6 +462,7 @@ done
 # ------------------------------------------------------------- 7. home
 open_home
 shot home
+clip_check home
 adb shell input swipe 540 1700 540 400 400 || true
 sleep 1
 shot home_scrolled
@@ -500,6 +510,7 @@ print(" text=%s len=%d" % (t.group(1), len(t.group(1))) if t else " missing")
 saved_key() { adb shell run-as $PKG cat shared_prefs/settings.xml 2>/dev/null | grep -c 'name="USER"' || true; }
 open_settings --es qa_saved_key ANOY-30D-QA7K2
 shot home_settings
+clip_check settings
 log "settings texts: $(texts)"
 log "settings storage texts: $(texts)"
 log "settings vibration texts: $(texts)"
@@ -802,6 +813,15 @@ adb shell dd if=/dev/zero of=$GOBB/main.20.$GAME.obb bs=1048576 count=320 >/dev/
 adb shell dd if=/dev/zero of=$GOBB/main.19.$GAME.obb bs=1048576 count=2 >/dev/null 2>&1 || true   # older main: ignored
 adb shell dd if=/dev/zero of=$GOBB/patch.20.$GAME.obb bs=1048576 count=24 >/dev/null 2>&1 || log "WARN: could not create patch OBB"
 log "obb source listing: $(adb shell ls -l $GOBB 2>&1 | tr -d '\r' | tr '\n' '|')"
+
+# The installed / ready home state: the OBB is present, every permission is
+# granted and the preview treats the game as installed (qa_game).
+stop_app
+adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true --es qa_game $GAME >> "$LOG" 2>&1 || log "WARN: am start MAct failed"
+sleep 3
+shot home_ready
+clip_check home_ready
+log "home ready texts: $(texts)"
 stop_app
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES default >/dev/null 2>&1 || true
 adb logcat -c || true

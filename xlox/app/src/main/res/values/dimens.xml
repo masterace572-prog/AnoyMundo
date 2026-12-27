@@ -72,7 +72,15 @@
     <dimen name="ah_telegram">22dp</dimen>
     <dimen name="ah_watermark">110dp</dimen>
     <dimen name="ah_splash_mark">112dp</dimen>
+    <!-- Figma splash: mark bottom to ANOY cap top, and ANOY to HAX. -->
+    <dimen name="splash_anoy_gap">7dp</dimen>
+    <dimen name="splash_hax_gap">5dp</dimen>
     <dimen name="ah_divider_inset">50dp</dimen>
+    <!-- Figma settings rhythm: 28dp above a heading, 12dp below it, and the
+         heading sits 3dp in from the group card's left edge. -->
+    <dimen name="settings_section_gap">28dp</dimen>
+    <dimen name="settings_section_gap_small">12dp</dimen>
+    <dimen name="settings_section_inset">3dp</dimen>
     <!-- Sizes -->
     <dimen name="hairline">1dp</dimen>
     <dimen name="focus_stroke">1.5dp</dimen>

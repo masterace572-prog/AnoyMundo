@@ -217,8 +217,10 @@ public class LogAct extends AppCompatActivity {
     /** Status bar on top; navigation bar or keyboard (whichever is taller) below. */
     private void setupInsets() {
         View root = findViewById(R.id.loginRoot);
+        // One width restriction only: loginActions is a child of loginContent,
+        // so capping both measured the parent twice and squeezed Continue /
+        // Telegram on a tablet.
         Ui.maxWidth(findViewById(R.id.loginContent), 440);
-        Ui.maxWidth(findViewById(R.id.loginActions), 440);
         Ui.onInsets(root, (bars, bottom, ime) -> {
             root.setPadding(bars.left, bars.top, bars.right, bottom);
             // Keyboard open: the brand row stays, the top space shrinks, the

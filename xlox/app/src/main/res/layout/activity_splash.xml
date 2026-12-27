@@ -31,15 +31,14 @@
             style="@style/Text.Splash.Anoy"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_16"
+            android:layout_marginTop="@dimen/splash_anoy_gap"
             android:text="@string/app_name" />
         <TextView
             android:id="@+id/splashHax"
             style="@style/Text.Splash.Hax"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_4"
-            android:alpha="0"
+            android:layout_marginTop="@dimen/splash_hax_gap"
             android:text="@string/splash_hax" />
         <!-- Retained for the animator's bindings; hidden in the V3 resting frame. -->
         <TextView

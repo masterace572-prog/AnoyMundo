@@ -193,6 +193,7 @@ jobs:
               # files access requested from Launch
               'perm_all_files', 'perm_files', 'perm_install', 'home_perm_install_denied', 'home_perm_restarting',
               'home_obb1_mid', 'home_obb3_missing',
+              'home_ready',
               # live walkthrough
               'login', 'login_keyboard', 'login_error_empty', 'login_error_malformed', 'login_key_visible',
               'gate_check_failed_live', 'login_offline', 'login_ok_home', 'home_signout_sheet', 'signout_done',
@@ -254,6 +255,9 @@ jobs:
               seen[h] = n
           trace = Path('qa-logs/emulator-trace.txt')
           t = trace.read_text(errors='replace') if trace.exists() else ''
+          for line in t.splitlines():
+              if line.startswith('CLIP '):
+                  errors.append('clipped text: ' + line)
           for line in t.splitlines():
               if line.startswith('focus for ') and 'com.xlox' not in line:
                   # A cold start has no focused window for its first frames;
@@ -582,15 +586,16 @@ jobs:
           # Settings (Figma V3): Appearance, App, Support and About groups; account,
           # device and Sign out live in the secondary sheets.
           sx = line('settings texts') + ' ' + line('settings bottom texts')
-          # The Theme and Text size rows are gone: the app is permanently dark and
-          # takes the Android system font scale as it is.
-          for want in ('Settings', 'Appearance', 'App', 'Support', 'About',
+          # The Appearance group is gone: Vibration moved into App, and the Theme
+          # and Text size rows are gone with it (permanent dark theme, system font
+          # scale). App, Support, About is the whole page now.
+          for want in ('Settings', 'App', 'Support', 'About',
                        'Vibration', 'Check for app updates', 'Re-download library', 'Storage',
                        'Report on Telegram', 'About Anoy Hax', 'Open-source licences'):
               if want not in sx:
                   errors.append('Settings: %r missing: %s' % (want, sx[:500]))
           for gone in ('All files access', 'Game files (OBB)', 'ACCESS AND FILES', 'Launch copies the game files',
-                       'Theme', 'Text size'):
+                       'Theme', 'Text size', 'Appearance'):
               if gone in sx or gone in sx.upper():
                   errors.append('Settings still shows the Access and files group (%r)' % gone)
           if 'text="Launch"' in sx or 'text="Stop"' in sx:
@@ -636,6 +641,10 @@ jobs:
               src="xlox/docs/ui-redesign/after/${n}_${SIZE}.png"
               [ -f "$src" ] && cp "$src" "$OUT/$SIZE/${n}_${SIZE}.png"
             done
+          done
+          for extra in home_ready; do
+            src="xlox/docs/ui-redesign/after/${extra}.png"
+            [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
           done
           # The capture index (name / bytes / focused window) and the emulator
           # trace are what a blank frame is diagnosed from.

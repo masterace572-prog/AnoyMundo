@@ -353,9 +353,12 @@
     </style>
 
     <!-- Rows: label Body L primary, value Body L secondary at the end. -->
-    <style name="Text.RowLabel" />
+    <!-- One label/value pair for every secondary sheet. These two used to be
+         bare (system font, default size) while the Dashboard family carried
+         Inter, so Help and Sign out read differently from Account and Storage. -->
+    <style name="Text.RowLabel" parent="Text.Dashboard.RowLabel" />
 
-    <style name="Text.RowValue">
+    <style name="Text.RowValue" parent="Text.Dashboard.RowValue">
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:gravity">end|center_vertical</item>
     </style>
@@ -999,6 +1002,7 @@
         <item name="lineHeight">42sp</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:letterSpacing">0.05714</item>
+        <item name="android:textAllCaps">true</item>
     </style>
     <style name="Text.Splash.Hax" parent="Text.Splash.Wordmark">
         <item name="android:fontFamily">@font/ah_inter</item>
