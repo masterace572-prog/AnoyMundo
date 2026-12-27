@@ -432,7 +432,7 @@
         <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_button</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:letterSpacing">-0.005</item>
+        <item name="android:letterSpacing">-0.018</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:maxLines">2</item>
         <item name="iconTint">@color/button_text</item>
@@ -443,12 +443,13 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
+    <!-- .cta: actions 15sp / 650 / -0.018em. -->
     <style name="TextAppearance.Anoy.Button" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_button</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:letterSpacing">-0.005</item>
+        <item name="android:letterSpacing">-0.018</item>
     </style>
 
     <!-- Primary inside a sheet: 48 dp. -->
@@ -663,21 +664,24 @@
         <item name="lineHeight">22sp</item>
     </style>
 
+    <!-- h2: sheet titles 21sp / 660 / -0.035em / line-height 1.24. The weight
+         is exact on API 28+ via values-v28; older devices keep Inter semibold. -->
     <style name="Text.Dashboard.Title">
         <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_dashboard_title</item>
-        <item name="lineHeight">29sp</item>
-        <item name="android:letterSpacing">-0.02</item>
+        <item name="lineHeight">26sp</item>
+        <item name="android:letterSpacing">-0.035</item>
     </style>
 
+    <!-- h1: titles 26sp / 680 / -0.045em. -->
     <style name="Text.Dashboard.SettingsTitle.V3" parent="Text.Dashboard.Title">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">27sp</item>
-        <item name="lineHeight">33sp</item>
-        <item name="android:letterSpacing">-0.02222</item>
+        <item name="android:textSize">@dimen/text_settings_title</item>
+        <item name="lineHeight">31sp</item>
+        <item name="android:letterSpacing">-0.045</item>
     </style>
     <style name="Text.Dashboard.SettingsTitle" parent="Text.Dashboard.Title">
         <item name="android:textSize">@dimen/text_settings_title</item>
@@ -691,20 +695,23 @@
         <item name="android:letterSpacing">-0.01</item>
     </style>
 
+    <!-- .brand: 21sp / 780 / -0.035em / line-height 1.2. -->
     <style name="Text.Dashboard.Brand" parent="Text.Dashboard">
-        <item name="android:fontFamily">@font/inter_semibold</item>
-        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/ah_inter</item>
+        <item name="fontFamily">@font/ah_inter</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/text_brand</item>
-        <item name="lineHeight">29sp</item>
+        <item name="lineHeight">25sp</item>
         <item name="android:textColor">@color/wordmark</item>
-        <item name="android:letterSpacing">0.025</item>
+        <item name="android:letterSpacing">-0.035</item>
     </style>
 
+    <!-- .brand em: the HAX tagline, 11sp / 700 / 0.42em, 2dp below. -->
     <style name="Text.Dashboard.Hax" parent="Text.Dashboard.Brand">
-        <item name="android:textSize">12sp</item>
-        <item name="lineHeight">15sp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="lineHeight">13sp</item>
         <item name="android:textColor">@color/accent</item>
-        <item name="android:letterSpacing">0.5</item>
+        <item name="android:letterSpacing">0.42</item>
     </style>
 
     <style name="Text.Dashboard.Greeting" parent="Text.Dashboard.Meta">
@@ -741,18 +748,29 @@
         <item name="fontFamily">@font/inter_medium</item>
     </style>
 
+    <!-- h3: section captions 12.5sp / 550, 22dp above, 4dp side inset, 8dp
+         below. The 4dp inset is the approved offset from the content edge. -->
     <style name="Text.Dashboard.Section" parent="Text.Dashboard.Meta.Medium">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">@dimen/row_padding</item>
-        <item name="android:paddingEnd">@dimen/row_padding</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:layout_marginTop">@dimen/settings_section_gap</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
         <item name="android:layout_marginBottom">@dimen/space_8</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">@color/ah_status_text</item>
         <item name="android:textAllCaps">false</item>
     </style>
 
-    <style name="Text.Dashboard.RowLabel" parent="Text.Dashboard" />
-    <style name="Text.Dashboard.RowValue" parent="Text.Dashboard">
+    <!-- .row: rows 14sp / 500 / -0.014em. -->
+    <style name="Text.Dashboard.RowLabel" parent="Text.Dashboard">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">@dimen/text_body_s</item>
+        <item name="lineHeight">19sp</item>
+        <item name="android:letterSpacing">-0.014</item>
+    </style>
+    <style name="Text.Dashboard.RowValue" parent="Text.Dashboard.RowLabel">
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:gravity">end|center_vertical</item>
     </style>
@@ -992,16 +1010,17 @@
         <item name="android:textAllCaps">false</item>
     </style>
 
-    <!-- Figma V3 display weights from the bundled Inter variable font. The
-         wght axis is honoured on API 26+; older devices keep the static face. -->
+    <!-- Approved splash lockup: .lock 35sp / 810 / 0.035em / line-height 1.12,
+         and .lock em (HAX) 16sp / 700 / 0.41em. The exact weights are applied
+         on API 28+ by values-v28/styles.xml. -->
     <style name="Text.Splash.Anoy" parent="Text.Splash.Wordmark">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">35sp</item>
-        <item name="lineHeight">42sp</item>
+        <item name="lineHeight">40sp</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:letterSpacing">0.05714</item>
+        <item name="android:letterSpacing">0.035</item>
         <item name="android:textAllCaps">true</item>
     </style>
     <style name="Text.Splash.Hax" parent="Text.Splash.Wordmark">
@@ -1011,7 +1030,7 @@
         <item name="android:textSize">16sp</item>
         <item name="lineHeight">19sp</item>
         <item name="android:textColor">@color/accent</item>
-        <item name="android:letterSpacing">0.625</item>
+        <item name="android:letterSpacing">0.41</item>
     </style>
     <style name="Text.Splash.Version" parent="Text.Dashboard.Footer">
         <item name="android:textSize">12sp</item>

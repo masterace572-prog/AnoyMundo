@@ -1,76 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Anoy Hax V3 palette: warm amber on a near-black canvas. Only this file
-     declares raw colours; every screen and component consumes these tokens. -->
+<!-- Anoy Hax approved palette (Anoy-Approved.html, supersedes the Figma V3 set).
+
+     A quiet, dark matte surface with flat white primary actions. Gold is
+     reserved for small brand and premium details; blue belongs to Telegram and
+     soft red to real problems or destructive actions. No neon, glow, gradients
+     or green status dots.
+
+     Only this file declares raw colours; every screen and component consumes
+     these tokens. Names are kept stable so existing layouts, styles and Java
+     keep resolving; the values are the approved ones. -->
 <resources>
     <!-- Surfaces -->
-    <color name="background">#FF09090B</color>
-    <color name="surface_1">#FF161619</color>
-    <color name="surface_2">#FF18181B</color>
-    <color name="surface_3">#FF222226</color>
-    <color name="surface_well">#FF111114</color>
-    <color name="hairline">#FF28282C</color>
-    <color name="divider">#FF232327</color>
-    <color name="handle">#FF3A3A40</color>
-    <color name="progress_track">#FF28282C</color>
+    <color name="background">#FF0D0E11</color>
+    <color name="surface_1">#FF18191D</color>
+    <color name="surface_2">#FF18191D</color>
+    <color name="surface_3">#FF202126</color>
+    <color name="surface_well">#FF14151A</color>
+    <color name="hairline">#FF2A2B30</color>
+    <color name="divider">#FF2A2B30</color>
+    <color name="handle">#FF41424A</color>
+    <color name="progress_track">#FF2A2B30</color>
 
     <!-- Text -->
-    <color name="text_primary">#FFF8F8FA</color>
-    <color name="text_secondary">#FFA1A1AA</color>
-    <color name="text_tertiary">#FF71717A</color>
-    <color name="wordmark">#FFF8F8FA</color>
+    <color name="text_primary">#FFF7F7F9</color>
+    <color name="text_secondary">#FFA6A7B0</color>
+    <color name="text_tertiary">#FF898B95</color>
+    <color name="wordmark">#FFF7F7F9</color>
 
-    <!-- Amber accent -->
-    <color name="accent">#FFFFB016</color>
-    <color name="accent_pressed">#FFE69A00</color>
-    <color name="accent_tint">#FF2B2414</color>
+    <!-- Gold accent: small brand and premium details only. -->
+    <color name="accent">#FFFFBC49</color>
+    <color name="accent_pressed">#FFE0A63C</color>
+    <color name="accent_tint">#FF2E261A</color>
     <color name="accent_border">#FF5C461C</color>
-    <color name="on_accent">#FF09090B</color>
+    <color name="on_accent">#FF101114</color>
 
-    <!-- Status -->
-    <color name="success">#FF4ADE80</color>
-    <color name="warning">#FFFFB016</color>
-    <color name="danger">#FFFF5C55</color>
+    <!-- Status. Monochrome by design: the approved UI states OK / Missing /
+         Needs attention / Unavailable / Checking in words and small monochrome
+         icons, never in colour or green dots. -->
+    <color name="success">#FFA6A7B0</color>
+    <color name="warning">#FFFFBC49</color>
+    <color name="danger">#FFFFA49E</color>
     <color name="danger_tint">#FF2A1210</color>
 
-    <!-- Sign-in light action and the Telegram licence link. -->
-    <color name="action_light">#FFF4F4F4</color>
-    <color name="action_light_text">#FF09090B</color>
+    <!-- Flat white primary action and its ink. -->
+    <color name="action_light">#FFF4F4F6</color>
+    <color name="action_light_text">#FF101114</color>
     <color name="telegram">#FF2AABEC</color>
-    <color name="ah_white">#FFFFFFFF</color>
-    <color name="ah_key_icon">#FFBEBEC6</color>
-    <color name="ah_muted">#FFA7A7B1</color>
-    <color name="ah_on_primary">#FF101012</color>
+    <color name="ah_white">#FFF7F7F9</color>
+    <color name="ah_key_icon">#FFD4D5DC</color>
+    <color name="ah_muted">#FFA6A7B0</color>
+    <color name="ah_on_primary">#FF101114</color>
     <color name="ah_telegram">#FF2AABEE</color>
-    <color name="ah_success">#FF55E389</color>
-    <color name="ah_icon">#FFE0E0E6</color>
-    <color name="ah_surface">#FF161619</color>
-    <color name="ah_divider">#FF2A2A2E</color>
-    <color name="ah_pill">#FF241D10</color>
-    <color name="ah_game_tile">#FF25252A</color>
-    <color name="ah_rule">#FF28282D</color>
-    <color name="ah_hairline">#FF2B2B30</color>
-    <color name="ah_status_text">#FFC7C7CE</color>
-    <color name="ah_notice">#FFB8B8C0</color>
-    <color name="ah_tile_label">#FFABABB4</color>
-    <color name="ah_section">#FFB5B5BF</color>
-    <color name="ah_hint">#FFB7B7BF</color>
-    <color name="ah_subtitle">#FFB1B1BA</color>
-    <color name="ah_version">#FF909099</color>
+    <color name="ah_success">#FFA6A7B0</color>
+    <color name="ah_icon">#FFD4D5DC</color>
+    <color name="ah_surface">#FF18191D</color>
+    <color name="ah_divider">#FF2A2B30</color>
+    <color name="ah_pill">#FF2E261A</color>
+    <color name="ah_game_tile">#FF202126</color>
+    <color name="ah_rule">#FF2A2B30</color>
+    <color name="ah_hairline">#FF2A2B30</color>
+    <color name="ah_status_text">#FFB1B3BD</color>
+    <color name="ah_notice">#FFB1B3BD</color>
+    <color name="ah_tile_label">#FFA6A7B0</color>
+    <color name="ah_section">#FFA6A7B0</color>
+    <color name="ah_hint">#FFA6A7B0</color>
+    <color name="ah_subtitle">#FFA6A7B0</color>
+    <color name="ah_version">#FF898B95</color>
 
-    <!-- Panel notice -->
-    <color name="notice_bg">#FF1C1810</color>
-    <color name="notice_stroke">#FF3D2E14</color>
-    <color name="notice_text">#FFEDE6D3</color>
-    <color name="notice_icon">#FFFFB016</color>
-    <color name="notice_kicker">#D9FFB016</color>
+    <!-- Announcement: one quiet wrapping row on the matte surface. -->
+    <color name="notice_bg">#FF14151A</color>
+    <color name="notice_stroke">#FF2A2B30</color>
+    <color name="notice_text">#FFF7F7F9</color>
+    <color name="notice_icon">#FFFFBC49</color>
+    <color name="notice_kicker">#FF898B95</color>
 
     <!-- Effects -->
     <color name="scrim">#A3000000</color>
     <color name="ripple_none">#00000000</color>
     <color name="transparent">#00000000</color>
 
-    <!-- Fixed names retained by the existing UI and its checks. -->
-    <color name="black">#FF09090B</color>
-    <color name="white">#FFF8F8FA</color>
-    <color name="blue">#FFFFB016</color>
+    <!-- Fixed names retained by the existing UI and its checks.
+         "blue" is the long-standing alias for the gold accent, not a colour. -->
+    <color name="black">#FF0D0E11</color>
+    <color name="white">#FFF7F7F9</color>
+    <color name="blue">#FFFFBC49</color>
 </resources>

@@ -285,18 +285,37 @@ def colour(name: str) -> str:
 
 
 theme = []
-if colour("black") not in ("#09090B", "#FF09090B"):
-    theme.append(f"@color/black is {colour('black')} (expected the V3 canvas)")
-if colour("white") not in ("#F8F8FA", "#FFF8F8FA"):
-    theme.append(f"@color/white is {colour('white')}")
-if colour("blue") not in ("#FFB016", "#FFFFB016"):
-    theme.append(f"@color/blue is {colour('blue')} (expected V3 amber)")
+
+# The approved palette (Anoy-Approved.html). These are exact values, not a
+# range: the matte surface, the card paper, the rule colour, the two text
+# tones, the flat white action with its ink, and the reserved gold.
+APPROVED = {
+    "black": ("#0D0E11", "#FF0D0E11"),            # matte canvas
+    "background": ("#0D0E11", "#FF0D0E11"),        # matte canvas
+    "surface_1": ("#18191D", "#FF18191D"),         # card paper
+    "hairline": ("#2A2B30", "#FF2A2B30"),          # rules
+    "white": ("#F7F7F9", "#FFF7F7F9"),             # main text
+    "text_primary": ("#F7F7F9", "#FFF7F7F9"),      # main text
+    "text_secondary": ("#A6A7B0", "#FFA6A7B0"),    # secondary text
+    "action_light": ("#F4F4F6", "#FFF4F4F6"),      # flat white primary action
+    "action_light_text": ("#101114", "#FF101114"), # ink on the white action
+    "blue": ("#FFBC49", "#FFFFBC49"),              # reserved gold
+    "accent": ("#FFBC49", "#FFFFBC49"),            # reserved gold
+}
+for name, allowed in APPROVED.items():
+    if colour(name) not in allowed:
+        theme.append(f"@color/{name} is {colour(name)} (approved value is {allowed[0]})")
+
 if not re.search(r'<style name="AppTheme"[^>]*>.*?name="android:windowBackground">@color/background<', styles_src, re.S):
     theme.append("AppTheme windowBackground is not @color/background")
 if not re.search(r'name="android:textColorPrimary">@color/(white|text_primary)<', styles_src):
-    theme.append("primary text colour is not off-white")
-if colour("text_primary") not in ("#F8F8FA", "#FFF8F8FA"):
-    theme.append(f"text_primary is {colour('text_primary')}")
+    theme.append("primary text colour is not the approved off-white")
+
+# No green status colour survives: the approved UI states OK / Missing /
+# Needs attention / Unavailable / Checking in monochrome words and icons.
+for name in ("success", "ah_success"):
+    if colour(name) not in ("#A6A7B0", "#FFA6A7B0"):
+        theme.append(f"@color/{name} is {colour(name)} (approved status is monochrome)")
 m_btn = re.search(r'<style name="Widget.Anoy.Button" [^>]*>(.*?)</style>', styles_src, re.S)
 btn_bg = (RES / "color/button_bg.xml").read_text() if (RES / "color/button_bg.xml").exists() else ""
 if not m_btn or "@color/button_bg" not in m_btn.group(1) or "@dimen/button_radius" not in m_btn.group(1):
