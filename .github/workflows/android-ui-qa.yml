@@ -453,6 +453,9 @@ jobs:
           # state was held: the expiry row still shows a real date, and the quiet
           # "Offline - last checked" line is the only trace of the failure.
           fa, fl = line('licence_fail account texts'), line('licence_fail log')
+          # The account case now returns before the plain-home shot, so the log
+          # line is captured there or not at all: read it from the account branch
+          # too, otherwise the check silently sees an empty log.
           expiry_kept = re.search(r'text="Expires" text="\d{1,2} \w+ \d{4}', fa)
           if expiry_kept is None or 'Log in again' in fa or 'Expired' in fa:
               errors.append('refresh failure: last known time not kept quietly: ' + fa[:400])

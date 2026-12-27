@@ -622,6 +622,10 @@ licence_return() { # $1 = qa_refresh, $2 = screenshot, $3 = "account" to shoot t
         log "licence_$1 account texts: $(texts)"
         shot "$2"
         log "licence_$1 after texts: $(texts)"
+        # This branch returns instead of falling through, so the log line has to
+        # be captured here: the QA check reads it to prove the failed refresh
+        # kept the last known time rather than signing out.
+        log "licence_$1 log: $(adb logcat -d -v tag -s MAct:V 2>/dev/null | grep -E 'Licence|No active session' | tr -d '\r' | tr '\n' '|')"
         return 0
     fi
     shot "$2"

@@ -970,7 +970,11 @@ public class MAct extends AppCompatActivity {
             openLogin(result);
             return;
         } else {
-            Log.d(TAG, "Licence refresh failed, keeping the last known time: " + result);
+            // Info, not debug: the QA harness reads this line as the only proof
+            // that a failed refresh kept the last known time instead of signing
+            // out. A debug-only line disappears from a release build's logcat,
+            // which makes the check silently unverifiable.
+            Log.i(TAG, "Licence refresh failed, keeping the last known time: " + result);
             licenceStale = true;
         }
         renderLicenceChecked();
