@@ -90,8 +90,19 @@ shot() {
     sleep 0.4
     # adb exec-out over the CI pipe truncates the PNG (run 88: 0-byte files
     # from the middle of the walkthrough on), so capture to the device and pull.
-    adb shell screencap -p /sdcard/anoy_qa.png >/dev/null 2>&1 || log "WARN: screencap failed for $name"
-    adb pull /sdcard/anoy_qa.png "$OUT/$name.png" >/dev/null 2>&1 || log "WARN: pull failed for $name"
+    # A capture taken before the surface has a frame writes nothing, so retry
+    # (and fall back to the pipe) before giving up on the frame.
+    try=0
+    while [ "$try" -lt 3 ]; do
+        try=$((try + 1))
+        adb shell screencap -p /sdcard/anoy_qa.png >/dev/null 2>&1 || true
+        adb pull /sdcard/anoy_qa.png "$OUT/$name.png" >/dev/null 2>&1 || true
+        [ -s "$OUT/$name.png" ] && break
+        adb exec-out screencap -p > "$OUT/$name.png" 2>/dev/null || true
+        [ -s "$OUT/$name.png" ] && break
+        log "WARN: $name produced no frame (attempt $try)"
+        sleep 1
+    done
     bytes=$(wc -c < "$OUT/$name.png" 2>/dev/null || echo 0)
     f=$(focus)
     log "focus for $name: $f"

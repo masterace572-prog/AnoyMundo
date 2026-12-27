@@ -225,6 +225,17 @@ jobs:
           smallest = sorted(((p.stat().st_size, p.stem) for p in files.values()))[:12]
           errors.append('PNG count: %d; smallest: %s' % (
               len(files), ', '.join('%s=%d' % (n, s) for s, n in smallest)))
+          # The capture index (name / bytes / focused window) goes into the
+          # step summary, which the API can read without the artifact.
+          idx = shots / 'INDEX.txt'
+          summary = Path(os.environ.get('GITHUB_STEP_SUMMARY', '/dev/null'))
+          with summary.open('a') as fh:
+              fh.write('### Capture index (%d files)\n\n```\n' % len(files))
+              if idx.exists():
+                  fh.write(idx.read_text(errors='replace'))
+              else:
+                  fh.write('INDEX.txt missing\n')
+              fh.write('```\n')
           seen = {}
           for n, p in files.items():
               h = hashlib.md5(p.read_bytes()).hexdigest()
@@ -620,11 +631,18 @@ jobs:
           ls -l "$OUT" || true
           git config user.name "anoy-qa-bot"
           git config user.email "anoy-qa-bot@users.noreply.github.com"
-          git add -f "$OUT"
+          if ! git add -f "$OUT" 2>&1 | tail -3; then
+            echo "::error::publish: git add failed"
+          fi
           if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
-          git commit -q -m "QA: the four screens at ${SIZE} dp [skip ci]"
-          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            "HEAD:${GITHUB_REF_NAME}"
+          if ! out=$(git commit -q -m "QA: the four screens at ${SIZE} dp [skip ci]" 2>&1); then
+            echo "::error::publish: git commit: $out"; exit 1
+          fi
+          if ! out=$(git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+              "HEAD:${GITHUB_REF_NAME}" 2>&1); then
+            echo "::error::publish: git push: ${out//$'\n'/ | }"
+            exit 1
+          fi
 
       - name: Upload screenshots and logs
         if: always()
