@@ -592,7 +592,7 @@ log "game_closed log: $(adb logcat -d -v tag -s MAct:V 2>/dev/null | grep -E 'Ga
 
 # Licence refresh on return to home (qa_refresh simulates the panel's answer;
 # the refresh itself, the countdown and the card are the real code).
-licence_return() { # $1 = qa_refresh, $2 = screenshot
+licence_return() { # $1 = qa_refresh, $2 = screenshot, $3 = "account" to shoot the Account sheet
     stop_app
     adb logcat -c || true
     adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true --es qa_refresh "$1" >> "$LOG" 2>&1 || log "WARN: am start MAct failed"
@@ -608,13 +608,26 @@ licence_return() { # $1 = qa_refresh, $2 = screenshot
            adb shell am start -n $PKG/.MAct >> "$LOG" 2>&1 || true ;;
     esac
     sleep 2
+    if [ "$3" = "account" ]; then
+        # A failed refresh is deliberately invisible on home: it keeps the last
+        # known expiry and adds nothing to the page. The only visible trace is
+        # the quiet "Offline - last checked" line in the Account sheet, so that
+        # is what this case captures. Shooting plain home here would duplicate
+        # an earlier frame and prove nothing.
+        tap_id settingsButton || true
+        wait_for_id settingsPage 6 || log "WARN: settings page missing"
+        sleep 0.8
+        tap_id settingsAccountRow || true
+        sleep 1.2
+        log "licence_$1 account texts: $(texts)"
+    fi
     shot "$2"
     log "licence_$1 after texts: $(texts)"
     log "licence_$1 log: $(adb logcat -d -v tag -s MAct:V 2>/dev/null | grep -E 'Licence|No active session' | tr -d '\r' | tr '\n' '|')"
 }
 licence_return extend home_licence_extended
 licence_return soon home_licence_soon
-licence_return fail home_licence_offline
+licence_return fail home_licence_offline_account account
 licence_return expired home_licence_expired_by_panel
 
 
