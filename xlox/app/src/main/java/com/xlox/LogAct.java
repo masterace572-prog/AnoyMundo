@@ -19,6 +19,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,6 +28,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
 import com.xlox.ui.LicenceKeyVisibility;
+import com.xlox.ui.Appearance;
 import com.xlox.ui.PermissionSheet;
 import com.xlox.ui.Ui;
 import com.xlox.ui.UpdateGate;
@@ -153,6 +155,7 @@ public class LogAct extends AppCompatActivity {
             fieldErrors.add(getString(id));
         }
         setupInsets();
+        applyAppearance();
 
         keyInput.setFilters(new InputFilter[]{new KeyFilter(), new InputFilter.LengthFilter(MAX_KEY_LENGTH)});
         String saved = prefs.getSt(PREF_USER, "");
@@ -212,6 +215,27 @@ public class LogAct extends AppCompatActivity {
         // Every launch: check the library first. Sign in stays disabled until
         // the gate reports the library is current.
         gate = UpdateGate.start(this, this::onGatePassed);
+    }
+
+
+    /**
+     * Applies both Appearance switches in place. The visibility eye keeps its
+     * 48dp target and centred position in both modes; only the 40dp dark
+     * circular backing is conditional on Rounded controls. The Canvas stays
+     * gone until its own switch is on, so the plain matte is the default.
+     */
+    private void applyAppearance() {
+        boolean rounded = Appearance.rounded(this);
+        Appearance.apply(findViewById(R.id.loginRoot));
+        Appearance.applyEyeBacking(toggleKey, findViewById(R.id.eyeBacking), rounded);
+        Appearance.applyFieldBackground(keyField, rounded);
+        Appearance.applyFieldBackground(pasteKey, rounded);
+        android.widget.ImageView canvas = findViewById(R.id.canvasOverlay);
+        if (canvas != null) {
+            boolean on = Appearance.canvas(this);
+            canvas.setVisibility(on ? View.VISIBLE : View.GONE);
+            canvas.setAlpha(0.85f);
+        }
     }
 
     /** Status bar on top; navigation bar or keyboard (whichever is taller) below. */

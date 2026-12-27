@@ -74,6 +74,11 @@
     <color name="notice_icon">#FFFFBC49</color>
     <color name="notice_kicker">#FF898B95</color>
 
+    <!-- Sign-in visibility eye: the approved icon tone, and the 40dp dark
+         circular backing that appears only while Rounded controls is on. -->
+    <color name="key_visibility">#FFBFC0C9</color>
+    <color name="eye_backing">#FF25262C</color>
+
     <!-- The approved static Canvas: 0.75dp contour strokes in #EDEEF8 at 7.5%
          opacity. The group itself sits at 85% opacity on the view. -->
     <color name="canvas_line">#13EDEEF8</color>

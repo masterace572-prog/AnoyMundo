@@ -2,6 +2,7 @@ package com.xlox.ui;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -132,5 +133,37 @@ public final class Appearance {
         drawable.setCornerRadius(rounded ? size / 2f : Ui.dp(context, 14));
         drawable.setColor(ContextCompat.getColor(context, R.color.surface_1));
         view.setBackground(drawable);
+    }
+
+    /**
+     * The key field and the paste control: a soft 14dp rectangle when rounded is
+     * off, a full pill when it is on. The field keeps its three approved states
+     * (rest, focus accent, error danger) at either radius, so the shape change
+     * never costs the user their error or focus feedback.
+     */
+    public static void applyFieldBackground(@Nullable View field, boolean rounded) {
+        if (field == null) return;
+        Context context = field.getContext();
+        int radius = rounded ? Ui.dp(context, 28) : Ui.dp(context, 14);
+        int stroke = Ui.dp(context, 1.5f);
+
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_activated},
+                rect(context, radius, stroke, R.color.danger));
+        states.addState(new int[]{android.R.attr.state_focused},
+                rect(context, radius, stroke, R.color.accent));
+        states.addState(new int[]{}, rect(context, radius, 0, 0));
+        field.setBackground(states);
+    }
+
+    private static GradientDrawable rect(Context context, int radius, int stroke, int color) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setCornerRadius(radius);
+        drawable.setColor(ContextCompat.getColor(context, R.color.surface_1));
+        if (stroke > 0) {
+            drawable.setStroke(stroke, ContextCompat.getColor(context, color));
+        }
+        return drawable;
     }
 }

@@ -2228,6 +2228,9 @@ public class MAct extends AppCompatActivity {
                 Appearance.KEY_CANVAS, false);
         bindAppearanceSwitch(R.id.settingsRounded, R.id.settingsRoundedRow,
                 Appearance.KEY_ROUNDED, true);
+        // Apply once at startup too, so the page opens in the saved shape
+        // rather than only correcting itself after the first toggle.
+        applyAppearanceInPlace();
         // App group: Storage and Open-source licences open their own sheets.
         View storageRow = findViewById(R.id.settingsStorageRow);
         if (storageRow != null) {
@@ -2663,8 +2666,9 @@ public class MAct extends AppCompatActivity {
 
     /** Re-applies both switches to what is on screen right now. */
     private void applyAppearanceInPlace() {
-        Appearance.apply(findViewById(R.id.settingsContent));
-        Appearance.apply(findViewById(R.id.settingsHeader));
+        // The whole main surface, so the home cards and the settings cards
+        // take the same shape and a toggle is visible on both pages.
+        Appearance.apply(findViewById(R.id.mainRoot));
         bindCanvas();
     }
 

@@ -2,13 +2,31 @@
 <!-- V3 sign-in (Figma "Sign in · V3"): brand lockup, "Sign in" title, key
      field with an inline eye and a separate paste button, light Continue
      action and the Telegram licence link. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/loginRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/background">
+
+    <!-- The approved static Canvas: 47 contour lines behind all content,
+         scaled to cover. Off by default, so the plain matte shows until the
+         Appearance switch is turned on. -->
+    <ImageView
+        android:id="@+id/canvasOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.85"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/canvas_contours"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/loginRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
     <LinearLayout
         android:id="@+id/loginBrandRow"
@@ -111,7 +129,6 @@
                         android:layout_weight="1"
                         android:autofillHints="password"
                         android:background="@null"
-                        android:hint="@string/licence_key_hint"
                         android:imeOptions="actionDone|flagNoExtractUi"
                         android:importantForAutofill="no"
                         android:inputType="textPassword|textNoSuggestions"
@@ -124,13 +141,32 @@
                         android:paddingEnd="@dimen/space_4"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/ah_hint" />
-                    <ImageButton
-                        android:id="@+id/toggleKey"
-                        style="@style/IconButton.Inline"
-                        android:padding="@dimen/ah_eye_padding"
-                        android:contentDescription="@string/show_key_description"
-                        app:srcCompat="@drawable/ic_eye"
-                        app:tint="@color/key_visibility_tint" />
+                    <!-- The visibility eye keeps its 48dp target and centred
+                         position in both modes. The 40dp dark circular backing
+                         appears only while Rounded controls is on; with it off
+                         the eye sits bare on the field. -->
+                    <FrameLayout
+                        android:layout_width="@dimen/touch_target"
+                        android:layout_height="@dimen/touch_target"
+                        android:layout_gravity="center_vertical">
+                        <View
+                            android:id="@+id/eyeBacking"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_eye_backing"
+                            android:importantForAccessibility="no"
+                            android:visibility="gone" />
+                        <ImageButton
+                            android:id="@+id/toggleKey"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@null"
+                            android:padding="@dimen/ah_eye_padding"
+                            android:contentDescription="@string/show_key_description"
+                            app:srcCompat="@drawable/ic_eye"
+                            app:tint="@color/key_visibility_tint" />
+                    </FrameLayout>
                 </LinearLayout>
                 <ImageButton
                     android:id="@+id/pasteKey"
@@ -288,4 +324,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
     </LinearLayout>
-</LinearLayout>
+    </LinearLayout>
+</FrameLayout>
