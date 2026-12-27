@@ -582,12 +582,15 @@ jobs:
           # Settings (Figma V3): Appearance, App, Support and About groups; account,
           # device and Sign out live in the secondary sheets.
           sx = line('settings texts') + ' ' + line('settings bottom texts')
-          for want in ('Settings', 'Appearance', 'App', 'Support', 'About', 'Theme', 'Text size',
+          # The Theme and Text size rows are gone: the app is permanently dark and
+          # takes the Android system font scale as it is.
+          for want in ('Settings', 'Appearance', 'App', 'Support', 'About',
                        'Vibration', 'Check for app updates', 'Re-download library', 'Storage',
                        'Report on Telegram', 'About Anoy Hax', 'Open-source licences'):
               if want not in sx:
                   errors.append('Settings: %r missing: %s' % (want, sx[:500]))
-          for gone in ('All files access', 'Game files (OBB)', 'ACCESS AND FILES', 'Launch copies the game files'):
+          for gone in ('All files access', 'Game files (OBB)', 'ACCESS AND FILES', 'Launch copies the game files',
+                       'Theme', 'Text size'):
               if gone in sx or gone in sx.upper():
                   errors.append('Settings still shows the Access and files group (%r)' % gone)
           if 'text="Launch"' in sx or 'text="Stop"' in sx:
