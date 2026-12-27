@@ -448,11 +448,16 @@ jobs:
           # 2.3.0: no Renew button (Help covers renewing); no days column under a day.
           if 'Expires soon' not in sa or not re.match(r'^3 hours? left$', clock(sa)):
               errors.append('low time: no Expires soon / hours-first countdown: ' + sa[:400])
-          fa, fl = line('licence_fail after texts'), line('licence_fail log')
-          # Figma V3 dropped the home "Last checked" line; the pill still has to hold
-          # the last known expiry quietly, with no error and no sign-out.
-          if '29 days left' not in clock(fa) or 'Log in again' in fa or 'Expired' in fa:
+          # A failed refresh keeps the last known expiry and never signs out. It is
+          # deliberately invisible on home, so the Account sheet is what proves the
+          # state was held: the expiry row still shows a real date, and the quiet
+          # "Offline - last checked" line is the only trace of the failure.
+          fa, fl = line('licence_fail account texts'), line('licence_fail log')
+          expiry_kept = re.search(r'text="Expires" text="\d{1,2} \w+ \d{4}', fa)
+          if expiry_kept is None or 'Log in again' in fa or 'Expired' in fa:
               errors.append('refresh failure: last known time not kept quietly: ' + fa[:400])
+          elif 'Offline' not in fa:
+              errors.append('refresh failure: the "Offline - last checked" line did not render: ' + fa[:400])
           if 'keeping the last known time' not in fl or 'No active session' in fl:
               errors.append('refresh failure: signed out or not handled: ' + fl[-300:])
           ea = line('licence_expired after texts')

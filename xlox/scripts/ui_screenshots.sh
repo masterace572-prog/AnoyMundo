@@ -610,16 +610,19 @@ licence_return() { # $1 = qa_refresh, $2 = screenshot, $3 = "account" to shoot t
     sleep 2
     if [ "${3:-}" = "account" ]; then
         # A failed refresh is deliberately invisible on home: it keeps the last
-        # known expiry and adds nothing to the page. The only visible trace is
-        # the quiet "Offline - last checked" line in the Account sheet, so that
-        # is what this case captures. Shooting plain home here would duplicate
-        # an earlier frame and prove nothing.
+        # known expiry and adds nothing to the page, so a plain home frame here
+        # would duplicate an earlier one and prove nothing. The only visible
+        # trace is the quiet "Offline - last checked" line in the Account sheet,
+        # which is what this case captures instead.
         tap_id settingsButton || true
         wait_for_id settingsPage 6 || log "WARN: settings page missing"
         sleep 0.8
         tap_id settingsAccountRow || true
         sleep 1.2
         log "licence_$1 account texts: $(texts)"
+        shot "$2"
+        log "licence_$1 after texts: $(texts)"
+        return 0
     fi
     shot "$2"
     log "licence_$1 after texts: $(texts)"

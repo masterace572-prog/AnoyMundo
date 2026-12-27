@@ -2307,6 +2307,11 @@ public class MAct extends AppCompatActivity {
         applyPanelStatus();
         renderLicenceKey();
         renderCountdown(); // the sheet's own expiry row, not the next home tick
+        // The sheet is inflated fresh every time, so its "Offline - last checked"
+        // line starts at the XML's gone. Without this the line only appeared if a
+        // refresh happened to land while the sheet was already open, which in
+        // practice meant it never showed at all.
+        renderLicenceChecked();
         BottomSheetDialog accountSheet = Ui.sheet(this, sheetView, true);
         View signOut = sheetView.findViewById(R.id.accountSignOut);
         if (signOut != null) {
@@ -2319,11 +2324,6 @@ public class MAct extends AppCompatActivity {
         accountSheet.show();
     }
 
-    /**
-     * Appearance picker: lists the available options, ticks the one in effect and
-     * reports the tapped index. The app ships one theme, so that sheet has a single
-     * (already selected) entry; Text size offers Default and Large.
-     */
     /** Storage sheet: the real cache size, measured when it opens. */
     private void showStorageSheet() {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_storage, null, false);
