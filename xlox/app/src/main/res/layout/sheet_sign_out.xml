@@ -51,7 +51,7 @@
                 android:gravity="start|center_vertical">
 
                 <TextView
-                    style="@style/Text.BodyL.Medium"
+                    style="@style/Text.RowLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/sign_out" />
@@ -76,7 +76,7 @@
                 android:gravity="start|center_vertical">
 
                 <TextView
-                    style="@style/Text.BodyL.Medium"
+                    style="@style/Text.RowLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/forget_key"

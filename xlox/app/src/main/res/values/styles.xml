@@ -218,9 +218,9 @@
     </style>
 
     <!-- Body L: 16 / 22 (Settings rows, field text). -->
-    <style name="Text.BodyL" />
+    <style name="Text.BodyL" parent="Text" />
 
-    <style name="Text.BodyL.Medium">
+    <style name="Text.BodyL.Medium" parent="Text.BodyL">
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="fontFamily">@font/inter_medium</item>
     </style>
@@ -231,7 +231,7 @@
         <item name="lineHeight">22sp</item>
     </style>
 
-    <style name="Text.Body.Secondary">
+    <style name="Text.Body.Secondary" parent="Text.Body">
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
@@ -242,7 +242,7 @@
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
-    <style name="Text.BodyS.Medium">
+    <style name="Text.BodyS.Medium" parent="Text.BodyS">
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="fontFamily">@font/inter_medium</item>
     </style>
@@ -254,7 +254,7 @@
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
-    <style name="Text.Caption.Medium">
+    <style name="Text.Caption.Medium" parent="Text.Caption">
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="fontFamily">@font/inter_medium</item>
     </style>
@@ -286,16 +286,16 @@
     </style>
 
     <!-- Notice kicker (ANNOUNCEMENT): the kicker in amber at ~85 %. -->
-    <style name="Text.Kicker.Notice">
+    <style name="Text.Kicker.Notice" parent="Text.Kicker">
         <item name="android:textColor">@color/notice_kicker</item>
     </style>
 
-    <style name="Text.Kicker.Tertiary">
+    <style name="Text.Kicker.Tertiary" parent="Text.Kicker">
         <item name="android:textColor">@color/text_tertiary</item>
     </style>
 
     <!-- Group kicker: inset 16 dp to line up with the row text, 8 dp above the list. -->
-    <style name="Text.Kicker.Group">
+    <style name="Text.Kicker.Group" parent="Text.Kicker">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:paddingStart">@dimen/row_padding</item>
@@ -364,7 +364,7 @@
     </style>
 
     <!-- Long device names: one line that shrinks to 12 sp before it ellipsizes. -->
-    <style name="Text.RowValue.SingleLine">
+    <style name="Text.RowValue.SingleLine" parent="Text.RowValue">
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="autoSizeTextType">uniform</item>
@@ -717,7 +717,7 @@
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
-    <style name="Text.Dashboard.Meta.Medium">
+    <style name="Text.Dashboard.Meta.Medium" parent="Text.Dashboard.Meta">
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="fontFamily">@font/inter_medium</item>
     </style>
@@ -736,7 +736,7 @@
     </style>
 
     <style name="Text.Dashboard.Body" parent="Text.Dashboard" />
-    <style name="Text.Dashboard.Body.Medium">
+    <style name="Text.Dashboard.Body.Medium" parent="Text.Dashboard.Body">
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="fontFamily">@font/inter_medium</item>
     </style>
@@ -756,7 +756,7 @@
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:gravity">end|center_vertical</item>
     </style>
-    <style name="Text.Dashboard.RowValue.SingleLine">
+    <style name="Text.Dashboard.RowValue.SingleLine" parent="Text.Dashboard.RowValue">
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="autoSizeTextType">uniform</item>

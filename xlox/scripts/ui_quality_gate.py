@@ -496,6 +496,28 @@ for f in layouts:
                 squeezed.append(f"{rel(f)}: <{tag}> {el.getAttribute('android:id')} is 0dp wide with no weight")
 gate("No 0dp-wide text without a weight", squeezed)
 
+# ------------------------------------- 14. text modifier styles keep their size
+# A style like `Text.BodyS.Medium` is meant to be "Body S, but medium weight".
+# Declared without `parent=`, it inherits nothing: the TextView falls back to the
+# theme default size, so the sheet it is used in renders at a different size from
+# its siblings. That is invisible in a screenshot diff of file sizes and easy to
+# miss by eye, so it is checked here.
+orphan_text = []
+for style_file in sorted(RES.glob("values*/styles.xml")):
+    doc = minidom.parse(str(style_file))
+    for el in doc.getElementsByTagName("style"):
+        name = el.getAttribute("name")
+        if not name.startswith("Text."):
+            continue
+        if el.getAttribute("parent"):
+            continue
+        sizes = [c for c in el.childNodes
+                 if c.nodeType == c.ELEMENT_NODE
+                 and c.getAttribute("name") in ("android:textSize", "textSize")]
+        if not sizes:
+            orphan_text.append(f"{rel(style_file)}: {name} has no parent and no textSize")
+gate("Text modifier styles inherit their base size", orphan_text)
+
 print()
 print(f"{checks - len(failures)}/{checks} gates passed")
 sys.exit(1 if failures else 0)
