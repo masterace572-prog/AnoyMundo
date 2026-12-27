@@ -140,13 +140,19 @@ jobs:
             -k 'system-images;android-33;google_apis;x86_64' --device pixel_5
           OPTS="-port 5554 -avd qa -no-snapshot -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect"
           [ -w /dev/kvm ] || OPTS="$OPTS -accel off"
-          nohup emulator $OPTS > ../qa-logs/emulator-stdout.log 2>&1 &
-          EMU=$!
           booted=0
-          for i in $(seq 1 240); do
-            kill -0 $EMU 2>/dev/null || { echo "emulator exited"; cat ../qa-logs/emulator-stdout.log; exit 1; }
-            [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { booted=1; break; }
-            sleep 5
+          for attempt in 1 2; do
+            nohup emulator $OPTS > ../qa-logs/emulator-stdout.log 2>&1 &
+            EMU=$!
+            for i in $(seq 1 240); do
+              kill -0 $EMU 2>/dev/null || { echo "emulator exited (attempt $attempt)"; cat ../qa-logs/emulator-stdout.log; break; }
+              [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { booted=1; break; }
+              sleep 5
+            done
+            [ "$booted" = 1 ] && break
+            kill $EMU 2>/dev/null || true
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
+            sleep 10
           done
           [ "$booted" = 1 ] || { echo "emulator did not boot"; exit 1; }
           export ANDROID_SERIAL=emulator-5554
@@ -626,6 +632,8 @@ jobs:
           # trace are what a blank frame is diagnosed from.
           cp xlox/docs/ui-redesign/after/INDEX.txt "$OUT/INDEX.txt" 2>/dev/null || true
           cp qa-logs/emulator-trace.txt "$OUT/emulator-trace.txt" 2>/dev/null || true
+          # The emulator's own console: why it did not boot, if it did not.
+          cp qa-logs/emulator-stdout.log "$OUT/emulator-stdout.log" 2>/dev/null || true
           ls -l "$OUT" || true
           git config user.name "anoy-qa-bot"
           git config user.email "anoy-qa-bot@users.noreply.github.com"
