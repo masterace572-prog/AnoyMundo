@@ -264,8 +264,11 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void settingsHasFourGroupsAndSignOutIsCenteredRed() {
-        assertNotNull(activity.findViewById(R.id.settingsVibration));
+    public void settingsHasTheApprovedGroupsAndAppearanceSwitches() {
+        // Approved Appearance: two independent, local switches. Vibration is
+        // gone from the design, so nothing here may reference it.
+        assertNotNull(activity.findViewById(R.id.settingsCanvas));
+        assertNotNull(activity.findViewById(R.id.settingsRounded));
         assertNotNull(activity.findViewById(R.id.checkUpdateRow));
         assertNotNull(activity.findViewById(R.id.redownloadRow));
         assertNotNull(activity.findViewById(R.id.settingsTelegram));
@@ -273,9 +276,8 @@ public class HomeSettingsNavigationTest {
         assertNotNull(activity.findViewById(R.id.appVersionValue));
         assertNotNull(activity.findViewById(R.id.settingsAccountRow));
         assertNotNull(activity.findViewById(R.id.settingsDeviceRow));
-        // Figma V3: no Sign out on the Settings page; the About group opens the account sheet.
+        // No Sign out on the Settings page; the account sheet owns it.
         assertNotNull(activity.findViewById(R.id.settingsStorageRow));
-        assertNotNull(activity.findViewById(R.id.settingsVibration));
     }
 
     @Test
@@ -373,9 +375,10 @@ public class HomeSettingsNavigationTest {
     }
 
     @Test
-    public void vibrationSwitchTrackIsFortyByTwentyFour() {
-        android.widget.Switch sw = activity.findViewById(R.id.settingsVibration);
-        assertEquals(Ui.dp(activity, 40), sw.getLayoutParams().width);
+    public void appearanceSwitchTrackIsFortyOneByTwentyFour() {
+        // Approved switch: 41 x 24dp track, 18dp thumb, 3dp inset.
+        android.widget.Switch sw = activity.findViewById(R.id.settingsRounded);
+        assertEquals(Ui.dp(activity, 41), sw.getLayoutParams().width);
         assertEquals(Ui.dp(activity, 24), sw.getLayoutParams().height);
     }
 
