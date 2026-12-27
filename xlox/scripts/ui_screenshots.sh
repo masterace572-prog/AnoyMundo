@@ -30,7 +30,18 @@ rm -f "$OUT"/*.png "$OUT"/*.mp4 "$OUT"/INDEX.txt
 : > "$LOG"
 
 log() { echo "$*"; echo "$*" >> "$LOG" || true; }
+# Where the walkthrough stopped, if it did: the capture index stops there too.
+trap 'log "FATAL: walkthrough aborted at line $LINENO"' ERR
 fatal() { echo "::error::$*"; log "FATAL: $*"; exit 1; }
+
+# Startup diagnostics. If the first activity is not on screen the walkthrough
+# would silently capture the launcher, so record why the process did not draw.
+stop_app
+adb logcat -c >/dev/null 2>&1 || true
+adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true >> "$LOG" 2>&1 || true
+sleep 3
+log "startup resumed: $(adb shell dumpsys activity activities 2>/dev/null | grep -m3 -iE 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr '\n' '|')"
+log "startup logcat: $(adb logcat -d -v brief -t 400 2>/dev/null | grep -iE 'xlox|AndroidRuntime|FATAL|libXloX|Meta' | tail -25 | tr -d '\r' | tr '\n' '|')"
 
 APKSIGNER=$(ls "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/nonexistent}}"/build-tools/*/apksigner 2>/dev/null | sort | tail -1 || true)
 keytool -genkeypair -keystore /tmp/qa.keystore -alias qa -keyalg RSA -keysize 2048 -validity 10000 \
@@ -473,7 +484,7 @@ log "settings texts: $(texts)"
 log "settings storage texts: $(texts)"
 log "settings vibration texts: $(texts)"
 log "settings account row: $(has_id settingsAccountRow && echo present || echo gone)"
-scroll_settings
+scroll_settings || true
 shot home_settings_bottom
 log "settings bottom texts: $(texts)"
 tap_id settingsAccountRow || true
@@ -491,7 +502,7 @@ log "signout focus: $(focus)"
 log "signout key field:$(key_text)"
 log "signout saved key: $(saved_key)"
 open_settings --es qa_saved_key ANOY-30D-QA7K2
-scroll_settings
+scroll_settings || true
 tap_id settingsAccountRow || true
 sleep 1.0
 tap_id accountSignOut || true
