@@ -254,12 +254,23 @@ grant
 
 # Startup diagnostics. Crash dialogs are hidden, so a crash looks exactly like
 # a launcher screenshot; keep the process log of the first activity instead.
+# QA_STARTUP_ONLY=1 stops here, so a startup failure can be diagnosed in
+# minutes instead of a full walkthrough.
 adb logcat -c >/dev/null 2>&1 || true
 adb shell am force-stop $PKG >/dev/null 2>&1 || true
 adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true >> "$LOG" 2>&1 || true
-sleep 3
+sleep 4
+log "startup pid: $(adb shell pidof $PKG | tr -d '\r')"
+log "startup focus: $(adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | tr -d '\r' | tr '\n' '|')"
 log "startup resumed: $(adb shell dumpsys activity activities 2>/dev/null | grep -m3 -iE 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr '\n' '|')"
-log "startup logcat: $(adb logcat -d -v brief -t 500 2>/dev/null | grep -iE 'xlox|AndroidRuntime|FATAL|libXloX|Meta' | tail -40 | tr -d '\r' | tr '\n' '|')"
+log "startup xlox activities: $(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'com\.xlox|Hist +#' | head -20 | tr -d '\r' | tr '\n' '|')"
+log "startup logcat count: $(adb logcat -d -v brief 2>/dev/null | wc -l)"
+log "startup logcat crash: $(adb logcat -d -v brief 2>/dev/null | grep -iE 'AndroidRuntime|FATAL|Fatal signal|libc *:|DEBUG *:|xlox' | tail -40 | tr -d '\r' | tr '\n' '|')"
+log "startup logcat tail: $(adb logcat -d -v brief 2>/dev/null | tail -20 | tr -d '\r' | tr '\n' '|')"
+if [ "${QA_STARTUP_ONLY:-0}" = "1" ]; then
+    log "QA_STARTUP_ONLY: stopping after the startup diagnostic"
+    exit 0
+fi
 
 # ---------------------------------------------------------------- 1. splash
 # Figma V3: one static centered group (112dp Velocity A, ANOY 35/800, HAX 16/700)

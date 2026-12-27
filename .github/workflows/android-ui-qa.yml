@@ -25,6 +25,11 @@ on:
         default: '360'
         type: choice
         options: ['360', '390', '412', 'tablet']
+      startup_only:
+        description: 'Only run the startup diagnostic (minutes instead of a full walkthrough)'
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [arena/860ce399-anoymundo]
     paths:
@@ -45,6 +50,7 @@ jobs:
     env:
       # The four screens are captured at this width (360 by default on push).
       QA_SIZE: ${{ github.event.inputs.size || '360' }}
+      QA_STARTUP_ONLY: ${{ github.event.inputs.startup_only || false }}
     defaults:
       run:
         working-directory: xlox
