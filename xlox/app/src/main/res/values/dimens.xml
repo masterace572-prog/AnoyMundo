@@ -64,6 +64,9 @@
     <dimen name="ah_gear_touch">48dp</dimen>
     <dimen name="ah_row_icon">20dp</dimen>
     <dimen name="ah_status_icon">17dp</dimen>
+    <!-- Handoff "Service status": icon at x=24, label at x=48, so the
+         icon-to-label gap is 7dp (48 - (24 + 17)), not the generic 8dp. -->
+    <dimen name="ah_status_gap">7dp</dimen>
     <dimen name="ah_paste">56dp</dimen>
     <dimen name="ah_eye">22dp</dimen>
     <dimen name="ah_eye_padding">13dp</dimen>
