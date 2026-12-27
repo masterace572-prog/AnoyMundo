@@ -30,8 +30,6 @@ rm -f "$OUT"/*.png "$OUT"/*.mp4 "$OUT"/INDEX.txt
 : > "$LOG"
 
 log() { echo "$*"; echo "$*" >> "$LOG" || true; }
-# Where the walkthrough stopped, if it did: the capture index stops there too.
-trap 'log "FATAL: walkthrough aborted at line $LINENO"' ERR
 fatal() { echo "::error::$*"; log "FATAL: $*"; exit 1; }
 
 # Startup diagnostics. If the first activity is not on screen the walkthrough
