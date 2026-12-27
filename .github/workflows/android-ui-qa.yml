@@ -701,12 +701,17 @@ jobs:
           fi
           if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
             echo "::notice::publish: the branch moved during the run; re-committing on top of it"
-            if ! git reset --soft FETCH_HEAD 2>&1; then
+            # --mixed, not --soft. --soft keeps the index, and the index still
+            # holds this run's checkout of the SOURCE tree; committing that on
+            # top of the remote tip silently reverts every source change that
+            # landed after this run started (it reverted a test fix once).
+            # --mixed moves HEAD and resets the index to the remote tip while
+            # leaving the working tree alone, so only the generated review
+            # folder is staged.
+            if ! git reset --mixed FETCH_HEAD 2>&1; then
               echo "::error::publish: could not move onto the remote tip"
               exit 1
             fi
-            # reset --soft keeps the index, but re-stage explicitly so the
-            # generated folder is exactly what this run produced.
             git add -f "$OUT" 2>&1 | tail -3
             if git diff --cached --quiet; then
               echo "nothing new to publish after moving onto the remote tip"
