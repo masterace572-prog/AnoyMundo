@@ -63,7 +63,9 @@ jobs:
 
       - name: Static UI gates (no SDK needed)
         run: |
-          python3 .github/scripts/check_workflow_syntax.py --root .
+          # The job's default working directory is xlox/, so the gate lives
+          # outside it: address both by absolute workspace path.
+          python3 "$GITHUB_WORKSPACE/.github/scripts/check_workflow_syntax.py" --root "$GITHUB_WORKSPACE"
           python3 scripts/ui_quality_gate.py
 
       - name: JDK 17
