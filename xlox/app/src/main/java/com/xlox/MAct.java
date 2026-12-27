@@ -1301,7 +1301,7 @@ public class MAct extends AppCompatActivity {
     /** One concise package-specific state; no server/library metadata in game cards. */
     private void refreshGameState() {
         for (GameSession game : games) {
-            game.installed = isInstalled(game.target.packageName) || (qaLaunch != null && game == qaLaunchTarget);
+            game.installed = isInstalled(game.target.packageName) || qaInstalled(game);
             if (!game.installed && game.runtime.isRunning()) game.runtime.stopped(SystemClock.elapsedRealtime());
             String version = installedVersionName(game.target.packageName);
             game.title.setText(gameName(game));
@@ -1372,9 +1372,18 @@ public class MAct extends AppCompatActivity {
         return getString(R.string.game_name);
     }
 
+    /**
+     * Debug preview only: the package named by qa_game counts as installed and
+     * its library as available, so the installed / ready home state can be
+     * screenshotted. Deliberately separate from qa_launch, which starts the
+     * launch flow and would leave the screen.
+     */
+    private boolean qaInstalled(GameSession game) {
+        return preview && qaLaunchTarget != null && game == qaLaunchTarget;
+    }
+
     private boolean libraryAvailable(GameSession game) {
-        return (preview && qaLaunch != null && game == qaLaunchTarget)
-                || LibManager.isUsableLib(this, game.target);
+        return qaInstalled(game) || LibManager.isUsableLib(this, game.target);
     }
 
     private boolean controlsBlocked() {

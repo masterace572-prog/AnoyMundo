@@ -667,7 +667,10 @@ jobs:
           if ! out=$(git commit -q -m "QA: the four screens at ${SIZE} dp [skip ci]" 2>&1); then
             echo "::error::publish: git commit: $out"; exit 1
           fi
-          echo "::notice::publish: token length ${#GITHUB_TOKEN}"
+          # The branch may have moved while the emulator was running: rebase onto
+          # it first so the review set is never lost to a rejected push.
+          git pull --rebase -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "${GITHUB_REF_NAME}" 2>&1 | tail -3 || true
           if ! out=$(git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
               "HEAD:${GITHUB_REF_NAME}" 2>&1); then
             echo "::error::publish: git push: ${out//$'\n'/ | }"

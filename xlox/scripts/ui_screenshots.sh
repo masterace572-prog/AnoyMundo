@@ -817,9 +817,10 @@ log "obb source listing: $(adb shell ls -l $GOBB 2>&1 | tr -d '\r' | tr '\n' '|'
 # The installed / ready home state: the OBB is present, every permission is
 # granted and the preview treats the game as installed (qa_game).
 stop_app
-# qa_game marks the package as the preview target and qa_launch makes it count
-# as installed; nothing launches because no qa_action is set.
-adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true --es qa_game $GAME --es qa_launch started >> "$LOG" 2>&1 || log "WARN: am start MAct failed"
+# qa_game marks the package as the preview target, so it counts as installed
+# and its library as available - without qa_launch, which would start the
+# launch flow and leave the screen.
+adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true --es qa_game $GAME >> "$LOG" 2>&1 || log "WARN: am start MAct failed"
 sleep 3
 shot home_ready
 clip_check home_ready
