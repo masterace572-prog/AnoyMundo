@@ -25,7 +25,7 @@ INFO         |      Ok: Hardware GPU compatibility checks are not required
 INFO         |   Checking: hasSufficientSystem
 INFO         |      Ok: System requirements to run avd: `qa` are met
 WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
-INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2844
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 3062
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
@@ -132,7 +132,7 @@ INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0
 INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
 INFO         | Graphics Device Extensions N/A
 INFO         | Disabling sparse binding feature support
-INFO         | Sending adb public key [QAAAAJewaFzZMMpFRJRGp9aYdZ3wN9sqst/l5F2dm8o+eYrFBesOhRXL07DohzvtAvDD0eqt6ocMnzU/Joq2EndEoNr9SZyGGkpTLZ/TdOQQXQp2imVeUbFzaTx67xgysnUh9tU3OsJ4D6byL3HxwGVN2JUT9p1bm6/lhEWtBLC8dDd4NwnFIZlxZsY/RA8gxMP8WvH/nvIwPsPjRY0KhmgQcuPpVQ2JNUArB7EWtvTkoctvZQO84xesafSdx+YeXQXFIDNNYWCrkdKWw5dwl3DmCMWamtQfGI+9No5UNdVCWvcXerf4z1AiLlXfydN40N0BXm4cfldx3sOVhHIfkNGxLvenzxzNtNudvHCqylxC16aDbULFCsEWqS6uGGe9k1xmCDoRFhnfvFkaKiiXO2aBcq1Q3ncKSXNz9BxUzQVwxHVq/ewhx0et6Xqr9x8tY8OjIR5QgyqnW7LECGqpF4vHSNLTGgeipPDqFGmrsL+NYVYy2jDYxUSV1+QYXWkiLsriyriOAqyxWNJ8oo/JkJBW44aGbBis9mZrW51Y5yzs9Kqr8M4bxTe7BX6sTaSQKZy5HIzU5aYyZkkRxFDZF/HDXWvk5hEoTc9CaqjWh1fu7WDLmJR2P7nyKptCGyZV57UVCtIPwuo/BaJd/CDuXBKYnJCfEfMSGR2BXrnjqp5qCJd9q3ztdwEAAQA= runner@unknown]
+INFO         | Sending adb public key [QAAAAA3rRN07JFBM18D8OxHFWqz+vYKZBFoYkk1r0FoYPEcFh2NjI7pK3vj1RyVesR3foXSyOxpQZUFksV9HszQMlX9ZeBc99TwhNsoa3sBi1BfseteL0g7CIgOJJNV5joIGdRZ7lurmsnnev5+MKA8dN8gURmFL4HTCwpnG8JzN3B91fqIzHSOhFxKofb7lYf28Gv3V/SH69Dbzd5FPhXaxQS2bxMNMqM7qGfY06W82agrdF52lWIAutFOCgoKV2+CVu5FPc/XJKD3+3p1Hih6jOLjShTwB6LUs2oT3JTepEHfn+3ci0OyBbI2NTdB0cTLZIyYejkztMUAaw0Bss+rZigUUswOyrrZ2J93llZcueLj635+I0k3/pkmN3919mXnq2bHSwn5Ux447P/JfTKzT21R4CGuvGPG6DkGw8wbDGSjTkQvu24ANvF+vpIPXqfSikqJMo4FqMVsCIqs3OqtHeRPKCJJl0fCnq9S1tTwCURYqlYz5CgqvFKQeaog0AOaASP/oOd5DYc/6vzs4VPUt4/geGO6VKlhis3J2v0RcU64OSIoampjdPR1q/VYUFnKbn3Lz2AVmQD+N9g7ncwcR0rq6U53UyOL3VvP85OuzNiAg8BR0SKO6EvWhfhUJ+8ne9Dl0KkaFPbKVVDt+sDEaYpltYck0IVrZred5tHOc6Q7w+b0QPAEAAQA= runner@unknown]
 INFO         | Userspace boot properties:
 INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
 INFO         |   androidboot.dalvik.vm.heapsize=512m
@@ -144,7 +144,7 @@ INFO         |   androidboot.hardware.vulkan=ranchu
 INFO         |   androidboot.logcat=*:V
 INFO         |   androidboot.opengles.version=196608
 INFO         |   androidboot.qemu=1
-INFO         |   androidboot.qemu.adb.pubkey=QAAAAJewaFzZMMpFRJRGp9aYdZ3wN9sqst/l5F2dm8o+eYrFBesOhRXL07DohzvtAvDD0eqt6ocMnzU/Joq2EndEoNr9SZyGGkpTLZ/TdOQQXQp2imVeUbFzaTx67xgysnUh9tU3OsJ4D6byL3HxwGVN2JUT9p1bm6/lhEWtBLC8dDd4NwnFIZlxZsY/RA8gxMP8WvH/nvIwPsPjRY0KhmgQcuPpVQ2JNUArB7EWtvTkoctvZQO84xesafSdx+YeXQXFIDNNYWCrkdKWw5dwl3DmCMWamtQfGI+9No5UNdVCWvcXerf4z1AiLlXfydN40N0BXm4cfldx3sOVhHIfkNGxLvenzxzNtNudvHCqylxC16aDbULFCsEWqS6uGGe9k1xmCDoRFhnfvFkaKiiXO2aBcq1Q3ncKSXNz9BxUzQVwxHVq/ewhx0et6Xqr9x8tY8OjIR5QgyqnW7LECGqpF4vHSNLTGgeipPDqFGmrsL+NYVYy2jDYxUSV1+QYXWkiLsriyriOAqyxWNJ8oo/JkJBW44aGbBis9mZrW51Y5yzs9Kqr8M4bxTe7BX6sTaSQKZy5HIzU5aYyZkkRxFDZF/HDXWvk5hEoTc9CaqjWh1fu7WDLmJR2P7nyKptCGyZV57UVCtIPwuo/BaJd/CDuXBKYnJCfEfMSGR2BXrnjqp5qCJd9q3ztdwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAA3rRN07JFBM18D8OxHFWqz+vYKZBFoYkk1r0FoYPEcFh2NjI7pK3vj1RyVesR3foXSyOxpQZUFksV9HszQMlX9ZeBc99TwhNsoa3sBi1BfseteL0g7CIgOJJNV5joIGdRZ7lurmsnnev5+MKA8dN8gURmFL4HTCwpnG8JzN3B91fqIzHSOhFxKofb7lYf28Gv3V/SH69Dbzd5FPhXaxQS2bxMNMqM7qGfY06W82agrdF52lWIAutFOCgoKV2+CVu5FPc/XJKD3+3p1Hih6jOLjShTwB6LUs2oT3JTepEHfn+3ci0OyBbI2NTdB0cTLZIyYejkztMUAaw0Bss+rZigUUswOyrrZ2J93llZcueLj635+I0k3/pkmN3919mXnq2bHSwn5Ux447P/JfTKzT21R4CGuvGPG6DkGw8wbDGSjTkQvu24ANvF+vpIPXqfSikqJMo4FqMVsCIqs3OqtHeRPKCJJl0fCnq9S1tTwCURYqlYz5CgqvFKQeaog0AOaASP/oOd5DYc/6vzs4VPUt4/geGO6VKlhis3J2v0RcU64OSIoampjdPR1q/VYUFnKbn3Lz2AVmQD+N9g7ncwcR0rq6U53UyOL3VvP85OuzNiAg8BR0SKO6EvWhfhUJ+8ne9Dl0KkaFPbKVVDt+sDEaYpltYck0IVrZred5tHOc6Q7w+b0QPAEAAQA= runner@unknown
 INFO         |   androidboot.qemu.avd_name=qa
 INFO         |   androidboot.qemu.camera_hq_edge_processing=0
 INFO         |   androidboot.qemu.camera_protocol_ver=1
@@ -163,23 +163,24 @@ INFO         |   androidboot.vbmeta.digest=cc2acf6c582b63336b71fe51ed136e1a7a577
 INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6592
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7f69a6401000 as it is in the protected range from 0x7f6926400000 to 0x7f69a6600000
+WARNING: cannnot unmap ptr 0x7fe838801000 as it is in the protected range from 0x7fe7b8800000 to 0x7fe838a00000
 INFO         | Monitoring duration of emulator setup.
-INFO         | Successfully initialized netsim WiFi
 INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
 INFO         | Setting display: 0 configuration to: 1080x2340, dpi: 440x440 
 INFO         | setDisplayActiveConfig: id:0, 1080x2340
 INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 41925 ms
+INFO         | Boot completed in 47175 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
-ERROR        | Failed to find ColorBuffer: 1830
+ERROR        | Failed to find ColorBuffer: 1815
 ERROR        | Failed to bind to texture: invalid color buffer.
-ERROR        | Failed to find ColorBuffer: 2471
+ERROR        | bad color buffer handle 1873
+ERROR        | Failed to find ColorBuffer: 2449
 ERROR        | Failed to bind to texture: invalid color buffer.
-INFO         | Wait for emulator (pid 2844) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+INFO         | Wait for emulator (pid 3062) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
 
 USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
 INFO         | Saving snapshot 'default_boot' took 0 ms
