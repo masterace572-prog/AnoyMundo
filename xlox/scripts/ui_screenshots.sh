@@ -32,16 +32,6 @@ rm -f "$OUT"/*.png "$OUT"/*.mp4 "$OUT"/INDEX.txt
 log() { echo "$*"; echo "$*" >> "$LOG" || true; }
 fatal() { echo "::error::$*"; log "FATAL: $*"; exit 1; }
 
-# Startup diagnostics. If the first activity is not on screen the walkthrough
-# would silently capture the launcher, so record why the process did not draw.
-# (Written out here rather than via stop_app: that function is defined below.)
-adb shell am force-stop $PKG >/dev/null 2>&1 || true
-adb logcat -c >/dev/null 2>&1 || true
-adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true >> "$LOG" 2>&1 || true
-sleep 3
-log "startup resumed: $(adb shell dumpsys activity activities 2>/dev/null | grep -m3 -iE 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr '\n' '|')"
-log "startup logcat: $(adb logcat -d -v brief -t 400 2>/dev/null | grep -iE 'xlox|AndroidRuntime|FATAL|libXloX|Meta' | tail -25 | tr -d '\r' | tr '\n' '|')"
-
 APKSIGNER=$(ls "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/nonexistent}}"/build-tools/*/apksigner 2>/dev/null | sort | tail -1 || true)
 keytool -genkeypair -keystore /tmp/qa.keystore -alias qa -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass android -keypass android -dname "CN=Anoy UI QA" >/dev/null 2>&1 || true
@@ -261,6 +251,15 @@ adb logcat -c || true
 
 install_apk "$APK"
 grant
+
+# Startup diagnostics. Crash dialogs are hidden, so a crash looks exactly like
+# a launcher screenshot; keep the process log of the first activity instead.
+adb logcat -c >/dev/null 2>&1 || true
+adb shell am force-stop $PKG >/dev/null 2>&1 || true
+adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true >> "$LOG" 2>&1 || true
+sleep 3
+log "startup resumed: $(adb shell dumpsys activity activities 2>/dev/null | grep -m3 -iE 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr '\n' '|')"
+log "startup logcat: $(adb logcat -d -v brief -t 500 2>/dev/null | grep -iE 'xlox|AndroidRuntime|FATAL|libXloX|Meta' | tail -40 | tr -d '\r' | tr '\n' '|')"
 
 # ---------------------------------------------------------------- 1. splash
 # Figma V3: one static centered group (112dp Velocity A, ANOY 35/800, HAX 16/700)
