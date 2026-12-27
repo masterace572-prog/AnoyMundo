@@ -50,7 +50,7 @@ jobs:
     env:
       # The four screens are captured at this width (360 by default on push).
       QA_SIZE: ${{ github.event.inputs.size || '360' }}
-      QA_STARTUP_ONLY: ${{ github.event.inputs.startup_only || false }}
+      QA_STARTUP_ONLY: 'true'   # TEMPORARY: startup check only, reverted once the app opens
     defaults:
       run:
         working-directory: xlox

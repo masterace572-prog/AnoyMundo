@@ -260,13 +260,22 @@ adb logcat -c >/dev/null 2>&1 || true
 adb shell am force-stop $PKG >/dev/null 2>&1 || true
 adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true >> "$LOG" 2>&1 || true
 sleep 4
-log "startup pid: $(adb shell pidof $PKG | tr -d '\r')"
-log "startup focus: $(adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | tr -d '\r' | tr '\n' '|')"
-log "startup resumed: $(adb shell dumpsys activity activities 2>/dev/null | grep -m3 -iE 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr '\n' '|')"
+startup_pid=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')
+startup_focus=$(adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | tr -d '\r' | tr '\n' '|')
+startup_resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -m3 -iE 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr '\n' '|')
+log "startup pid: $startup_pid"
+log "startup focus: $startup_focus"
+log "startup resumed: $startup_resumed"
 log "startup xlox activities: $(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'com\.xlox|Hist +#' | head -20 | tr -d '\r' | tr '\n' '|')"
 log "startup logcat count: $(adb logcat -d -v brief 2>/dev/null | wc -l)"
 log "startup logcat crash: $(adb logcat -d -v brief 2>/dev/null | grep -iE 'AndroidRuntime|FATAL|Fatal signal|libc *:|DEBUG *:|xlox' | tail -40 | tr -d '\r' | tr '\n' '|')"
 log "startup logcat tail: $(adb logcat -d -v brief 2>/dev/null | tail -20 | tr -d '\r' | tr '\n' '|')"
+# Fail fast: if the app never reaches the foreground every capture would be the
+# launcher, which is a wasted hour of emulator time and a useless artifact.
+case "$startup_resumed" in
+    *com.xlox*) ;;
+    *) fatal "the app did not come to the foreground ($startup_resumed); the logcat above says why" ;;
+esac
 if [ "${QA_STARTUP_ONLY:-0}" = "1" ]; then
     log "QA_STARTUP_ONLY: stopping after the startup diagnostic"
     exit 0
