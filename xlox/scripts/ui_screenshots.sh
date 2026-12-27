@@ -34,7 +34,8 @@ fatal() { echo "::error::$*"; log "FATAL: $*"; exit 1; }
 
 # Startup diagnostics. If the first activity is not on screen the walkthrough
 # would silently capture the launcher, so record why the process did not draw.
-stop_app
+# (Written out here rather than via stop_app: that function is defined below.)
+adb shell am force-stop $PKG >/dev/null 2>&1 || true
 adb logcat -c >/dev/null 2>&1 || true
 adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true >> "$LOG" 2>&1 || true
 sleep 3
