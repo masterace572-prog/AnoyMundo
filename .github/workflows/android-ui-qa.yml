@@ -50,7 +50,7 @@ jobs:
     env:
       # The four screens are captured at this width (360 by default on push).
       QA_SIZE: ${{ github.event.inputs.size || '360' }}
-      QA_STARTUP_ONLY: 'true'   # TEMPORARY: startup check only, reverted once the app opens
+      QA_STARTUP_ONLY: ${{ github.event.inputs.startup_only || false }}
     defaults:
       run:
         working-directory: xlox
@@ -179,7 +179,7 @@ jobs:
           import hashlib, os, re, sys
           from pathlib import Path
           shots = Path('xlox/docs/ui-redesign/after')
-          size = os.environ.get('QA_SIZE', '360')
+          sizes = ['360', '390', '412', 'tablet']
           need = [
               # splash (V3 static group, reduced motion, animations on)
               'splash', 'splash_reduced_welcome', 'anim_splash_t10',
@@ -207,10 +207,7 @@ jobs:
               'home_launching', 'home_error', 'home_snackbar',
               # accessibility / sizes
               'login_font085', 'home_font085', 'login_font20', 'home_font20', 'gate_font20',
-              # all four screens at the size under test (360 by default)
-              'splash_' + size, 'login_' + size, 'home_' + size,
-              'settings_' + size, 'gate_' + size,
-              'release_login',
+                  'release_login',
               # polish pass: explanation sheets, Forget this key, game closed, licence refresh
               'perm_explain_all_files', 'perm_explain_install', 'home_perm_not_now', 'forget_key_done',
               'home_game_closed', 'home_licence_extended', 'home_licence_soon', 'home_licence_offline',
@@ -227,6 +224,7 @@ jobs:
               'app_update_state_installing', 'home_settings', 'home_settings_bottom',
               'home_clock_a', 'home_clock_b',
           ]
+          need += [f'{n}_{s_}' for s_ in sizes for n in ('splash', 'login', 'home', 'settings', 'gate')]
           errors = []
           files = {p.stem: p for p in shots.glob('*.png')}
           for n in need:
@@ -627,12 +625,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u
-          SIZE="${QA_SIZE:-360}"
-          OUT="xlox/docs/ui-redesign-review/$SIZE"
+          OUT="xlox/docs/ui-redesign-review"
           mkdir -p "$OUT"
-          for n in splash login home settings gate; do
-            src="xlox/docs/ui-redesign/after/${n}_${SIZE}.png"
-            [ -f "$src" ] && cp "$src" "$OUT/${n}_${SIZE}.png"
+          for SIZE in 360 390 412 tablet; do
+            mkdir -p "$OUT/$SIZE"
+            for n in splash login home settings gate; do
+              src="xlox/docs/ui-redesign/after/${n}_${SIZE}.png"
+              [ -f "$src" ] && cp "$src" "$OUT/$SIZE/${n}_${SIZE}.png"
+            done
           done
           # The capture index (name / bytes / focused window) and the emulator
           # trace are what a blank frame is diagnosed from.

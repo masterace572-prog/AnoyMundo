@@ -276,10 +276,12 @@ case "$startup_resumed" in
     *com.xlox*) ;;
     *) fatal "the app did not come to the foreground ($startup_resumed); the logcat above says why" ;;
 esac
-if [ "${QA_STARTUP_ONLY:-0}" = "1" ]; then
-    log "QA_STARTUP_ONLY: stopping after the startup diagnostic"
-    exit 0
-fi
+case "${QA_STARTUP_ONLY:-0}" in
+    1|true|yes)
+        log "QA_STARTUP_ONLY: stopping after the startup diagnostic"
+        exit 0
+        ;;
+esac
 
 # ---------------------------------------------------------------- 1. splash
 # Figma V3: one static centered group (112dp Velocity A, ANOY 35/800, HAX 16/700)
@@ -690,12 +692,12 @@ size_pass() {
     open_gate required
     shot "gate_$label"
 }
-case "${QA_SIZE:-360}" in
-    390)    size_pass 390 780x1560 320 ;;
-    412)    size_pass 412 824x1648 320 ;;
-    tablet) size_pass tablet 1600x2560 320 ;;
-    *)      size_pass 360 720x1440 320 ;;
-esac
+# The four screens at 360 / 390 / 412 dp: the Figma frames are 390 dp, so the
+# two neighbours prove the layout holds on a small and a large phone.
+size_pass 360 720x1440 320
+size_pass 390 780x1560 320
+size_pass 412 824x1648 320
+size_pass tablet 1600x2560 320
 adb shell wm size reset || true
 adb shell wm density reset || true
 sleep 2
