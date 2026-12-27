@@ -163,11 +163,15 @@ class NavigationWiring(unittest.TestCase):
                      'game_air_coming_soon_detail', 'coming_soon'):
             self.assertNotIn(gone, strings)
 
-    def test_expiry_and_two_service_statuses_are_in_header(self):
+    def test_header_has_one_shield_and_one_safety_value(self):
+        """Approved home header: the gear, the licence time remaining, and one
+        shield with one safety value. The licence "Active" label and the second
+        service status are gone."""
         home = ids('page_home.xml')
         header_ids = {e.get(A + 'id') for e in home['@+id/mainHeader'].iter()}
-        for name in ('licenceSummary', 'timeLeftValue', 'statusValue', 'serverValue'):
+        for name in ('licenceSummary', 'timeLeftValue', 'serverValue'):
             self.assertIn('@+id/' + name, header_ids)
+        self.assertNotIn('@+id/statusValue', header_ids)
         self.assertNotIn('@+id/licenceCard', home)
         self.assertNotIn('@+id/expiresValue', home)
         # Account expiry moved to the account secondary sheet.

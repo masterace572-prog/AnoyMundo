@@ -141,33 +141,22 @@
                     android:layout_marginTop="@dimen/space_16"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
+                    <!-- One shield and one safety value only. The licence
+                         "Active" label and the server status moved to Settings;
+                         home keeps the gear and the licence time remaining. -->
                     <ImageView
                         android:layout_width="@dimen/ah_status_icon"
                         android:layout_height="@dimen/ah_status_icon"
-                        android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ah_server"
-                        app:tint="@color/ah_status_text" />
-                    <TextView
-                        android:id="@+id/statusValue"
-                        style="@style/Text.Dashboard.Status"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/ah_status_gap"
-                        android:layout_weight="1"
-                        android:text="@string/dash" />
-                    <ImageView
-                        android:layout_width="@dimen/ah_status_icon"
-                        android:layout_height="@dimen/ah_status_icon"
-                        android:layout_marginStart="@dimen/space_8"
                         android:importantForAccessibility="no"
                         app:srcCompat="@drawable/ah_safety"
                         app:tint="@color/ah_status_text" />
                     <TextView
                         android:id="@+id/serverValue"
                         style="@style/Text.Dashboard.Status"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/ah_status_gap"
+                        android:layout_weight="1"
                         android:text="@string/dash" />
                 </LinearLayout>
             </LinearLayout>
