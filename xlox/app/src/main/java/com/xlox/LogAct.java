@@ -217,16 +217,10 @@ public class LogAct extends AppCompatActivity {
     /** Status bar on top; navigation bar or keyboard (whichever is taller) below. */
     private void setupInsets() {
         View root = findViewById(R.id.loginRoot);
-        // One width restriction per column. loginActions is a child of
-        // loginContent, so capping both measured the parent twice and squeezed
-        // Continue / Telegram on a tablet.
-        //
-        // The brand row is a sibling of the scroll, not a child of the capped
-        // column, so it needs its own cap: without one it stayed at the 20 dp
-        // gutter on a tablet while the form was centred at 180 dp, leaving the
-        // lockup stranded at the left edge.
+        // One width restriction only: loginActions is a child of loginContent,
+        // so capping both measured the parent twice and squeezed Continue /
+        // Telegram on a tablet.
         Ui.maxWidth(findViewById(R.id.loginContent), 440);
-        Ui.maxWidth(findViewById(R.id.loginBrandRow), 440);
         Ui.onInsets(root, (bars, bottom, ime) -> {
             root.setPadding(bars.left, bars.top, bars.right, bottom);
             // Keyboard open: the brand row stays, the top space shrinks, the

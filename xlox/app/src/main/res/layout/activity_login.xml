@@ -11,7 +11,6 @@
     android:background="@color/background">
 
     <LinearLayout
-        android:id="@+id/loginBrandRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/brand_row_height"
