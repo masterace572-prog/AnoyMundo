@@ -51,14 +51,7 @@ public class SplashActivity extends AppCompatActivity {
     /** System-splash wordmark cross-fades out as the lockup arrives. */
     private static final long MARK_FADE_MS = 220L;
     /** Arrive: opacity only. The kicker first, the name 120 ms later. */
-    /** Approved: the Velocity mark arrives over 520ms from 95% and 6dp below. */
-    private static final long ARRIVE_MS = 520L;
-    /** Approved: the gold swoosh traces left to right, 190ms to 610ms. */
-    private static final long SWOOSH_AT_MS = 190L;
-    private static final long SWOOSH_MS = 420L;
-    /** Approved: ANOY and HAX fade in together, 340ms to 660ms. */
-    private static final long WORDS_AT_MS = 340L;
-    private static final long WORDS_MS = 320L;
+    private static final long ARRIVE_FADE_MS = 400L;
     private static final long NAME_AT_MS = 120L;
     /** Leave: the greeting fades out and drifts up. Never clipped or scaled. */
     private static final long CUT_AT_MS = 1150L;
@@ -140,8 +133,6 @@ public class SplashActivity extends AppCompatActivity {
     private final ExecutorService checker = Executors.newSingleThreadExecutor(r -> new Thread(r, "anoy-app-check"));
     private View root;
     private View mark;
-    private View swoosh;
-    private TextView anoy;
     private View lockup;
     private TextView greeting;
     private View name;
@@ -199,8 +190,6 @@ public class SplashActivity extends AppCompatActivity {
             setContentView(R.layout.activity_splash);
             root = findViewById(R.id.splashRoot);
             mark = findViewById(R.id.splashMark);
-            swoosh = findViewById(R.id.splashSwoosh);
-            anoy = findViewById(R.id.splashAnoy);
             lockup = findViewById(R.id.splashLockup);
             greeting = findViewById(R.id.splashGreeting);
             name = findViewById(R.id.splashName);
@@ -520,31 +509,9 @@ public class SplashActivity extends AppCompatActivity {
 
     /** Sets every view for film time t (ms). Pure: the same t gives the same frame. */
     private void applyTime(long t) {
-        // Approved splash choreography. The mark arrives over 520ms eased from
-        // 95% scale and 6dp below; the gold swoosh then traces left to right
-        // from 190ms to 610ms; ANOY and HAX fade in together from 340ms to
-        // 660ms. The version sits top right. Nothing here delays navigation:
-        // the film is cosmetic and the hand-off is driven separately.
-        lockup.setAlpha(1f);
-
-        float arrive = progress(t, 0, ARRIVE_MS, FAST_OUT_SLOW_IN);
-        mark.setAlpha(arrive);
-        float scale = 0.95f + 0.05f * arrive;
-        mark.setScaleX(scale);
-        mark.setScaleY(scale);
-        mark.setTranslationY(Ui.dp(this, 6) * (1f - arrive));
-
-        // Left-to-right trace: the swoosh grows from its left edge. Pivoting at
-        // x=0 is what makes it read as a trace rather than a fade.
-        float trace = progress(t, SWOOSH_AT_MS, SWOOSH_MS, FAST_OUT_SLOW_IN);
-        swoosh.setAlpha(trace > 0f ? 1f : 0f);
-        swoosh.setPivotX(0f);
-        swoosh.setScaleX(trace);
-
-        float words = progress(t, WORDS_AT_MS, WORDS_MS, FAST_OUT_SLOW_IN);
-        anoy.setAlpha(words);
-        hax.setAlpha(words);
-
+        // Figma V3: the centered group (Velocity A mark, ANOY, HAX) fades in as one
+        // piece and then holds. The version follows it in. Nothing else moves.
+        lockup.setAlpha(progress(t, 0, ARRIVE_FADE_MS, FAST_OUT_SLOW_IN));
         version.setAlpha(progress(t, VERSION_AT_MS, VERSION_MS, FAST_OUT_SLOW_IN));
         float status = progress(t, STATUS_AT_MS, STATUS_MS, FAST_OUT_SLOW_IN);
         if (statusBar.getAlpha() < status) statusBar.setAlpha(status);
