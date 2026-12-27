@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Two full, opaque, horizontally sliding pages. Figma V3 navigation is the
-     dashboard gear (open Settings) and the Settings back arrow (return). -->
+     dashboard gear (open Settings) and the Settings back arrow (return).
+
+     The approved static Canvas sits behind both pages, above the matte
+     background. It is off by default, so an install that has never touched the
+     Appearance switch keeps the plain matte fallback. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"
@@ -8,13 +12,31 @@
     android:background="@color/background"
     android:orientation="vertical">
 
-    <com.xlox.ui.HomeSettingsPager
-        android:id="@+id/homeSettingsPager"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:overScrollMode="never">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <include layout="@layout/page_home" />
-        <include layout="@layout/page_settings" />
-    </com.xlox.ui.HomeSettingsPager>
+        <!-- 47 thin contour lines, scaled to cover, behind all content. -->
+        <ImageView
+            android:id="@+id/canvasOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0.85"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/canvas_contours"
+            android:visibility="gone" />
+
+        <com.xlox.ui.HomeSettingsPager
+            android:id="@+id/homeSettingsPager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never">
+
+            <include layout="@layout/page_home" />
+            <include layout="@layout/page_settings" />
+        </com.xlox.ui.HomeSettingsPager>
+    </FrameLayout>
 </LinearLayout>

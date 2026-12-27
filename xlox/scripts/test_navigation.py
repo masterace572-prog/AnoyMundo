@@ -21,9 +21,15 @@ class NavigationWiring(unittest.TestCase):
     def test_home_and_settings_are_two_pages_with_gear_and_back(self):
         root = ET.parse(RES / 'layout/activity_main.xml').getroot()
         self.assertEqual(root.tag, 'LinearLayout')
-        self.assertEqual(root[0].tag, 'com.xlox.ui.HomeSettingsPager')
-        self.assertEqual(root[0].get(A + 'layout_height'), 'match_parent')
-        self.assertEqual([e.get('layout') for e in root[0]], ['@layout/page_home', '@layout/page_settings'])
+        # The approved Canvas sits behind both pages, so the pager lives inside
+        # a stacking FrameLayout instead of being the root's first child.
+        pager = next(e for e in root.iter() if e.tag == 'com.xlox.ui.HomeSettingsPager')
+        self.assertEqual(pager.get(A + 'layout_height'), 'match_parent')
+        self.assertEqual([e.get('layout') for e in pager],
+                         ['@layout/page_home', '@layout/page_settings'])
+        # The Canvas is behind the pages and off by default.
+        canvas = next(e for e in root.iter() if e.get(A + 'id') == '@+id/canvasOverlay')
+        self.assertEqual(canvas.get(A + 'visibility'), 'gone')
         # V3 has no bottom capsule / tab labels.
         self.assertNotIn('@+id/bottomNavigationHost', ids('activity_main.xml'))
         self.assertNotIn('@+id/navigationHome', ids('activity_main.xml'))
@@ -31,6 +37,44 @@ class NavigationWiring(unittest.TestCase):
         settings = ids('page_settings.xml')
         self.assertIn('@+id/settingsButton', home)
         self.assertIn('@+id/settingsBackButton', settings)
+
+    def test_appearance_switches_default_rounded_on_canvas_off(self):
+        """Approved Appearance: two independent local switches, Rounded on,
+        Canvas off, and no Vibration anywhere."""
+        appearance = (JAVA / 'ui' / 'Appearance.java').read_text()
+        self.assertIn('KEY_ROUNDED = "appearance_rounded"', appearance)
+        self.assertIn('KEY_CANVAS = "appearance_canvas"', appearance)
+        # Defaults: rounded controls ON, canvas OFF.
+        self.assertIn('getBool(KEY_ROUNDED, true)', appearance)
+        self.assertIn('getBool(KEY_CANVAS, false)', appearance)
+        # Both apply in place, so a switch never restarts the activity.
+        self.assertIn('applyEyeBacking', appearance)
+
+        settings = (RES / 'layout' / 'page_settings.xml').read_text()
+        for switch_id in ('@+id/settingsCanvas', '@+id/settingsRounded'):
+            self.assertIn(switch_id, settings)
+        # Vibration is gone: no row, no string, no haptic call.
+        self.assertNotIn('settingsVibration', settings)
+        strings = (RES / 'values' / 'strings.xml').read_text()
+        self.assertNotIn('settings_vibration', strings)
+        ui = (JAVA / 'ui' / 'Ui.java').read_text()
+        self.assertNotIn('performHapticFeedback', ui)
+        for name in ('tap', 'confirm', 'rejectHaptic'):
+            body = ui.split('public static void ' + name + '(')[1].split('}')[0]
+            self.assertNotIn('performHapticFeedback', body)
+
+    def test_canvas_is_the_approved_47_contour_lines(self):
+        """The restored Canvas keeps all 47 approved contour paths."""
+        drawable = (RES / 'drawable' / 'canvas_contours.xml').read_text()
+        self.assertEqual(drawable.count('<path'), 47)
+        self.assertIn('android:strokeWidth="0.75"', drawable)
+        self.assertIn('@color/canvas_line', drawable)
+        colours = (RES / 'values' / 'colors.xml').read_text()
+        self.assertIn('<color name="canvas_line">#13EDEEF8</color>', colours)
+        # Behind all content on the main surface, and off by default.
+        main = (RES / 'layout' / 'activity_main.xml').read_text()
+        self.assertIn('@+id/canvasOverlay', main)
+        self.assertIn('android:alpha="0.85"', main)
 
     def test_pages_are_opaque_and_keep_launch_actions_inside_home(self):
         for layout in ('page_home.xml', 'page_settings.xml'):

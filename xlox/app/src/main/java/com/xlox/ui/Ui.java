@@ -13,7 +13,6 @@ import android.util.Log;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.widget.TextView;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import android.view.animation.Interpolator;
@@ -174,25 +173,24 @@ public final class Ui {
 
     // ------------------------------------------------------------------ haptics
 
+    /**
+     * Press feedback. The approved design removes Vibration and all
+     * app-triggered vibration feedback, so this is deliberately a no-op: it
+     * keeps its signature so the many call sites stay readable, but it never
+     * asks the device to vibrate.
+     */
     public static void tap(View view) {
-        if (view == null) return;
-        // Settings > Appearance > Vibration (default on).
-        if (!new com.xlox.utils.Prefs(view.getContext()).getBool("vibration", true)) return;
-        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        // No app-triggered vibration by design.
     }
 
-    /** Success: CONFIRM on API 30+, VIRTUAL_KEY before. */
+    /** Success feedback. Also silent: no app-triggered vibration. */
     public static void confirm(View view) {
-        if (view == null) return;
-        view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
+        // No app-triggered vibration by design.
     }
 
-    /** Error: REJECT on API 30+, LONG_PRESS before. */
+    /** Error haptic. Silent: the approved design removes app-triggered vibration. */
     public static void rejectHaptic(View view) {
-        if (view == null) return;
-        view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS);
+        // No app-triggered vibration by design.
     }
 
     /** Error feedback: REJECT haptic + a short horizontal shake. */

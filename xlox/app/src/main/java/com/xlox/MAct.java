@@ -29,6 +29,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
 import com.xlox.ui.Ui;
+import com.xlox.ui.Appearance;
 import com.xlox.ui.StatusText;
 import com.xlox.ui.HomeSettingsPager;
 import com.xlox.ui.HomeSettingsNavigation;
@@ -2220,22 +2221,13 @@ public class MAct extends AppCompatActivity {
             Ui.tap(v);
             Ui.openUrl(this, getString(R.string.telegram_url));
         });
-        android.widget.Switch vibration = findViewById(R.id.settingsVibration);
-        if (vibration != null) {
-            Prefs prefs = new Prefs(this);
-            vibration.setChecked(prefs.getBool("vibration", true));
-            vibration.setOnCheckedChangeListener((button, checked) -> {
-                prefs.setBool("vibration", checked);
-                if (checked) Ui.confirm(button);
-            });
-            View row = findViewById(R.id.settingsVibrationRow);
-            if (row != null) {
-                row.setOnClickListener(v -> {
-                    Ui.tap(v);
-                    vibration.setChecked(!vibration.isChecked());
-                });
-            }
-        }
+        // Approved Appearance: two independent, local switches. Rounded
+        // controls defaults on, Canvas defaults off. Both persist across a
+        // restart and a sign-out, and both apply in place without a restart.
+        bindAppearanceSwitch(R.id.settingsCanvas, R.id.settingsCanvasRow,
+                Appearance.KEY_CANVAS, false);
+        bindAppearanceSwitch(R.id.settingsRounded, R.id.settingsRoundedRow,
+                Appearance.KEY_ROUNDED, true);
         // App group: Storage and Open-source licences open their own sheets.
         View storageRow = findViewById(R.id.settingsStorageRow);
         if (storageRow != null) {
@@ -2645,4 +2637,48 @@ public class MAct extends AppCompatActivity {
     private void closeSettings() {
         if (navigation != null) navigation.select(HomeSettingsPager.HOME, true);
     }
+
+    /**
+     * Binds one Appearance switch. The whole row toggles once, the value is
+     * persisted immediately, and the change is applied in place so nothing
+     * restarts and no input is lost.
+     */
+    private void bindAppearanceSwitch(int switchId, int rowId, String key, boolean fallback) {
+        android.widget.Switch toggle = findViewById(switchId);
+        if (toggle == null) return;
+        Prefs prefs = new Prefs(this);
+        toggle.setChecked(prefs.getBool(key, fallback));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            prefs.setBool(key, checked);
+            applyAppearanceInPlace();
+        });
+        View row = findViewById(rowId);
+        if (row != null) {
+            row.setOnClickListener(v -> {
+                Ui.tap(v);
+                toggle.setChecked(!toggle.isChecked());
+            });
+        }
+    }
+
+    /** Re-applies both switches to what is on screen right now. */
+    private void applyAppearanceInPlace() {
+        Appearance.apply(findViewById(R.id.settingsContent));
+        Appearance.apply(findViewById(R.id.settingsHeader));
+        bindCanvas();
+    }
+
+    /**
+     * The approved static Canvas: 47 thin contour lines behind all content,
+     * above the matte background. Off by default, so an install that has never
+     * touched the switch keeps the plain matte fallback.
+     */
+    private void bindCanvas() {
+        android.widget.ImageView canvas = findViewById(R.id.canvasOverlay);
+        if (canvas == null) return;
+        boolean on = Appearance.canvas(this);
+        canvas.setVisibility(on ? View.VISIBLE : View.GONE);
+        canvas.setAlpha(0.85f);
+    }
+
 }

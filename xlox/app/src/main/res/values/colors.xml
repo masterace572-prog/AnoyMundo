@@ -74,6 +74,10 @@
     <color name="notice_icon">#FFFFBC49</color>
     <color name="notice_kicker">#FF898B95</color>
 
+    <!-- The approved static Canvas: 0.75dp contour strokes in #EDEEF8 at 7.5%
+         opacity. The group itself sits at 85% opacity on the view. -->
+    <color name="canvas_line">#13EDEEF8</color>
+
     <!-- Effects -->
     <color name="scrim">#A3000000</color>
     <color name="ripple_none">#00000000</color>

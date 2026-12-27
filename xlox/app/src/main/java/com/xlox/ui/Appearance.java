@@ -1,0 +1,136 @@
+package com.xlox.ui;
+
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.shape.CornerFamily;
+import com.google.android.material.shape.ShapeAppearanceModel;
+import com.xlox.R;
+import com.xlox.utils.Prefs;
+
+/**
+ * The two independent, local Appearance switches from Anoy-Approved.html:
+ * Rounded controls (default ON) and Canvas (default OFF).
+ *
+ * <p>Both live in the same "settings" preferences file as the rest of the app,
+ * so they survive a restart and a sign-out, and neither is a theme picker, a
+ * font-size picker or a dummy setting. They are applied in place, so flipping a
+ * switch never restarts the activity or loses what the user typed.
+ *
+ * <p>Rounded controls moves card corners 18dp to 26dp and the field, paste,
+ * gear and button backgrounds from soft rectangles to full pills or circles.
+ * The visibility eye follows its own rule (see {@link #applyEyeBacking}) and is
+ * deliberately not driven by the control radius.
+ */
+public final class Appearance {
+
+    /** Rounded controls: on by default. */
+    public static final String KEY_ROUNDED = "appearance_rounded";
+    /** Canvas: off by default. */
+    public static final String KEY_CANVAS = "appearance_canvas";
+
+    private Appearance() {}
+
+    public static boolean rounded(Context context) {
+        return new Prefs(context).getBool(KEY_ROUNDED, true);
+    }
+
+    public static boolean canvas(Context context) {
+        return new Prefs(context).getBool(KEY_CANVAS, false);
+    }
+
+    public static void setRounded(Context context, boolean value) {
+        new Prefs(context).setBool(KEY_ROUNDED, value);
+    }
+
+    public static void setCanvas(Context context, boolean value) {
+        new Prefs(context).setBool(KEY_CANVAS, value);
+    }
+
+    /** 18dp soft rectangles, or 26dp card corners while rounded is on. */
+    public static int cardRadius(Context context) {
+        return Ui.dp(context, rounded(context) ? 26 : 18);
+    }
+
+    /** 14dp soft rectangles, or a full pill while rounded is on. */
+    public static int controlRadius(Context context, int heightPx) {
+        return rounded(context) ? heightPx / 2 : Ui.dp(context, 14);
+    }
+
+    /**
+     * Applies both switches to an inflated tree. Safe to call repeatedly: it is
+     * idempotent, so a switch can re-apply in place without a restart.
+     */
+    public static void apply(@Nullable View root) {
+        if (root == null) return;
+        applyRecursive(root);
+    }
+
+    private static void applyRecursive(@NonNull View view) {
+        Context context = view.getContext();
+        boolean rounded = rounded(context);
+
+        if (view instanceof MaterialCardView) {
+            ((MaterialCardView) view).setRadius(Ui.dp(context, rounded ? 26 : 18));
+        } else if (view instanceof MaterialButton) {
+            applyButtonRadius((MaterialButton) view, rounded);
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyRecursive(group.getChildAt(i));
+            }
+        }
+    }
+
+    private static void applyButtonRadius(@NonNull MaterialButton button, boolean rounded) {
+        ShapeAppearanceModel.Builder builder = button.getShapeAppearanceModel().toBuilder();
+        if (rounded) {
+            // A full pill: half the shorter side.
+            builder.setAllCornerSizes(0.5f);
+        } else {
+            builder.setAllCorners(CornerFamily.ROUNDED, Ui.dp(button.getContext(), 14));
+        }
+        button.setShapeAppearanceModel(builder.build());
+    }
+
+    /**
+     * The visibility eye keeps its 48dp target and centred position in both
+     * modes. Only the backing differs: a 40dp dark circle appears in rounded
+     * mode, and with rounded off the eye sits bare on the field with no square,
+     * circle, outline or persistent backing.
+     */
+    public static void applyEyeBacking(@Nullable View eye, @Nullable View backing, boolean rounded) {
+        if (backing != null) {
+            backing.setVisibility(rounded ? View.VISIBLE : View.GONE);
+        }
+        if (eye != null && !rounded) {
+            // The bare eye must not inherit a filled background of its own.
+            eye.setBackground(null);
+        }
+    }
+
+    /**
+     * A soft rectangle when rounded is off and a full circle when it is on, for
+     * the gear target and any other 48dp control that is not a MaterialButton.
+     */
+    public static void applyCircleOrRect(@Nullable View view, boolean rounded) {
+        if (view == null) return;
+        Context context = view.getContext();
+        int size = Ui.dp(context, 48);
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setCornerRadius(rounded ? size / 2f : Ui.dp(context, 14));
+        drawable.setColor(ContextCompat.getColor(context, R.color.surface_1));
+        view.setBackground(drawable);
+    }
+}

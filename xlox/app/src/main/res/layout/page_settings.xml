@@ -53,6 +53,106 @@
                     android:text="@string/settings" />
             </LinearLayout>
 
+            <!-- Appearance: the two independent, local switches. -->
+            <TextView
+                style="@style/Text.Settings.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_section_gap"
+                android:layout_marginStart="@dimen/settings_section_inset"
+                android:layout_marginBottom="@dimen/settings_section_gap_small"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_appearance" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Anoy.Group.Settings">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:id="@+id/settingsCanvasRow"
+                        style="@style/Row.Settings"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="@dimen/ah_row_icon"
+                            android:layout_height="@dimen/ah_row_icon"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_navigation"
+                            app:tint="@color/ah_icon" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/ah_icon_gap"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                style="@style/Text.Settings.Label"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_canvas" />
+                            <TextView
+                                style="@style/Text.Settings.Value"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_canvas_desc" />
+                        </LinearLayout>
+                        <Switch
+                            android:id="@+id/settingsCanvas"
+                            android:layout_width="@dimen/ah_switch_track_w"
+                            android:layout_height="@dimen/ah_switch_track_h"
+                            android:thumb="@drawable/sw_thumb"
+                            android:track="@drawable/sw_track"
+                            android:thumbTint="@null"
+                            android:trackTint="@null"
+                            android:showText="false"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+                    <View style="@style/SettingsDivider" />
+                    <LinearLayout
+                        android:id="@+id/settingsRoundedRow"
+                        style="@style/Row.Settings"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="@dimen/ah_row_icon"
+                            android:layout_height="@dimen/ah_row_icon"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_navigation"
+                            app:tint="@color/ah_icon" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/ah_icon_gap"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                style="@style/Text.Settings.Label"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_rounded" />
+                            <TextView
+                                style="@style/Text.Settings.Value"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/settings_rounded_desc" />
+                        </LinearLayout>
+                        <Switch
+                            android:id="@+id/settingsRounded"
+                            android:layout_width="@dimen/ah_switch_track_w"
+                            android:layout_height="@dimen/ah_switch_track_h"
+                            android:thumb="@drawable/sw_thumb"
+                            android:track="@drawable/sw_track"
+                            android:thumbTint="@null"
+                            android:trackTint="@null"
+                            android:showText="false"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- App -->
             <TextView
                 style="@style/Text.Settings.Section"
@@ -71,36 +171,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
-                    <LinearLayout
-                        android:id="@+id/settingsVibrationRow"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_vibration_icon"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_vibration" />
-                        <Switch
-                            android:id="@+id/settingsVibration"
-                            android:layout_width="@dimen/ah_switch_track_w"
-                            android:layout_height="@dimen/ah_switch_track_h"
-                            android:thumb="@drawable/sw_thumb"
-                            android:track="@drawable/sw_track"
-                            android:thumbTint="@null"
-                            android:trackTint="@null"
-                            android:showText="false"
-                            android:importantForAccessibility="no" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
                     <LinearLayout
                         android:id="@+id/checkUpdateRow"
                         style="@style/Row.Settings"
