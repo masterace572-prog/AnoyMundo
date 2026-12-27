@@ -608,7 +608,7 @@ licence_return() { # $1 = qa_refresh, $2 = screenshot, $3 = "account" to shoot t
            adb shell am start -n $PKG/.MAct >> "$LOG" 2>&1 || true ;;
     esac
     sleep 2
-    if [ "$3" = "account" ]; then
+    if [ "${3:-}" = "account" ]; then
         # A failed refresh is deliberately invisible on home: it keeps the last
         # known expiry and adds nothing to the page. The only visible trace is
         # the quiet "Offline - last checked" line in the Account sheet, so that
