@@ -209,17 +209,18 @@ public class HomeSettingsNavigationTest {
         assertNotNull(bgmi.findViewById(R.id.statusMessage));
         assertNotNull(bgmi.findViewById(R.id.taskProgress));
         assertNull(bgmi.findViewById(R.id.serverValue));
-        assertNull(bgmi.findViewById(R.id.statusValue));
     }
 
     @Test
-    public void dashboardHeaderHasMembershipRuleAndTwoServiceStatuses() {
+    public void dashboardHeaderHasOneShieldAndOneSafetyValue() {
+        // Approved home header: the gear, the licence time remaining, and ONE
+        // shield with ONE safety value. The licence "Active" label and the
+        // second service status are gone.
         View header = activity.findViewById(R.id.mainHeader);
         assertNotNull(header.findViewById(R.id.licenceSummary));
         assertNotNull(header.findViewById(R.id.timeLeftValue));
-        assertNotNull(header.findViewById(R.id.statusValue));
         assertNotNull(header.findViewById(R.id.serverValue));
-        // No bottom capsule in V3; the gear and back arrow drive navigation.
+        // No bottom capsule; the gear and back arrow drive navigation.
         assertNotNull(activity.findViewById(R.id.settingsButton));
     }
 

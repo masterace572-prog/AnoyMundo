@@ -513,7 +513,7 @@ shot home_settings
 clip_check settings
 log "settings texts: $(texts)"
 log "settings storage texts: $(texts)"
-log "settings vibration texts: $(texts)"
+log "settings appearance texts: $(texts)"
 log "settings account row: $(has_id settingsAccountRow && echo present || echo gone)"
 scroll_settings || true
 shot home_settings_bottom

@@ -96,8 +96,10 @@ public final class Appearance {
     private static void applyButtonRadius(@NonNull MaterialButton button, boolean rounded) {
         ShapeAppearanceModel.Builder builder = button.getShapeAppearanceModel().toBuilder();
         if (rounded) {
-            // A full pill: half the shorter side.
-            builder.setAllCornerSizes(0.5f);
+            // A full pill. ShapeAppearanceModel.PILL is the library's own
+            // relative 50% corner size, which is what "full pill" means here:
+            // half the shorter side, whatever the button's height happens to be.
+            builder.setAllCornerSizes(ShapeAppearanceModel.PILL);
         } else {
             builder.setAllCorners(CornerFamily.ROUNDED, Ui.dp(button.getContext(), 14));
         }

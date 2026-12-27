@@ -481,17 +481,19 @@ jobs:
               if want not in ht:
                   errors.append('Help sheet: %r missing: %s' % (want, ht[:400]))
           si = line('help support info')
-          # 2.3.1: the full licence key, its status and the IST expiry are included (and said so).
+          # Approved privacy: an ordinary support report carries diagnostics but
+          # NEVER the licence key, an identifier, a token, a path or a raw log.
+          # Only the user-initiated HWID reset carries the full key, and that is
+          # a separate flow with its own preview.
           for want in ('Anoy 2.', 'Library:', 'Android:', 'Device:', 'BGMI:', 'Access: allowed',
-                       'Licence key: ANOY-30D-QA7K2', 'Licence status: ', 'Expires (IST): '):
+                       'Licence status: ', 'Expires (IST): '):
               if want not in si:
                   errors.append('support info: %r missing: %s' % (want, si[:400]))
-          if 'Includes your licence key. Only share it with Anoy support.' not in line('help support texts'):
-              errors.append('support info: the licence key note is missing: ' + line('help support texts')[:400])
           sv = si + ' ' + line('help support texts')
-          for bad in ('/storage', '/data/', '/sdcard', "isn't included"):
+          for bad in ('Licence key:', 'ANOY-30D-QA7K2', 'Includes your licence key',
+                      '/storage', '/data/', '/sdcard'):
               if bad in sv:
-                  errors.append('support info leaks / says %r: %s' % (bad, sv[:400]))
+                  errors.append('support info must not carry %r: %s' % (bad, sv[:400]))
           # 2.3.0: the Copy button itself confirms ("Copied" + check), no snackbar.
           if 'text="Copied"' not in line('help copied texts') or 'Help: support info copied' not in line('help log'):
               errors.append('Copy support info: no confirmation: ' + line('help copied texts')[:300])
@@ -583,10 +585,15 @@ jobs:
               errors.append('home: no membership chip / "days left" pill: ' + ht2[:300])
           if 'text="days"' in ht2 or 'text="sec"' in ht2:
               errors.append('home: the old countdown columns are still there: ' + ht2[:300])
-          # Real status semantics: the row reads the live server / safety state, not a
-          # hardcoded "Server stable" / "Secure".
-          if 'text="Active"' not in ht2 or 'text="Safe"' not in ht2 or 'text="BGMI"' not in ht2:
-              errors.append('home: no server/safety row or BGMI title: ' + ht2[:300])
+          # Real status semantics: the approved home shows ONE shield and ONE
+          # safety value read from the live signal. The licence "Active" label
+          # and the second service status are gone, and safety is never green.
+          if 'text="Active"' in ht2:
+              errors.append('home: the licence "Active" label is still present: ' + ht2[:300])
+          if 'text="Safe"' not in ht2 and 'text="Unsafe"' not in ht2:
+              errors.append('home: no safety value (Safe / Unsafe): ' + ht2[:300])
+          if 'text="BGMI"' not in ht2:
+              errors.append('home: no BGMI title: ' + ht2[:300])
           if 'Welcome back' in ht2 or 'ANNOUNCEMENT' in ht2.upper() or 'ANOY HAX' in ht2.upper():
               errors.append('home: the removed greeting / kicker is still present: ' + ht2[:300])
           # Figma V3: the pill is day-granular, so it is stable across seconds. What
@@ -595,29 +602,33 @@ jobs:
           for tag, tx in (('home_clock_a', ca), ('home_clock_b', cb)):
               if '29 days left' not in tx:
                   errors.append('%s: membership pill is not the real expiry: %s' % (tag, tx[:300]))
-          # Settings (Figma V3): Appearance, App, Support and About groups; account,
-          # device and Sign out live in the secondary sheets.
+          # Approved Settings order: Appearance, App, Support, About. Account,
+          # device and Sign out live in the secondary sheets. Vibration is gone
+          # from the design entirely, and there is no theme or font-size picker.
           sx = line('settings texts') + ' ' + line('settings bottom texts')
-          # The Appearance group is gone: Vibration moved into App, and the Theme
-          # and Text size rows are gone with it (permanent dark theme, system font
-          # scale). App, Support, About is the whole page now.
-          for want in ('Settings', 'App', 'Support', 'About',
-                       'Vibration', 'Check for app updates', 'Re-download library', 'Storage',
+          for want in ('Settings', 'Appearance', 'Canvas', 'Rounded controls',
+                       'App', 'Support', 'About',
+                       'Check for app updates', 'Re-download library', 'Storage',
                        'Report on Telegram', 'About Anoy Hax', 'Open-source licences'):
               if want not in sx:
                   errors.append('Settings: %r missing: %s' % (want, sx[:500]))
-          for gone in ('All files access', 'Game files (OBB)', 'ACCESS AND FILES', 'Launch copies the game files',
-                       'Theme', 'Text size', 'Appearance'):
+          for gone in ('Vibration', 'Theme', 'Text size',
+                       'All files access', 'Game files (OBB)', 'ACCESS AND FILES',
+                       'Launch copies the game files'):
               if gone in sx or gone in sx.upper():
-                  errors.append('Settings still shows the Access and files group (%r)' % gone)
+                  errors.append('Settings still shows the removed %r: %s' % (gone, sx[:400]))
           if 'text="Launch"' in sx or 'text="Stop"' in sx:
               errors.append('Settings shows Launch / Stop: ' + sx[:300])
-          # The V3 Settings surface keeps the storage row and the vibration switch.
-          sv = line('settings storage texts') + ' ' + line('settings vibration texts')
+          # The Settings surface keeps the storage row and now carries the two
+          # approved Appearance switches.
+          sv = line('settings storage texts') + ' ' + line('settings appearance texts')
           if not re.search(r'\d+(\.\d+)? ?[KMG]?B\b', sv):
               errors.append('Settings: no cache size on the Storage row: %s' % sv[:300])
-          if 'Vibration' not in sv:
-              errors.append('Settings: no Vibration switch: %s' % sv[:300])
+          for want in ('Canvas', 'Rounded controls'):
+              if want not in sv:
+                  errors.append('Settings: the Appearance switch %r is missing: %s' % (want, sv[:300]))
+          if 'Vibration' in sv:
+              errors.append('Settings: Vibration is still on the page: %s' % sv[:300])
           # Figma V3: the key row in the account sheet still reads as one sentence.
           m = re.search(r'licence card description: content-desc="([^"]*)"', t)
           if not m or not m.group(1).startswith('Licence key,'):

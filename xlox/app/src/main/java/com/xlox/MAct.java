@@ -1565,9 +1565,10 @@ public class MAct extends AppCompatActivity {
                     : need == StorageAccess.Need.FILES ? "Files" : "Install unknown apps");
         }
         b.append("Access: ").append(missing.length() == 0 ? "allowed" : "missing " + missing).append('\n');
-        // 2.3.1: the key, its status and expiry are included (support asks for them).
-        String key = licenceKey();
-        b.append("Licence key: ").append(key.isEmpty() ? "none" : key).append('\n');
+        // Approved privacy: an ordinary support report carries diagnostics only.
+        // It must never contain the licence key, an identifier, a token, a path
+        // or a raw log. Only the user-initiated HWID reset carries the full key,
+        // and that is a separate flow with its own preview and private draft.
         b.append("Licence status: ").append(lookWord()).append('\n');
         b.append("Expires (IST): ").append(expiryMillis > 0
                 ? istFormat("d MMM yyyy, h:mm a").format(new Date(expiryMillis)) : "unknown");

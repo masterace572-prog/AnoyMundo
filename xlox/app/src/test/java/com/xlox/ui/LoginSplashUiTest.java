@@ -205,21 +205,37 @@ public class LoginSplashUiTest {
     }
 
     @Test
-    public void unchangedStatusRefreshesReuseTextAndTheTintedDot() {
+    public void approvedStatusSurfacesPassNoDotAndRefreshesStayCheap() {
+        // The approved design states safety in words only: no coloured dot on
+        // any status surface. These call sites pass 0 and must get no dot.
         TextView status = new TextView(activity);
-        StatusText.set(status, "Active", R.color.success, R.color.text_secondary);
-        Drawable dot = status.getCompoundDrawablesRelative()[0];
+        StatusText.set(status, "Safe", 0, R.color.text_primary);
         CharSequence text = status.getText();
+        assertNull(status.getCompoundDrawablesRelative()[0]);
+        for (int i = 0; i < 20; i++) {
+            StatusText.set(status, "Safe", 0, R.color.text_primary);
+            assertSame(text, status.getText());
+            assertNull(status.getCompoundDrawablesRelative()[0]);
+        }
+        StatusText.set(status, "Unsafe", 0, R.color.text_primary);
+        assertNotSame(text, status.getText());
+        assertNull(status.getCompoundDrawablesRelative()[0]);
+        StatusText.set(status, "—", 0, R.color.text_tertiary);
+        assertNull(status.getCompoundDrawablesRelative()[0]);
+    }
+
+    @Test
+    public void statusTextStillHonoursAnExplicitDotWhenOneIsAskedFor() {
+        // StatusText keeps the capability for surfaces that still want it; the
+        // approved home simply does not ask for one.
+        TextView status = new TextView(activity);
+        StatusText.set(status, "Expires soon", R.color.warning, R.color.text_secondary);
+        Drawable dot = status.getCompoundDrawablesRelative()[0];
         assertNotNull(dot);
         for (int i = 0; i < 20; i++) {
-            StatusText.set(status, "Active", R.color.success, R.color.text_secondary);
+            StatusText.set(status, "Expires soon", R.color.warning, R.color.text_secondary);
             assertSame(dot, status.getCompoundDrawablesRelative()[0]);
-            assertSame(text, status.getText());
         }
-        StatusText.set(status, "Safe", R.color.success, R.color.text_primary);
-        assertSame(dot, status.getCompoundDrawablesRelative()[0]);
-        StatusText.set(status, "Expires soon", R.color.warning, R.color.text_secondary);
-        assertNotSame(dot, status.getCompoundDrawablesRelative()[0]);
         StatusText.set(status, "—", 0, R.color.text_tertiary);
         assertNull(status.getCompoundDrawablesRelative()[0]);
     }

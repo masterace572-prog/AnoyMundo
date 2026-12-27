@@ -369,7 +369,7 @@
     <string name="library_not_installed">Library not installed</string>
     <string name="sign_out_keep_caption">Your key stays saved on this device.</string>
     <string name="forget_key_caption">Removes the key from this device. You\'ll need to enter it again.</string>
-    <string name="support_info_includes_key">Includes your licence key. Only share it with Anoy support.</string>
+    <string name="support_info_includes_key">Your licence key is not included. Review the details before you share them.</string>
     <string name="support_unknown">Unknown</string>
     <string name="support_info_copied_short">Copied</string>
     <!-- Permission sheet: the existing explanations, split into "why" and "how". -->
