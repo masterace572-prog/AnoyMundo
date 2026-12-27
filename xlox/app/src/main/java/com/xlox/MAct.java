@@ -17,7 +17,6 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -2224,47 +2223,6 @@ public class MAct extends AppCompatActivity {
                 });
             }
         }
-        // Appearance preferences: both rows open a real picker and the choice is
-        // persisted, so the value shown is the value in effect.
-        final Prefs appearance = new Prefs(this);
-        View theme = findViewById(R.id.settingsThemeRow);
-        if (theme != null) {
-            theme.setOnClickListener(v -> {
-                Ui.tap(v);
-                showOptionsSheet(getString(R.string.settings_theme),
-                        new String[] { getString(R.string.theme_dark) }, 0, index -> {
-                            appearance.setSt(Prefs.KEY_THEME, Prefs.THEME_DARK);
-                            TextView value = findViewById(R.id.settingsThemeValue);
-                            if (value != null) value.setText(R.string.theme_dark);
-                        });
-            });
-        }
-        View textSize = findViewById(R.id.settingsTextSizeRow);
-        if (textSize != null) {
-            textSize.setOnClickListener(v -> {
-                Ui.tap(v);
-                boolean large = Prefs.TEXT_LARGE.equals(
-                        appearance.getSt(Prefs.KEY_TEXT_SCALE, Prefs.TEXT_DEFAULT));
-                showOptionsSheet(getString(R.string.settings_text_size),
-                        new String[] { getString(R.string.text_size_default), getString(R.string.text_size_large) },
-                        large ? 1 : 0, index -> {
-                            String picked = index == 1 ? Prefs.TEXT_LARGE : Prefs.TEXT_DEFAULT;
-                            appearance.setSt(Prefs.KEY_TEXT_SCALE, picked);
-                            TextView value = findViewById(R.id.settingsTextSizeValue);
-                            if (value != null) {
-                                value.setText(index == 1 ? R.string.text_size_large : R.string.text_size_default);
-                            }
-                            // The font scale is applied in attachBaseContext.
-                            recreate();
-                        });
-            });
-        }
-        TextView textSizeValue = findViewById(R.id.settingsTextSizeValue);
-        if (textSizeValue != null) {
-            textSizeValue.setText(Prefs.TEXT_LARGE.equals(
-                    appearance.getSt(Prefs.KEY_TEXT_SCALE, Prefs.TEXT_DEFAULT))
-                    ? R.string.text_size_large : R.string.text_size_default);
-        }
         // App group: Storage and Open-source licences open their own sheets.
         View storageRow = findViewById(R.id.settingsStorageRow);
         if (storageRow != null) {
@@ -2362,66 +2320,6 @@ public class MAct extends AppCompatActivity {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_storage, null, false);
         ((TextView) sheetView.findViewById(R.id.storageCacheValue)).setText(formatBytes(cacheBytes()));
         Ui.sheet(this, sheetView, true).show();
-    }
-
-    /** Index reported when the user taps an option. */
-    private interface OnPick {
-        void onPick(int index);
-    }
-
-    private void showOptionsSheet(String title, String[] labels, int selected, OnPick onPick) {
-        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_option, null, false);
-        ((TextView) sheetView.findViewById(R.id.optionTitle)).setText(title);
-        android.widget.LinearLayout list = sheetView.findViewById(R.id.optionList);
-        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
-        for (int i = 0; i < labels.length; i++) {
-            final int index = i;
-            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
-            row.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-            row.setMinimumHeight(Ui.dp(this, 50));
-            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-            row.setClickable(true);
-            row.setFocusable(true);
-            android.content.res.TypedArray ripple =
-                    obtainStyledAttributes(new int[] { android.R.attr.selectableItemBackground });
-            row.setBackground(ripple.getDrawable(0));
-            ripple.recycle();
-            TextView label = new TextView(this);
-            label.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            androidx.core.widget.TextViewCompat.setTextAppearance(label, R.style.Text_Settings_Label);
-            label.setText(labels[i]);
-            row.addView(label);
-            if (index == selected) {
-                ImageView check = new ImageView(this);
-                check.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
-                        getResources().getDimensionPixelSize(R.dimen.icon_small),
-                        getResources().getDimensionPixelSize(R.dimen.icon_small)));
-                check.setImageResource(R.drawable.ah_check);
-                check.setColorFilter(ContextCompat.getColor(this, R.color.ah_success));
-                check.setContentDescription(getString(R.string.settings_selected));
-                row.addView(check);
-            }
-            row.setOnClickListener(v -> {
-                Ui.tap(v);
-                onPick.onPick(index);
-                sheet.dismiss();
-            });
-            list.addView(row);
-            if (i < labels.length - 1) {
-                View divider = new View(this);
-                divider.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        getResources().getDimensionPixelSize(R.dimen.hairline)));
-                divider.setBackgroundColor(ContextCompat.getColor(this, R.color.ah_divider));
-                divider.setPadding(Ui.dp(this, 16), 0, 0, 0);
-                list.addView(divider);
-            }
-        }
-        sheet.show();
     }
 
     /** Device & app info secondary sheet: model, Android, library version. */
