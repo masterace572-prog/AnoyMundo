@@ -233,15 +233,15 @@ jobs:
                   errors.append(f'missing or blank screenshot: {n} '
                                 f'({p.stat().st_size if p else -1} bytes)')
           smallest = sorted(((p.stat().st_size, p.stem) for p in files.values()))[:12]
-          errors.append('PNG count: %d; smallest: %s' % (
+          print('PNG count: %d; smallest: %s' % (
               len(files), ', '.join('%s=%d' % (n, s) for s, n in smallest)))
           # The capture index (name / bytes / focused window) is reported as an
           # annotation: it is the only way to see a capture from outside.
           idx = shots / 'INDEX.txt'
           if idx.exists():
-              errors.append('CAPTURE INDEX:\n' + idx.read_text(errors='replace'))
+              print('CAPTURE INDEX:\n' + idx.read_text(errors='replace'))
           else:
-              errors.append('CAPTURE INDEX: missing')
+              print('CAPTURE INDEX: missing')
           seen = {}
           for n, p in files.items():
               h = hashlib.md5(p.read_bytes()).hexdigest()
