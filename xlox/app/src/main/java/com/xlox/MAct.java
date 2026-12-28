@@ -2438,7 +2438,7 @@ public class MAct extends AppCompatActivity {
         TextView previewText = sheetView.findViewById(R.id.hwidResetPreviewText);
         MaterialButton copy = sheetView.findViewById(R.id.hwidResetCopy);
         MaterialButton open = sheetView.findViewById(R.id.hwidResetOpen);
-        if (recipient != null) recipient.setText(getString(R.string.hwid_reset_recipient));
+        if (recipient != null) recipient.setText(getString(R.string.hwid_reset_recipient, telegramHandle()));
         if (disclosure != null) disclosure.setText(getString(R.string.hwid_reset_disclosure));
         if (body != null) body.setText(getString(R.string.hwid_reset_body));
 
@@ -2545,6 +2545,18 @@ public class MAct extends AppCompatActivity {
             sheet.dismiss();
         });
         sheet.show();
+    }
+
+    /**
+     * The verified support handle, taken from the flavor's own telegram_url so
+     * each brand shows its own recipient. Never hardcoded, so the two cannot
+     * drift apart and the KennyPvt build cannot carry the Anoy contact.
+     */
+    private String telegramHandle() {
+        String url = getString(R.string.telegram_url);
+        int slash = url.lastIndexOf('/');
+        String handle = slash >= 0 && slash + 1 < url.length() ? url.substring(slash + 1) : url;
+        return handle.startsWith("@") ? handle : "@" + handle;
     }
 
     /** Storage sheet: the real cache size, measured when it opens. */

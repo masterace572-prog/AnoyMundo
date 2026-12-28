@@ -47,7 +47,9 @@
     <string name="hwid_reset_body">A reset unbinds this phone from your licence. Review what will be sent before anything leaves the app.</string>
     <!-- The verified private support recipient, shown before anything is sent
          so the user can see where the request would go. -->
-    <string name="hwid_reset_recipient">Send to: @libAkAudioVisiual</string>
+    <!-- The handle is filled in from telegram_url at runtime, so each brand
+         shows its own verified recipient and the two can never drift apart. -->
+    <string name="hwid_reset_recipient">Send to: %1$s</string>
     <!-- The full-key disclosure the brief requires. -->
     <string name="hwid_reset_disclosure">This message contains your full licence key. Only send it to the verified support account above.</string>
     <!-- The exact message, per the brief: the request line, then the key. -->
