@@ -1167,6 +1167,8 @@ sleep 1.2
 shot help_support_info
 log "help support info: $(node_text supportInfoText)"
 log "help support texts: $(texts)"
+# Approved: the draft is an editable textarea, not a read-only block.
+log "help support draft: $(dump_ui | grep -o 'resource-id="com.xlox:id/supportInfoText"[^>]*' | head -1)"
 tap_id supportInfoCopy || true
 sleep 0.4
 # 2.3.0: the Copy button reads "Copied" (held 4 s under qa_freeze_clock, ~800 ms

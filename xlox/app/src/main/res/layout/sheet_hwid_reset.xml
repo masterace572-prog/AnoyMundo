@@ -68,15 +68,17 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_8" />
 
-    <!-- The exact draft, read-only and selectable so it can be checked before
-         it is sent. Same hairline block the support info sheet uses. -->
+    <!-- The exact draft, in the approved .draft block. It stays read-only on
+         purpose: this is the one message that carries the full licence key, so
+         it must be shown exactly as it will be sent and copied only on the
+         user's explicit action. -->
     <ScrollView
         android:id="@+id/hwidResetPreviewScroll"
         style="@style/Scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_16"
-        android:background="@drawable/bg_well"
+        android:background="@drawable/bg_draft"
         android:fillViewport="false">
 
         <TextView

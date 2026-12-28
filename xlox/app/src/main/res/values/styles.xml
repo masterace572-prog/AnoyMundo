@@ -1043,6 +1043,13 @@
          details p{margin-top:-5px} on the 14px/1.45 body scale. The answer's
          5px pull-up is done by trimming the summary's bottom padding while the
          item is expanded (negative margins are not honoured by LinearLayout). -->
+    <!-- Approved .fine: 12px / #aaabb4, the small note under a draft block. -->
+    <style name="Text.Fine" parent="Text.Dashboard.Meta">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">18sp</item>
+        <item name="android:textColor">@color/ah_hint</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
     <style name="Text.Help.Summary" parent="Text.Dashboard">
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>

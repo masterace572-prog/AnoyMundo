@@ -1563,28 +1563,29 @@ public class MAct extends AppCompatActivity {
     }
 
     /** Shows exactly what "Copy support info" copies; nothing leaves the phone unless the user pastes it. */
+    /**
+     * Approved "Support details": the exact diagnostics a report carries, in
+     * an editable draft block with the note that the key and device ID are
+     * excluded. The user can remove any line before copying it or opening the
+     * report flow. Nothing leaves the phone on its own.
+     */
     private void showSupportInfo() {
-        String info = supportInfo();
+        final String info = supportInfo();
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_support_info, null, false);
-        ((TextView) sheetView.findViewById(R.id.supportInfoText)).setText(dimKeys(info));
-        // The block scrolls inside once it passes ~45 % of the screen height.
-        View scroll = sheetView.findViewById(R.id.supportInfoScroll);
-        int maxHeight = Math.round(getResources().getDisplayMetrics().heightPixels * 0.45f);
-        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (v.getHeight() > maxHeight) {
-                v.getLayoutParams().height = maxHeight;
-                v.post(v::requestLayout);
-            }
-        });
+        EditText draft = sheetView.findViewById(R.id.supportInfoText);
+        if (draft != null) draft.setText(info);
         BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
         MaterialButton copy = sheetView.findViewById(R.id.supportInfoCopy);
-        copy.setOnClickListener(v -> {
+        if (copy != null) copy.setOnClickListener(v -> {
             Ui.tap(v);
+            // Copy what the user actually left in the draft, not the original.
+            String payload = draft != null && !draft.getText().toString().trim().isEmpty()
+                    ? draft.getText().toString() : info;
             boolean copied = false;
             try {
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 if (clipboard != null) {
-                    clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.support_info_title), info));
+                    clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.support_info_title), payload));
                     copied = true;
                 }
             } catch (RuntimeException e) {
@@ -1602,25 +1603,18 @@ public class MAct extends AppCompatActivity {
                 if (sheet.isShowing()) sheet.dismiss();
             }, preview && getIntent().getBooleanExtra(EXTRA_QA_FREEZE_CLOCK, false) ? 4000L : 800L);
         });
-        sheetView.findViewById(R.id.supportInfoCancel).setOnClickListener(v -> sheet.dismiss());
+        View cancel = sheetView.findViewById(R.id.supportInfoCancel);
+        if (cancel != null) cancel.setOnClickListener(v -> sheet.dismiss());
+        // Approved: the sheet hands the user on to the report flow.
+        View report = sheetView.findViewById(R.id.supportInfoReport);
+        if (report != null) report.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+            showReportProblem();
+        });
         sheet.show();
     }
 
-    /** Support block: the "Key:" part of each line in secondary, values in primary. */
-    private CharSequence dimKeys(String info) {
-        android.text.SpannableString text = new android.text.SpannableString(info);
-        int secondary = ContextCompat.getColor(this, R.color.text_secondary);
-        int start = 0;
-        for (String line : info.split("\n", -1)) {
-            int colon = line.indexOf(": ");
-            if (colon > 0) {
-                text.setSpan(new android.text.style.ForegroundColorSpan(secondary), start, start + colon + 1,
-                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-            start += line.length() + 1;
-        }
-        return text;
-    }
 
     /**
      * Device and app facts for support. Since 2.3.1 it includes the licence
@@ -2529,20 +2523,23 @@ public class MAct extends AppCompatActivity {
     private void showReportProblem() {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_report_problem, null, false);
         EditText input = sheetView.findViewById(R.id.reportProblemInput);
-        TextView preview = sheetView.findViewById(R.id.reportProblemPreview);
+        EditText draft = sheetView.findViewById(R.id.reportProblemPreview);
         final String diagnostics = supportInfo();
-        if (preview != null) preview.setText(diagnostics);
+        if (draft != null) draft.setText(diagnostics);
         BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
 
         MaterialButton send = sheetView.findViewById(R.id.reportProblemSend);
         if (send != null) send.setOnClickListener(v -> {
             Ui.tap(v);
             String typed = input != null ? input.getText().toString().trim() : "";
+            // The draft is the user's own text now: whatever they left in it,
+            // including anything they removed, is what gets handed over.
+            String body = draft != null ? draft.getText().toString().trim() : diagnostics;
             StringBuilder message = new StringBuilder();
             if (!typed.isEmpty()) {
                 message.append(typed).append("\n\n");
             }
-            message.append(diagnostics);
+            message.append(body);
             sheet.dismiss();
             // Hand the message to Telegram as the user's own text. The app does
             // not post it; they still have to send it.

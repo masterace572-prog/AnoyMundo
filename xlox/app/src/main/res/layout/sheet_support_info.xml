@@ -43,30 +43,31 @@
             app:srcCompat="@drawable/ah_close" />
     </LinearLayout>
 
-    <TextView
-        style="@style/Text.BodyS"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_8"
-        android:text="@string/support_info_includes_key" />
 
-    <ScrollView
-        android:id="@+id/supportInfoScroll"
-        style="@style/Scroll"
+    <!-- Approved .draft: an editable block, so the user reviews and can remove
+         any line before it is shared. The starting text is the allowlist only. -->
+    <EditText
+        android:id="@+id/supportInfoText"
+        style="@style/Text.MonoBlock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_16"
-        android:background="@drawable/bg_well"
-        android:fillViewport="false">
+        android:autofillHints=""
+        android:background="@drawable/bg_draft"
+        android:gravity="top|start"
+        android:importantForAutofill="no"
+        android:inputType="textMultiLine|textNoSuggestions"
+        android:minLines="4"
+        android:maxLines="8"
+        android:padding="@dimen/space_14"
+        android:scrollbars="vertical" />
 
-        <TextView
-            android:id="@+id/supportInfoText"
-            style="@style/Text.MonoBlock"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="@dimen/space_16"
-            android:textIsSelectable="true" />
-    </ScrollView>
+    <TextView
+        style="@style/Text.Fine"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/support_info_includes_key" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/supportInfoCopy"
@@ -83,4 +84,15 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_12"
         android:text="@string/cancel" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/supportInfoReport"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/help_report_problem"
+        app:icon="@drawable/ah_telegram_blue"
+        app:iconGravity="textStart"
+        app:iconTint="@null" />
 </LinearLayout>

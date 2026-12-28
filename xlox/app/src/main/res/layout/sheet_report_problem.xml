@@ -75,9 +75,11 @@
         android:minLines="3"
         android:maxLines="6" />
 
-    <!-- The diagnostics that will be included, shown so they can be reviewed.
-         Read-only: the user removes details by editing their own description,
-         and the allowlist is what keeps the rest safe. -->
+    <!-- The diagnostics that will be included, shown so they can be reviewed
+         AND edited. Approved: the draft is a textarea, so the user can remove
+         any line they do not want to share before it leaves the phone. The
+         starting text is the allowlist only - keys, identifiers, tokens,
+         paths, raw logs and raw exceptions are never put in it. -->
     <TextView
         style="@style/Text.Dashboard.Section"
         android:layout_width="match_parent"
@@ -86,23 +88,21 @@
         android:accessibilityHeading="true"
         android:text="@string/report_problem_included" />
 
-    <ScrollView
-        android:id="@+id/reportProblemPreviewScroll"
-        style="@style/Scroll"
+    <EditText
+        android:id="@+id/reportProblemPreview"
+        style="@style/Text.MonoBlock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_8"
-        android:background="@drawable/bg_well"
-        android:fillViewport="false">
-
-        <TextView
-            android:id="@+id/reportProblemPreview"
-            style="@style/Text.MonoBlock"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="@dimen/space_16"
-            android:textIsSelectable="true" />
-    </ScrollView>
+        android:autofillHints=""
+        android:background="@drawable/bg_draft"
+        android:gravity="top|start"
+        android:importantForAutofill="no"
+        android:inputType="textMultiLine|textNoSuggestions"
+        android:minLines="4"
+        android:maxLines="8"
+        android:padding="@dimen/space_14"
+        android:scrollbars="vertical" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/reportProblemSend"

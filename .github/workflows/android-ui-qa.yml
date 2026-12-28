@@ -558,6 +558,18 @@ jobs:
               if want not in he:
                   errors.append('Help FAQ: expanding did not reveal %r: %s' % (want, he[:400]))
           si = line('help support info')
+          # Approved: the sheet is titled "Support details" and carries the
+          # .fine note that the key and device ID are excluded.
+          st = line('help support texts')
+          if 'Support details' not in st:
+              errors.append('Support details: sheet is not titled "Support details": ' + st[:400])
+          if 'Your key and device ID are excluded.' not in st:
+              errors.append('Support details: the approved .fine note is missing: ' + st[:400])
+          # Approved: the draft is a textarea, so the user can review AND edit
+          # it before sharing. A read-only TextView would fail this.
+          sd = line('help support draft')
+          if 'android.widget.EditText' not in sd:
+              errors.append('Support details: the draft is not editable: ' + sd[:400])
           # Approved privacy: an ordinary support report carries diagnostics but
           # NEVER the licence key, an identifier, a token, a path or a raw log.
           # Only the user-initiated HWID reset carries the full key, and that is
