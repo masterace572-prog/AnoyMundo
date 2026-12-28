@@ -1,5 +1,6 @@
 package com.xlox;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -18,6 +19,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -225,6 +227,8 @@ public class MAct extends AppCompatActivity {
     private UpdateGate redownloadGate;
     private BottomSheetDialog helpSheet;
     private TextView serverValue;
+    /** The shield (or alert) glyph beside the home service-status value. */
+    private ImageView statusShield;
     private MaterialButton primaryAction;
 
     private static final class GameSession {
@@ -386,6 +390,7 @@ public class MAct extends AppCompatActivity {
         gameVersionText = findViewById(R.id.gameVersion);
         gameStateValue = findViewById(R.id.gameStateValue);
         serverValue = findViewById(R.id.serverValue);
+        statusShield = findViewById(R.id.statusShield);
         bgmi.message = findViewById(R.id.statusMessage);
         bgmi.progress = findViewById(R.id.taskProgress);
         primaryAction = findViewById(R.id.primaryAction);
@@ -879,6 +884,11 @@ public class MAct extends AppCompatActivity {
         } else {
             String lower = status.toLowerCase(Locale.US);
             boolean safe = lower.contains("safe") && !lower.contains("unsafe") && !lower.contains("not safe");
+            // Approved: the shield is replaced by the alert glyph when the state
+            // is Unsafe, so the pair reads as one unit on the right of the row.
+            if (statusShield != null) {
+                statusShield.setImageResource(safe ? R.drawable.ah_safety : R.drawable.ah_alert);
+            }
             // Words only, no dot: the approved home shows Safe or Unsafe from
             // the existing explicit signal and never colours it green.
             setDot(serverValue, status, 0, R.color.text_primary);
