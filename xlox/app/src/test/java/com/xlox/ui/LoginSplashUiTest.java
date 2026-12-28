@@ -257,7 +257,22 @@ public class LoginSplashUiTest {
         layout(splash, 360, 800);
         Rect lockup = bounds(splash, splash.findViewById(R.id.splashLockup));
         assertTrue(lockup.left > 0 && lockup.right < 360);
-        assertNotNull(splash.<ImageView>findViewById(R.id.splashMark).getDrawable());
+        // The approved artwork is split into the white mark and the gold swoosh
+        // so the splash can trace the swoosh over the mark, which is why the
+        // mark is a FrameLayout and not an ImageView any more. Both halves must
+        // be present, stacked in the same 112dp box, and the swoosh must start
+        // hidden so it traces in rather than appearing all at once.
+        View mark = splash.findViewById(R.id.splashMark);
+        assertNotNull(mark);
+        assertFalse(mark instanceof ImageView);
+        ImageView markArt = splash.findViewById(R.id.splashMarkA);
+        ImageView swoosh = splash.findViewById(R.id.splashSwoosh);
+        assertNotNull(markArt);
+        assertNotNull(swoosh);
+        assertNotNull(markArt.getDrawable());
+        assertNotNull(swoosh.getDrawable());
+        assertEquals(bounds(splash, markArt).width(), bounds(splash, mark).width());
+        assertEquals(bounds(splash, swoosh).height(), bounds(splash, mark).height());
         assertEquals(activity.getString(R.string.app_name),
                 splash.<TextView>findViewById(R.id.splashAnoy).getText().toString());
         assertEquals(activity.getString(R.string.splash_hax),
