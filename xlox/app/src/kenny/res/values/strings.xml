@@ -28,4 +28,9 @@
     <string name="perm_why_install">KennyPvt needs this to install the library update and prepare game files.</string>
     <string name="perm_step_turn_on">Turn it on for KennyPvt, then come back.</string>
     <string name="settings_storage_note">Temporary files KennyPvt can rebuild. Nothing here is your licence.</string>
+    <!-- Every string that names Anoy must be overridden here, or the KennyPvt
+         build would show the other brand. -->
+    <string name="hwid_reset_message">Please reset the HWID for my KennyPvt Hax licence.\n%1$s</string>
+    <string name="crash_prompt_title">KennyPvt closed unexpectedly</string>
+    <string name="crash_prompt_body">KennyPvt stopped the last time it was open. You can review what happened and send a report.</string>
 </resources>
