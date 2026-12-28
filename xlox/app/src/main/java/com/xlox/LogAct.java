@@ -35,7 +35,6 @@ import com.xlox.ui.Appearance;
 import com.xlox.ui.PermissionSheet;
 import com.xlox.ui.Ui;
 import com.xlox.ui.UpdateGate;
-import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
@@ -485,11 +484,11 @@ public class LogAct extends AppCompatActivity {
     }
 
     private void updateVersionFooter() {
-        String lib = LibManager.installedVersion(this);
         TextView footer = findViewById(R.id.versionFooter);
-        // While the library check runs and nothing is installed yet: "…".
-        footer.setText(getString(R.string.version_footer, BuildConfig.VERSION_NAME,
-                lib != null ? lib : gatePassed ? getString(R.string.not_installed_short) : getString(R.string.ellipsis)));
+        // Approved login footer: the app version only ("v2.4.4"). The library
+        // version belongs to the update gate, which reports it where it matters;
+        // the sign-in screen carries one version, not two.
+        footer.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));
     }
 
     // --------------------------------------------------------------- sign in

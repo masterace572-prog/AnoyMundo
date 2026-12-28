@@ -127,13 +127,24 @@ public final class Appearance {
      * the gear target and any other 48dp control that is not a MaterialButton.
      */
     public static void applyCircleOrRect(@Nullable View view, boolean rounded) {
+        applyCircleOrRect(view, rounded,
+                view != null ? Ui.dp(view.getContext(), 48) : 0, R.color.surface_1);
+    }
+
+    /**
+     * The same shape rule for a square control of any size, in the fill that
+     * control already uses. {@code diameterPx} is the control's own measured
+     * size, so a 40dp badge and a 48dp target each end up a true circle rather
+     * than a corner radius borrowed from the wrong box.
+     */
+    public static void applyCircleOrRect(@Nullable View view, boolean rounded,
+                                         int diameterPx, int colorRes) {
         if (view == null) return;
         Context context = view.getContext();
-        int size = Ui.dp(context, 48);
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
-        drawable.setCornerRadius(rounded ? size / 2f : Ui.dp(context, 14));
-        drawable.setColor(ContextCompat.getColor(context, R.color.surface_1));
+        drawable.setCornerRadius(rounded ? diameterPx / 2f : Ui.dp(context, 14));
+        drawable.setColor(ContextCompat.getColor(context, colorRes));
         view.setBackground(drawable);
     }
 

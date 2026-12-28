@@ -1774,7 +1774,9 @@ public class MAct extends AppCompatActivity {
                     stop ? R.color.danger : R.color.action_light_text));
             boolean play = !expired && game.installed;
             if (stop || play) {
-                game.action.setIconResource(stop ? R.drawable.ic_stop : R.drawable.ic_play);
+                // Approved launch action: the solid play mark (ah_play). Stop keeps its
+                // own square glyph, which is what "stop" looks like here.
+                game.action.setIconResource(stop ? R.drawable.ic_stop : R.drawable.ah_play);
                 game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.icon_inline));
                 game.action.setIconPadding(Ui.dp(this, 8));
                 game.action.setIconTint(ContextCompat.getColorStateList(this,
@@ -3075,7 +3077,21 @@ public class MAct extends AppCompatActivity {
         // The whole main surface, so the home cards and the settings cards
         // take the same shape and a toggle is visible on both pages.
         Appearance.apply(findViewById(R.id.mainRoot));
+        applyCrownShape();
         bindCanvas();
+    }
+
+    /**
+     * The licence badge is not a MaterialButton or a MaterialCardView, so
+     * {@link Appearance#apply(View)} walks past it. Its backing follows Rounded
+     * controls on its own: a 14dp soft square when it is off, a circle when it
+     * is on, keeping the gold-tinted fill in both.
+     */
+    private void applyCrownShape() {
+        Appearance.applyCircleOrRect(findViewById(R.id.settingsCrown),
+                Appearance.rounded(this),
+                getResources().getDimensionPixelSize(R.dimen.ah_crown_box),
+                R.color.accent_tint);
     }
 
     /**

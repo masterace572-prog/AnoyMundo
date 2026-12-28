@@ -437,6 +437,12 @@ public final class Ui {
     public static BottomSheetDialog sheet(Activity activity, View content, boolean dismissable) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity, R.style.ThemeOverlay_Anoy_BottomSheet);
         dialog.setContentView(content);
+        // Sheets are inflated on demand, long after the activity's own
+        // Appearance.apply() has run, so the two switches are applied here as
+        // well. Without this a dialog button would keep the shape its XML style
+        // declares and ignore Rounded controls: ON is a pill, OFF is the 14dp
+        // radius, exactly like every other button on screen.
+        Appearance.apply(content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());

@@ -70,8 +70,12 @@
                     android:minHeight="@dimen/licence_card_height"
                     android:focusable="false">
                     <!-- Approved: the crown sits in its own gold-tinted 40dp
-                         rounded square, not as a bare tinted row icon. -->
+                         rounded square, not as a bare tinted row icon. The fill
+                         stays the same in both modes; only the corner radius
+                         follows Rounded controls (14dp soft square, or a circle
+                         when it is on), which MAct applies at runtime. -->
                     <ImageView
+                        android:id="@+id/settingsCrown"
                         android:layout_width="@dimen/ah_crown_box"
                         android:layout_height="@dimen/ah_crown_box"
                         android:background="@drawable/bg_crown"

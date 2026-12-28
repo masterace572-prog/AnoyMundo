@@ -662,6 +662,25 @@ for f in layouts:
             btns.append(f"{rel(f)}: plain <{tag}> {el.getAttribute('android:id')}")
 gate("Buttons are MaterialButtons with Anoy styles", btns)
 
+# ------------------------------------------- 10b. runtime drawable assignments
+# A layout can carry the approved drawable while the Java code overwrites it at
+# runtime, which no XML check can see. The launch action used to set ic_play
+# (a rounded outline) even though ah_play (the solid approved mark) ships in the
+# same drawable folder, so the screen showed the wrong glyph. These are the
+# drawables whose approved replacement is a different file.
+RUNTIME_DRAWABLE_REPLACEMENTS = {
+    "ic_play": "ah_play",
+}
+runtime = []
+for f in java_files:
+    src = f.read_text()
+    for old_name, new_name in RUNTIME_DRAWABLE_REPLACEMENTS.items():
+        for m in re.finditer(r"R\.drawable\.%s\b" % old_name, src):
+            line = src[:m.start()].count("\n") + 1
+            runtime.append("%s:%d assigns R.drawable.%s; the approved mark is %s"
+                           % (rel(f), line, old_name, new_name))
+gate("Runtime drawable assignments use the approved drawables", runtime)
+
 # ------------------------------------------- 11. branding is never invisible
 # A wordmark view that keeps android:alpha="0" in the layout is invisible for
 # good: the animator only fades the parent, so the child never comes back.
