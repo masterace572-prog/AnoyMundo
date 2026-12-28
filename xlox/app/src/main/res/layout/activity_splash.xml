@@ -56,6 +56,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/splash_hax_gap"
+            android:layout_marginStart="@dimen/splash_hax_indent"
             android:text="@string/splash_hax" />
         <!-- Retained for the animator's bindings; hidden in the V3 resting frame. -->
         <TextView
@@ -85,13 +86,16 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Approved: the version sits in the top-right safe corner
+         (.ver{position:absolute;right:23px;top:28px}), not bottom-centre. -->
     <TextView
         android:id="@+id/splashVersion"
         style="@style/Text.Splash.Version"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="@dimen/space_24"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="@dimen/splash_version_top"
+        android:layout_marginEnd="@dimen/splash_version_end"
         android:alpha="0" />
 
     <LinearLayout

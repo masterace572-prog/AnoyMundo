@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Device & app info (secondary sheet): model, Android, bundled library. -->
+<!-- Device info (secondary sheet). Approved: the sheet shows ONLY the model and
+     the Android version. The library version is not device information; it
+     belongs to App status, and the app version belongs to App info. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/deviceSheetRoot"
     style="@style/Sheet.Draggable">
@@ -64,27 +66,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_16"
                 android:layout_weight="1" />
-        </LinearLayout>
-        <View style="@style/RowDivider" />
-        <LinearLayout
-            style="@style/Row.Dashboard"
-            android:background="@null"
-            android:focusable="true">
-            <TextView
-                style="@style/Text.Dashboard.RowLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/settings_library_version" />
-            <TextView
-                android:id="@+id/libraryVersionValue"
-                style="@style/Text.Dashboard.Meta"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_16"
-                android:layout_weight="1"
-                android:fontFeatureSettings="tnum"
-                android:gravity="end"
-                android:text="@string/dash" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -36,14 +36,19 @@
         android:paddingEnd="@dimen/screen_padding"
         android:visibility="gone">
 
-        <ImageView
+        <!-- Approved: the design's own embedded anoy-maintenance Lottie, so the
+             crane actually animates instead of showing a still frame. The asset
+             is 220 x 168 at 30 fps; reduced motion renders the finished frame. -->
+        <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/maintenanceCrane"
             android:layout_width="@dimen/maintenance_crane_width"
-            android:layout_height="wrap_content"
-            android:adjustViewBounds="true"
+            android:layout_height="@dimen/maintenance_crane_height"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
-            app:srcCompat="@drawable/ah_maintenance_crane" />
+            app:lottie_rawRes="@raw/anoy_maintenance"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_renderMode="hardware" />
 
         <TextView
             android:id="@+id/maintenanceTitle"
@@ -359,13 +364,8 @@
         android:orientation="vertical"
         android:paddingTop="@dimen/space_8"
         android:paddingBottom="@dimen/space_24">
-        <ImageView
-            android:layout_width="@dimen/watermark_size"
-            android:layout_height="@dimen/watermark_size"
-            android:layout_marginBottom="@dimen/space_24"
-            android:alpha="0.08"
-            android:importantForAccessibility="no"
-            app:srcCompat="@drawable/ah_velocity_a" />
+        <!-- Approved login footer: the app version only. The lower background
+             logo watermark is not part of the approved design. -->
         <TextView
             android:id="@+id/versionFooter"
             style="@style/Text.Dashboard.Footer"

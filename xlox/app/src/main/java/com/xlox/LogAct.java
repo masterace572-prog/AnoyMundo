@@ -27,7 +27,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
+import com.airbnb.lottie.LottieAnimationView;
+
 import com.xlox.ui.LicenceKeyVisibility;
+import com.xlox.ui.Motion;
 import com.xlox.ui.Appearance;
 import com.xlox.ui.PermissionSheet;
 import com.xlox.ui.Ui;
@@ -344,6 +347,8 @@ public class LogAct extends AppCompatActivity {
         View retry = findViewById(R.id.maintenanceRetry);
         if (retry != null) retry.setEnabled(true);
         Log.i(TAG, "Maintenance: dedicated screen shown");
+        // The approved crane animates; reduced motion shows the finished frame.
+        Motion.maintenanceCrane(findViewById(R.id.maintenanceCrane));
         screen.setAlpha(0f);
         screen.setVisibility(View.VISIBLE);
         // Reduced motion shows the finished screen immediately, with no fade.
@@ -360,6 +365,9 @@ public class LogAct extends AppCompatActivity {
         View screen = findViewById(R.id.maintenanceScreen);
         if (screen != null && screen.getVisibility() == View.VISIBLE) {
             screen.setVisibility(View.GONE);
+            // Stop the crane so it is not drawing behind the login form.
+            View crane = findViewById(R.id.maintenanceCrane);
+            if (crane instanceof LottieAnimationView) Motion.hide((LottieAnimationView) crane);
         }
     }
 

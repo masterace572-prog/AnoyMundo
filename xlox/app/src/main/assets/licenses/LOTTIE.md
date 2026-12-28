@@ -7,12 +7,21 @@ status line (2.3.7; splash only since 2.3.8), played by `com.xlox.ui.Motion`:
 |---|---|---|---|
 | `anoy_arc.json` | Quiet white arc: splash "Checking for updates…" (loop) | 2.4 s (144 frames) | ~1 KB |
 | `anoy_check.json` | Amber #FFB016 ring + tick that draw in, then hold: splash "Up to date" (one-shot) | 0.7 s (42 frames) | ~2 KB |
+| `anoy_maintenance.json` | The crane on the dedicated maintenance screen (loop) | 3.2 s (96 frames) | ~17 KB |
 
-All are **original work authored in this repository** for the loader family. They
-are not derived from LottieFiles or any third-party animation. They are
-generated as plain JSON by `xlox/scripts/lottie_art.py` (Python, no After
-Effects), which is the source of truth: edit the script and re-run it rather
-than editing the JSON by hand.
+`anoy_arc` and `anoy_check` are **original work authored in this repository** for
+the loader family. They are not derived from LottieFiles or any third-party
+animation. They are generated as plain JSON by `xlox/scripts/lottie_art.py`
+(Python, no After Effects), which is the source of truth: edit the script and
+re-run it rather than editing the JSON by hand.
+
+`anoy_maintenance` is different: it is the approved design's own embedded asset,
+extracted verbatim from the `anoy-maintenance` data block of
+`design-reference/Anoy-Approved.html`. It is 220 x 168 at 30 fps with three
+layers (Lift, Rig, Foundation) and no embedded images. Its frame rate and frame
+count are fixed by that source, so `ui_quality_gate.py` pins them rather than
+expecting the 60 fps used by the two generated animations. Do not re-time or
+re-author it: it is the visual authority for the maintenance screen.
 
 The main splash film uses real TextViews (`SplashActivity`); only the small
 status line uses Lottie. Anoy's launcher/system-splash wordmarks retain their

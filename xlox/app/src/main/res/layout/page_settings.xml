@@ -68,11 +68,15 @@
                     android:id="@+id/settingsAccountRow"
                     style="@style/Row.Settings"
                     android:focusable="false">
+                    <!-- Approved: the crown sits in its own gold-tinted 40dp
+                         rounded square, not as a bare tinted row icon. -->
                     <ImageView
-                        android:layout_width="@dimen/ah_row_icon"
-                        android:layout_height="@dimen/ah_row_icon"
+                        android:layout_width="@dimen/ah_crown_box"
+                        android:layout_height="@dimen/ah_crown_box"
+                        android:background="@drawable/bg_crown"
                         android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_membership"
+                        android:padding="@dimen/ah_crown_pad"
+                        app:srcCompat="@drawable/ah_crown"
                         app:tint="@color/accent" />
                     <LinearLayout
                         android:layout_width="0dp"
@@ -125,29 +129,14 @@
                         style="@style/Row.Settings"
                         android:clickable="true"
                         android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_icon" />
-                        <LinearLayout
+                        <!-- The approved sheet shows a bare label and the control: no
+                             leading icon, no second line. -->
+                        <TextView
+                            style="@style/Text.Settings.Label"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/ah_icon_gap"
                             android:layout_weight="1"
-                            android:orientation="vertical">
-                            <TextView
-                                style="@style/Text.Settings.Label"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/settings_canvas" />
-                            <TextView
-                                style="@style/Text.Settings.Value"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/settings_canvas_desc" />
-                        </LinearLayout>
+                            android:text="@string/settings_canvas" />
                         <Switch
                             android:id="@+id/settingsCanvas"
                             android:layout_width="@dimen/ah_switch_track_w"
@@ -165,29 +154,12 @@
                         style="@style/Row.Settings"
                         android:clickable="true"
                         android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_icon" />
-                        <LinearLayout
+                        <TextView
+                            style="@style/Text.Settings.Label"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/ah_icon_gap"
                             android:layout_weight="1"
-                            android:orientation="vertical">
-                            <TextView
-                                style="@style/Text.Settings.Label"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/settings_rounded" />
-                            <TextView
-                                style="@style/Text.Settings.Value"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/settings_rounded_desc" />
-                        </LinearLayout>
+                            android:text="@string/settings_rounded" />
                         <Switch
                             android:id="@+id/settingsRounded"
                             android:layout_width="@dimen/ah_switch_track_w"
@@ -220,6 +192,84 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
+                    <LinearLayout
+                        android:id="@+id/settingsStatusRow"
+                        style="@style/Row.Settings"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="@dimen/ah_row_icon"
+                            android:layout_height="@dimen/ah_row_icon"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_safety"
+                            app:tint="@color/ah_icon" />
+                        <TextView
+                            style="@style/Text.Settings.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_14"
+                            android:layout_weight="1"
+                            android:text="@string/settings_status" />
+                        <ImageView
+                            android:layout_width="@dimen/icon_small"
+                            android:layout_height="@dimen/icon_small"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_navigation"
+                            app:tint="@color/ah_muted" />
+                    </LinearLayout>
+                    <View style="@style/SettingsDivider" />
+                    <LinearLayout
+                        android:id="@+id/settingsDeviceRow"
+                        style="@style/Row.Settings"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="@dimen/ah_row_icon"
+                            android:layout_height="@dimen/ah_row_icon"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_navigation"
+                            app:tint="@color/ah_icon" />
+                        <TextView
+                            style="@style/Text.Settings.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_14"
+                            android:layout_weight="1"
+                            android:text="@string/settings_device" />
+                        <ImageView
+                            android:layout_width="@dimen/icon_small"
+                            android:layout_height="@dimen/icon_small"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_navigation"
+                            app:tint="@color/ah_muted" />
+                    </LinearLayout>
+                    <View style="@style/SettingsDivider" />
+                    <LinearLayout
+                        android:id="@+id/settingsAboutRow"
+                        style="@style/Row.Settings"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <ImageView
+                            android:layout_width="@dimen/ah_row_icon"
+                            android:layout_height="@dimen/ah_row_icon"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_about_anoy_hax_icon"
+                            app:tint="@color/ah_icon" />
+                        <TextView
+                            style="@style/Text.Settings.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_14"
+                            android:layout_weight="1"
+                            android:text="@string/settings_appinfo" />
+                        <TextView
+                            android:id="@+id/appVersionValue"
+                            style="@style/Text.Settings.Value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum" />
+                    </LinearLayout>
+                    <View style="@style/SettingsDivider" />
                     <LinearLayout
                         android:id="@+id/checkUpdateRow"
                         style="@style/Row.Settings"
@@ -418,132 +468,13 @@
                             app:srcCompat="@drawable/ah_navigation"
                             app:tint="@color/ah_muted" />
                     </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
-                        android:id="@+id/settingsTelegram"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_telegram"
-                            android:layout_height="@dimen/ah_telegram"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_telegram_blue" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_telegram" />
-                        <ImageView
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_external_link"
-                            app:tint="@color/ah_muted" />
-                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Approved: "About" is not a section of its own. App info and the
-                 open-source licences join Device info inside App. -->
-            <TextView
-                style="@style/Text.Settings.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/settings_section_gap"
-                android:layout_marginStart="@dimen/settings_section_inset"
-                android:layout_marginBottom="@dimen/settings_section_gap_small"
-                android:accessibilityHeading="true"
-                android:text="@string/settings_section_app_about" />
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/Widget.Anoy.Group.Settings">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <LinearLayout
-                        android:id="@+id/settingsAboutRow"
-                        style="@style/Row.Settings"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_about_anoy_hax_icon"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_about" />
-                        <TextView
-                            android:id="@+id/appVersionValue"
-                            style="@style/Text.Settings.Value"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFeatureSettings="tnum" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
-                        android:id="@+id/settingsLicencesRow"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_open_source_licences_icon"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_licences" />
-                        <ImageView
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_muted" />
-                    </LinearLayout>
-
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
-                        android:id="@+id/settingsDeviceRow"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_storage_icon"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_device" />
-                        <ImageView
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_muted" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            <!-- Approved Support group ends at Report a problem. There is no second
+                 Telegram row here and no separate "App information" section: the
+                 Telegram contact belongs to the report sheet, and App info owns the
+                 version and update information. -->
 
         </LinearLayout>
     </ScrollView>

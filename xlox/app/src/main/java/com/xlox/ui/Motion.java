@@ -36,6 +36,31 @@ public final class Motion {
         show(view, R.raw.anoy_check, false);
     }
 
+    /**
+     * The maintenance crane: the approved design's own embedded
+     * anoy-maintenance Lottie (220 x 168, 30 fps, 3.2 s), looping while the
+     * maintenance screen is up. Under reduced motion it shows the finished
+     * frame and does not move.
+     */
+    public static void maintenanceCrane(LottieAnimationView view) {
+        if (view == null) return;
+        if (Ui.reducedMotion(view.getContext())) {
+            view.cancelAnimation();
+            view.setProgress(1f);
+            return;
+        }
+        if (Integer.valueOf(R.raw.anoy_maintenance).equals(view.getTag(R.id.tag_lottie_res))
+                && view.isAnimating()) {
+            return;
+        }
+        view.setTag(R.id.tag_lottie_res, R.raw.anoy_maintenance);
+        view.cancelAnimation();
+        view.setAnimation(R.raw.anoy_maintenance);
+        view.setRepeatCount(LottieDrawable.INFINITE);
+        view.setProgress(0f);
+        view.playAnimation();
+    }
+
     /** Stops and removes it (GONE) at once. */
     public static void hide(LottieAnimationView view) {
         if (view == null) return;

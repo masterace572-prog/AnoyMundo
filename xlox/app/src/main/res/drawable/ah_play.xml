@@ -1,3 +1,13 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
-    <path android:pathData="M5.5 3.66666L18.3333 11L5.5 18.3333V3.66666Z" android:fillColor="@color/ah_on_primary" android:strokeWidth="1.65" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="@color/ah_on_primary" />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Approved solid play mark: the sharp filled triangle from the approved
+     design (viewBox 0 0 15 16, path M2 1L14 8 2 15Z), not the rounded outline.
+     Ported into a 24 x 24 viewport, aspect preserved. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/ah_on_primary"
+        android:pathData="M3.75 1.5L21.75 12L3.75 22.5Z" />
 </vector>

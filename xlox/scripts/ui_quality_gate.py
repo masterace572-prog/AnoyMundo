@@ -418,10 +418,21 @@ if not re.search(r'\.SplashActivity"[^>]*>\s*<intent-filter>\s*<action android:n
 gate("Brief rules: palette, no emoji / spinner / Toast / dynamic colour; deps pinned", rules)
 
 # ------------------------------------------------------------ 9. Lottie budget
+# The two in-repo status animations are authored at 60 fps. The maintenance
+# crane is not: it is the approved design's own embedded asset, extracted
+# verbatim from design-reference/Anoy-Approved.html (script id="anoy-maintenance"),
+# so its frame rate and frame count are fixed by that source and must not be
+# "corrected". Each entry therefore pins the exact properties of its source.
 import json as _json
 lottie = []
 raw_dir = RES / "raw"
-for name in ("anoy_arc", "anoy_check"):
+LOTTIE_SPEC = {
+    "anoy_arc": {"fr": 60, "assets": False},
+    "anoy_check": {"fr": 60, "assets": False},
+    "anoy_maintenance": {"fr": 30, "op": 96, "w": 220, "h": 168,
+                         "layers": 3, "assets": False},
+}
+for name, spec in LOTTIE_SPEC.items():
     f = raw_dir / f"{name}.json"
     if not f.exists():
         lottie.append(f"missing res/raw/{name}.json")
@@ -429,15 +440,24 @@ for name in ("anoy_arc", "anoy_check"):
     data = _json.loads(f.read_text())
     if f.stat().st_size >= 60 * 1024:
         lottie.append(f"{name}.json is {f.stat().st_size} bytes (limit 60 KB)")
-    if data.get("fr") != 60:
-        lottie.append(f"{name}.json frame rate is {data.get('fr')} (expected 60)")
-    if data.get("assets"):
+    if data.get("fr") != spec["fr"]:
+        lottie.append(f"{name}.json frame rate is {data.get('fr')} "
+                      f"(the approved source is {spec['fr']})")
+    if spec["assets"] is False and data.get("assets"):
         lottie.append(f"{name}.json embeds assets (images)")
+    for key in ("op", "w", "h", "layers"):
+        want = spec.get(key)
+        if want is None:
+            continue
+        got = len(data.get("layers", [])) if key == "layers" else data.get(key)
+        if got != want:
+            lottie.append(f"{name}.json {key} is {got} (the approved source is {want})")
 lic = MAIN / "assets/licenses"
 for need in ("LOTTIE.md", "LUCIDE-ISC.txt"):
     if not (lic / need).exists():
         lottie.append(f"missing assets/licenses/{need}")
-gate("Lottie: 60 fps, < 60 KB, no images; provenance and licences shipped", lottie)
+gate("Lottie: pinned to each source's frame rate, < 60 KB, no images; "
+     "provenance and licences shipped", lottie)
 
 # ---------------------------------------------------------- 10. button styles
 btns = []

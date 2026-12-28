@@ -68,6 +68,9 @@
     <dimen name="ah_gear_padding">12dp</dimen>
     <dimen name="ah_gear_touch">48dp</dimen>
     <dimen name="ah_row_icon">20dp</dimen>
+    <dimen name="ah_crown_box">40dp</dimen>
+    <dimen name="ah_crown_pad">9dp</dimen>
+    <dimen name="ah_crown_icon">21dp</dimen>
     <dimen name="ah_status_icon">17dp</dimen>
     <!-- Handoff "Service status": icon at x=24, label at x=48, so the
          icon-to-label gap is 7dp (48 - (24 + 17)), not the generic 8dp. -->
@@ -82,10 +85,14 @@
     <!-- Approved maintenance crane: the design draws it 220dp wide inside
          a 220x168 viewport. -->
     <dimen name="maintenance_crane_width">220dp</dimen>
+    <dimen name="maintenance_crane_height">168dp</dimen>
     <dimen name="ah_splash_mark">112dp</dimen>
     <!-- Figma splash: mark bottom to ANOY cap top, and ANOY to HAX. -->
-    <dimen name="splash_anoy_gap">7dp</dimen>
-    <dimen name="splash_hax_gap">5dp</dimen>
+    <dimen name="splash_anoy_gap">16dp</dimen>
+    <dimen name="splash_hax_gap">8dp</dimen>
+    <dimen name="splash_hax_indent">7dp</dimen>
+    <dimen name="splash_version_top">28dp</dimen>
+    <dimen name="splash_version_end">23dp</dimen>
     <dimen name="ah_divider_inset">50dp</dimen>
     <!-- Figma settings rhythm: 28dp above a heading, 12dp below it, and the
          heading sits 3dp in from the group card's left edge. -->

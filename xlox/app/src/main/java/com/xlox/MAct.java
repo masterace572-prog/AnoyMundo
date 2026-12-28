@@ -205,7 +205,6 @@ public class MAct extends AppCompatActivity {
     private boolean keyRevealed;
     private final Runnable restoreKey = this::renderLicenceKey;
     /** Settings > Updates (2.3.1). */
-    private TextView libraryVersionValue;
     private View checkUpdateSpinner;
     private View checkUpdateIcon;
     private TextView checkUpdateValue;
@@ -1689,7 +1688,6 @@ public class MAct extends AppCompatActivity {
 
     private void refreshLibrary() {
         // Detailed library metadata belongs in Settings, not the game cards.
-        refreshLibraryVersion();
     }
 
     private boolean isInstalled(String pkg) {
@@ -2163,7 +2161,6 @@ public class MAct extends AppCompatActivity {
         if (gate != null) gate.dispose();
         UpdateGate.Listener onReady = () -> {
             refreshLibrary();
-            refreshLibraryVersion();
             refreshGameFiles();
             if (!silent) hideMessage();
         };
@@ -2285,9 +2282,12 @@ public class MAct extends AppCompatActivity {
         settingsCardExpiry = findViewById(R.id.accountExpiryValue);
         // Insets: mainRoot pads the status bar and sides; setupInsets pads the bottom.
         Ui.maxWidth(findViewById(R.id.settingsContent), 600);
-        findViewById(R.id.settingsTelegram).setOnClickListener(v -> {
+        // Approved App group order: App status, Device info, App info, Storage.
+        // App status is the live permission / library / server read-out.
+        View statusRow = findViewById(R.id.settingsStatusRow);
+        if (statusRow != null) statusRow.setOnClickListener(v -> {
             Ui.tap(v);
-            Ui.openUrl(this, getString(R.string.telegram_url));
+            showAppStatusSheet();
         });
         // Approved Appearance: two independent, local switches. Rounded
         // controls defaults on, Canvas defaults off. Both persist across a
@@ -2307,20 +2307,16 @@ public class MAct extends AppCompatActivity {
                 showStorageSheet();
             });
         }
-        View licences = findViewById(R.id.settingsLicencesRow);
-        if (licences != null) {
-            licences.setOnClickListener(v -> {
-                Ui.tap(v);
-                Ui.sheet(this, LayoutInflater.from(this).inflate(R.layout.sheet_licences, null, false), true).show();
-            });
-        }
         View account = findViewById(R.id.settingsAccountRow);
         if (account != null) account.setOnClickListener(v -> { Ui.tap(v); openAccountSheet(); });
         View device = findViewById(R.id.settingsDeviceRow);
         if (device != null) device.setOnClickListener(v -> { Ui.tap(v); openDeviceSheet(); });
-        // Approved Support order: Help, then Report a problem, then Telegram.
-        // "Report a problem" opens the same read-only diagnostics sheet the
-        // Help sheet links to, so a report never leaves the phone unsent.
+        // App info owns the version and the update information, so the About row
+        // opens the same read-only App info sheet the version row always did.
+        View appInfo = findViewById(R.id.settingsAboutRow);
+        if (appInfo != null) appInfo.setOnClickListener(v -> { Ui.tap(v); openAppInfoSheet(); });
+        // Approved Support order: Help, then Report a problem. The Telegram contact
+        // belongs to the report sheet, not to a second row on this page.
         View report = findViewById(R.id.reportProblemRow);
         if (report != null) report.setOnClickListener(v -> {
             Ui.tap(v);
@@ -2619,12 +2615,64 @@ public class MAct extends AppCompatActivity {
     /** Device & app info secondary sheet: model, Android, library version. */
     private void openDeviceSheet() {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_device, null, false);
-        libraryVersionValue = sheetView.findViewById(R.id.libraryVersionValue);
         ((TextView) sheetView.findViewById(R.id.modelValue)).setText(deviceName());
         ((TextView) sheetView.findViewById(R.id.androidValue)).setText(getString(R.string.android_version,
                 Build.VERSION.RELEASE, Build.VERSION.SDK_INT));
-        refreshLibraryVersion();
         Ui.sheet(this, sheetView, true).show();
+    }
+
+    /**
+     * App status (Settings > App). The approved sheet reports the three real
+     * states the app can actually read, and says "unavailable" rather than
+     * guessing when a value is not known.
+     */
+    private void showAppStatusSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_status, null, false);
+        ((TextView) sheetView.findViewById(R.id.statusPermissions)).setText(permissionStatus());
+        ((TextView) sheetView.findViewById(R.id.statusLibrary)).setText(libraryStatus());
+        ((TextView) sheetView.findViewById(R.id.statusServer)).setText(serverStatus());
+        ((TextView) sheetView.findViewById(R.id.statusLibrarySize)).setText(formatBytes(libraryBytes()));
+        View redownload = sheetView.findViewById(R.id.statusRedownloadRow);
+        if (redownload != null) redownload.setOnClickListener(v -> {
+            Ui.tap(v);
+            confirmRedownload();
+        });
+        View report = sheetView.findViewById(R.id.statusReportRow);
+        if (report != null) report.setOnClickListener(v -> {
+            Ui.tap(v);
+            showReportProblem();
+        });
+        View done = sheetView.findViewById(R.id.statusDoneButton);
+        if (done != null) done.setOnClickListener(v -> Ui.tap(v));
+        Ui.sheet(this, sheetView, true).show();
+    }
+
+    /** The one permission the loader actually depends on, read at the time of asking. */
+    private String permissionStatus() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) return getString(R.string.status_granted);
+        if (Build.VERSION.SDK_INT < 33) return getString(R.string.status_granted);
+        return getString(R.string.status_not_granted);
+    }
+
+    /** Whether a library is on disk. The version is read from the file that is there. */
+    private String libraryStatus() {
+        String version = null;
+        try {
+            version = LibManager.installedVersion(this);
+        } catch (RuntimeException ignored) {
+            // Unknown is reported as unavailable rather than guessed at.
+        }
+        boolean installed = version != null && !version.isEmpty();
+        return getString(installed ? R.string.status_installed : R.string.status_unavailable);
+    }
+
+    /**
+     * Server reachability. Only "reachable" is asserted positively: without a
+     * live probe the honest answer is that the state is unknown.
+     */
+    private String serverStatus() {
+        return getString(R.string.status_unavailable);
     }
 
     // ------------------------------------------------------ settings: licence
@@ -2701,19 +2749,6 @@ public class MAct extends AppCompatActivity {
     }
 
     // ------------------------------------------------------ settings: updates
-
-    private void refreshLibraryVersion() {
-        if (libraryVersionValue == null) return;
-        String version = null;
-        try {
-            version = LibManager.installedVersion(this);
-        } catch (RuntimeException ignored) {
-            // Unknown: shown as not installed.
-        }
-        boolean has = version != null && !version.isEmpty();
-        libraryVersionValue.setText(has ? version : getString(R.string.settings_library_none));
-        libraryVersionValue.setTextColor(ContextCompat.getColor(this, has ? R.color.text_secondary : R.color.warning));
-    }
 
     /**
      * Check for app updates: the splash's check (AppUpdater.check). Newer
@@ -2866,7 +2901,6 @@ public class MAct extends AppCompatActivity {
         if (redownloadGate != null) redownloadGate.dispose();
         redownloadGate = UpdateGate.redownload(this, () -> {
             // Installed or not (a failure keeps the old library): show what is there now.
-            refreshLibraryVersion();
             refreshLibrary();
             refreshGameFiles();
         });
@@ -2881,7 +2915,6 @@ public class MAct extends AppCompatActivity {
                         maskLicenceKey();
                         settingsBack.setEnabled(settings);
                         if (settings) {
-                            refreshLibraryVersion();
                             renderAppCheckCaption();
                         }
                         resumeHomeCountdown();
@@ -2902,7 +2935,6 @@ public class MAct extends AppCompatActivity {
                 ? HomeSettingsPager.SETTINGS : HomeSettingsPager.HOME, false);
         settingsBack.setEnabled(navigation.currentPage() == HomeSettingsPager.SETTINGS);
         maskLicenceKey();
-        refreshLibraryVersion();
         View gear = findViewById(R.id.settingsButton);
         if (gear != null) {
             gear.setOnClickListener(v -> {
