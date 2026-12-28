@@ -183,6 +183,13 @@
     <string name="report_problem_included">What will be included</string>
     <string name="report_problem_send">Open Telegram</string>
     <string name="report_problem_diagnostics">Diagnostics:\n</string>
+    <!-- Approved crash recovery: one dismissible prompt after a confirmed
+         previous crash, on the next stable start. -->
+    <string name="crash_prompt_kicker">Something went wrong</string>
+    <string name="crash_prompt_title">Anoy closed unexpectedly</string>
+    <string name="crash_prompt_body">Anoy stopped the last time it was open. You can review what happened and send a report.</string>
+    <string name="crash_prompt_review">Review report</string>
+    <string name="crash_prompt_not_now">Not now</string>
     <string name="help_copy_support">Copy support info</string>
     <string name="help_got_it">Got it</string>
     <string name="support_info_title">Support info</string>

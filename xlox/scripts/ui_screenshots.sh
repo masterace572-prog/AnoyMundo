@@ -618,6 +618,17 @@ shot report_problem_sheet
 log "report problem texts: $(texts)"
 log "report problem diagnostics: $(node_text reportProblemPreview)"
 
+# Crash recovery: one dismissible prompt after a confirmed previous crash, on
+# the next stable start. The debug hook asks for it directly, so the screen is
+# capturable without crashing the emulator.
+stop_app
+adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock true --ez qa_crash_prompt true >> "$LOG" 2>&1 || log "WARN: am start MAct failed"
+dismiss_anr
+wait_for_id crashPromptReview 20 || log "WARN: crash prompt not shown"
+sleep 1.0
+shot crash_prompt
+log "crash prompt texts: $(texts)"
+
 # Launch result handling (debug qa_launch simulates the container's answer;
 # the emulator has no BGMI). The text dump after each must not contain the
 # launch error unless the game truly did not start.

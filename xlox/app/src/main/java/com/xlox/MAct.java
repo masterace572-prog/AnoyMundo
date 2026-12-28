@@ -44,6 +44,7 @@ import com.xlox.utils.GameRunState;
 import com.xlox.utils.ConcurrentLaunchGuard;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
+import com.xlox.utils.CrashSignal;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
 import com.xlox.utils.UpdateException;
@@ -152,6 +153,7 @@ public class MAct extends AppCompatActivity {
     public static final String EXTRA_QA_REFRESH = "qa_refresh";
     /** Debug builds only: stores this as the saved licence key (sign-out checks). */
     public static final String EXTRA_QA_SAVED_KEY = "qa_saved_key";
+    public static final String EXTRA_QA_CRASH_PROMPT = "qa_crash_prompt";
     /** Debug builds only: open the sample screen with Settings showing. */
     public static final String EXTRA_QA_SETTINGS = "qa_settings";
     /**
@@ -348,6 +350,10 @@ public class MAct extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Record an uncaught crash before anything else can fail, so the next
+        // stable start can offer one dismissible prompt. The handler chains to
+        // the platform's own, so crash handling is unchanged.
+        CrashSignal.install(this);
 
         String expiry = readNative(NativeField.EXPIRY);
         preview = BuildConfig.DEBUG && getIntent() != null
@@ -507,6 +513,41 @@ public class MAct extends AppCompatActivity {
             main.postDelayed(runningCheck, 1000L);
             main.postDelayed(licenceTimer, LICENCE_REFRESH_EVERY_MS);
         }
+        maybeShowCrashPrompt();
+    }
+
+    /**
+     * Approved crash recovery: after a confirmed previous crash, show ONE
+     * dismissible prompt on the next stable start. Non-blocking, shown once per
+     * event, and skipped entirely when there is no reliable signal -- a
+     * force-stop, an eviction or a plain restart never reach the handler.
+     */
+    private void maybeShowCrashPrompt() {
+        // QA only: a debug build can ask for the prompt directly, so the screen
+        // is capturable without actually crashing the emulator.
+        boolean qa = preview && getIntent() != null && getIntent().getBooleanExtra(EXTRA_QA_CRASH_PROMPT, false);
+        if (!qa && !CrashSignal.shouldPrompt(this)) return;
+        // Consume the marker now, so a rotation or a resume cannot show it twice
+        // and a crash during the prompt cannot start a loop.
+        CrashSignal.clear(this);
+        main.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            Log.i(TAG, "Crash: showing the recovery prompt");
+            View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_crash_prompt, null, false);
+            BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+            View review = sheetView.findViewById(R.id.crashPromptReview);
+            if (review != null) review.setOnClickListener(v -> {
+                Ui.tap(v);
+                sheet.dismiss();
+                showReportProblem();
+            });
+            View notNow = sheetView.findViewById(R.id.crashPromptNotNow);
+            if (notNow != null) notNow.setOnClickListener(v -> {
+                Ui.tap(v);
+                sheet.dismiss();
+            });
+            sheet.show();
+        }, 700L);
     }
 
     @Override
