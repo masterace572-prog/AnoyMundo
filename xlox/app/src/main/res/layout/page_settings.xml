@@ -269,100 +269,6 @@
                             android:layout_height="wrap_content"
                             android:fontFeatureSettings="tnum" />
                     </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
-                        android:id="@+id/checkUpdateRow"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_check_for_updates_icon"
-                            app:tint="@color/ah_icon" />
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-                            <TextView
-                                style="@style/Text.Settings.Label"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/settings_check_updates" />
-                            <TextView
-                                android:id="@+id/checkUpdateCaption"
-                                style="@style/Text.Settings.Value"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_2"
-                                android:accessibilityLiveRegion="polite"
-                                android:text="@string/settings_not_checked" />
-                        </LinearLayout>
-                        <com.google.android.material.progressindicator.CircularProgressIndicator
-                            android:id="@+id/checkUpdateSpinner"
-                            style="@style/Widget.Anoy.StatusSpinner"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_8"
-                            android:indeterminate="true"
-                            android:importantForAccessibility="no"
-                            android:visibility="gone" />
-                        <ImageView
-                            android:id="@+id/checkUpdateIcon"
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:layout_marginStart="@dimen/space_8"
-                            android:importantForAccessibility="no"
-                            android:visibility="gone"
-                            app:srcCompat="@drawable/ic_check"
-                            app:tint="@color/success" />
-                        <TextView
-                            android:id="@+id/checkUpdateValue"
-                            style="@style/Text.Settings.Value"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_8"
-                            android:accessibilityLiveRegion="polite"
-                            android:visibility="gone" />
-                        <ImageView
-                            android:id="@+id/checkUpdateGlyph"
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:layout_marginStart="@dimen/space_8"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_muted" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
-                        android:id="@+id/redownloadRow"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_re_download_library_icon"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_redownload" />
-                        <ImageView
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_muted" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
                     <LinearLayout
                         android:id="@+id/settingsStorageRow"
                         style="@style/Row.Settings"
@@ -470,6 +376,17 @@
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Approved: Settings ends with a standalone Sign out in the danger
+                 colour (.standalone{width:100%;margin:16px auto 0;min-height:48px}
+                 .danger{color:#ffa49e}). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingsSignOut"
+                style="@style/Widget.Anoy.Button.Standalone.Danger"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/sign_out" />
 
             <!-- Approved Support group ends at Report a problem. There is no second
                  Telegram row here and no separate "App information" section: the

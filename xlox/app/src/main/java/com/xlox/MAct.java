@@ -211,6 +211,8 @@ public class MAct extends AppCompatActivity {
     private View checkUpdateGlyph;
     /** 2.3.4: "Last checked today, 14:32" (IST) under the row label, or "Not checked yet". */
     private TextView checkUpdateCaption;
+    /** The App info sheet row that runs the check; null when that sheet is closed. */
+    private View checkUpdateRow;
     private final Runnable slowAppCheck = () -> {
         if (this.appCheckRunning && this.checkUpdateValue != null) {
             Ui.swapText(this.checkUpdateValue, getString(R.string.settings_still_checking));
@@ -2282,20 +2284,8 @@ public class MAct extends AppCompatActivity {
     // ---------------------------------------------------------------- settings
 
     private void setupSettings() {
-        checkUpdateSpinner = findViewById(R.id.checkUpdateSpinner);
-        checkUpdateIcon = findViewById(R.id.checkUpdateIcon);
-        checkUpdateValue = findViewById(R.id.checkUpdateValue);
-        checkUpdateGlyph = findViewById(R.id.checkUpdateGlyph);
-        checkUpdateCaption = findViewById(R.id.checkUpdateCaption);
-        renderAppCheckCaption();
-        findViewById(R.id.checkUpdateRow).setOnClickListener(v -> {
-            Ui.tap(v);
-            checkAppUpdate();
-        });
-        findViewById(R.id.redownloadRow).setOnClickListener(v -> {
-            Ui.tap(v);
-            confirmRedownload();
-        });
+        // The check-updates views now live in the App info sheet, not on the
+        // Settings list, so they are bound when that sheet opens.
         ((TextView) findViewById(R.id.appVersionValue)).setText(getString(R.string.settings_version_value,
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
         TextView storage = findViewById(R.id.settingsStorageValue);
@@ -2342,6 +2332,13 @@ public class MAct extends AppCompatActivity {
         if (report != null) report.setOnClickListener(v -> {
             Ui.tap(v);
             showReportProblem();
+        });
+        // Approved: Settings ends with a standalone Sign out in the danger
+        // colour. It runs the same confirmation as the one in the licence sheet.
+        View signOut = findViewById(R.id.settingsSignOut);
+        if (signOut != null) signOut.setOnClickListener(v -> {
+            Ui.tap(v);
+            confirmSignOut();
         });
         // The approved licence card carries the expiry under its title, so the
         // account is readable without opening the sheet. renderCountdown() owns
@@ -2646,6 +2643,48 @@ public class MAct extends AppCompatActivity {
     }
 
     /**
+     * App info (Settings > App > App info). Approved: this sheet owns the
+     * version and the update information, so the check-updates controls moved
+     * here from the Settings list and the open-source licences entry point
+     * moved here with them. The views are bound while the sheet is open and
+     * released on dismiss, so a background check never touches a dead view.
+     */
+    private void openAppInfoSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_app_info, null, false);
+        ((TextView) sheetView.findViewById(R.id.appInfoVersionValue))
+                .setText(getString(R.string.settings_version_value,
+                        BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
+        checkUpdateRow = sheetView.findViewById(R.id.checkUpdateRow);
+        checkUpdateSpinner = sheetView.findViewById(R.id.checkUpdateSpinner);
+        checkUpdateIcon = sheetView.findViewById(R.id.checkUpdateIcon);
+        checkUpdateValue = sheetView.findViewById(R.id.checkUpdateValue);
+        checkUpdateGlyph = sheetView.findViewById(R.id.checkUpdateGlyph);
+        checkUpdateCaption = sheetView.findViewById(R.id.checkUpdateCaption);
+        renderAppCheckCaption();
+        showAppCheck(APP_CHECK_IDLE, null);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        sheet.setOnDismissListener(d -> {
+            checkUpdateRow = null;
+            checkUpdateSpinner = null;
+            checkUpdateIcon = null;
+            checkUpdateValue = null;
+            checkUpdateGlyph = null;
+            checkUpdateCaption = null;
+        });
+        if (checkUpdateRow != null) checkUpdateRow.setOnClickListener(v -> {
+            Ui.tap(v);
+            checkAppUpdate();
+        });
+        View licences = sheetView.findViewById(R.id.appInfoLicences);
+        if (licences != null) licences.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+            Ui.sheet(this, LayoutInflater.from(this).inflate(R.layout.sheet_licences, null, false), true).show();
+        });
+        sheet.show();
+    }
+
+    /**
      * App status (Settings > App). The approved sheet reports the three real
      * states the app can actually read, and says "unavailable" rather than
      * guessing when a value is not known.
@@ -2867,7 +2906,7 @@ public class MAct extends AppCompatActivity {
         if (state == APP_CHECK_IDLE) {
             checkUpdateValue.setVisibility(View.GONE);
             checkUpdateValue.setText("");
-            findViewById(R.id.checkUpdateRow).setContentDescription(null);
+            if (checkUpdateRow != null) checkUpdateRow.setContentDescription(null);
             return;
         }
         int text = state == APP_CHECK_CHECKING ? R.string.settings_checking
@@ -2880,7 +2919,7 @@ public class MAct extends AppCompatActivity {
                 getString(text));
         if (checkUpdateCaption != null) spoken += ". " + checkUpdateCaption.getText();
         if (state == APP_CHECK_FAILED && reason != null && !reason.isEmpty()) spoken += ". " + reason;
-        findViewById(R.id.checkUpdateRow).setContentDescription(spoken);
+        if (checkUpdateRow != null) checkUpdateRow.setContentDescription(spoken);
     }
 
     /** "Last checked 12 min ago" from the last successful check (splash or Settings), IST. */

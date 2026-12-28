@@ -1203,18 +1203,41 @@ shot settings_key_copied
 adb shell input keyevent 4 || true   # close the account sheet
 sleep 0.8
 # Check for app updates: up to date / couldn't check / a newer version.
+# Approved: App info owns the version and the update information, so the check
+# now runs from Settings > App > App info rather than from the Settings list.
+# Device info: approved, the sheet carries ONLY the model and the Android
+# version. The library version is not device information.
+open_settings
+tap_id settingsDeviceRow || true
+sleep 1.2
+log "device info texts: $(texts)"
+shot device_info_sheet
+adb shell input keyevent 4 || true
+sleep 0.8
 open_settings --es qa_app_check current
+tap_id settingsAboutRow || true
+sleep 1.2
+log "app info texts: $(texts)"
+shot app_info_sheet
 tap_id checkUpdateRow || true
 # "Up to date" holds 8 s under qa_freeze_clock (3 s otherwise).
 sleep 1.4
 log "app check current: $(node_text checkUpdateValue)"
 shot settings_update_current
+adb shell input keyevent 4 || true
+sleep 0.8
 open_settings --es qa_app_check failed
+tap_id settingsAboutRow || true
+sleep 1.2
 tap_id checkUpdateRow || true
 sleep 1.6
 log "app check failed: $(node_text checkUpdateValue)"
 shot settings_update_failed
+adb shell input keyevent 4 || true
+sleep 0.8
 open_settings --es qa_app_check available
+tap_id settingsAboutRow || true
+sleep 1.2
 tap_id checkUpdateRow || true
 wait_for_id appUpdatePrimary 8 || log "WARN: update screen missing"
 sleep 1
@@ -1226,8 +1249,13 @@ sleep 1.5
 log "app check not now focus: $(focus)"
 log "app check not now settings: $(has_id settingsPage && echo shown || echo gone)"
 # Re-download library: the confirmation, then Cancel (no download in QA).
+# Approved: the library read-out and its re-download live on App status.
 open_settings
-tap_id redownloadRow || true
+tap_id settingsStatusRow || true
+sleep 1.2
+log "app status texts: $(texts)"
+shot app_status_sheet
+tap_id statusRedownloadRow || true
 sleep 1.2
 log "redownload sheet texts: $(texts)"
 shot settings_redownload_confirm

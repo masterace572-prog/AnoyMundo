@@ -370,6 +370,8 @@
     <string name="settings_device">Device info</string>
     <string name="settings_status">App status</string>
     <string name="settings_appinfo">App info</string>
+    <string name="app_info_version">App version</string>
+    <string name="app_info_updates">Updates</string>
     <string name="settings_storage">Storage</string>
     <string name="status_section">APP STATUS</string>
     <string name="status_title">App status</string>

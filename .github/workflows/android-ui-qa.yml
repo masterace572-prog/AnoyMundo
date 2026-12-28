@@ -720,15 +720,31 @@ jobs:
           # licences moved inside App. Assert both halves -- the new words are
           # present and the old heading is gone.
           sx = line('settings texts') + ' ' + line('settings bottom texts')
+          # Approved Settings hierarchy, in order: the Premium licence card,
+          # Appearance, App (App status, Device info, App info, Storage),
+          # Support (Help, Report a problem), then Sign out.
           for want in ('Settings', 'Appearance', 'Canvas', 'Rounded controls',
-                       'App', 'Support',
-                       'Check for app updates', 'Re-download library', 'Storage',
-                       'Report on Telegram', 'About Anoy Hax', 'Open-source licences',
-                       'Help', 'Report a problem'):
+                       'App', 'App status', 'Device info', 'App info', 'Storage',
+                       'Support', 'Help', 'Report a problem', 'Sign out'):
               if want not in sx:
                   errors.append('Settings: %r missing: %s' % (want, sx[:500]))
           if 'text="About"' in sx:
               errors.append('Settings still has the removed "About" heading: ' + sx[:400])
+          # These moved into the secondary sheets: the check-updates control and
+          # the open-source licences entry point live in App info, the library
+          # re-download lives in App status, and the Telegram contact lives in
+          # the report sheet. None of them may reappear on the Settings list.
+          for gone in ('Check for app updates', 'Re-download library',
+                       'Report on Telegram', 'About Anoy Hax', 'Open-source licences'):
+              if gone in sx:
+                  errors.append('Settings: %r must not be on the list any more: %s' % (gone, sx[:400]))
+          # The switch rows carry no second line: the approved sheet shows a bare
+          # label and the control, so no switch description may survive.
+          for gone in ('Flowing contour lines behind the content',
+                       'Pill-shaped fields, buttons and cards'):
+              if gone in sx:
+                  errors.append('Settings: the removed switch description %r is still present: %s'
+                                % (gone, sx[:400]))
           # The licence card sits above Appearance, so its row and the expiry
           # line under it are on the page itself. The approved HTML draws
           # "Premium licence" over "Expires <date>", not a bare date.
@@ -752,6 +768,30 @@ jobs:
                   errors.append('Settings: the Appearance switch %r is missing: %s' % (want, sv[:300]))
           if 'Vibration' in sv:
               errors.append('Settings: Vibration is still on the page: %s' % sv[:300])
+          # Approved secondary sheets.
+          di = line('device info texts')
+          for want in ('Device info', 'Model', 'Android version'):
+              if want not in di:
+                  errors.append('Device info: %r missing: %s' % (want, di[:400]))
+          # The library version is not device information: it belongs to App
+          # status. Nothing but the model and the Android version may be here.
+          for gone in ('Library', 'App version', 'Plan', 'Status'):
+              if gone in di:
+                  errors.append('Device info: %r must not be on this sheet: %s' % (gone, di[:400]))
+          ai = line('app info texts')
+          for want in ('App info', 'App version', 'Updates',
+                       'Check for app updates', 'Open-source licences'):
+              if want not in ai:
+                  errors.append('App info: %r missing: %s' % (want, ai[:400]))
+          asx = line('app status texts')
+          for want in ('App status', 'Permissions', 'Library', 'Server',
+                       'Re-download library', 'Report a problem'):
+              if want not in asx:
+                  errors.append('App status: %r missing: %s' % (want, asx[:400]))
+          # The states must be real words the app can actually report, never a
+          # fabricated value: granted / not granted, installed / unavailable.
+          if not any(w in asx for w in ('Granted', 'Not granted', 'Installed', 'Unavailable')):
+              errors.append('App status: no real state reported: ' + asx[:400])
           # Figma V3: the key row in the account sheet still reads as one sentence.
           m = re.search(r'licence card description: content-desc="([^"]*)"', t)
           if not m or not m.group(1).startswith('Licence key,'):

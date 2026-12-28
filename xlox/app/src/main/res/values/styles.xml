@@ -465,6 +465,21 @@
         <item name="iconTint">@color/tonal_text</item>
     </style>
 
+    <!-- Approved .standalone: full width, 16dp above, 48dp tall, weight 530.
+         .danger{color:#ffa49e} for Sign out. -->
+    <style name="Widget.Anoy.Button.Standalone" parent="Widget.Anoy.Button.Tonal">
+        <item name="android:minHeight">@dimen/button_height_sheet</item>
+        <item name="android:background">@null</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="iconTint">@color/text_primary</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="Widget.Anoy.Button.Standalone.Danger" parent="Widget.Anoy.Button.Standalone">
+        <item name="android:textColor">@color/danger</item>
+        <item name="iconTint">@color/danger</item>
+    </style>
+
     <!-- Tonal on the black background: surface-2 fill (Try again, Stop). -->
     <style name="Widget.Anoy.Button.Tonal.OnBackground">
         <item name="backgroundTint">@color/tonal_bg_on_black</item>
