@@ -269,7 +269,13 @@ adb shell am start -W -n $PKG/.MAct --ez qa_preview true --ez qa_freeze_clock tr
 sleep 4
 startup_pid=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')
 startup_focus=$(adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | tr -d '\r' | tr '\n' '|')
-startup_resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -m3 -iE 'mResumedActivity|topResumedActivity' | tr -d '\r' | tr '\n' '|')
+# The dumpsys key for the resumed activity changed across Android versions:
+# older images print "mResumedActivity"/"topResumedActivity", newer ones print
+# "ResumedActivity:" or a bare "Resumed:". Matching only the old spelling made
+# the check see an empty string on a newer image and abort the whole capture
+# while the app was in fact resumed and on screen (QA #158). Match every
+# spelling, and fall back to mFocusedApp, which names the same activity.
+startup_resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -m5 -iE 'mResumedActivity|topResumedActivity|ResumedActivity|Resumed:|mFocusedApp' | tr -d '\r' | tr '\n' '|')
 log "startup pid: $startup_pid"
 log "startup focus: $startup_focus"
 log "startup resumed: $startup_resumed"
