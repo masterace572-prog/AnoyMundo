@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Sign out (spec 3.9): the shared sheet with a handle. Kicker ACCOUNT, the
-  question, the existing explanation, then a surface-3 list with the two
-  choices (each with a Caption saying what it does) and a tonal Cancel.
-  "Sign out" keeps the saved key; "Forget this key" also removes it.
--->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/signOutRoot"
@@ -12,16 +6,9 @@
 
     <View style="@style/SheetHandle" />
 
-    <TextView
-        style="@style/Text.Kicker"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/settings_section_account" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/kicker_gap"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -49,68 +36,27 @@
         android:layout_marginTop="@dimen/space_8"
         android:text="@string/sign_out_message" />
 
-    <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.Anoy.Group.InSheet"
-        android:layout_marginTop="@dimen/space_20">
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/signOutConfirm"
+        style="@style/Widget.Anoy.Button.Sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:text="@string/sign_out" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/signOutConfirm"
-                style="@style/Row.InSheet"
-                android:clickable="true"
-                android:focusable="true"
-                android:orientation="vertical"
-                android:gravity="start|center_vertical">
-
-                <TextView
-                    style="@style/Text.RowLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/sign_out" />
-
-                <TextView
-                    style="@style/Text.Caption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:text="@string/sign_out_keep_caption" />
-            </LinearLayout>
-
-            <View style="@style/RowDivider" />
-
-            <LinearLayout
-                android:id="@+id/signOutForget"
-                style="@style/Row.Danger.InSheet"
-                android:clickable="true"
-                android:contentDescription="@string/forget_key_description"
-                android:focusable="true"
-                android:orientation="vertical"
-                android:gravity="start|center_vertical">
-
-                <TextView
-                    style="@style/Text.RowLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/forget_key"
-                    android:textColor="@color/danger" />
-
-                <TextView
-                    style="@style/Text.Caption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:text="@string/forget_key_caption" />
-            </LinearLayout>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/signOutForget"
+        style="@style/Widget.Anoy.Button.Exit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        app:icon="@null"
+        android:contentDescription="@string/forget_key_description"
+        android:text="@string/forget_key" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/signOutCancel"
-        style="@style/Widget.Anoy.Button.Tonal"
+        style="@style/Widget.Anoy.Button.Control"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_12"

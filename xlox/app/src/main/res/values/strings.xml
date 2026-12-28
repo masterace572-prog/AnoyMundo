@@ -116,7 +116,7 @@
     <!-- Home -->
     <string name="home_title">Welcome back</string>
     <string name="membership_title">Premium</string>
-    <string name="service_status">Service status</string>
+    <string name="service_status">Server status</string>
     <string name="help_faq_state">%1$s, %2$s</string>
     <string name="help_faq_open">expanded</string>
     <string name="help_faq_closed">collapsed</string>
@@ -268,7 +268,7 @@
     <string name="version_block_message">Installed BGMI is %1$s, but this library supports %2$s. Install BGMI %2$s, then try again.</string>
     <string name="version_block_ok">Got it</string>
     <string name="sign_out_title">Sign out of this device?</string>
-    <string name="sign_out_message">Your licence key stays saved on this phone, so signing back in takes one tap.</string>
+    <string name="sign_out_message">Your key stays saved unless you choose “Forget this key”.</string>
     <string name="forget_key">Forget this key</string>
     <string name="forget_key_description">Sign out and remove the saved licence key from this phone</string>
     <string name="cancel">Cancel</string>
@@ -491,4 +491,14 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="navigation_home">Home</string>
+
+    <string name="access_install_summary">This lets the app request installs from outside Google Play. Enable it in Settings only if you trust the source.</string>
+    <string name="access_files_summary">This lets the app read and change shared files to prepare game files. You can turn it off in Settings.</string>
+    <string name="status_size_label">%1$s · %2$s</string>
+    <string name="panel_no_check">Not checked</string>
+    <string name="panel_recent">Last check OK</string>
+    <string name="panel_offline">Device offline</string>
+    <string name="panel_verifying">Checking…</string>
+    <string name="panel_unknown">Unconfirmed</string>
+    <string name="panel_old_check">No recent check</string>
 </resources>

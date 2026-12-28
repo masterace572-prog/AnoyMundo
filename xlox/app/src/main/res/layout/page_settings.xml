@@ -7,7 +7,6 @@
     android:id="@+id/settingsPage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
     android:clickable="true"
     android:focusable="false">
     <ScrollView
@@ -133,6 +132,7 @@
                         android:id="@+id/settingsCanvasRow"
                         style="@style/Row.Settings"
                         android:minHeight="@dimen/ah_switch_row"
+                        android:contentDescription="@string/settings_canvas"
                         android:clickable="true"
                         android:focusable="true">
                         <!-- Approved toggle(id,t) = icon + label + track. The row
@@ -151,12 +151,15 @@
                             android:layout_marginStart="@dimen/space_14"
                             android:layout_weight="1"
                             android:text="@string/settings_canvas" />
-                        <Switch
+                        <com.xlox.ui.AppearanceSwitch
                             android:id="@+id/settingsCanvas"
                             android:layout_width="@dimen/ah_switch_track_w"
                             android:layout_height="@dimen/ah_switch_track_h"
-                            android:thumb="@drawable/sw_thumb"
-                            android:track="@drawable/sw_track"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:background="@null"
+                            android:thumb="@null"
+                            android:track="@null"
                             android:thumbTint="@null"
                             android:trackTint="@null"
                             android:showText="false"
@@ -167,6 +170,7 @@
                         android:id="@+id/settingsRoundedRow"
                         style="@style/Row.Settings"
                         android:minHeight="@dimen/ah_switch_row"
+                        android:contentDescription="@string/settings_rounded"
                         android:clickable="true"
                         android:focusable="true">
                         <ImageView
@@ -182,12 +186,15 @@
                             android:layout_marginStart="@dimen/space_14"
                             android:layout_weight="1"
                             android:text="@string/settings_rounded" />
-                        <Switch
+                        <com.xlox.ui.AppearanceSwitch
                             android:id="@+id/settingsRounded"
                             android:layout_width="@dimen/ah_switch_track_w"
                             android:layout_height="@dimen/ah_switch_track_h"
-                            android:thumb="@drawable/sw_thumb"
-                            android:track="@drawable/sw_track"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:background="@null"
+                            android:thumb="@null"
+                            android:track="@null"
                             android:thumbTint="@null"
                             android:trackTint="@null"
                             android:showText="false"
@@ -402,12 +409,9 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Approved: Settings ends with a standalone Sign out in the danger
-                 colour (.standalone{width:100%;margin:16px auto 0;min-height:48px}
-                 .danger{color:#ffa49e}). -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/settingsSignOut"
-                style="@style/Widget.Anoy.Button.Standalone.Danger"
+                style="@style/Widget.Anoy.Button.Exit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"

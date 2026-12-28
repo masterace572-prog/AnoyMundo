@@ -16,16 +16,9 @@
 
     <View style="@style/SheetHandle" />
 
-    <TextView
-        style="@style/Text.Kicker"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/settings_section_app" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/kicker_gap"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -160,7 +153,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/appInfoLicences"
-        style="@style/Widget.Anoy.Button.Standalone"
+        style="@style/Widget.Anoy.Button.Control"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_16"

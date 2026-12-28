@@ -245,12 +245,13 @@ public class LogAct extends AppCompatActivity {
         Appearance.applyEyeBacking(toggleKey, findViewById(R.id.eyeBacking), rounded);
         Appearance.applyFieldBackground(keyField, rounded);
         Appearance.applyFieldBackground(pasteKey, rounded);
-        android.widget.ImageView canvas = findViewById(R.id.canvasOverlay);
-        if (canvas != null) {
-            boolean on = Appearance.canvas(this);
-            canvas.setVisibility(on ? View.VISIBLE : View.GONE);
-            canvas.setAlpha(0.85f);
-        }
+        Appearance.showCanvas(findViewById(R.id.canvasOverlay), Appearance.canvas(this));
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (keyField != null && pasteKey != null) applyAppearance();
     }
 
     /** Status bar on top; navigation bar or keyboard (whichever is taller) below. */

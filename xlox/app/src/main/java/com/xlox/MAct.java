@@ -227,9 +227,11 @@ public class MAct extends AppCompatActivity {
     private ExecutorService appCheckExecutor;
     private UpdateGate redownloadGate;
     private BottomSheetDialog helpSheet;
+    private BottomSheetDialog appStatusSheet;
+    private final Runnable refreshPanelLabel = this::renderPanelLabel;
+    // Monotonic, in memory only. Never use the saved licence time as network evidence.
+    private static volatile long panelReplyAt = -1L;
     private TextView serverValue;
-    /** The shield (or alert) glyph beside the home service-status value. */
-    private ImageView statusShield;
     private MaterialButton primaryAction;
 
     private static final class GameSession {
@@ -392,7 +394,6 @@ public class MAct extends AppCompatActivity {
         gameVersionText = findViewById(R.id.gameVersion);
         gameStateValue = findViewById(R.id.gameStateValue);
         serverValue = findViewById(R.id.serverValue);
-        statusShield = findViewById(R.id.statusShield);
         bgmi.message = findViewById(R.id.statusMessage);
         bgmi.progress = findViewById(R.id.taskProgress);
         primaryAction = findViewById(R.id.primaryAction);
@@ -571,12 +572,14 @@ public class MAct extends AppCompatActivity {
         // Leaving the warning cancels it. A background timer can never authorize a launch.
         if (concurrentSheet != null) concurrentSheet.dismiss();
         if (versionSheet != null) versionSheet.dismiss();
+        main.removeCallbacks(refreshPanelLabel);
         super.onStop();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        renderPanelLabel();
         if (primaryAction == null) return;
         refreshGameState();
         // A launch reported as failed, but the game is up after all: drop the stale error.
@@ -770,6 +773,8 @@ public class MAct extends AppCompatActivity {
             permissionSheet = null;
         }
         if (gate != null) gate.dispose();
+        main.removeCallbacks(refreshPanelLabel);
+        if (appStatusSheet != null) appStatusSheet.dismiss();
         if (redownloadGate != null) redownloadGate.dispose();
         if (appCheckExecutor != null) appCheckExecutor.shutdownNow();
         if (navigation != null) navigation.dispose();
@@ -792,6 +797,7 @@ public class MAct extends AppCompatActivity {
 
     /** Called by LogAct.checkLicence right after Check, with CHECK_LOCK held. */
     static void onLicenceChecked(boolean ok, boolean quietRefresh) {
+        panelReplyAt = ok ? SystemClock.elapsedRealtime() : -1L;
         String expiry = ok ? rawNative(NativeField.EXPIRY) : null;
         synchronized (SESSION) {
             if (ok && hasExpiry(expiry)) {
@@ -885,16 +891,8 @@ public class MAct extends AppCompatActivity {
             // Unknown (or still loading): a tertiary dash, no dot.
             setDot(serverValue, getString(R.string.dash), 0, R.color.text_tertiary);
         } else {
-            String lower = status.toLowerCase(Locale.US);
-            boolean safe = lower.contains("safe") && !lower.contains("unsafe") && !lower.contains("not safe");
-            // Approved: the shield is replaced by the alert glyph when the state
-            // is Unsafe, so the pair reads as one unit on the right of the row.
-            if (statusShield != null) {
-                statusShield.setImageResource(safe ? R.drawable.ah_safety : R.drawable.ah_alert);
-            }
-            // Words only, no dot: the approved home shows Safe or Unsafe from
-            // the existing explicit signal and never colours it green.
-            setDot(serverValue, status, 0, R.color.text_primary);
+            // Only exact, explicit signals receive colour. Unknown wording is neutral.
+            setDot(serverValue, status, 0, PanelState.homeColour(status));
         }
         String rawNote = preview ? qaNote() : readNative(NativeField.CREDIT);
         String note = tidyNote(rawNote);
@@ -2712,17 +2710,23 @@ public class MAct extends AppCompatActivity {
         sheet.show();
     }
 
-    /**
-     * App status (Settings > App). The approved sheet reports the three real
-     * states the app can actually read, and says "unavailable" rather than
-     * guessing when a value is not known.
-     */
+    /** Read-only status. Opening this sheet never sends a key or starts a request. */
     private void showAppStatusSheet() {
+        if (appStatusSheet != null && appStatusSheet.isShowing()) return;
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_status, null, false);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        appStatusSheet = sheet;
         ((TextView) sheetView.findViewById(R.id.statusPermissions)).setText(permissionStatus());
-        ((TextView) sheetView.findViewById(R.id.statusLibrary)).setText(libraryStatus());
-        ((TextView) sheetView.findViewById(R.id.statusServer)).setText(serverStatus());
-        ((TextView) sheetView.findViewById(R.id.statusLibrarySize)).setText(formatBytes(libraryBytes()));
+        TextView library = sheetView.findViewById(R.id.statusLibrary);
+        long size = libraryBytes();
+        String state = libraryStatus();
+        library.setText(size > 0 ? getString(R.string.status_size_label, state, formatBytes(size)) : state);
+        sheet.setOnDismissListener(d -> {
+            if (appStatusSheet == sheet) {
+                main.removeCallbacks(refreshPanelLabel);
+                appStatusSheet = null;
+            }
+        });
         View redownload = sheetView.findViewById(R.id.statusRedownloadRow);
         if (redownload != null) redownload.setOnClickListener(v -> {
             Ui.tap(v);
@@ -2733,9 +2737,9 @@ public class MAct extends AppCompatActivity {
             Ui.tap(v);
             showReportProblem();
         });
-        View done = sheetView.findViewById(R.id.statusDoneButton);
-        if (done != null) done.setOnClickListener(v -> Ui.tap(v));
-        Ui.sheet(this, sheetView, true).show();
+        sheetView.findViewById(R.id.statusDoneButton).setOnClickListener(v -> sheet.dismiss());
+        sheet.show();
+        renderPanelLabel();
     }
 
     /**
@@ -2760,12 +2764,22 @@ public class MAct extends AppCompatActivity {
         return getString(installed ? R.string.status_installed : R.string.status_unavailable);
     }
 
-    /**
-     * Server reachability. Only "reachable" is asserted positively: without a
-     * live probe the honest answer is that the state is unknown.
-     */
+    /** Only redraw a visible sheet. No network poll or timer while backgrounded. */
+    private void renderPanelLabel() {
+        main.removeCallbacks(refreshPanelLabel);
+        if (!homeStarted || appStatusSheet == null || !appStatusSheet.isShowing()) return;
+        TextView server = appStatusSheet.findViewById(R.id.statusServer);
+        if (server == null) return;
+        String label = serverStatus();
+        if (!label.contentEquals(server.getText())) server.setText(label);
+        main.postDelayed(refreshPanelLabel, 3000L);
+    }
+
+    /** Connectivity alone cannot establish that the panel answered. */
     private String serverStatus() {
-        return getString(R.string.status_unavailable);
+        long reply = preview ? -1L : panelReplyAt;
+        return getString(PanelState.label(Net.isOnline(this), licenceRefreshing, licenceStale,
+                reply, SystemClock.elapsedRealtime(), LICENCE_REFRESH_EVERY_MS));
     }
 
     // ------------------------------------------------------ settings: licence
@@ -3061,14 +3075,24 @@ public class MAct extends AppCompatActivity {
         toggle.setChecked(prefs.getBool(key, fallback));
         toggle.setOnCheckedChangeListener((button, checked) -> {
             prefs.setBool(key, checked);
-            applyAppearanceInPlace();
+            if (Appearance.KEY_CANVAS.equals(key)) {
+                Appearance.showCanvas(findViewById(R.id.canvasOverlay), checked);
+            } else {
+                applyAppearanceInPlace();
+            }
         });
         View row = findViewById(rowId);
         if (row != null) {
-            row.setOnClickListener(v -> {
-                Ui.tap(v);
-                toggle.setChecked(!toggle.isChecked());
+            row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host,
+                        android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.Switch.class.getName());
+                    info.setCheckable(true);
+                    info.setChecked(toggle.isChecked());
+                }
             });
+            row.setOnClickListener(v -> toggle.toggle());
         }
     }
 
@@ -3078,7 +3102,9 @@ public class MAct extends AppCompatActivity {
         // take the same shape and a toggle is visible on both pages.
         Appearance.apply(findViewById(R.id.mainRoot));
         applyCrownShape();
-        bindCanvas();
+        findViewById(R.id.gearBacking).setVisibility(Appearance.rounded(this)
+                ? View.VISIBLE : View.GONE);
+        Appearance.showCanvas(findViewById(R.id.canvasOverlay), Appearance.canvas(this));
     }
 
     /**
@@ -3094,17 +3120,6 @@ public class MAct extends AppCompatActivity {
                 R.color.accent_tint);
     }
 
-    /**
-     * The approved static Canvas: 47 thin contour lines behind all content,
-     * above the matte background. Off by default, so an install that has never
-     * touched the switch keeps the plain matte fallback.
-     */
-    private void bindCanvas() {
-        android.widget.ImageView canvas = findViewById(R.id.canvasOverlay);
-        if (canvas == null) return;
-        boolean on = Appearance.canvas(this);
-        canvas.setVisibility(on ? View.VISIBLE : View.GONE);
-        canvas.setAlpha(0.85f);
-    }
+
 
 }

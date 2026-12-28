@@ -226,7 +226,7 @@ public class HomeSettingsNavigationTest {
 
     @Test
     public void announcementIsOpenAndKeepsAmberIconWithAMutedMessage() {
-        MaterialCardView note = activity.findViewById(R.id.panelNoteCard);
+        ViewGroup note = activity.findViewById(R.id.panelNoteCard);
         MaterialCardView bgmi = activity.findViewById(R.id.gameCard);
         TextView message = activity.findViewById(R.id.panelNote);
         message.setText("Example announcement from the server.");
@@ -234,8 +234,10 @@ public class HomeSettingsNavigationTest {
         layout(360, 800);
         assertEquals(ContextCompat.getColor(activity, R.color.surface_1),
                 bgmi.getCardBackgroundColor().getDefaultColor());
-        assertEquals(0, note.getCardBackgroundColor().getDefaultColor());
-        assertEquals(0, note.getStrokeWidth());
+        assertNull(note.getBackground());
+        assertTrue(note.getTop() >= bgmi.getBottom() + Ui.dp(activity, 32));
+        assertEquals(Ui.dp(activity, 1), note.getChildAt(0).getHeight());
+        assertTrue(note.getBottom() > note.getTop());
         assertEquals(ContextCompat.getColor(activity, R.color.ah_notice), message.getCurrentTextColor());
         message.setText("A different message from the server.");
         assertEquals(ContextCompat.getColor(activity, R.color.ah_notice), message.getCurrentTextColor());
@@ -420,6 +422,26 @@ public class HomeSettingsNavigationTest {
         android.widget.Switch sw = activity.findViewById(R.id.settingsRounded);
         assertEquals(Ui.dp(activity, 41), sw.getLayoutParams().width);
         assertEquals(Ui.dp(activity, 24), sw.getLayoutParams().height);
+    }
+
+    @Test
+    public void canvasChangesInPlaceUnderTransparentPages() {
+        View canvas = activity.findViewById(R.id.canvasOverlay);
+        assertNull(activity.findViewById(R.id.homePage).getBackground());
+        assertNull(activity.findViewById(R.id.settingsPage).getBackground());
+        assertNotNull(activity.findViewById(R.id.mainRoot).getBackground());
+        Appearance.showCanvas(canvas, true);
+        layout(390, 844);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(350));
+        assertEquals(View.VISIBLE, canvas.getVisibility());
+        assertEquals(0.85f, canvas.getAlpha(), 0.01f);
+        Appearance.showCanvas(canvas, false);
+        Appearance.showCanvas(canvas, true);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(350));
+        assertEquals(View.VISIBLE, canvas.getVisibility());
+        Appearance.showCanvas(canvas, false);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(350));
+        assertEquals(View.INVISIBLE, canvas.getVisibility());
     }
 
     @Test

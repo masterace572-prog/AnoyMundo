@@ -115,65 +115,20 @@
         android:paddingEnd="@dimen/row_padding"
         android:visibility="gone" />
 
-    <!-- Approved: group('Device binding', row('tg','Request HWID reset','reset'))
-         — a section heading over a grouped card, the same shape the Settings
-         page uses for its groups. This is the one flow that may carry the full
-         licence key, and only because the user asks for it and reviews the
-         draft before anything is sent. -->
-    <TextView
-        style="@style/Text.Settings.Section"
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/hwidResetRow"
+        style="@style/Widget.Anoy.Button.Control"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/settings_section_gap"
-        android:layout_marginStart="@dimen/settings_section_inset"
-        android:layout_marginBottom="@dimen/settings_section_gap_small"
-        android:accessibilityHeading="true"
-        android:text="@string/settings_section_device_binding" />
+        android:layout_marginTop="@dimen/space_20"
+        app:icon="@drawable/ah_telegram_blue"
+        android:text="@string/settings_hwid_reset" />
 
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        style="@style/Widget.Anoy.Group.Settings">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-            <LinearLayout
-                android:id="@+id/hwidResetRow"
-                style="@style/Row.Settings"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
-                <ImageView
-                    android:layout_width="@dimen/ah_row_icon"
-                    android:layout_height="@dimen/ah_row_icon"
-                    android:importantForAccessibility="no"
-                    app:srcCompat="@drawable/ah_telegram_blue" />
-                <TextView
-                    style="@style/Text.Settings.Label"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_14"
-                    android:layout_weight="1"
-                    android:text="@string/settings_hwid_reset" />
-                <ImageView
-                    android:layout_width="@dimen/icon_small"
-                    android:layout_height="@dimen/icon_small"
-                    android:importantForAccessibility="no"
-                    app:srcCompat="@drawable/ah_navigation"
-                    app:tint="@color/ah_muted" />
-            </LinearLayout>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- Approved: btn('signout','Sign out','standalone danger') — a centred
-         standalone action in the danger colour, not a row with a chevron. Sign
-         out lives here, not on the Settings page. -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/accountSignOut"
-        style="@style/Widget.Anoy.Button.Standalone.Danger"
+        style="@style/Widget.Anoy.Button.Exit"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_16"
+        android:layout_marginTop="@dimen/space_12"
         android:text="@string/sign_out" />
 </LinearLayout>

@@ -76,10 +76,15 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('@+id/canvasOverlay', main)
         self.assertIn('android:alpha="0.85"', main)
 
-    def test_pages_are_opaque_and_keep_launch_actions_inside_home(self):
+    def test_pages_share_the_matte_canvas_and_keep_launch_actions_inside_home(self):
+        main = ET.parse(RES / 'layout/activity_main.xml').getroot()
+        self.assertEqual(main.get(A + 'background'), '@color/background')
+        layers = list(main.find("FrameLayout"))
+        self.assertEqual(layers[0].get(A + 'id'), '@+id/canvasOverlay')
+        self.assertEqual(layers[1].get(A + 'id'), '@+id/homeSettingsPager')
         for layout in ('page_home.xml', 'page_settings.xml'):
             root = ET.parse(RES / 'layout' / layout).getroot()
-            self.assertEqual(root.get(A + 'background'), '@color/background')
+            self.assertIsNone(root.get(A + 'background'), layout + ' hides Canvas')
             self.assertNotIn(root.get(A + 'visibility'), ('gone', 'invisible'))
         home = ids('page_home.xml')
         settings = ids('page_settings.xml')
@@ -178,20 +183,19 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('@+id/licenceExpiresValue', ids('sheet_account.xml'))
         self.assertNotIn('@+id/licenceExpiresValue', ids('page_settings.xml'))
 
-    def test_announcement_is_open_with_amber_heading_icon_and_white_message(self):
+    def test_home_notice_is_a_wrapping_footer_with_amber_icon_and_rule(self):
         home = ids('page_home.xml')
-        styles = {e.get('name'): e for e in ET.parse(RES / 'values/styles.xml').getroot().findall('style')}
-        card = styles['Widget.Anoy.Card.Announcement']
-        self.assertEqual(card.get('parent'), 'Widget.Anoy.Card')
-        base = {item.get('name'): item.text for item in styles['Widget.Anoy.Card']}
-        overrides = {item.get('name'): item.text for item in card}
-        self.assertEqual(overrides['cardBackgroundColor'], '@color/transparent')
-        self.assertEqual(overrides.get('strokeWidth', base['strokeWidth']), base['strokeWidth'])
+        note = home['@+id/panelNoteCard']
+        self.assertEqual(note.get(A + 'visibility'), 'gone')
+        self.assertEqual(note[0].get(A + 'background'), '@color/ah_rule')
+        self.assertIsNone(note.get(A + 'background'))
         self.assertEqual(home['@+id/panelNote'].get(A + 'textColor'), '@color/ah_notice')
-        heading = styles['Text.Dashboard.AnnouncementTitle']
-        self.assertEqual(next(e.text for e in heading if e.get('name') == 'android:textColor'), '@color/accent')
-        icon = home['@+id/panelNoteCard'].find('.//ImageView')
-        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/ah_muted')
+        self.assertIsNone(home['@+id/panelNote'].get(A + 'maxLines'))
+        self.assertEqual(home['@+id/panelNoteKicker'].get(A + 'visibility'), 'gone')
+        icon = note.find('.//ImageView')
+        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/home_announcement')
+        self.assertEqual(home['@+id/mainContent'][-2].get(A + 'layout_weight'), '1')
+        self.assertEqual(home['@+id/mainContent'][-1], note)
 
     def test_swipes_arbitrate_actual_events_before_child_scroll_interception(self):
         pager = (JAVA / 'ui/HomeSettingsPager.java').read_text()
@@ -235,6 +239,9 @@ class NavigationWiring(unittest.TestCase):
         # Figma V3: the centered group fades in and holds. The old film moved the
         # hidden splashName/loader/hax layers, which no longer exist visually.
         self.assertIn('lockup.setAlpha(', frame)
+        self.assertIn('crest.setProgress(', frame)
+        self.assertIn('anoy.seek(t)', frame)
+        self.assertIn('FILM_MS = 1400L', splash)
         self.assertIn('version.setAlpha(', frame)
         self.assertNotIn('name.setAlpha(', frame)
         self.assertNotIn('loader.setTranslationY(', frame)

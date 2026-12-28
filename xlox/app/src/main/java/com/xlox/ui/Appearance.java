@@ -75,6 +75,28 @@ public final class Appearance {
         applyRecursive(root);
     }
 
+    /** One shared layer beneath both pages. Never show a stale fade after a rapid toggle. */
+    public static void showCanvas(@Nullable View layer, boolean on) {
+        if (layer == null) return;
+        float target = on ? 0.85f : 0f;
+        layer.animate().withEndAction(null).cancel();
+        if (!layer.isLaidOut() || Ui.reducedMotion(layer.getContext())) {
+            layer.setAlpha(target);
+            // INVISIBLE keeps the layer measured even when initially off.
+            layer.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+            return;
+        }
+        if (layer.getAlpha() == target) {
+            layer.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+            return;
+        }
+        if (layer.getVisibility() != View.VISIBLE) layer.setAlpha(0f);
+        layer.setVisibility(View.VISIBLE);
+        layer.animate().alpha(target).setDuration(190L).withEndAction(() -> {
+            if (!on && layer.getAlpha() == 0f) layer.setVisibility(View.INVISIBLE);
+        }).start();
+    }
+
     private static void applyRecursive(@NonNull View view) {
         Context context = view.getContext();
         boolean rounded = rounded(context);

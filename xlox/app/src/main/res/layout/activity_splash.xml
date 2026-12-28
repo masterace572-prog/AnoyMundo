@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- V3 splash: one centered group (112dp Velocity A, ANOY 35/800, HAX 16/700)
-     that fades together, version bottom-center, error/retry only when needed. -->
+<!-- Native wordmark with a local animated mark and static vector fallback. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/splashRoot"
@@ -20,7 +19,7 @@
         android:orientation="vertical"
         android:paddingStart="@dimen/screen_padding"
         android:paddingEnd="@dimen/screen_padding">
-        <!-- The approved Velocity mark, split so the splash can bring the A in
+        <!-- Static and reduced-motion fallback. The approved Velocity mark is split so the splash can bring the A in
              and then trace the gold swoosh across it. Both halves share the
              same 112dp viewport, so they recombine into the original artwork. -->
         <FrameLayout
@@ -43,7 +42,7 @@
                 android:scaleX="0"
                 app:srcCompat="@drawable/ah_velocity_a_swoosh" />
         </FrameLayout>
-        <TextView
+        <com.xlox.ui.SplashWord
             android:id="@+id/splashAnoy"
             style="@style/Text.Splash.Anoy"
             android:layout_width="wrap_content"

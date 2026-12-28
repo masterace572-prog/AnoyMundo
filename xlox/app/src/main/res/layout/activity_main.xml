@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two full, opaque, horizontally sliding pages. Figma V3 navigation is the
+<!-- Two sliding pages above one matte background and optional Canvas. Figma V3 navigation is the
      dashboard gear (open Settings) and the Settings back arrow (return).
 
      The approved static Canvas sits behind both pages, above the matte

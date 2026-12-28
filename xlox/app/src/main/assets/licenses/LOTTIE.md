@@ -65,3 +65,11 @@ The animations are played by **lottie-android** 6.7.1
 - AndroidX AppCompat / Core / Core SplashScreen — Apache License 2.0
 - Lucide icons — ISC licence, see `LUCIDE-ISC.txt`
 - Inter and JetBrains Mono — SIL Open Font License 1.1, see `OFL-*.txt`
+
+## Velocity A splash
+
+`anoy_velocity.json` animates the existing Anoy Velocity A mark and gold
+swoosh from the project's approved artwork. The 112 × 112 composition uses
+four vector shapes at 60 fps for 84 frames. The native wordmark uses the
+existing Inter font. No third-party animation, embedded images or remote
+files are used.

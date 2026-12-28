@@ -1268,9 +1268,14 @@ shot settings_redownload_confirm
 tap_id redownloadCancel || true
 sleep 0.8
 log "redownload cancel: $(has_id redownloadRoot && echo open || echo closed)"
-# Leave the App status sheet the way the walkthrough found the page.
-adb shell input keyevent 4 || true
-sleep 0.6
+# Exercise the real Done button after cancelling the nested confirmation.
+if has_id statusRoot && tap_id statusDoneButton; then
+    log "app status done: tapped"
+else
+    log "app status done: missing"
+fi
+wait_for_id settingsPage 5 || log "WARN: Done failed to return to Settings"
+log "app status settings: $(has_id settingsPage && echo shown || echo missing)"
 log "app status closed: $(has_id statusRoot && echo open || echo closed)"
 # The library sheet's "installed" state after a re-download (debug preview).
 open_gate redownloaded

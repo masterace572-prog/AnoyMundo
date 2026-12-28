@@ -427,8 +427,11 @@ if not re.search(r'<style name="AppTheme"[^>]*>.*?name="android:windowBackground
 if not re.search(r'name="android:textColorPrimary">@color/(white|text_primary)<', styles_src):
     theme.append("primary text colour is not the approved off-white")
 
-# No green status colour survives: the approved UI states OK / Missing /
-# Needs attention / Unavailable / Checking in monochrome words and icons.
+# Neutral diagnostics remain monochrome. Home uses dedicated semantic tokens.
+for name, expected in (("home_safe", "#FF69C995"), ("home_unsafe", "#FFEF7777"),
+                       ("home_shield", "#FF75B2FF"), ("home_announcement", "#FFF4B968")):
+    if colour(name) != expected:
+        theme.append(f"@color/{name} must be {expected}")
 for name in ("success", "ah_success"):
     if colour(name) not in ("#A6A7B0", "#FFA6A7B0"):
         theme.append(f"@color/{name} is {colour(name)} (approved status is monochrome)")
@@ -519,6 +522,7 @@ import json as _json
 lottie = []
 raw_dir = RES / "raw"
 LOTTIE_SPEC = {
+    "anoy_velocity": {"fr": 60, "op": 84, "w": 112, "h": 112, "layers": 2, "assets": False},
     "anoy_arc": {"fr": 60, "assets": False},
     "anoy_check": {"fr": 60, "assets": False},
     "anoy_maintenance": {"fr": 30, "op": 96, "w": 220, "h": 168,

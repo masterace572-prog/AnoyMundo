@@ -25,6 +25,7 @@ import androidx.core.splashscreen.SplashScreenViewProvider;
 import com.airbnb.lottie.LottieAnimationView;
 
 import com.xlox.ui.Motion;
+import com.xlox.ui.SplashWord;
 import com.xlox.ui.Ui;
 import com.xlox.utils.AppUpdater;
 import com.xlox.utils.UpdateException;
@@ -33,71 +34,22 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Loader-only startup typography on black, sharing Home's Manrope and blue.
- * One 2.85s clock drives composited alpha/translation: arrive, lift the name,
- * then a small fade-through/vertical exchange from Loader to Hax. Words are
- * measured once and the changing slot never requests layout during a frame.
- *
- * The app-update check still runs asynchronously. BOTH the film and the check
- * must finish before hand-off: a failure keeps its reason and retry, slow
- * checks keep their existing status/detail thresholds. Reduced motion holds
- * the welcome and then cuts straight to the final lockup. Waiting after the
- * film uses only the status arc, not a second perpetual decorative animation.
- */
+/** One clock drives the logo and native lettering. The update check, slow
+ * connection, offline fallback, retry and hand-off remain independent. */
 public class SplashActivity extends AppCompatActivity {
 
     // ---- Timeline (ms). Tuned together: change one, check the others. ----
-    /** System-splash wordmark cross-fades out as the lockup arrives. */
-    private static final long MARK_FADE_MS = 220L;
-    /** Arrive: opacity only. The kicker first, the name 120 ms later. */
-    /** Approved: the Velocity mark arrives over 520ms from 95% and 6dp below. */
-    private static final long ARRIVE_MS = 520L;
-    /** Approved: the gold swoosh traces left to right, 190ms to 610ms. */
-    private static final long SWOOSH_AT_MS = 190L;
-    private static final long SWOOSH_MS = 420L;
-    /** Approved: ANOY and HAX fade in together, 340ms to 660ms. */
-    private static final long WORDS_AT_MS = 340L;
-    private static final long WORDS_MS = 320L;
-    private static final long NAME_AT_MS = 120L;
-    /** Leave: the greeting fades out and drifts up. Never clipped or scaled. */
-    private static final long CUT_AT_MS = 1150L;
-    private static final long CUT_MS = 520L;
-    private static final float CUT_DRIFT_DP = 8f;
-    /** Move: "Anoy Loader" glides into the space the greeting left. */
-    private static final long MOVE_AT_MS = CUT_AT_MS + 50L;
-    private static final long MOVE_MS = 520L;
-    /**
-     * Swap: "Loader" and "Hax" cross-dissolve in the same slot (start edges
-     * aligned) while the pair re-centres. It starts as the move settles, so the
-     * whole cut reads as one continuous gesture.
-     */
-    private static final long SWAP_AT_MS = MOVE_AT_MS + 360L;
-    private static final long SWAP_MS = 450L;
-    /** Fade-through, not two opaque words superimposed in the same slot. */
-    private static final float LOADER_OUT_END = 0.60f;
-    private static final float HAX_IN_START = 0.30f;
-    private static final float WORD_DRIFT_DP = 6f;
-    /** Version fades in early; the status line at ~600 ms. */
+    private static final long FILM_MS = 1400L;
     private static final long VERSION_AT_MS = 260L;
     private static final long VERSION_MS = 320L;
-    private static final long STATUS_AT_MS = 600L;
-    private static final long STATUS_MS = 280L;
-    /** End of the film = hand-off (plus the 320 ms activity cross-fade). */
-    private static final long FILM_MS = 2850L;
-    /** Reduced motion: hold the welcome, cut to the final line, hold, hand off. */
+    private static final long STATUS_AT_MS = 1150L;
+    private static final long STATUS_MS = 250L;
     private static final long REDUCED_WELCOME_MS = 1000L;
     private static final long REDUCED_FINAL_MS = 700L;
     /** Safety net if the first frame never arrives. */
     private static final long SAFETY_MS = FILM_MS + 2500L;
 
     private static final Interpolator FAST_OUT_SLOW_IN = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
-    /**
-     * Symmetric ease-in-out for the cross-dissolve and its slide: no
-     * front-loaded jump, so the change is spread over the whole swap.
-     */
-    private static final Interpolator DISSOLVE = new PathInterpolator(0.45f, 0f, 0.55f, 1f);
-
     /** Debug builds only: hold the splash (used by the screenshot QA). */
     public static final String EXTRA_HOLD = "qa_hold";
     /** Debug builds only: freeze the film at a time in seconds for screenshots. */
@@ -141,7 +93,11 @@ public class SplashActivity extends AppCompatActivity {
     private View root;
     private View mark;
     private View swoosh;
-    private TextView anoy;
+    private SplashWord anoy;
+    private LottieAnimationView crest;
+    private View staticA;
+    private long filmTime;
+    private boolean useCrest;
     private View lockup;
     private TextView greeting;
     private View name;
@@ -201,6 +157,7 @@ public class SplashActivity extends AppCompatActivity {
             mark = findViewById(R.id.splashMark);
             swoosh = findViewById(R.id.splashSwoosh);
             anoy = findViewById(R.id.splashAnoy);
+            staticA = findViewById(R.id.splashMarkA);
             lockup = findViewById(R.id.splashLockup);
             greeting = findViewById(R.id.splashGreeting);
             name = findViewById(R.id.splashName);
@@ -248,6 +205,23 @@ public class SplashActivity extends AppCompatActivity {
             return;
         }
 
+        if ("anoy".equals(BuildConfig.RELEASE_CHANNEL)) {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                try {
+                    anoy.setFontVariationSettings("'wght' 810");
+                    hax.setFontVariationSettings("'wght' 700");
+                } catch (RuntimeException error) {
+                    Log.w("SplashActivity", "Keeping the styled wordmark", error);
+                }
+            }
+            if (!Ui.reducedMotion(this)) {
+                try {
+                    prepareCrest();
+                } catch (RuntimeException error) {
+                    Log.w("SplashActivity", "Logo animation unavailable", error);
+                }
+            }
+        }
         if (qaFrame >= 0f) {
             // QA: one still frame of the film, no navigation, no network.
             hold = true;
@@ -364,6 +338,7 @@ public class SplashActivity extends AppCompatActivity {
                     DONE_OUT_MS, DONE_IN_MS);
         } else {
             check = Check.AVAILABLE;
+            statusBar.setAlpha(1f);
             Log.i("SplashActivity", "App update available: " + found.versionName + " (" + found.versionCode + ")");
             setStatus(getString(R.string.splash_status_available, found.versionName), 0, 0, false,
                     SWAP_OUT_MS, SWAP_IN_MS);
@@ -518,36 +493,46 @@ public class SplashActivity extends AppCompatActivity {
         return true;
     }
 
-    /** Sets every view for film time t (ms). Pure: the same t gives the same frame. */
+    /** Parse off the UI thread. A slow or missing composition never delays startup. */
+    private void prepareCrest() {
+        LottieAnimationView animation = new LottieAnimationView(this);
+        animation.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        animation.setVisibility(View.INVISIBLE);
+        ((ViewGroup) mark).addView(animation, ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT);
+        crest = animation;
+        animation.setFailureListener(error -> Log.w("SplashActivity", "Using static logo", error));
+        animation.addLottieOnCompositionLoadedListener(composition -> {
+            if (!Ui.alive(this) || filmTime >= 200L || filmDone) return;
+            useCrest = true;
+            staticA.setVisibility(View.INVISIBLE);
+            swoosh.setVisibility(View.INVISIBLE);
+            animation.setProgress(filmTime / (float) FILM_MS);
+            animation.setVisibility(View.VISIBLE);
+        });
+        animation.setAnimation(R.raw.anoy_velocity);
+    }
+
     private void applyTime(long t) {
-        // Approved splash choreography. The mark arrives over 520ms eased from
-        // 95% scale and 6dp below; the gold swoosh then traces left to right
-        // from 190ms to 610ms; ANOY and HAX fade in together from 340ms to
-        // 660ms. The version sits top right. Nothing here delays navigation:
-        // the film is cosmetic and the hand-off is driven separately.
+        filmTime = t;
         lockup.setAlpha(1f);
-
-        float arrive = progress(t, 0, ARRIVE_MS, FAST_OUT_SLOW_IN);
-        mark.setAlpha(arrive);
-        float scale = 0.95f + 0.05f * arrive;
-        mark.setScaleX(scale);
-        mark.setScaleY(scale);
-        mark.setTranslationY(Ui.dp(this, 6) * (1f - arrive));
-
-        // Left-to-right trace: the swoosh grows from its left edge. Pivoting at
-        // x=0 is what makes it read as a trace rather than a fade.
-        float trace = progress(t, SWOOSH_AT_MS, SWOOSH_MS, FAST_OUT_SLOW_IN);
-        swoosh.setAlpha(trace > 0f ? 1f : 0f);
-        swoosh.setPivotX(0f);
-        swoosh.setScaleX(trace);
-
-        float words = progress(t, WORDS_AT_MS, WORDS_MS, FAST_OUT_SLOW_IN);
-        anoy.setAlpha(words);
-        hax.setAlpha(words);
-
+        if (useCrest) {
+            mark.setAlpha(1f);
+            crest.setProgress(Math.min(1f, t / (float) FILM_MS));
+        } else {
+            mark.setAlpha(progress(t, 0, 360, FAST_OUT_SLOW_IN));
+            swoosh.setScaleX(1f);
+            swoosh.setAlpha(progress(t, 380, 320, FAST_OUT_SLOW_IN));
+        }
+        anoy.seek(t);
+        anoy.setAlpha("anoy".equals(BuildConfig.RELEASE_CHANNEL)
+                ? 1f : progress(t, 510, 360, FAST_OUT_SLOW_IN));
+        float gold = progress(t, 850, 340, FAST_OUT_SLOW_IN);
+        hax.setAlpha(gold);
         version.setAlpha(progress(t, VERSION_AT_MS, VERSION_MS, FAST_OUT_SLOW_IN));
+        // No routine status text during the reveal. A real failure stays visible.
         float status = progress(t, STATUS_AT_MS, STATUS_MS, FAST_OUT_SLOW_IN);
-        if (statusBar.getAlpha() < status) statusBar.setAlpha(status);
+        if (check != Check.CURRENT && statusBar.getAlpha() < status) statusBar.setAlpha(status);
     }
 
     /**
@@ -560,20 +545,6 @@ public class SplashActivity extends AppCompatActivity {
         for (View v : new View[] {greeting, findViewById(R.id.splashAnoy), loader, hax}) {
             if (v != null && v.getLayerType() != type) v.setLayerType(type, null);
         }
-    }
-
-    /** Raw 0..1 progress of t through [start, start + duration]. */
-    private static float linear(long t, long start, long duration) {
-        if (t <= start) return 0f;
-        if (t >= start + duration) return 1f;
-        return (t - start) / (float) duration;
-    }
-
-    /** Re-maps p so it runs 0..1 across [from, to] and is clamped outside. */
-    private static float window(float p, float from, float to) {
-        if (p <= from) return 0f;
-        if (p >= to) return 1f;
-        return (p - from) / (to - from);
     }
 
     private static float progress(long t, long start, long duration, Interpolator easing) {
@@ -591,7 +562,7 @@ public class SplashActivity extends AppCompatActivity {
                 onFilmDone();
                 return;
             }
-            applyTime(CUT_AT_MS); // welcome lockup, settled, system mark gone
+            applyTime(FILM_MS); // reduced motion always uses the settled frame
             handler.postDelayed(() -> {
                 if (!Ui.alive(this)) return;
                 applyTime(FILM_MS);
@@ -620,6 +591,7 @@ public class SplashActivity extends AppCompatActivity {
             film.removeAllUpdateListeners();
             film.cancel();
         }
+        if (crest != null) crest.cancelAnimation();
         if (statusMark != null) statusMark.cancelAnimation();
         checker.shutdownNow();
         setTextLayers(false);

@@ -204,7 +204,7 @@ jobs:
               # sign-in states
               'login_loading', 'login_wrong', 'login_maintenance', 'login_server', 'login_success',
               # the two approved support sheets
-              'hwid_reset_preview', 'report_problem_sheet', 'crash_prompt', 'storage_sheet',
+              'hwid_reset_preview', 'report_problem_sheet', 'crash_prompt', 'storage_sheet', 'app_status_sheet',
               # update gate states
               'gate_checking', 'gate_required', 'gate_downloading', 'gate_downloading_unknown',
               'gate_installing', 'gate_done', 'gate_check_failed', 'gate_download_failed',
@@ -393,12 +393,14 @@ jobs:
               errors.append('Install unknown apps page not shown: ' + line('perm_install_deny prompt focus'))
           # Explanation sheet right before the All files access / Install unknown apps
           # pages (not before the Files dialog); "Not now" opens no page.
-          # 2.3.0: kicker PERMISSION, the permission name as the title, WHY WE ASK / HOW TO ALLOW.
+          # One permission title, a concise disclosure, and both decisions.
           for tag, title in (('perm_explain_all_files', 'text="All files access"'),
                              ('perm_explain_install', 'text="Install unknown apps"')):
               tx = line(tag + ' texts')
               if (title not in tx or 'Continue to Settings' not in tx or 'Not now' not in tx
-                      or 'HOW TO ALLOW' not in tx.upper()):
+                      or ('read and change shared files' if tag == 'perm_explain_all_files'
+                          else 'request installs from outside Google Play') not in tx
+                      or 'HOW TO ALLOW' in tx.upper() or 'WHY WE ASK' in tx.upper()):
                   errors.append('%s: no explanation sheet before the settings page: %s' % (tag, tx[:300]))
               if 'com.xlox' not in line(tag + ' focus'):
                   errors.append('%s: the settings page opened before the explanation: %s' % (tag, line(tag + ' focus')))
@@ -702,7 +704,9 @@ jobs:
               errors.append('home: the old countdown columns are still there: ' + ht2[:300])
           # Real status semantics: the approved home shows ONE shield and ONE
           # safety value read from the live signal. The licence "Active" label
-          # and the second service status are gone, and safety is never green.
+          # and the second service status are gone. Only explicit states are coloured.
+          if 'text="Server status"' not in ht2 or 'text="Service status"' in ht2:
+              errors.append('Home needs a single Server status label')
           if 'text="Active"' in ht2:
               errors.append('home: the licence "Active" label is still present: ' + ht2[:300])
           if 'text="Safe"' not in ht2 and 'text="Unsafe"' not in ht2:
@@ -790,6 +794,15 @@ jobs:
               if want not in ai:
                   errors.append('App info: %r missing: %s' % (want, ai[:400]))
           asx = line('app status texts')
+          if asx.lower().count('text="app status"') != 1:
+              errors.append('App status: expected a single title')
+          if (line('app status done') != 'tapped' or line('app status closed') != 'closed'
+                  or line('app status settings') != 'shown'):
+              errors.append('App status: Done did not return to Settings')
+          if not any('text="' + word + '"' in asx for word in
+                     ('Not checked', 'Last check OK', 'Device offline', 'Checking…',
+                      'Unconfirmed', 'No recent check')):
+              errors.append('App status: missing server check result')
           for want in ('App status', 'Permissions', 'Library', 'Server',
                        'Re-download library', 'Report a problem'):
               if want not in asx:
@@ -836,7 +849,7 @@ jobs:
           done
           # The secondary views the handoff asks for: help, support info, the
           # account / licence sheet, sign-out, re-download and the update states.
-          for extra in home_ready help_sheet help_support_info settings_licence home_signout_sheet signout_done settings_redownload_confirm settings_update_current settings_update_available settings_update_failed app_update_state_installing home_licence_offline_account; do
+          for extra in home_ready help_sheet help_support_info app_status_sheet settings_licence home_signout_sheet signout_done settings_redownload_confirm settings_update_current settings_update_available settings_update_failed app_update_state_installing home_licence_offline_account; do
             src="xlox/docs/ui-redesign/after/${extra}.png"
             [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
           done
