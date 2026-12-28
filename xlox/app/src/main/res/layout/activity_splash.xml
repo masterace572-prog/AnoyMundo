@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
-                android:pivotX="0dp"
+                android:pivotX="0"
                 android:scaleX="0"
                 app:srcCompat="@drawable/ah_velocity_a_swoosh" />
         </FrameLayout>

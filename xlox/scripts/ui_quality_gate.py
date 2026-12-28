@@ -205,6 +205,27 @@ for f in xml_files:
     walk(_md.parse(str(f)))
 gate("No layout attribute combinations that crash on inflation", crashy)
 
+# ------------------------------- 2d. float attributes must not take a dimension
+# pivotX/pivotY and the scale/rotation/alpha family are float attributes: AAPT
+# rejects "0dp" with "'0dp' is incompatible with attribute pivotX (attr)
+# float|fraction" and the whole resource link fails before any Java compiles.
+# That reads as a ~15s build failure with no compiler error, which is exactly
+# how this slipped through: a dimension that looks harmless next to its
+# dimension-typed siblings. Only whole numbers, decimals, fractions and
+# resource references are legal here.
+FLOAT_ATTRS = ("pivotX", "pivotY", "scaleX", "scaleY", "rotation", "rotationX",
+               "rotationY", "translationX", "translationY", "alpha", "cameraDistance",
+               "stateListAnimator")
+DIM_RE = re.compile(r"^-?\d+(\.\d+)?(px|dp|dip|sp|pt|in|mm)$")
+float_dims = []
+for f in xml_files:
+    if "/layout" not in str(f) and "/drawable" not in str(f):
+        continue
+    for m in re.finditer(r'android:(' + "|".join(FLOAT_ATTRS) + r')="([^"]*)"', f.read_text()):
+        if DIM_RE.match(m.group(2)):
+            float_dims.append(f"{rel(f)}: android:{m.group(1)}=\"{m.group(2)}\" takes a float, not a dimension")
+gate("Float attributes do not take a dimension", float_dims)
+
 # ------------------------------------------------------------ 3. no logo
 logo = []
 for p in MAIN.rglob("*"):
