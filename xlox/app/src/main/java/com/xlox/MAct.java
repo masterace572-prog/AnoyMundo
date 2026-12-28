@@ -1664,19 +1664,21 @@ public class MAct extends AppCompatActivity {
                     : getString(R.string.launch);
             Ui.setLoading(game.action, false, label);
             game.action.setEnabled(!blocked);
-            // Figma V3: the launch action is the white primary button (#F4F4F5 on
-            // #101012 text); stopping is the tonal/danger state.
+            // Approved palette: the launch action is the light primary button
+            // (#F4F4F6 on #101114); stopping is the tonal card surface with the
+            // soft red ink. The old tonal_bg_on_black and danger_text tokens were
+            // dropped when the palette was rebuilt, so they are gone from here.
             game.action.setBackgroundTintList(ContextCompat.getColorStateList(this,
-                    stop ? R.color.tonal_bg_on_black : R.color.action_light));
+                    stop ? R.color.surface_1 : R.color.action_light));
             game.action.setTextColor(ContextCompat.getColorStateList(this,
-                    stop ? R.color.danger_text : R.color.action_light_text));
+                    stop ? R.color.danger : R.color.action_light_text));
             boolean play = !expired && game.installed;
             if (stop || play) {
                 game.action.setIconResource(stop ? R.drawable.ic_stop : R.drawable.ic_play);
                 game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.icon_inline));
                 game.action.setIconPadding(Ui.dp(this, 8));
                 game.action.setIconTint(ContextCompat.getColorStateList(this,
-                        stop ? R.color.danger_text : R.color.action_light_text));
+                        stop ? R.color.danger : R.color.action_light_text));
             } else {
                 game.action.setIcon(null);
             }
