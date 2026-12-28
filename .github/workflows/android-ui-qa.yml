@@ -613,9 +613,15 @@ jobs:
           if 'AppUpdateActivity' not in line('app check available focus') or '2.4.0' not in line('app check available texts'):
               errors.append('Check for app updates: newer version did not open the update screen: '
                             + line('app check available focus'))
-          if 'MAct' not in line('app check not now focus') or line('app check not now settings') != 'shown':
-              errors.append('update screen from Settings: Not now did not return to Settings: %s / %s'
-                            % (line('app check not now focus'), line('app check not now settings')))
+          # Approved: the check runs from Settings > App > App info, so "Not
+          # now" returns to the Settings page with its App info sheet still on
+          # top. Either view proves the return; landing on Home does not.
+          back = (line('app check not now settings'), line('app check not now appinfo'))
+          if 'MAct' not in line('app check not now focus') or 'shown' not in back:
+              errors.append('update screen from Settings: Not now did not return to Settings: %s / settings=%s appinfo=%s'
+                            % (line('app check not now focus'), back[0], back[1]))
+          if line('app check not now home') == 'shown':
+              errors.append('update screen from Settings: Not now landed on Home instead of Settings')
           # Re-download library: confirmation sheet, Cancel closes it; the "installed" state.
           rt = line('redownload sheet texts')
           for want in ('LIBRARY', 'Re-download library?', "Use it if the game won't launch properly",

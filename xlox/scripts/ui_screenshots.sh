@@ -1247,7 +1247,13 @@ shot settings_update_available
 tap_id appUpdateLater || true
 sleep 1.5
 log "app check not now focus: $(focus)"
+# Approved: the check now runs from Settings > App > App info, so "Not now"
+# returns to the Settings page with its App info sheet still on top. Either
+# view proves you came back to where you started; Home's primaryAction must
+# not be what you land on.
 log "app check not now settings: $(has_id settingsPage && echo shown || echo gone)"
+log "app check not now appinfo: $(has_id appInfoSheetRoot && echo shown || echo gone)"
+log "app check not now home: $(has_id primaryAction && echo shown || echo gone)"
 # Re-download library: the confirmation, then Cancel (no download in QA).
 # Approved: the library read-out and its re-download live on App status.
 open_settings
@@ -1262,6 +1268,10 @@ shot settings_redownload_confirm
 tap_id redownloadCancel || true
 sleep 0.8
 log "redownload cancel: $(has_id redownloadRoot && echo open || echo closed)"
+# Leave the App status sheet the way the walkthrough found the page.
+adb shell input keyevent 4 || true
+sleep 0.6
+log "app status closed: $(has_id statusRoot && echo open || echo closed)"
 # The library sheet's "installed" state after a re-download (debug preview).
 open_gate redownloaded
 log "redownload done texts: $(texts)"

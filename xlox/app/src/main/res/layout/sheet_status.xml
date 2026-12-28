@@ -4,6 +4,7 @@
      report entry point. "Unavailable" is used wherever a value is not known. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/statusRoot"
     style="@style/Sheet.Draggable">
 
     <View style="@style/SheetHandle" />
