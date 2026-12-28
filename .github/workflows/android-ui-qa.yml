@@ -433,7 +433,7 @@ jobs:
           # exact message, and an explicit Copy request. The app must never
           # auto-copy the key or send it itself.
           hw = line('hwid reset texts')
-          for want in ('Request an HWID reset', 'Send to:', 'Copy request', 'Open Telegram', 'Cancel'):
+          for want in ('Request HWID reset', 'Send to:', 'Copy request', 'Open Telegram', 'Cancel'):
               if want not in hw:
                   errors.append('HWID reset: %r missing: %s' % (want, hw[:400]))
           if 'contains your full licence key' not in hw:

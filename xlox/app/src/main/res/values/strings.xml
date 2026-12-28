@@ -43,7 +43,7 @@
          asks for it and reviews the draft before anything is sent. -->
     <string name="settings_section_device_binding">Device binding</string>
     <string name="settings_hwid_reset">Request HWID reset</string>
-    <string name="hwid_reset_title">Request an HWID reset</string>
+    <string name="hwid_reset_title">Request HWID reset</string>
     <string name="hwid_reset_body">A reset unbinds this phone from your licence. Review what will be sent before anything leaves the app.</string>
     <!-- The verified private support recipient, shown before anything is sent
          so the user can see where the request would go. -->
@@ -162,7 +162,7 @@
     <string name="state_installed">Installed</string>
     <!-- Access row: the three permissions the game-files copy needs. -->
     <!-- Help sheet -->
-    <string name="help_open">Help and tips</string>
+    <string name="help_open">Help</string>
     <string name="help_title">Help</string>
     <string name="help_launch_title">Launching the game</string>
     <string name="help_launch_body">Log in, allow the three access items if Anoy asks (All files access, Files, Install unknown apps), then tap Launch. The first time, Anoy copies the game files before the game opens.</string>
@@ -360,8 +360,8 @@
     <string name="licence_apache">Apache 2.0</string>
     <string name="licences_note">Full texts ship inside the app under assets/licenses.</string>
 
-    <string name="settings_account_title">Licence</string>
-    <string name="settings_device_title">Device</string>
+    <string name="settings_account_title">Licence info</string>
+    <string name="settings_device_title">Device info</string>
     <string name="settings_account">Account and licence</string>
     <!-- Approved Settings licence card: "Premium licence" over "Expires <date>",
          exactly as the approved HTML draws it. -->
@@ -426,7 +426,7 @@
     <string name="settings_section_report">Report a problem</string>
     <string name="settings_section_account">Account</string>
     <string name="settings_model">Model</string>
-    <string name="settings_android">Android</string>
+    <string name="settings_android">Android version</string>
     <string name="settings_all_files">All files access</string>
     <string name="settings_install">Install unknown apps</string>
     <string name="settings_telegram">Report on Telegram</string>
