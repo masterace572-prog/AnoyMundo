@@ -304,14 +304,19 @@ public class HomeSettingsNavigationTest {
         // Approved: the switch rows show a bare label and the control. The old
         // second line ("Flowing contour lines behind the content" /
         // "Pill-shaped fields, buttons and cards") is gone, so each row holds
-        // exactly one TextView plus the Switch.
+        // exactly one plain TextView plus the Switch. A Switch is itself a
+        // TextView subclass, so it must be excluded from the count.
         for (int id : new int[]{R.id.settingsCanvasRow, R.id.settingsRoundedRow}) {
             android.view.ViewGroup row = activity.findViewById(id);
-            int texts = 0;
+            assertNotNull("switch row " + id + " is missing", row);
+            int labels = 0;
             for (int i = 0; i < row.getChildCount(); i++) {
-                if (row.getChildAt(i) instanceof TextView) texts++;
+                View child = row.getChildAt(i);
+                if (child instanceof TextView && !(child instanceof android.widget.CompoundButton)) {
+                    labels++;
+                }
             }
-            assertEquals("switch row " + id + " must not carry a description line", 1, texts);
+            assertEquals("switch row " + id + " must not carry a description line", 1, labels);
         }
     }
 
