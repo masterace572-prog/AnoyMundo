@@ -445,6 +445,9 @@ hide_keyboard
 tap_id login || true
 sleep 1.5
 shot login_offline
+# A network failure must keep its own inline notice, never the dedicated
+# maintenance screen, so dump what it shows for the QA assertion below.
+log "login offline texts: $(texts)"
 airplane disable
 
 # --------------------------------------- 5. sign-in states (debug extras)
@@ -452,6 +455,18 @@ for r in loading wrong maintenance server vpn success; do
     open_login --es qa_result "$r"
     sleep 1.6
     shot "login_$r"
+    # The approved maintenance answer is a dedicated screen, not an inline
+    # notice, so dump what it actually shows for the QA assertion below.
+    if [ "$r" = "maintenance" ]; then
+        log "login maintenance texts: $(texts)"
+        # A gone screen does not appear in the dump at all, so its presence here
+        # is the proof the dedicated screen is the one on screen.
+        if has_id maintenanceScreen; then
+            log "login maintenance ids: screen-shown"
+        else
+            log "login maintenance ids: screen-missing"
+        fi
+    fi
 done
 # Success hands off to home (real 400 ms hold, then the home screen).
 open_login --es qa_result ok

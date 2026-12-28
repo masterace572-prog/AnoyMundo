@@ -198,6 +198,19 @@ public class LogAct extends AppCompatActivity {
             Ui.tap(v);
             attemptSignIn();
         });
+        // Approved maintenance screen: Try again re-runs the real status check.
+        // It must NOT call attemptSignIn() -- that needs a typed key and returns
+        // early when the field is empty, so a retry would silently do nothing.
+        findViewById(R.id.maintenanceRetry).setOnClickListener(v -> {
+            Ui.tap(v);
+            v.setEnabled(false);
+            Log.i(TAG, "Maintenance: retry asked");
+            if (gate != null) {
+                gate.recheck();
+            } else {
+                v.setEnabled(true);
+            }
+        });
         findViewById(R.id.getKey).setOnClickListener(v -> {
             Ui.tap(v);
             Ui.openUrl(this, getString(R.string.telegram_url));
@@ -307,8 +320,12 @@ public class LogAct extends AppCompatActivity {
                 message = getString(R.string.error_server_busy);
                 break;
             case "maintenance":
-                message = "Server under maintenance. We'll be back shortly.";
-                break;
+                // Approved: a confirmed maintenance response gets its own
+                // screen, not an inline notice. The sign-in attempt itself is
+                // not retried, so nothing is submitted twice.
+                showMaintenance();
+                return;
+            default:
             default:
                 message = null;
                 break;
@@ -316,8 +333,41 @@ public class LogAct extends AppCompatActivity {
         main.postDelayed(() -> onSignInResult(ok, message), 900L);
     }
 
+    /**
+     * Approved maintenance screen. Shown only when the server says so, with
+     * Try again re-running the real status check. A network failure never
+     * reaches this screen -- it keeps its inline notice and its own retry.
+     */
+    private void showMaintenance() {
+        View screen = findViewById(R.id.maintenanceScreen);
+        if (screen == null) return;
+        if (screen.getVisibility() == View.VISIBLE) return;   // already showing
+        View retry = findViewById(R.id.maintenanceRetry);
+        if (retry != null) retry.setEnabled(true);
+        Log.i(TAG, "Maintenance: dedicated screen shown");
+        screen.setAlpha(0f);
+        screen.setVisibility(View.VISIBLE);
+        // Reduced motion shows the finished screen immediately, with no fade.
+        if (Ui.reducedMotion(this)) {
+            screen.setAlpha(1f);
+        } else {
+            screen.animate().alpha(1f).setDuration(160).start();
+        }
+        screen.announceForAccessibility(getString(R.string.maintenance_a11y));
+    }
+
+    /** Leaves the maintenance screen once the server answers normally again. */
+    private void hideMaintenance() {
+        View screen = findViewById(R.id.maintenanceScreen);
+        if (screen != null && screen.getVisibility() == View.VISIBLE) {
+            screen.setVisibility(View.GONE);
+        }
+    }
+
     private void onGatePassed() {
         gatePassed = true;
+        // The server answered normally, so it is no longer in maintenance.
+        hideMaintenance();
         updateVersionFooter();
         setFormEnabled(true);
         requestPermissionsIfNeeded();

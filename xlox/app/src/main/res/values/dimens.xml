@@ -79,6 +79,9 @@
     <dimen name="ah_field_gap">10dp</dimen>
     <dimen name="ah_telegram">22dp</dimen>
     <dimen name="ah_watermark">110dp</dimen>
+    <!-- Approved maintenance crane: the design draws it 220dp wide inside
+         a 220x168 viewport. -->
+    <dimen name="maintenance_crane_width">220dp</dimen>
     <dimen name="ah_splash_mark">112dp</dimen>
     <!-- Figma splash: mark bottom to ANOY cap top, and ANOY to HAX. -->
     <dimen name="splash_anoy_gap">7dp</dimen>

@@ -22,6 +22,54 @@
         android:src="@drawable/canvas_contours"
         android:visibility="gone" />
 
+    <!-- Approved dedicated maintenance screen. Shown ONLY for a confirmed
+         maintenance response; a network failure keeps its own inline notice.
+         Hidden until LogAct decides to show it. -->
+    <LinearLayout
+        android:id="@+id/maintenanceScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingEnd="@dimen/screen_padding"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/maintenanceCrane"
+            android:layout_width="@dimen/maintenance_crane_width"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ah_maintenance_crane" />
+
+        <TextView
+            android:id="@+id/maintenanceTitle"
+            style="@style/Text.Dashboard.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:accessibilityHeading="true"
+            android:text="@string/maintenance_title" />
+
+        <TextView
+            style="@style/Text.Body.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:text="@string/maintenance_body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/maintenanceRetry"
+            style="@style/Widget.Anoy.Button.Tonal.OnBackground"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:text="@string/try_again" />
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/loginRoot"
         android:layout_width="match_parent"

@@ -36,6 +36,11 @@
     <string name="update_install_slow">Still verifying and installing the library…</string>
     <string name="update_retrying">Retrying the download (%1$d of %2$d)…</string>
     <string name="try_again">Try again</string>
+    <!-- Approved maintenance screen: shown only for a confirmed maintenance
+         response, never for a network failure. -->
+    <string name="maintenance_title">Server under maintenance</string>
+    <string name="maintenance_body">Please come back later.</string>
+    <string name="maintenance_a11y">Server under maintenance. Please come back later.</string>
 
     <!-- Login -->
     <string name="login_title">Sign in</string>

@@ -538,6 +538,21 @@ jobs:
               errors.append('sign in: Continue / "Don\'t have a licence? Buy licence on Telegram" missing: ' + lg[:400])
           if line('login button') != 'Continue':
               errors.append('sign in: the button does not read Continue: %r' % line('login button'))
+          # Approved maintenance: a confirmed maintenance response shows the
+          # dedicated screen (crane, title, body, Try again) instead of an
+          # inline notice, and it is not confused with a network failure.
+          mt = line('login maintenance texts')
+          for want in ('Server under maintenance', 'Please come back later.', 'Try again'):
+              if want not in mt:
+                  errors.append('maintenance: %r missing: %s' % (want, mt[:400]))
+          if line('login maintenance ids') != 'screen-shown':
+              errors.append('maintenance: the dedicated screen is not the surface shown: %r'
+                            % line('login maintenance ids'))
+          # A network failure must keep its own inline notice, not this screen.
+          lt2 = line('login offline texts')
+          if 'Server under maintenance' in lt2:
+              errors.append('maintenance: an offline failure wrongly showed the maintenance screen: '
+                            + lt2[:300])
           if 'typical phone: gameCard action: inside its card' not in t:
               errors.append('GAME card action is not inside its card on a 411 x 914 dp phone')
           # ---- Figma V3 ----
