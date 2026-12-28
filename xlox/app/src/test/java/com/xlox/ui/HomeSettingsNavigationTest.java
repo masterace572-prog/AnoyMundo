@@ -270,25 +270,49 @@ public class HomeSettingsNavigationTest {
         // gone from the design, so nothing here may reference it.
         assertNotNull(activity.findViewById(R.id.settingsCanvas));
         assertNotNull(activity.findViewById(R.id.settingsRounded));
-        assertNotNull(activity.findViewById(R.id.checkUpdateRow));
-        assertNotNull(activity.findViewById(R.id.redownloadRow));
-        assertNotNull(activity.findViewById(R.id.settingsTelegram));
-        assertNotNull(activity.findViewById(R.id.helpButton));
-        assertNotNull(activity.findViewById(R.id.appVersionValue));
-        assertNotNull(activity.findViewById(R.id.settingsAccountRow));
+        // Approved App group: App status, Device info, App info, Storage - and
+        // nothing else. The check-updates control and the open-source licences
+        // entry point live in the App info sheet, the library re-download lives
+        // in App status, and the Telegram contact lives in the report sheet.
+        assertNotNull(activity.findViewById(R.id.settingsStatusRow));
         assertNotNull(activity.findViewById(R.id.settingsDeviceRow));
-        // No Sign out on the Settings page; the account sheet owns it.
+        assertNotNull(activity.findViewById(R.id.settingsAboutRow));
         assertNotNull(activity.findViewById(R.id.settingsStorageRow));
-        // Approved Support order: Help, Report a problem, then Telegram. The
-        // report row must exist and must not be a second copy of Telegram.
+        assertNotNull(activity.findViewById(R.id.appVersionValue));
+        // The check-updates row now lives in the App info sheet, so it is not
+        // in the Activity's view hierarchy. (The removed Telegram and licences
+        // rows no longer exist as resources at all.)
+        assertNull(activity.findViewById(R.id.checkUpdateRow));
+        // Approved Support group: Help, then Report a problem. The report row
+        // must exist and must not be a second copy of Telegram.
+        assertNotNull(activity.findViewById(R.id.helpButton));
         View report = activity.findViewById(R.id.reportProblemRow);
         assertNotNull(report);
         assertNotSame(activity.findViewById(R.id.helpButton), report);
-        assertNotSame(activity.findViewById(R.id.settingsTelegram), report);
+        // Approved: Settings ends with a standalone Sign out in the danger
+        // colour, below the Support group.
+        assertNotNull(activity.findViewById(R.id.settingsSignOut));
         // The licence card is the first thing under the title, so its crown row
         // and its expiry line are on the page, not only in the sheet.
         assertNotNull(activity.findViewById(R.id.settingsAccountCard));
+        assertNotNull(activity.findViewById(R.id.settingsAccountRow));
         assertNotNull(activity.findViewById(R.id.accountExpiryValue));
+    }
+
+    @Test
+    public void appearanceSwitchRowsCarryNoDescriptionLine() {
+        // Approved: the switch rows show a bare label and the control. The old
+        // second line ("Flowing contour lines behind the content" /
+        // "Pill-shaped fields, buttons and cards") is gone, so each row holds
+        // exactly one TextView plus the Switch.
+        for (int id : new int[]{R.id.settingsCanvasRow, R.id.settingsRoundedRow}) {
+            android.view.ViewGroup row = activity.findViewById(id);
+            int texts = 0;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                if (row.getChildAt(i) instanceof TextView) texts++;
+            }
+            assertEquals("switch row " + id + " must not carry a description line", 1, texts);
+        }
     }
 
     @Test
@@ -381,7 +405,7 @@ public class HomeSettingsNavigationTest {
 
     @Test
     public void settingsRowsHaveFiftyDpMinimumHeight() {
-        View row = activity.findViewById(R.id.settingsTelegram);
+        View row = activity.findViewById(R.id.settingsStatusRow);
         assertTrue(row.getHeight() >= Ui.dp(activity, 50));
     }
 
