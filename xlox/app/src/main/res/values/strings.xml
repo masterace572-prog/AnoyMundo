@@ -319,6 +319,10 @@
     <string name="settings_account_title">Licence</string>
     <string name="settings_device_title">Device</string>
     <string name="settings_account">Account and licence</string>
+    <!-- Approved Settings licence card: "Premium licence" over "Expires <date>",
+         exactly as the approved HTML draws it. -->
+    <string name="licence_card_title">Premium licence</string>
+    <string name="licence_card_expiry">Expires %1$s</string>
     <string name="settings_device">Device and app info</string>
     <string name="settings_storage">Storage</string>
     <string name="settings_about">About Anoy Hax</string>

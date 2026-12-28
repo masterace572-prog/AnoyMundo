@@ -226,7 +226,22 @@ open_settings() {
     sleep 0.8
 }
 
-# Scrolls the Settings page to its end (Sign out sits at the bottom).
+# Scrolls the Settings page back to its top. The approved licence card is the
+# first thing under the title, so anything opened from it -- the account sheet,
+# and Sign out inside it -- is only reachable from the top of the page.
+scroll_settings_top() {
+    xy=$(centre_of settingsScroll)
+    if [ -z "$xy" ]; then log "WARN: settingsScroll not on screen"; return 1; fi
+    x=${xy% *}; y=${xy#* }
+    for _ in 1 2 3; do
+        adb shell input swipe "$x" $((y - 500)) "$x" $((y + 500)) 250 >/dev/null 2>&1 || true
+        sleep 0.5
+    done
+    sleep 0.6
+}
+
+# Scrolls the Settings page to its end (the bottom rows of the App and Support
+# groups).
 scroll_settings() {
     xy=$(centre_of settingsScroll)
     if [ -z "$xy" ]; then log "WARN: settingsScroll not on screen"; return 1; fi
@@ -401,7 +416,13 @@ shot login_keyboard
 adb shell input keyevent 66 || true          # Done on an empty field
 sleep 1
 shot login_error_empty
+# The Done key closes the IME and drops focus, so typing now would go nowhere
+# and the field would still be empty -- which reproduces the *same* error and
+# makes this frame byte-identical to the one above. Refocus the field first.
+tap_id userkey || tap_id keyField || true
+sleep 0.8
 adb shell input text 'ab' || true
+log "malformed key typed:$(key_text)"
 hide_keyboard
 tap_id login || true
 sleep 1.2
@@ -539,6 +560,9 @@ log "settings account row: $(has_id settingsAccountRow && echo present || echo g
 scroll_settings || true
 shot home_settings_bottom
 log "settings bottom texts: $(texts)"
+# The licence card is at the TOP of Settings; the page was just scrolled to its
+# end, so go back up before tapping it or the tap lands on nothing.
+scroll_settings_top || true
 tap_id settingsAccountRow || true
 sleep 1.2
 tap_id accountSignOut || true
@@ -554,7 +578,7 @@ log "signout focus: $(focus)"
 log "signout key field:$(key_text)"
 log "signout saved key: $(saved_key)"
 open_settings --es qa_saved_key ANOY-30D-QA7K2
-scroll_settings || true
+scroll_settings_top || true
 tap_id settingsAccountRow || true
 sleep 1.0
 tap_id accountSignOut || true

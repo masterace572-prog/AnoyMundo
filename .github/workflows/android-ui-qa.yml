@@ -446,8 +446,14 @@ jobs:
               errors.append('29 days left shown as Expires soon')
           sa = line('licence_soon after texts')
           # 2.3.0: no Renew button (Help covers renewing); no days column under a day.
-          if 'Expires soon' not in sa or not re.match(r'^3 hours? left$', clock(sa)):
-              errors.append('low time: no Expires soon / hours-first countdown: ' + sa[:400])
+          # Approved home: the membership pill is the only licence state on the
+          # page, and it counts hours-first under a day. The old home carried a
+          # licence status row whose dot read "Expires soon"; the approved design
+          # removed that row entirely, so its word must not come back.
+          if not re.match(r'^3 hours? left$', clock(sa)):
+              errors.append('low time: the pill is not hours-first: ' + sa[:400])
+          if 'Expires soon' in sa:
+              errors.append('low time: the removed licence status row is back on home: ' + sa[:400])
           # A failed refresh keeps the last known expiry and never signs out. It is
           # deliberately invisible on home, so the Account sheet is what proves the
           # state was held: the expiry row still shows a real date, and the quiet
@@ -636,8 +642,9 @@ jobs:
           if 'text="About"' in sx:
               errors.append('Settings still has the removed "About" heading: ' + sx[:400])
           # The licence card sits above Appearance, so its row and the expiry
-          # line under it are on the page itself.
-          for want in ('Account and licence', 'Expires'):
+          # line under it are on the page itself. The approved HTML draws
+          # "Premium licence" over "Expires <date>", not a bare date.
+          for want in ('Premium licence', 'Expires'):
               if want not in sx:
                   errors.append('Settings: licence card %r missing: %s' % (want, sx[:400]))
           for gone in ('Vibration', 'Theme', 'Text size',

@@ -1050,9 +1050,13 @@ public class MAct extends AppCompatActivity {
             String settingsExpiry = formattedExpiry != null ? formattedExpiry : getString(R.string.dash);
             if (!settingsExpiry.contentEquals(licenceExpiresValue.getText())) licenceExpiresValue.setText(settingsExpiry);
         }
-        // Approved licence card: same IST expiry, under the account title.
+        // Approved licence card: "Expires <date>" under the account title, the
+        // same IST expiry the sheet shows. When the expiry is unknown the card
+        // shows the bare dash rather than a word that would imply a date.
         if (settingsCardExpiry != null) {
-            CharSequence cardExpiry = formattedExpiry != null ? formattedExpiry : getString(R.string.dash);
+            CharSequence cardExpiry = formattedExpiry != null
+                    ? getString(R.string.licence_card_expiry, formattedExpiry)
+                    : getString(R.string.dash);
             if (!cardExpiry.toString().contentEquals(settingsCardExpiry.getText())) {
                 settingsCardExpiry.setText(cardExpiry);
             }

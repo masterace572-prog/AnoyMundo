@@ -84,7 +84,7 @@
                             style="@style/Text.Settings.Label"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/settings_account" />
+                            android:text="@string/licence_card_title" />
                         <TextView
                             android:id="@+id/accountExpiryValue"
                             style="@style/Text.Settings.Value"
