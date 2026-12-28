@@ -352,8 +352,16 @@ m_btn = re.search(r'<style name="Widget.Anoy.Button" [^>]*>(.*?)</style>', style
 btn_bg = (RES / "color/button_bg.xml").read_text() if (RES / "color/button_bg.xml").exists() else ""
 if not m_btn or "@color/button_bg" not in m_btn.group(1) or "@dimen/button_radius" not in m_btn.group(1):
     theme.append("Widget.Anoy.Button is not a button_bg tinted rounded control")
-if "@color/blue" not in btn_bg:
-    theme.append("color/button_bg is not amber")
+# Approved .cta is a WHITE control on #101114 text, not an amber one:
+#   .cta{min-height:52px;background:#f4f4f6;color:#101114;font-weight:650}
+if "@color/action_light" not in btn_bg:
+    theme.append("color/button_bg is not the approved white .cta fill (#f4f4f6)")
+if "@color/blue" in btn_bg or "@color/accent" in btn_bg:
+    theme.append("color/button_bg still carries the old amber accent")
+if colour("action_light") not in ("#F4F4F6", "#FFF4F4F6"):
+    theme.append(f"@color/action_light is {colour('action_light')} (approved .cta is #F4F4F6)")
+if colour("action_light_text") not in ("#101114", "#FF101114"):
+    theme.append(f"@color/action_light_text is {colour('action_light_text')} (approved .cta text is #101114)")
 if not re.search(r'<dimen name="button_radius">14dp<', (RES / "values/dimens.xml").read_text()):
     theme.append("button_radius must be 14dp (V3 spec)")
 for f in layouts:
@@ -367,7 +375,7 @@ for f in layouts:
     if root_bg and root_bg not in ("@color/black", "@color/background") and not (
             f.name.startswith(("sheet_", "dialog_")) and root_bg == "@drawable/bg_sheet"):
         theme.append(f"{rel(f)}: root background {root_bg}")
-gate("Near-black background, off-white text, rounded amber buttons", theme)
+gate("Near-black canvas, off-white text, approved white .cta buttons", theme)
 
 # -------------------------------------------- 7. layouts use resources only
 literals = []

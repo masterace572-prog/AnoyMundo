@@ -1527,12 +1527,39 @@ public class MAct extends AppCompatActivity {
             sheet.dismiss();
             showReportProblem();
         });
-        sheetView.findViewById(R.id.helpGotIt).setOnClickListener(v -> {
-            Ui.tap(v);
-            sheet.dismiss();
-        });
+        // Approved: each FAQ is an expandable item. The question is always
+        // visible; the answer is shown only while that item is open. Expanding
+        // trims the summary's bottom padding by the approved 5px
+        // (details p{margin-top:-5px}).
+        bindHelpFaq(sheetView, R.id.helpQSignin, R.id.helpQSigninSummary, R.id.helpASignin);
+        bindHelpFaq(sheetView, R.id.helpQPhone, R.id.helpQPhoneSummary, R.id.helpAPhone);
+        bindHelpFaq(sheetView, R.id.helpQWrong, R.id.helpQWrongSummary, R.id.helpAWrong);
         Log.d(TAG, "Help: sheet shown");
         sheet.show();
+    }
+
+    /**
+     * Makes one Help FAQ expand and collapse. The summary keeps a 16px bottom
+     * pad while closed and drops to 11px while open, which is the approved
+     * 5px pull-up of the answer above the next hairline.
+     */
+    private void bindHelpFaq(View root, int itemId, int summaryId, int answerId) {
+        View item = root.findViewById(itemId);
+        View summary = root.findViewById(summaryId);
+        View answer = root.findViewById(answerId);
+        if (item == null || summary == null || answer == null) return;
+        item.setOnClickListener(v -> {
+            Ui.tap(v);
+            boolean open = answer.getVisibility() != View.VISIBLE;
+            answer.setVisibility(open ? View.VISIBLE : View.GONE);
+            int pad = getResources().getDimensionPixelSize(
+                    open ? R.dimen.help_faq_summary_pad_open : R.dimen.help_faq_summary_pad);
+            summary.setPadding(summary.getPaddingLeft(), summary.getPaddingTop(),
+                    summary.getPaddingRight(), pad);
+            item.setContentDescription(getString(R.string.help_faq_state,
+                    ((TextView) summary).getText(), open ? getString(R.string.help_faq_open)
+                            : getString(R.string.help_faq_closed)));
+        });
     }
 
     /** Shows exactly what "Copy support info" copies; nothing leaves the phone unless the user pastes it. */
@@ -2684,18 +2711,15 @@ public class MAct extends AppCompatActivity {
         return key == null ? "" : key.trim();
     }
 
-    /** "ANOY••••••A7K2": the first and last four characters, a bullet for each one between. */
+    /**
+     * The approved licence row shows a fully masked key with no visible prefix
+     * or suffix, so nothing about the key is readable until the user explicitly
+     * reveals it with the eye. One bullet per character.
+     */
     static String maskKey(String key) {
         if (key == null || key.isEmpty()) return "";
-        int n = key.length();
-        StringBuilder b = new StringBuilder(n);
-        if (n <= 8) {
-            for (int i = 0; i < n; i++) b.append('\u2022');
-            return b.toString();
-        }
-        b.append(key, 0, 4);
-        for (int i = 4; i < n - 4; i++) b.append('\u2022');
-        b.append(key, n - 4, n);
+        StringBuilder b = new StringBuilder(key.length());
+        for (int i = 0; i < key.length(); i++) b.append('\u2022');
         return b.toString();
     }
 

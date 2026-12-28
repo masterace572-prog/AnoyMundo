@@ -1145,6 +1145,21 @@ tap_id helpButton || true
 sleep 1.2
 shot help_sheet
 log "help sheet texts: $(texts)"
+# Approved: the three FAQs are expandable. Their answers start hidden; tapping
+# each question reveals it. Capture both states, then collapse again so the
+# rest of the walkthrough sees the same layout it expects.
+log "help faq collapsed: $(texts)"
+for faq in helpQSignin helpQPhone helpQWrong; do
+    tap_id "$faq" || true
+    sleep 0.4
+done
+log "help faq expanded: $(texts)"
+shot help_faq_expanded
+for faq in helpQSignin helpQPhone helpQWrong; do
+    tap_id "$faq" || true
+    sleep 0.4
+done
+log "help faq recollapsed: $(texts)"
 # Approved Help: "Review details" is the row that opens the sheet showing what
 # a report carries. It replaced the old "Copy support info" row.
 tap_id helpReviewDetails || true

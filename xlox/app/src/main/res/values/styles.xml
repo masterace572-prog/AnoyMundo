@@ -535,6 +535,13 @@
         <item name="android:padding">@dimen/icon_button_padding_inline</item>
     </style>
 
+    <!-- Approved sheet close control: a 22 dp glyph in a 40 dp target. -->
+    <style name="IconButton.Sheet" parent="IconButton">
+        <item name="android:layout_width">@dimen/ah_sheet_close_touch</item>
+        <item name="android:layout_height">@dimen/ah_sheet_close_touch</item>
+        <item name="android:padding">@dimen/ah_sheet_close_pad</item>
+    </style>
+
     <!-- ===================================================== Surfaces -->
     <!-- Home cards: surface-1, radius 20, fill only (no stroke on black). -->
     <style name="Widget.Anoy.Card" parent="Widget.Material3.CardView.Filled">
@@ -1031,6 +1038,25 @@
         <item name="lineHeight">19sp</item>
         <item name="android:textColor">@color/accent</item>
         <item name="android:letterSpacing">0.41</item>
+    </style>
+    <!-- Approved Help FAQ: summary{font-weight:530;padding:16px 0} and
+         details p{margin-top:-5px} on the 14px/1.45 body scale. The answer's
+         5px pull-up is done by trimming the summary's bottom padding while the
+         item is expanded (negative margins are not honoured by LinearLayout). -->
+    <style name="Text.Help.Summary" parent="Text.Dashboard">
+        <item name="android:fontFamily">@font/ah_inter</item>
+        <item name="fontFamily">@font/ah_inter</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:paddingTop">@dimen/space_16</item>
+        <item name="android:paddingBottom">@dimen/space_16</item>
+    </style>
+    <style name="Text.Help.Answer" parent="Text.Body.Secondary">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:paddingBottom">@dimen/space_16</item>
     </style>
     <style name="Text.Splash.Version" parent="Text.Dashboard.Footer">
         <item name="android:textSize">12sp</item>

@@ -536,13 +536,27 @@ jobs:
           # "Report a problem" button. The old LAUNCH / FILES AND ACCESS / RENEW
           # topics and the "Copy support info" / "Help on Telegram" rows are gone.
           for want in ('How do I sign in?', 'Changed phones?', 'Something went wrong?',
-                       'Support details', 'Review details', 'Report a problem', 'Got it'):
+                       'Support details', 'Review details', 'Report a problem'):
               if want not in ht:
                   errors.append('Help sheet: %r missing: %s' % (want, ht[:400]))
+          # The approved sheet has no "Got it" button: it is dismissed by its
+          # close control or by swiping it down. The old topics and the old
+          # "Copy support info" / "Help on Telegram" rows are gone too.
           for gone in ('LAUNCH', 'FILES AND ACCESS', 'RENEW',
-                       'Copy support info', 'Help on Telegram'):
+                       'Copy support info', 'Help on Telegram', 'Got it'):
               if gone in ht:
                   errors.append('Help sheet: the removed %r is still present: %s' % (gone, ht[:400]))
+          # Approved: each FAQ is an expandable item. The answers start hidden
+          # and appear when their question is tapped.
+          hq = line('help faq collapsed')
+          if 'Paste your licence key and tap Continue.' in hq:
+              errors.append('Help FAQ: an answer is visible before it is expanded: ' + hq[:400])
+          he = line('help faq expanded')
+          for want in ('Paste your licence key and tap Continue.',
+                       'Open Licence info and request an HWID reset.',
+                       'Check App status first. If the issue continues, send a report.'):
+              if want not in he:
+                  errors.append('Help FAQ: expanding did not reveal %r: %s' % (want, he[:400]))
           si = line('help support info')
           # Approved privacy: an ordinary support report carries diagnostics but
           # NEVER the licence key, an identifier, a token, a path or a raw log.
@@ -563,8 +577,13 @@ jobs:
           # ---- 2.3.1 ----
           # Settings > Licence: masked key, the eye reveals it, a tap copies it.
           km, kr, kc = line('licence masked'), line('licence revealed'), line('licence copied')
-          if not re.match(r'^ANOY\u2022{6}A7K2$', km):
-              errors.append('Settings: licence key not masked first4/last4: %r' % km)
+          # Approved: the key is FULLY masked, with no visible prefix or suffix.
+          # The QA key is 14 characters, so the row must be exactly 14 bullets.
+          if not re.match(r'^\u2022{14}$', km):
+              errors.append('Settings: licence key is not fully masked: %r' % km)
+          # Nothing readable may survive the mask: no letters, digits or dashes.
+          if any(c.isalnum() or c == '-' for c in km):
+              errors.append('Settings: masked licence key still shows characters: %r' % km)
           if kr != 'ANOY-30D-QA7K2':
               errors.append('Settings: the eye did not reveal the key: %r' % kr)
           if kc != 'Copied':

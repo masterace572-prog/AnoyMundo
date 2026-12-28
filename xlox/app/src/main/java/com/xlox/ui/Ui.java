@@ -452,6 +452,16 @@ public final class Ui {
         behavior.setDraggable(dismissable);
         behavior.setHideable(dismissable);
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+        // Approved: every sheet carries a close control in its header. Sheets
+        // that include @+id/sheetClose get it wired here once, rather than in
+        // each caller.
+        View close = content.findViewById(R.id.sheetClose);
+        if (close != null) {
+            close.setOnClickListener(v -> {
+                tap(v);
+                dialog.dismiss();
+            });
+        }
         return dialog;
     }
 }

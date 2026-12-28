@@ -93,6 +93,10 @@
     <dimen name="splash_hax_indent">7dp</dimen>
     <dimen name="splash_version_top">28dp</dimen>
     <dimen name="splash_version_end">23dp</dimen>
+    <dimen name="help_faq_summary_pad">16dp</dimen>
+    <dimen name="ah_sheet_close_touch">40dp</dimen>
+    <dimen name="ah_sheet_close_pad">9dp</dimen>
+    <dimen name="help_faq_summary_pad_open">11dp</dimen>
     <dimen name="ah_divider_inset">50dp</dimen>
     <!-- Figma settings rhythm: 28dp above a heading, 12dp below it, and the
          heading sits 3dp in from the group card's left edge. -->

@@ -117,6 +117,9 @@
     <string name="home_title">Welcome back</string>
     <string name="membership_title">Premium</string>
     <string name="service_status">Service status</string>
+    <string name="help_faq_state">%1$s, %2$s</string>
+    <string name="help_faq_open">expanded</string>
+    <string name="help_faq_closed">collapsed</string>
     <string name="sign_out">Sign out</string>
     <string name="section_licence">Licence</string>
     <string name="section_game">Game</string>

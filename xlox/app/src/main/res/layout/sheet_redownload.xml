@@ -8,6 +8,7 @@
   read "Re - download".
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/redownloadRoot"
     style="@style/Sheet.Draggable">
 
@@ -19,14 +20,29 @@
         android:layout_height="wrap_content"
         android:text="@string/row_library" />
 
-    <TextView
-        android:id="@+id/redownloadTitle"
-        style="@style/Text.TitleM"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/kicker_gap"
-        android:accessibilityHeading="true"
-        android:text="@string/redownload_title" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/redownloadTitle"
+            style="@style/Text.TitleM"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/redownload_title" />
+
+        <!-- Approved: every sheet carries a close control in its header. -->
+        <ImageButton
+            android:id="@+id/sheetClose"
+            style="@style/IconButton.Sheet"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/ah_close" />
+    </LinearLayout>
 
     <TextView
         style="@style/Text.BodyS"
