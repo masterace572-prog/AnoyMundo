@@ -342,6 +342,9 @@
          information and the open-source licences sit inside App. -->
     <string name="settings_section_app_about">App information</string>
     <string name="settings_storage_cache">Cache</string>
+    <string name="settings_storage_library">Library</string>
+    <string name="settings_clear_cache">Clear cache</string>
+    <string name="storage_cleared">Cache cleared</string>
     <string name="settings_storage_note">Temporary files Anoy can rebuild. Nothing here is your licence.</string>
     <string name="licence_inter">Inter</string>
     <string name="licence_jetbrains">JetBrains Mono</string>

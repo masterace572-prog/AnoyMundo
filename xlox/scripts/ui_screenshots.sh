@@ -618,6 +618,17 @@ shot report_problem_sheet
 log "report problem texts: $(texts)"
 log "report problem diagnostics: $(node_text reportProblemPreview)"
 
+# Storage: the approved sheet shows the cache size, the library size and a
+# Clear cache action. Both sizes are measured, so the rows must carry a real
+# figure rather than a dash.
+open_settings --es qa_saved_key ANOY-30D-QA7K2
+tap_id settingsStorageRow || true
+sleep 1.2
+shot storage_sheet
+log "storage sheet texts: $(texts)"
+log "storage cache: $(node_text storageCacheValue)"
+log "storage library: $(node_text storageLibraryValue)"
+
 # Crash recovery: one dismissible prompt after a confirmed previous crash, on
 # the next stable start. The debug hook asks for it directly, so the screen is
 # capturable without crashing the emulator.

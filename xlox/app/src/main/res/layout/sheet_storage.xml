@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Storage (Settings > App > Storage): the real cache size, nothing invented. -->
+<!--
+  Storage (Settings > App > Storage). The approved sheet shows the cache size
+  and the library size, then a "Clear cache" action.
+
+  Both sizes are measured, never invented: the cache from this app's own cache
+  directories, the library from the directory the loader actually writes to.
+  "Clear cache" removes only what Anoy can rebuild (the cache directories)
+  and never touches the library, the licence or any saved value.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/storageSheetRoot"
@@ -48,6 +56,25 @@
                 android:fontFeatureSettings="tnum"
                 android:text="@string/dash" />
         </LinearLayout>
+
+        <View style="@style/RowDivider" />
+
+        <LinearLayout style="@style/Row.Dashboard" android:background="@null">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_storage_library" />
+            <TextView
+                android:id="@+id/storageLibraryValue"
+                style="@style/Text.Dashboard.RowValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1"
+                android:fontFeatureSettings="tnum"
+                android:text="@string/dash" />
+        </LinearLayout>
     </LinearLayout>
 
     <TextView
@@ -58,4 +85,12 @@
         android:paddingStart="@dimen/row_padding"
         android:paddingEnd="@dimen/row_padding"
         android:text="@string/settings_storage_note" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/storageClearCache"
+        style="@style/Widget.Anoy.Button.Tonal.OnBackground"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:text="@string/settings_clear_cache" />
 </LinearLayout>

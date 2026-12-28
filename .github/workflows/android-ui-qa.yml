@@ -204,7 +204,7 @@ jobs:
               # sign-in states
               'login_loading', 'login_wrong', 'login_maintenance', 'login_server', 'login_success',
               # the two approved support sheets
-              'hwid_reset_preview', 'report_problem_sheet', 'crash_prompt',
+              'hwid_reset_preview', 'report_problem_sheet', 'crash_prompt', 'storage_sheet',
               # update gate states
               'gate_checking', 'gate_required', 'gate_downloading', 'gate_downloading_unknown',
               'gate_installing', 'gate_done', 'gate_check_failed', 'gate_download_failed',
@@ -459,6 +459,16 @@ jobs:
           for bad in ('ANOY-30D-QA7K2', 'Licence key:', '/storage', '/data/', '/sdcard'):
               if bad in rd:
                   errors.append('Report a problem: diagnostics must not carry %r: %s' % (bad, rd[:400]))
+          # Approved Storage sheet: cache size, library size and Clear cache.
+          st2 = line('storage sheet texts')
+          for want in ('Storage', 'Cache', 'Library', 'Clear cache'):
+              if want not in st2:
+                  errors.append('Storage sheet: %r missing: %s' % (want, st2[:400]))
+          # Both sizes are measured, so neither row may sit at the dash.
+          for key in ('storage cache', 'storage library'):
+              val = line(key)
+              if 'missing' in val or val.strip() in ('text="—"', 'text="-"'):
+                  errors.append('Storage sheet: %s is not measured: %r' % (key, val))
           # Approved crash recovery: one dismissible prompt after a confirmed
           # previous crash, on the next stable start, with Review report and
           # Not now. It is never blocking and never required.

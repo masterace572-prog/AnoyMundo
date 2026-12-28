@@ -2550,8 +2550,58 @@ public class MAct extends AppCompatActivity {
     /** Storage sheet: the real cache size, measured when it opens. */
     private void showStorageSheet() {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_storage, null, false);
-        ((TextView) sheetView.findViewById(R.id.storageCacheValue)).setText(formatBytes(cacheBytes()));
-        Ui.sheet(this, sheetView, true).show();
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        TextView cache = sheetView.findViewById(R.id.storageCacheValue);
+        TextView library = sheetView.findViewById(R.id.storageLibraryValue);
+        MaterialButton clear = sheetView.findViewById(R.id.storageClearCache);
+        if (cache != null) cache.setText(formatBytes(cacheBytes()));
+        if (library != null) library.setText(formatBytes(libraryBytes()));
+        if (clear != null) clear.setOnClickListener(v -> {
+            Ui.tap(v);
+            long freed = clearCache();
+            if (cache != null) cache.setText(formatBytes(cacheBytes()));
+            if (library != null) library.setText(formatBytes(libraryBytes()));
+            Log.i(TAG, "Storage: cleared " + freed + " bytes of cache");
+            // The button confirms in place, like Copy support info does.
+            clear.setEnabled(false);
+            clear.setText(getString(R.string.storage_cleared));
+        });
+        sheet.show();
+    }
+
+    /** The real size of the loader directory, measured rather than assumed. */
+    private long libraryBytes() {
+        java.io.File dir = LibManager.loaderDir(this);
+        return dir == null ? 0L : dirSize(dir);
+    }
+
+    /**
+     * Removes only what Anoy can rebuild: its own cache directories. The
+     * library, the licence and every saved value are left untouched.
+     */
+    private long clearCache() {
+        long freed = 0L;
+        for (java.io.File dir : new java.io.File[] {getCacheDir(), getExternalCacheDir()}) {
+            if (dir == null) continue;
+            java.io.File[] children = dir.listFiles();
+            if (children == null) continue;
+            for (java.io.File child : children) {
+                long size = child.isDirectory() ? dirSize(child) : child.length();
+                if (deleteTree(child)) freed += size;
+            }
+        }
+        return freed;
+    }
+
+    private static boolean deleteTree(java.io.File file) {
+        if (file == null) return false;
+        if (file.isDirectory()) {
+            java.io.File[] children = file.listFiles();
+            if (children != null) {
+                for (java.io.File child : children) deleteTree(child);
+            }
+        }
+        return file.delete();
     }
 
     /** Device & app info secondary sheet: model, Android, library version. */
