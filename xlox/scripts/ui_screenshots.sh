@@ -592,6 +592,32 @@ log "forget focus: $(focus)"
 log "forget key field:$(key_text)"
 log "forget saved key: $(saved_key)"
 
+# ------------------------------------- 5b. the two approved support sheets
+# Both live in Settings, and both carry the full licence key or a description of
+# the problem, so both are captured to prove what the user is shown before
+# anything leaves the phone.
+
+# HWID reset preview: recipient, full-key disclosure, the exact message, and an
+# explicit Copy request that the app never performs on its own.
+open_settings --es qa_saved_key ANOY-30D-QA7K2
+scroll_settings_top || true
+tap_id settingsAccountRow || true
+sleep 1.0
+tap_id hwidResetRow || true
+sleep 1.2
+shot hwid_reset_preview
+log "hwid reset texts: $(texts)"
+log "hwid reset message: $(node_text hwidResetPreviewText)"
+
+# Report a problem: the user's own words plus the allowlisted diagnostics,
+# reviewed before the app hands anything to Telegram.
+open_settings --es qa_saved_key ANOY-30D-QA7K2
+tap_id reportProblemRow || true
+sleep 1.2
+shot report_problem_sheet
+log "report problem texts: $(texts)"
+log "report problem diagnostics: $(node_text reportProblemPreview)"
+
 # Launch result handling (debug qa_launch simulates the container's answer;
 # the emulator has no BGMI). The text dump after each must not contain the
 # launch error unless the game truly did not start.

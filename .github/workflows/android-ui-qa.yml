@@ -203,6 +203,8 @@ jobs:
               'gate_check_failed_live', 'login_offline', 'login_ok_home', 'home_signout_sheet', 'signout_done',
               # sign-in states
               'login_loading', 'login_wrong', 'login_maintenance', 'login_server', 'login_success',
+              # the two approved support sheets
+              'hwid_reset_preview', 'report_problem_sheet',
               # update gate states
               'gate_checking', 'gate_required', 'gate_downloading', 'gate_downloading_unknown',
               'gate_installing', 'gate_done', 'gate_check_failed', 'gate_download_failed',
@@ -427,6 +429,36 @@ jobs:
               errors.append('key field not found after sign out: %s / %s' % (ks, kf))
           elif 'len=0' not in ks and (ks == kf or 'QA7K2' in kf):
               errors.append('after Forget this key the key field still shows the key:' + kf)
+          # Approved HWID reset: the recipient, the full-key disclosure, the
+          # exact message, and an explicit Copy request. The app must never
+          # auto-copy the key or send it itself.
+          hw = line('hwid reset texts')
+          for want in ('Request an HWID reset', 'Send to:', 'Copy request', 'Open Telegram', 'Cancel'):
+              if want not in hw:
+                  errors.append('HWID reset: %r missing: %s' % (want, hw[:400]))
+          if 'contains your full licence key' not in hw:
+              errors.append('HWID reset: the full-key disclosure is missing: ' + hw[:400])
+          hm = line('hwid reset message')
+          if 'Please reset the HWID for my Anoy Hax licence.' not in hm:
+              errors.append('HWID reset: the request line is missing: ' + hm[:400])
+          if 'ANOY-30D-QA7K2' not in hm:
+              errors.append('HWID reset: the message does not carry the full key: ' + hm[:400])
+          # Approved Report a problem: the user describes the issue and reviews
+          # the allowlisted diagnostics before handing anything over.
+          rp = line('report problem texts')
+          for want in ('Report a problem', 'What happened?', 'What will be included',
+                       'Open Telegram', 'Cancel'):
+              if want not in rp:
+                  errors.append('Report a problem: %r missing: %s' % (want, rp[:400]))
+          rd = line('report problem diagnostics')
+          for want in ('Library:', 'Android:', 'Device:', 'Licence status:', 'Expires (IST):', 'Plan:'):
+              if want not in rd:
+                  errors.append('Report a problem: diagnostics %r missing: %s' % (want, rd[:400]))
+          # The privacy rule the whole flow exists for: a report never carries
+          # the key, an identifier, a token, a path or a raw log.
+          for bad in ('ANOY-30D-QA7K2', 'Licence key:', '/storage', '/data/', '/sdcard'):
+              if bad in rd:
+                  errors.append('Report a problem: diagnostics must not carry %r: %s' % (bad, rd[:400]))
           # Game closed outside Anoy: Stop while it runs, then Launch - no error.
           if 'text="Stop"' not in line('game_closed running texts'):
               errors.append('game running outside Anoy: Stop not shown: ' + line('game_closed running texts')[:300])

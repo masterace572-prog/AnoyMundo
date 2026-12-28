@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Approved "Report a problem". The brief: the user describes the issue, can
+  review the message and remove details before opening Telegram, and the
+  diagnostics that are included are visible rather than hidden.
+
+  What is included is fixed and allowlisted: model, Android version, app and
+  library versions, plan, expiry, permission and library status, and an error
+  category when one is known. What is never included: the licence key, any
+  identifier, token, path, raw log, raw exception or private content.
+
+  The user's own words stay in the field until they hand the message over, and
+  nothing is sent by the app itself.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reportProblemRoot"
+    style="@style/Sheet.Draggable">
+
+    <View style="@style/SheetHandle" />
+
+    <TextView
+        style="@style/Text.Kicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_section_support" />
+
+    <TextView
+        style="@style/Text.TitleM"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/kicker_gap"
+        android:accessibilityHeading="true"
+        android:text="@string/help_report_problem" />
+
+    <TextView
+        style="@style/Text.BodyS"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:text="@string/report_problem_intro" />
+
+    <!-- The user's own description. Local until they hand it over. -->
+    <EditText
+        android:id="@+id/reportProblemInput"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:background="@drawable/bg_field"
+        android:paddingStart="@dimen/space_16"
+        android:paddingEnd="@dimen/space_16"
+        android:paddingTop="@dimen/space_12"
+        android:paddingBottom="@dimen/space_12"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:autofillHints=""
+        android:gravity="top|start"
+        android:hint="@string/report_problem_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:minLines="3"
+        android:maxLines="6" />
+
+    <!-- The diagnostics that will be included, shown so they can be reviewed.
+         Read-only: the user removes details by editing their own description,
+         and the allowlist is what keeps the rest safe. -->
+    <TextView
+        style="@style/Text.Dashboard.Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:accessibilityHeading="true"
+        android:text="@string/report_problem_included" />
+
+    <ScrollView
+        android:id="@+id/reportProblemPreviewScroll"
+        style="@style/Scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:background="@drawable/bg_well"
+        android:fillViewport="false">
+
+        <TextView
+            android:id="@+id/reportProblemPreview"
+            style="@style/Text.MonoBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/space_16"
+            android:textIsSelectable="true" />
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/reportProblemSend"
+        style="@style/Widget.Anoy.Button.Sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:text="@string/report_problem_send" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/reportProblemCancel"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/cancel" />
+</LinearLayout>

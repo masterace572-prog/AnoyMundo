@@ -17,6 +17,7 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -1484,7 +1485,7 @@ public class MAct extends AppCompatActivity {
         sheetView.findViewById(R.id.helpReport).setOnClickListener(v -> {
             Ui.tap(v);
             sheet.dismiss();
-            Ui.openUrl(this, getString(R.string.telegram_url));
+            showReportProblem();
         });
         sheetView.findViewById(R.id.helpGotIt).setOnClickListener(v -> {
             Ui.tap(v);
@@ -1589,6 +1590,9 @@ public class MAct extends AppCompatActivity {
         // or a raw log. Only the user-initiated HWID reset carries the full key,
         // and that is a separate flow with its own preview and private draft.
         b.append("Licence status: ").append(lookWord()).append('\n');
+        // The brief lists the plan among what a report carries. The app has no
+        // native plan value, so this says so rather than inventing one.
+        b.append("Plan: ").append(getString(R.string.support_unknown)).append('\n');
         b.append("Expires (IST): ").append(expiryMillis > 0
                 ? istFormat("d MMM yyyy, h:mm a").format(new Date(expiryMillis)) : "unknown");
         for (GameSession game : games) {
@@ -2279,7 +2283,7 @@ public class MAct extends AppCompatActivity {
         View report = findViewById(R.id.reportProblemRow);
         if (report != null) report.setOnClickListener(v -> {
             Ui.tap(v);
-            showSupportInfo();
+            showReportProblem();
         });
         // The approved licence card carries the expiry under its title, so the
         // account is readable without opening the sheet. renderCountdown() owns
@@ -2367,38 +2371,78 @@ public class MAct extends AppCompatActivity {
     }
 
     /**
-     * Approved HWID reset: show exactly what will be sent before anything
-     * leaves the phone. This is the one flow that carries the full licence key,
-     * so the user must read it first; nothing is transmitted until they tap
-     * "Open in Telegram", and even then the app only hands the text over.
+     * Approved HWID reset. This is the one flow that may carry the full licence
+     * key, so it follows the brief's rules exactly:
+     *
+     *  - the verified private support recipient is shown before anything is sent;
+     *  - a short full-key disclosure says what the message contains;
+     *  - the exact message is shown, so it can be read and checked first;
+     *  - "Copy request" is an explicit user action -- the app never auto-copies
+     *    a key;
+     *  - "Open Telegram" opens the verified DM for a manual paste. The app never
+     *    sends the request itself and never resets device binding from the client;
+     *  - with no signed-in licence value the sheet says so and stays recoverable.
+     *
+     * The key is deliberately NOT put in a share intent. ACTION_SEND would place
+     * a credential in an intent extra, which the brief rules out ("does not put
+     * credentials into links or logs", "never route credentials through a public
+     * share picker"). Copy-then-paste keeps it out of links, logs and pickers.
      */
     private void showHwidResetPreview() {
-        String request = hwidResetRequest();
+        String key = new Prefs(this).getSt(PREF_USER, "");
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_hwid_reset, null, false);
         TextView body = sheetView.findViewById(R.id.hwidResetBody);
+        TextView recipient = sheetView.findViewById(R.id.hwidResetRecipient);
+        TextView disclosure = sheetView.findViewById(R.id.hwidResetDisclosure);
         TextView previewText = sheetView.findViewById(R.id.hwidResetPreviewText);
+        MaterialButton copy = sheetView.findViewById(R.id.hwidResetCopy);
+        MaterialButton open = sheetView.findViewById(R.id.hwidResetOpen);
+        if (recipient != null) recipient.setText(getString(R.string.hwid_reset_recipient));
+        if (disclosure != null) disclosure.setText(getString(R.string.hwid_reset_disclosure));
         if (body != null) body.setText(getString(R.string.hwid_reset_body));
-        if (previewText != null) previewText.setText(request);
+
         BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
-        View send = sheetView.findViewById(R.id.hwidResetSend);
-        if (send != null) send.setOnClickListener(v -> {
-            Ui.tap(v);
-            sheet.dismiss();
-            // Open Telegram with the request as its draft. The app does not
-            // post it; the user still has to send it themselves.
-            String url = getString(R.string.telegram_url);
-            try {
-                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
-                intent.setType("text/plain");
-                intent.putExtra(android.content.Intent.EXTRA_TEXT, request);
-                intent.setPackage("org.telegram.messenger");
-                startActivity(intent);
-                Log.i(TAG, "HWID reset: request handed to Telegram as a draft");
-            } catch (RuntimeException noTelegram) {
-                Ui.openUrl(this, url);
-                Log.w(TAG, "HWID reset: Telegram not installed, opened the link instead");
-            }
-        });
+
+        if (key.isEmpty()) {
+            // Recoverable: there is no signed-in licence value to send, so the
+            // sheet explains why and offers nothing that would fail.
+            if (body != null) body.setText(getString(R.string.hwid_reset_unavailable));
+            if (previewText != null) previewText.setText("");
+            if (copy != null) copy.setEnabled(false);
+            if (open != null) open.setEnabled(false);
+            Log.w(TAG, "HWID reset: no licence value available");
+        } else {
+            // The exact message per the brief: the request line, then the full key.
+            final String request = getString(R.string.hwid_reset_message, key);
+            if (previewText != null) previewText.setText(request);
+            if (copy != null) copy.setOnClickListener(v -> {
+                Ui.tap(v);
+                // Explicit and user-initiated. Never automatic, never on open.
+                boolean copied = false;
+                try {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(ClipData.newPlainText(
+                                getString(R.string.hwid_reset_title), request));
+                        copied = true;
+                    }
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "HWID reset: clipboard unavailable", e);
+                }
+                if (!copied) return;
+                Log.i(TAG, "HWID reset: request copied by the user");
+                copy.setEnabled(false);
+                copy.setText(getString(R.string.hwid_reset_copied));
+            });
+            if (open != null) open.setOnClickListener(v -> {
+                Ui.tap(v);
+                sheet.dismiss();
+                // Open the verified DM; the user pastes what they copied.
+                Ui.openUrl(this, getString(R.string.telegram_url));
+                Log.i(TAG, "HWID reset: opened the verified support DM for a manual paste");
+            });
+        }
+
         View cancel = sheetView.findViewById(R.id.hwidResetCancel);
         if (cancel != null) cancel.setOnClickListener(v -> {
             Ui.tap(v);
@@ -2408,19 +2452,58 @@ public class MAct extends AppCompatActivity {
     }
 
     /**
-     * The exact text the reset request will carry. The licence key is included
-     * because the reset cannot be matched without it; nothing else personal
-     * leaves the phone.
+     * Approved "Report a problem": the user describes the issue, sees exactly
+     * what will be included, and hands it over themselves.
+     *
+     * The diagnostics come from the same allowlisted block the support info
+     * sheet shows -- model, Android version, app and library versions, plan,
+     * expiry, permission and library status, and an error category when one is
+     * known. Keys, identifiers, tokens, paths, raw logs, raw exceptions and
+     * private content are never included. The user's own words stay in the
+     * field until they tap Open Telegram, and the app never sends anything.
      */
-    private String hwidResetRequest() {
-        String key = new Prefs(this).getSt(PREF_USER, "");
-        StringBuilder b = new StringBuilder();
-        b.append(getString(R.string.hwid_reset_title)).append('\n');
-        b.append("\n").append(BuildConfig.DISPLAY_BRAND).append(' ')
-                .append(BuildConfig.VERSION_NAME).append('\n');
-        b.append("Device: ").append(deviceName()).append('\n');
-        b.append("Licence key: ").append(key.isEmpty() ? getString(R.string.support_unknown) : key);
-        return b.toString();
+    private void showReportProblem() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_report_problem, null, false);
+        EditText input = sheetView.findViewById(R.id.reportProblemInput);
+        TextView preview = sheetView.findViewById(R.id.reportProblemPreview);
+        final String diagnostics = supportInfo();
+        if (preview != null) preview.setText(diagnostics);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+
+        MaterialButton send = sheetView.findViewById(R.id.reportProblemSend);
+        if (send != null) send.setOnClickListener(v -> {
+            Ui.tap(v);
+            String typed = input != null ? input.getText().toString().trim() : "";
+            StringBuilder message = new StringBuilder();
+            if (!typed.isEmpty()) {
+                message.append(typed).append("\n\n");
+            }
+            message.append(diagnostics);
+            sheet.dismiss();
+            // Hand the message to Telegram as the user's own text. The app does
+            // not post it; they still have to send it.
+            try {
+                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.putExtra(android.content.Intent.EXTRA_TEXT, message.toString());
+                intent.setPackage("org.telegram.messenger");
+                startActivity(intent);
+                Log.i(TAG, "Report a problem: handed to Telegram for review");
+            } catch (RuntimeException noTelegram) {
+                // No Telegram client: fall back to the verified link. The
+                // message is not put in a URL, so nothing sensitive leaks into
+                // a link or a log.
+                Ui.openUrl(this, getString(R.string.telegram_url));
+                Log.w(TAG, "Report a problem: Telegram not installed, opened the link instead");
+            }
+        });
+
+        View cancel = sheetView.findViewById(R.id.reportProblemCancel);
+        if (cancel != null) cancel.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+        });
+        sheet.show();
     }
 
     /** Storage sheet: the real cache size, measured when it opens. */

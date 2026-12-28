@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Approved HWID reset preview (licence sheet > Device binding). This is the one
-  flow that carries the full licence key, so it shows exactly what will be sent
-  and lets the user read it before anything leaves the phone. The app never
-  posts the request: "Open in Telegram" only hands the text over as a draft,
-  and the user still has to send it themselves.
+  Approved HWID reset preview (licence sheet > Device binding).
+
+  This is the one flow that may carry the full licence key, so the brief's rules
+  shape every part of it:
+
+    * the verified private support recipient is shown before anything is sent;
+    * a short full-key disclosure says what the message contains;
+    * the exact message is shown, read-only and selectable, so it can be checked;
+    * "Copy request" is an explicit user action; the app never auto-copies a key;
+    * "Open Telegram" opens the verified DM for a manual paste. The app never
+      sends the request and never resets device binding from the client;
+    * Cancel stays effective until the user hands anything over.
+
+  The key is deliberately not passed through a share intent: that would put a
+  credential into an intent extra. Copy-then-paste keeps it out of links, logs
+  and pickers.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/hwidResetRoot"
@@ -25,6 +36,14 @@
         android:layout_marginTop="@dimen/kicker_gap"
         android:accessibilityHeading="true"
         android:text="@string/hwid_reset_title" />
+
+    <!-- Where the request would go, shown before anything is sent. -->
+    <TextView
+        android:id="@+id/hwidResetRecipient"
+        style="@style/Text.Settings.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8" />
 
     <TextView
         android:id="@+id/hwidResetBody"
@@ -53,19 +72,35 @@
             android:textIsSelectable="true" />
     </ScrollView>
 
+    <!-- The full-key disclosure, under the message so it is read in context. -->
+    <TextView
+        android:id="@+id/hwidResetDisclosure"
+        style="@style/Text.Dashboard.Meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12" />
+
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/hwidResetSend"
+        android:id="@+id/hwidResetCopy"
         style="@style/Widget.Anoy.Button.Sheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_20"
-        android:text="@string/hwid_reset_send" />
+        android:text="@string/hwid_reset_copy" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/hwidResetCancel"
+        android:id="@+id/hwidResetOpen"
         style="@style/Widget.Anoy.Button.Tonal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_12"
+        android:text="@string/hwid_reset_open" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/hwidResetCancel"
+        style="@style/Widget.Anoy.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
         android:text="@string/hwid_reset_cancel" />
 </LinearLayout>
