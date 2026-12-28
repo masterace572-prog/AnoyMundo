@@ -1062,7 +1062,7 @@
     <style name="Text.Fine" parent="Text.Dashboard.Meta">
         <item name="android:textSize">12sp</item>
         <item name="lineHeight">18sp</item>
-        <item name="android:textColor">@color/ah_hint</item>
+        <item name="android:textColor">@color/ah_fine</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="Text.Help.Summary" parent="Text.Dashboard">

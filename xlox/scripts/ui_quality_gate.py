@@ -472,6 +472,105 @@ for need in ("LOTTIE.md", "LUCIDE-ISC.txt"):
 gate("Lottie: pinned to each source's frame rate, < 60 KB, no images; "
      "provenance and licences shipped", lottie)
 
+# ------------------------------------------- 9b. approved design-token parity
+# The approved HTML's CSS is the visual authority. These are its literal values,
+# checked against the Android tokens so the redesign cannot silently drift.
+# (The HTML's letter-spacing is in em; Android's is the same em ratio.)
+dimens_src = (RES / "values/dimens.xml").read_text()
+colors_src = (RES / "values/colors.xml").read_text()
+styles_v28 = (RES / "values-v28/styles.xml").read_text()
+
+
+def _dim(name):
+    m = re.search(r'<dimen name="%s">([^<]+)</dimen>' % re.escape(name), dimens_src)
+    return m.group(1) if m else None
+
+
+def _colour(name):
+    m = re.search(r'<color name="%s">#?([0-9A-Fa-f]{6,8})</color>' % re.escape(name), colors_src)
+    return m.group(1).upper() if m else None
+
+
+def _style_block(name, src):
+    m = re.search(r'<style name="%s"[^>]*>(.*?)</style>' % re.escape(name), src, re.S)
+    return m.group(1) if m else ""
+
+
+def _item(block, key):
+    m = re.search(r'name="%s">([^<]+)</item>' % re.escape(key), block)
+    return m.group(1) if m else None
+
+
+def _resolve(v):
+    return _dim(v.split("/")[1]) if v and v.startswith("@dimen/") else v
+
+
+parity = []
+# CSS custom properties and the dimensions the approved layout maths depends on.
+TOKEN_DIMS = [
+    ("--field", "button_radius", "14dp"),
+    ("--field", "ah_action_radius", "14dp"),
+    ("--card", "radius_card", "18dp"),
+    (".crown 40x40", "ah_crown_box", "40dp"),
+    (".ver right", "splash_version_end", "23dp"),
+    (".ver top", "splash_version_top", "28dp"),
+    (".lock svg margin", "splash_anoy_gap", "16dp"),
+    (".lock em margin", "splash_hax_gap", "8dp"),
+    (".row min-height", "ah_settings_row", "53dp"),
+    ("summary padding", "help_faq_summary_pad", "16dp"),
+    ("details p pull-up", "help_faq_summary_pad_open", "11dp"),
+    ("crane width", "maintenance_crane_width", "220dp"),
+    ("crane height", "maintenance_crane_height", "168dp"),
+]
+for label, name, want in TOKEN_DIMS:
+    got = _dim(name)
+    if got != want:
+        parity.append(f"{label}: @dimen/{name} is {got!r}, approved is {want}")
+
+TOKEN_COLOURS = [
+    ("--gold", "accent", "FFBC49"),
+    ("--muted", "text_secondary", "A6A7B0"),
+    ("--border", "ah_divider", "2A2B30"),
+    ("--paper", "surface_1", "18191D"),
+    ("--base", "background", "0D0E11"),
+    (".cta background", "action_light", "F4F4F6"),
+    (".cta color", "action_light_text", "101114"),
+    (".danger color", "danger", "FFA49E"),
+    (".crown background", "accent_tint", "2E261A"),
+    (".draft border", "ah_draft_border", "34353C"),
+    (".fine color", "ah_fine", "AAABB4"),
+]
+for label, name, want in TOKEN_COLOURS:
+    got = _colour(name)
+    if got not in (want, "FF" + want):
+        parity.append(f"{label}: @color/{name} is #{got}, approved is #{want}")
+
+# Typography: size / letter-spacing, and the exact weight where the approved
+# design names one (h1 680, .lock 810, .lock em 700, .cta 650, .brand 780).
+TOKEN_TYPE = [
+    ("h1", "Text.Dashboard.SettingsTitle.V3", "26sp", "-0.045", "680"),
+    ("h2", "Text.Dashboard.Title", "21sp", "-0.035", "660"),
+    (".lock", "Text.Splash.Anoy", "35sp", "0.035", "810"),
+    (".lock em", "Text.Splash.Hax", "16sp", "0.41", "700"),
+    (".cta", "TextAppearance.Anoy.Button", "15sp", "-0.018", None),
+    ("summary", "Text.Help.Summary", "14sp", None, None),
+    (".fine", "Text.Fine", "12sp", None, None),
+    (".brand", "Text.Dashboard.Brand", "21sp", "-0.035", "780"),
+]
+for label, name, size, track, weight in TOKEN_TYPE:
+    block = _style_block(name, styles_src)
+    got_size = _resolve(_item(block, "android:textSize"))
+    got_track = _item(block, "android:letterSpacing")
+    if got_size != size:
+        parity.append(f"{label}: {name} size is {got_size!r}, approved is {size}")
+    if track is not None and got_track != track:
+        parity.append(f"{label}: {name} letter-spacing is {got_track!r}, approved is {track}")
+    if weight is not None:
+        got_weight = _item(_style_block(name, styles_v28), "android:textFontWeight")
+        if got_weight != weight:
+            parity.append(f"{label}: {name} weight is {got_weight!r}, approved is {weight}")
+gate("Approved design tokens: colours, dimensions and typography match the HTML CSS", parity)
+
 # ---------------------------------------------------------- 10. button styles
 btns = []
 for f in layouts:
