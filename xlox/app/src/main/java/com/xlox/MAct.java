@@ -2330,6 +2330,14 @@ public class MAct extends AppCompatActivity {
             Ui.tap(v);
             copyLicenceKey();
         });
+        // Approved device-binding group: the one flow that may carry the full
+        // licence key, and only because the user asks for it and reviews the
+        // draft before anything is sent.
+        View reset = sheetView.findViewById(R.id.hwidResetRow);
+        if (reset != null) reset.setOnClickListener(v -> {
+            Ui.tap(v);
+            showHwidResetPreview();
+        });
         applyPanelStatus();
         renderLicenceKey();
         renderCountdown(); // the sheet's own expiry row, not the next home tick
@@ -2348,6 +2356,63 @@ public class MAct extends AppCompatActivity {
             });
         }
         accountSheet.show();
+    }
+
+    /**
+     * Approved HWID reset: show exactly what will be sent before anything
+     * leaves the phone. This is the one flow that carries the full licence key,
+     * so the user must read it first; nothing is transmitted until they tap
+     * "Open in Telegram", and even then the app only hands the text over.
+     */
+    private void showHwidResetPreview() {
+        String request = hwidResetRequest();
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_hwid_reset, null, false);
+        TextView body = sheetView.findViewById(R.id.hwidResetBody);
+        TextView previewText = sheetView.findViewById(R.id.hwidResetPreviewText);
+        if (body != null) body.setText(getString(R.string.hwid_reset_body));
+        if (previewText != null) previewText.setText(request);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        View send = sheetView.findViewById(R.id.hwidResetSend);
+        if (send != null) send.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+            // Open Telegram with the request as its draft. The app does not
+            // post it; the user still has to send it themselves.
+            String url = getString(R.string.telegram_url);
+            try {
+                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.putExtra(android.content.Intent.EXTRA_TEXT, request);
+                intent.setPackage("org.telegram.messenger");
+                startActivity(intent);
+                Log.i(TAG, "HWID reset: request handed to Telegram as a draft");
+            } catch (RuntimeException noTelegram) {
+                Ui.openUrl(this, url);
+                Log.w(TAG, "HWID reset: Telegram not installed, opened the link instead");
+            }
+        });
+        View cancel = sheetView.findViewById(R.id.hwidResetCancel);
+        if (cancel != null) cancel.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+        });
+        sheet.show();
+    }
+
+    /**
+     * The exact text the reset request will carry. The licence key is included
+     * because the reset cannot be matched without it; nothing else personal
+     * leaves the phone.
+     */
+    private String hwidResetRequest() {
+        String key = new Prefs(this).getSt(PREF_USER, "");
+        StringBuilder b = new StringBuilder();
+        b.append(getString(R.string.hwid_reset_title)).append('\n');
+        b.append("\n").append(BuildConfig.DISPLAY_BRAND).append(' ')
+                .append(BuildConfig.VERSION_NAME).append('\n');
+        b.append("Device: ").append(deviceName()).append('\n');
+        b.append("Licence key: ").append(key.isEmpty() ? getString(R.string.support_unknown) : key);
+        return b.toString();
     }
 
     /** Storage sheet: the real cache size, measured when it opens. */

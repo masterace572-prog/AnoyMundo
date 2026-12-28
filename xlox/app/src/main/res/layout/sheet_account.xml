@@ -107,7 +107,46 @@
         android:paddingEnd="@dimen/row_padding"
         android:visibility="gone" />
 
-    <!-- Figma V3: Sign out lives here, not on the Settings page. -->
+    <!-- Approved licence sheet: the device-binding group, with the one flow
+         that may carry the full licence key, and only because the user asks
+         for it and reviews the draft before anything is sent. -->
+    <TextView
+        style="@style/Text.Dashboard.Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:layout_marginStart="@dimen/row_padding"
+        android:accessibilityHeading="true"
+        android:text="@string/settings_section_device_binding" />
+
+    <LinearLayout
+        android:id="@+id/hwidResetRow"
+        style="@style/Row.Settings"
+        android:layout_width="match_parent"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground">
+        <ImageView
+            android:layout_width="@dimen/ah_row_icon"
+            android:layout_height="@dimen/ah_row_icon"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ah_telegram_blue" />
+        <TextView
+            style="@style/Text.Settings.Label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_14"
+            android:layout_weight="1"
+            android:text="@string/settings_hwid_reset" />
+        <ImageView
+            android:layout_width="@dimen/icon_small"
+            android:layout_height="@dimen/icon_small"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ah_navigation"
+            app:tint="@color/ah_muted" />
+    </LinearLayout>
+
+    <!-- Sign out lives here, not on the Settings page. -->
     <LinearLayout
         android:id="@+id/accountSignOut"
         style="@style/Row.Settings"

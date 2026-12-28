@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Approved HWID reset preview (licence sheet > Device binding). This is the one
+  flow that carries the full licence key, so it shows exactly what will be sent
+  and lets the user read it before anything leaves the phone. The app never
+  posts the request: "Open in Telegram" only hands the text over as a draft,
+  and the user still has to send it themselves.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hwidResetRoot"
+    style="@style/Sheet.Draggable">
+
+    <View style="@style/SheetHandle" />
+
+    <TextView
+        style="@style/Text.Kicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_section_device_binding" />
+
+    <TextView
+        style="@style/Text.TitleM"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/kicker_gap"
+        android:accessibilityHeading="true"
+        android:text="@string/hwid_reset_title" />
+
+    <TextView
+        android:id="@+id/hwidResetBody"
+        style="@style/Text.BodyS"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8" />
+
+    <!-- The exact draft, read-only and selectable so it can be checked before
+         it is sent. Same hairline block the support info sheet uses. -->
+    <ScrollView
+        android:id="@+id/hwidResetPreviewScroll"
+        style="@style/Scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:background="@drawable/bg_well"
+        android:fillViewport="false">
+
+        <TextView
+            android:id="@+id/hwidResetPreviewText"
+            style="@style/Text.MonoBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/space_16"
+            android:textIsSelectable="true" />
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/hwidResetSend"
+        style="@style/Widget.Anoy.Button.Sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:text="@string/hwid_reset_send" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/hwidResetCancel"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/hwid_reset_cancel" />
+</LinearLayout>

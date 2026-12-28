@@ -226,6 +226,17 @@ for f in xml_files:
             float_dims.append(f"{rel(f)}: android:{m.group(1)}=\"{m.group(2)}\" takes a float, not a dimension")
 gate("Float attributes do not take a dimension", float_dims)
 
+# --------------------------------------------- 2e. XML comments stay legal
+# "--" is not allowed inside an XML comment, and aapt reports it only as a
+# resource-linking failure far from the file that caused it. An em-dash habit
+# in a prose comment is enough to break the build.
+bad_comments = []
+for f in xml_files:
+    for m in re.finditer(r"<!--(.*?)-->", f.read_text(), re.S):
+        if "--" in m.group(1):
+            bad_comments.append(f"{rel(f)}: \"--\" inside an XML comment")
+gate("XML comments contain no double hyphen", bad_comments)
+
 # ------------------------------------------------------------ 3. no logo
 logo = []
 for p in MAIN.rglob("*"):
