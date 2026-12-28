@@ -482,7 +482,7 @@ open_home --es qa_expiry hours
 shot home_under_day
 # IST: the panel's expiry instant (ISO UTC, as /connect sends it) must read in
 # Indian time on this UTC emulator - the same text the website shows.
-# Figma V3 moved the exact expiry into the account sheet (Settings > About > Account).
+# The exact expiry lives in the account sheet, opened from the licence card at the top of Settings.
 open_settings --es qa_expiry 2026-11-14T17:00:00.000Z
 tap_id settingsAccountRow || true
 sleep 1.2
@@ -1076,7 +1076,7 @@ done
 log "help copied texts: $copied_texts"
 shot help_support_copied
 log "help log: $(help_log)"
-# Settings > About > Account: masked key, eye reveals it, a tap copies it.
+# Settings > licence card > Account: masked key, eye reveals it, a tap copies it.
 adb logcat -c || true
 open_settings --es qa_saved_key ANOY-30D-QA7K2
 tap_id settingsAccountRow || true

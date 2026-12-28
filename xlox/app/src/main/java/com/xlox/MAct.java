@@ -179,6 +179,8 @@ public class MAct extends AppCompatActivity {
     private View licenceSummary;
     private int statusLook = -1;
     private String formattedExpiry;
+    /** Approved licence card: the IST expiry under the account title. */
+    private TextView settingsCardExpiry;
     /** Compact header expiry; the exact IST date remains in Settings and TalkBack. */
     private TextView timeLeftValue;
     private TextView gameVersionText;
@@ -394,7 +396,7 @@ public class MAct extends AppCompatActivity {
         setupHeader();
         setupSettings();
 
-        // Figma V3: Sign out lives in the Account secondary sheet (openAccountSheet).
+        // Sign out lives in the Account secondary sheet, opened from the licence card.
         // Help opens only from the "?" button - never on its own.
         findViewById(R.id.helpButton).setOnClickListener(v -> {
             Ui.tap(v);
@@ -1047,6 +1049,13 @@ public class MAct extends AppCompatActivity {
         if (licenceExpiresValue != null) {
             String settingsExpiry = formattedExpiry != null ? formattedExpiry : getString(R.string.dash);
             if (!settingsExpiry.contentEquals(licenceExpiresValue.getText())) licenceExpiresValue.setText(settingsExpiry);
+        }
+        // Approved licence card: same IST expiry, under the account title.
+        if (settingsCardExpiry != null) {
+            CharSequence cardExpiry = formattedExpiry != null ? formattedExpiry : getString(R.string.dash);
+            if (!cardExpiry.toString().contentEquals(settingsCardExpiry.getText())) {
+                settingsCardExpiry.setText(cardExpiry);
+            }
         }
         if (expiryMillis <= 0 || loading) {
             // Unknown expiry: a tertiary dash, no dot.
@@ -2218,6 +2227,7 @@ public class MAct extends AppCompatActivity {
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
         TextView storage = findViewById(R.id.settingsStorageValue);
         if (storage != null) storage.setText(formatBytes(cacheBytes()));
+        settingsCardExpiry = findViewById(R.id.accountExpiryValue);
         // Insets: mainRoot pads the status bar and sides; setupInsets pads the bottom.
         Ui.maxWidth(findViewById(R.id.settingsContent), 600);
         findViewById(R.id.settingsTelegram).setOnClickListener(v -> {
@@ -2253,6 +2263,18 @@ public class MAct extends AppCompatActivity {
         if (account != null) account.setOnClickListener(v -> { Ui.tap(v); openAccountSheet(); });
         View device = findViewById(R.id.settingsDeviceRow);
         if (device != null) device.setOnClickListener(v -> { Ui.tap(v); openDeviceSheet(); });
+        // Approved Support order: Help, then Report a problem, then Telegram.
+        // "Report a problem" opens the same read-only diagnostics sheet the
+        // Help sheet links to, so a report never leaves the phone unsent.
+        View report = findViewById(R.id.reportProblemRow);
+        if (report != null) report.setOnClickListener(v -> {
+            Ui.tap(v);
+            showSupportInfo();
+        });
+        // The approved licence card carries the expiry under its title, so the
+        // account is readable without opening the sheet. renderCountdown() owns
+        // that text and refreshes it on every tick and after each check.
+        renderCountdown();
         settingsBack = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {

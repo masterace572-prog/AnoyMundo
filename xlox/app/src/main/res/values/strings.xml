@@ -286,7 +286,11 @@
     <!-- Figma V3 settings groups and secondary sheets -->
     <string name="settings_section_app">App</string>
     <string name="settings_section_support">Support</string>
+    <!-- Still used by the open-source licences sheet title. -->
     <string name="settings_section_about">About</string>
+    <!-- Approved Settings: "About" is not its own section; the app
+         information and the open-source licences sit inside App. -->
+    <string name="settings_section_app_about">App information</string>
     <string name="settings_storage_cache">Cache</string>
     <string name="settings_storage_note">Temporary files Anoy can rebuild. Nothing here is your licence.</string>
     <string name="licence_inter">Inter</string>

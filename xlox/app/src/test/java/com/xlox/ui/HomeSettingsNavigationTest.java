@@ -279,6 +279,16 @@ public class HomeSettingsNavigationTest {
         assertNotNull(activity.findViewById(R.id.settingsDeviceRow));
         // No Sign out on the Settings page; the account sheet owns it.
         assertNotNull(activity.findViewById(R.id.settingsStorageRow));
+        // Approved Support order: Help, Report a problem, then Telegram. The
+        // report row must exist and must not be a second copy of Telegram.
+        View report = activity.findViewById(R.id.reportProblemRow);
+        assertNotNull(report);
+        assertNotSame(activity.findViewById(R.id.helpButton), report);
+        assertNotSame(activity.findViewById(R.id.settingsTelegram), report);
+        // The licence card is the first thing under the title, so its crown row
+        // and its expiry line are on the page, not only in the sheet.
+        assertNotNull(activity.findViewById(R.id.settingsAccountCard));
+        assertNotNull(activity.findViewById(R.id.accountExpiryValue));
     }
 
     @Test
