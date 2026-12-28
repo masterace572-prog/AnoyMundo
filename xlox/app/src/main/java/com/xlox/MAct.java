@@ -1,6 +1,5 @@
 package com.xlox;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -2720,12 +2719,14 @@ public class MAct extends AppCompatActivity {
         Ui.sheet(this, sheetView, true).show();
     }
 
-    /** The one permission the loader actually depends on, read at the time of asking. */
+    /**
+     * The app's real access state, read at the time of asking: the three
+     * permissions Anoy actually uses for the game-files copy and launch, as one
+     * unit (StorageAccess.has). Notifications are never requested by this app,
+     * so they are not part of this read-out.
+     */
     private String permissionStatus() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                == PackageManager.PERMISSION_GRANTED) return getString(R.string.status_granted);
-        if (Build.VERSION.SDK_INT < 33) return getString(R.string.status_granted);
-        return getString(R.string.status_not_granted);
+        return getString(StorageAccess.has(this) ? R.string.status_granted : R.string.status_not_granted);
     }
 
     /** Whether a library is on disk. The version is read from the file that is there. */
