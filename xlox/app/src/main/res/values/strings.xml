@@ -155,6 +155,17 @@
     <string name="help_access_body">Turn on All files access, Files and Install unknown apps for Anoy, then come back and tap Launch.</string>
     <string name="help_renew_title">Renewing your licence</string>
     <string name="help_renew_body">Your time left shows on Home. To renew, add time to your licence on the panel, or message support with Help on Telegram. The new time shows when you come back to Anoy.</string>
+    <!-- Approved Help: three questions, exactly as the approved HTML words
+         them, replacing the old LAUNCH / FILES AND ACCESS / RENEW topics. -->
+    <string name="help_q_signin">How do I sign in?</string>
+    <string name="help_a_signin">Paste your licence key and tap Continue.</string>
+    <string name="help_q_phone">Changed phones?</string>
+    <string name="help_a_phone">Open Licence info and request an HWID reset.</string>
+    <string name="help_q_wrong">Something went wrong?</string>
+    <string name="help_a_wrong">Check App status first. If the issue continues, send a report.</string>
+    <string name="help_support_details">Support details</string>
+    <string name="help_review_details">Review details</string>
+    <string name="help_report_problem">Report a problem</string>
     <string name="help_copy_support">Copy support info</string>
     <string name="help_got_it">Got it</string>
     <string name="support_info_title">Support info</string>

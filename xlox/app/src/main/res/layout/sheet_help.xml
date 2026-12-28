@@ -39,9 +39,9 @@
             android:accessibilityHeading="true"
             android:text="@string/help_open" />
 
-        <!-- Launch -->
+        <!-- Approved Help question 1: signing in. -->
         <LinearLayout
-            android:id="@+id/helpTipLaunch"
+            android:id="@+id/helpQSignin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_16"
@@ -49,127 +49,125 @@
             android:orientation="vertical">
 
             <TextView
-                style="@style/Text.Kicker.Tertiary"
+                style="@style/Text.Settings.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:contentDescription="@string/help_launch_title"
-                android:text="@string/launch" />
+                android:text="@string/help_q_signin" />
 
             <TextView
                 style="@style/Text.Body.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_8"
-                android:text="@string/help_launch_body" />
+                android:text="@string/help_a_signin" />
         </LinearLayout>
 
         <View
             style="@style/Divider"
             android:layout_marginTop="@dimen/space_20" />
 
-        <!-- Files and access -->
+        <!-- Approved Help question 2: a changed phone. -->
         <LinearLayout
-            android:id="@+id/helpTipAccess"
+            android:id="@+id/helpQPhone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_20"
             android:focusable="true"
             android:orientation="vertical">
 
             <TextView
-                style="@style/Text.Kicker.Tertiary"
+                style="@style/Text.Settings.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:contentDescription="@string/help_access_title"
-                android:text="@string/help_kicker_access" />
+                android:text="@string/help_q_phone" />
 
             <TextView
                 style="@style/Text.Body.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_8"
-                android:text="@string/help_access_body" />
+                android:text="@string/help_a_phone" />
         </LinearLayout>
 
         <View
             style="@style/Divider"
             android:layout_marginTop="@dimen/space_20" />
 
-        <!-- Renew -->
+        <!-- Approved Help question 3: something went wrong. -->
         <LinearLayout
-            android:id="@+id/helpTipRenew"
+            android:id="@+id/helpQWrong"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_20"
             android:focusable="true"
             android:orientation="vertical">
 
             <TextView
-                style="@style/Text.Kicker.Tertiary"
+                style="@style/Text.Settings.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:contentDescription="@string/help_renew_title"
-                android:text="@string/renew" />
+                android:text="@string/help_q_wrong" />
 
             <TextView
                 style="@style/Text.Body.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_8"
-                android:text="@string/help_renew_body" />
+                android:text="@string/help_a_wrong" />
         </LinearLayout>
+
+        <View
+            style="@style/Divider"
+            android:layout_marginTop="@dimen/space_20" />
+
+        <!-- Approved: a "Support details" group holding one row, Review
+             details, which opens the sheet that shows exactly what a report
+             carries. The old "Help on Telegram" row becomes the Report a
+             problem button below, so the Telegram behaviour is preserved. -->
+        <TextView
+            style="@style/Text.Dashboard.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:layout_marginStart="@dimen/row_padding"
+            android:accessibilityHeading="true"
+            android:text="@string/help_support_details" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Anoy.Group.InSheet"
-            android:layout_marginTop="@dimen/space_24">
+            android:layout_marginTop="@dimen/space_8">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:id="@+id/helpReviewDetails"
+                style="@style/Row.InSheet"
+                android:clickable="true"
+                android:focusable="true">
 
-                <LinearLayout
-                    android:id="@+id/helpTelegram"
-                    style="@style/Row.InSheet"
-                    android:clickable="true"
-                    android:focusable="true">
+                <TextView
+                    style="@style/Text.RowLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/help_review_details" />
 
-                    <TextView
-                        style="@style/Text.RowLabel"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/help" />
-
-                    <ImageView
-                        style="@style/RowGlyph"
-                        app:srcCompat="@drawable/ic_arrow_up_right" />
-                </LinearLayout>
-
-                <View style="@style/RowDivider" />
-
-                <LinearLayout
-                    android:id="@+id/helpCopySupport"
-                    style="@style/Row.InSheet"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <TextView
-                        style="@style/Text.RowLabel"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/help_copy_support" />
-
-                    <ImageView
-                        style="@style/RowGlyph"
-                        app:srcCompat="@drawable/ic_chevron_right" />
-                </LinearLayout>
+                <ImageView
+                    style="@style/RowGlyph"
+                    app:srcCompat="@drawable/ic_chevron_right" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <!-- Approved "Report a problem": the Telegram action, now a button
+             rather than a row, with the Telegram glyph. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/helpReport"
+            style="@style/Widget.Anoy.Button.Sheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_20"
+            android:text="@string/help_report_problem"
+            app:icon="@drawable/ic_telegram"
+            app:iconGravity="textStart" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/helpGotIt"

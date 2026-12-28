@@ -1097,7 +1097,9 @@ tap_id helpButton || true
 sleep 1.2
 shot help_sheet
 log "help sheet texts: $(texts)"
-tap_id helpCopySupport || true
+# Approved Help: "Review details" is the row that opens the sheet showing what
+# a report carries. It replaced the old "Copy support info" row.
+tap_id helpReviewDetails || true
 sleep 1.2
 shot help_support_info
 log "help support info: $(node_text supportInfoText)"

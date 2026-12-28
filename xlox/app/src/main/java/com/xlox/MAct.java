@@ -1472,12 +1472,16 @@ public class MAct extends AppCompatActivity {
         sheet.setOnDismissListener(d -> {
             if (helpSheet == sheet) helpSheet = null;
         });
-        sheetView.findViewById(R.id.helpCopySupport).setOnClickListener(v -> {
+        // Approved Help: "Review details" opens the same read-only sheet that
+        // shows exactly what a report carries.
+        sheetView.findViewById(R.id.helpReviewDetails).setOnClickListener(v -> {
             Ui.tap(v);
             sheet.dismiss();
             showSupportInfo();
         });
-        sheetView.findViewById(R.id.helpTelegram).setOnClickListener(v -> {
+        // Approved Help: "Report a problem" is the Telegram action, now a
+        // button instead of a row. Same behaviour, same destination.
+        sheetView.findViewById(R.id.helpReport).setOnClickListener(v -> {
             Ui.tap(v);
             sheet.dismiss();
             Ui.openUrl(this, getString(R.string.telegram_url));

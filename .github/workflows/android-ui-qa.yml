@@ -482,10 +482,18 @@ jobs:
           if '14 Nov 2026, 10:30 PM IST' not in xi:
               errors.append('IST: 2026-11-14T17:00:00.000Z must read "14 Nov 2026, 10:30 PM IST" (as on the website): ' + xi[:300])
           ht = line('help sheet texts')
-          # 2.3.0: the topics are kickers (dumped uppercase) LAUNCH / FILES AND ACCESS / RENEW.
-          for want in ('LAUNCH', 'FILES AND ACCESS', 'RENEW', 'Copy support info', 'Help on Telegram', 'Got it'):
+          # Approved Help: three questions exactly as the approved HTML words
+          # them, a "Support details" group with a "Review details" row, and a
+          # "Report a problem" button. The old LAUNCH / FILES AND ACCESS / RENEW
+          # topics and the "Copy support info" / "Help on Telegram" rows are gone.
+          for want in ('How do I sign in?', 'Changed phones?', 'Something went wrong?',
+                       'Support details', 'Review details', 'Report a problem', 'Got it'):
               if want not in ht:
                   errors.append('Help sheet: %r missing: %s' % (want, ht[:400]))
+          for gone in ('LAUNCH', 'FILES AND ACCESS', 'RENEW',
+                       'Copy support info', 'Help on Telegram'):
+              if gone in ht:
+                  errors.append('Help sheet: the removed %r is still present: %s' % (gone, ht[:400]))
           si = line('help support info')
           # Approved privacy: an ordinary support report carries diagnostics but
           # NEVER the licence key, an identifier, a token, a path or a raw log.
