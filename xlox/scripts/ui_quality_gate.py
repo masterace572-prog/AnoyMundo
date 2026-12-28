@@ -187,6 +187,85 @@ for f in xml_files:
         # path data copied verbatim often carries them, so write 0.2 instead.
         if re.search(r"(?<![0-9])\.[0-9]", d):
             bad_paths.append(f"{rel(f)}: path data uses a leading-dot number: {d[:60]}")
+# Every command must be followed by the right number of numbers, parsed the
+# way android.util.PathParser parses them: whitespace and commas separate, a
+# letter starts its own token, and a '-' or '+' only starts a new number after
+# a digit or a '.'. Compact SVG arc data breaks that last rule: a browser reads
+# "a4 4 0 014-4" as rx=4 ry=4 rot=0 large=0 sweep=1 x=4 y=-4, but PathParser
+# reads "014" as one number and throws
+# "a needs to be followed by a multiple of 7 floats" while the drawable is
+# inflated, which crashes the app on the screen that shows it. Write the arc
+# flags and coordinates out separately ("a4 4 0 0 1 4 -4").
+PATH_ARITY = {"M": 2, "m": 2, "L": 2, "l": 2, "H": 1, "h": 1, "V": 1, "v": 1,
+              "C": 6, "c": 6, "S": 4, "s": 4, "Q": 4, "q": 4, "T": 2, "t": 2,
+              "A": 7, "a": 7, "Z": 0, "z": 0}
+
+
+def path_tokens(d):
+    out, cur = [], ""
+
+    def flush():
+        nonlocal cur
+        if cur:
+            out.append(cur)
+            cur = ""
+
+    for ch in d:
+        if ch in " \t\r\n,":
+            flush()
+        elif ch.isalpha():
+            flush()
+            cur = ch
+        elif cur and cur[-1].isalpha():
+            flush()
+            cur = ch
+        elif ch in "-+" and cur and (cur[-1].isdigit() or cur[-1] == "."):
+            flush()
+            cur = ch
+        else:
+            cur += ch
+    flush()
+    return out
+
+
+def path_problems(d):
+    toks = path_tokens(d)
+    i, cmd, problems = 0, None, []
+    while i < len(toks):
+        t = toks[i]
+        if re.fullmatch(r"[A-Za-z]", t):
+            if t not in PATH_ARITY:
+                return ["unknown path command %r" % t]
+            cmd = t
+            i += 1
+            if cmd in "Zz":
+                continue
+        if cmd is None:
+            return ["number %r before any path command" % t]
+        need = PATH_ARITY[cmd]
+        group = toks[i:i + need]
+        if len(group) < need:
+            return ["%s needs %d numbers, found %d (%s)"
+                    % (cmd, need, len(group), " ".join(toks[i:]))]
+        for g in group:
+            try:
+                float(g)
+            except ValueError:
+                return ["%s: %r is not a number" % (cmd, g)]
+        i += need
+        if cmd in "Mm":  # a moveto is followed by implicit linetos
+            cmd = "l" if cmd == "m" else "L"
+    return problems
+
+
+for f in xml_files:
+    src = f.read_text()
+    if "<vector" not in src:
+        continue
+    for m in re.finditer(r'android:pathData="([^"]*)"', src):
+        for problem in path_problems(m.group(1)):
+            bad_paths.append("%s: %s" % (rel(f), problem))
+
 gate("Vector drawables have valid path data", bad_paths)
 
 # ----------------------------------- 2c. layout attributes that crash at inflation

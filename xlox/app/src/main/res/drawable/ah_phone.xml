@@ -8,7 +8,7 @@
     android:viewportHeight="24">
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M8 2h8a2 2 0 012 2v16a2 2 0 01-2 2H8a2 2 0 01-2-2V4a2 2 0 012-2M11 18h2"
+        android:pathData="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2H8a2 2 0 0 1 -2 -2V4a2 2 0 0 1 2 -2M11 18h2"
         android:strokeColor="@color/ah_icon"
         android:strokeWidth="1.7"
         android:strokeLineCap="round"
