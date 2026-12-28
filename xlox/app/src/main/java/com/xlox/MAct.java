@@ -178,7 +178,6 @@ public class MAct extends AppCompatActivity {
     private TextView gameUpdateText;
     private View licenceSummary;
     private int statusLook = -1;
-    private TextView statusValue;
     private String formattedExpiry;
     /** Compact header expiry; the exact IST date remains in Settings and TalkBack. */
     private TextView timeLeftValue;
@@ -373,7 +372,6 @@ public class MAct extends AppCompatActivity {
         gameUpdateCard = findViewById(R.id.gameUpdateCard);
         gameUpdateText = findViewById(R.id.gameUpdateText);
         licenceSummary = findViewById(R.id.licenceSummary);
-        statusValue = findViewById(R.id.statusValue);
         timeLeftValue = findViewById(R.id.timeLeftValue);
         gameVersionText = findViewById(R.id.gameVersion);
         gameStateValue = findViewById(R.id.gameStateValue);
@@ -836,7 +834,9 @@ public class MAct extends AppCompatActivity {
         } else {
             String lower = status.toLowerCase(Locale.US);
             boolean safe = lower.contains("safe") && !lower.contains("unsafe") && !lower.contains("not safe");
-            setDot(serverValue, status, safe ? R.color.success : R.color.warning, R.color.text_primary);
+            // Words only, no dot: the approved home shows Safe or Unsafe from
+            // the existing explicit signal and never colours it green.
+            setDot(serverValue, status, 0, R.color.text_primary);
         }
         String rawNote = preview ? qaNote() : readNative(NativeField.CREDIT);
         String note = tidyNote(rawNote);
@@ -1131,7 +1131,8 @@ public class MAct extends AppCompatActivity {
     private void setStatusLook(int look) {
         if (look == statusLook) return;
         statusLook = look;
-        applyLook(statusValue, look);
+        // Home no longer carries the licence "Active" label; only the Settings
+        // licence sheet still shows the licence status.
         if (licenceStatusValue != null) applyLook(licenceStatusValue, look);
     }
 
@@ -1316,7 +1317,7 @@ public class MAct extends AppCompatActivity {
             if (version != null) game.version.setText(getString(R.string.splash_version, version));
             boolean available = libraryAvailable(game);
             if (game.runtime.isRunning()) {
-                setDot(game.state, getString(R.string.state_running), R.color.success, R.color.text_primary);
+                setDot(game.state, getString(R.string.state_running), 0, R.color.text_primary);
             } else if (!game.installed) {
                 setDot(game.state, getString(R.string.state_not_installed), 0, R.color.text_secondary);
             } else if (!available) {
@@ -1327,7 +1328,8 @@ public class MAct extends AppCompatActivity {
             } else if (game.obbState == AppManager.ObbState.MISSING) {
                 setDot(game.state, getString(R.string.state_obb_missing), R.color.warning, R.color.text_secondary);
             } else if (readyToLaunch(game)) {
-                setDot(game.state, getString(R.string.state_ready), R.color.success, R.color.text_primary);
+                // Redundant with the Launch action: no label, no dot.
+                setDot(game.state, "", 0, R.color.text_secondary);
             } else if (game.checkingObb) {
                 setDot(game.state, getString(R.string.state_checking_files), 0, R.color.text_secondary);
             } else if (game.obbState == AppManager.ObbState.UNKNOWN) {

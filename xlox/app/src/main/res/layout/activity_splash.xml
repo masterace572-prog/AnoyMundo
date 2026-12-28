@@ -20,12 +20,29 @@
         android:orientation="vertical"
         android:paddingStart="@dimen/screen_padding"
         android:paddingEnd="@dimen/screen_padding">
-        <ImageView
+        <!-- The approved Velocity mark, split so the splash can bring the A in
+             and then trace the gold swoosh across it. Both halves share the
+             same 112dp viewport, so they recombine into the original artwork. -->
+        <FrameLayout
             android:id="@+id/splashMark"
             android:layout_width="@dimen/ah_splash_mark"
             android:layout_height="@dimen/ah_splash_mark"
-            android:importantForAccessibility="no"
-            app:srcCompat="@drawable/ah_velocity_a" />
+            android:clipChildren="false">
+            <ImageView
+                android:id="@+id/splashMarkA"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ah_velocity_a_mark" />
+            <ImageView
+                android:id="@+id/splashSwoosh"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:pivotX="0dp"
+                android:scaleX="0"
+                app:srcCompat="@drawable/ah_velocity_a_swoosh" />
+        </FrameLayout>
         <TextView
             android:id="@+id/splashAnoy"
             style="@style/Text.Splash.Anoy"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The white "A" of the approved Velocity mark, split out of ah_velocity_a so
+     the splash can bring the mark in and then trace the gold swoosh over it.
+     Same 112dp viewport and the same path, so the two halves recombine exactly.
+     Keep this artwork's geometry unchanged. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+    <path
+        android:pathData="M0 98L56 9.33334L82.1333 51.3333L65.3333 56L56 37.3333L23.3333 84L0 98Z"
+        android:fillColor="@color/ah_white" />
+</vector>
