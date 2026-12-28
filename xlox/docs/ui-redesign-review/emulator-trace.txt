@@ -1,4 +1,4 @@
-=== emulator QA started Mon Dec 28 07:20:54 UTC 2026 ===
+=== emulator QA started Mon Dec 28 07:27:27 UTC 2026 ===
 direct install failed (Performing Streamed Install
 adb: failed to install app/build/outputs/apk/anoy/debug/app-anoy-debug.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]); stripping native libs
 ABI-neutral install ok: app/build/outputs/apk/anoy/debug/app-anoy-debug.apk
@@ -6,39 +6,1160 @@ Starting: Intent { cmp=com.xlox/.MAct (has extras) }
 Status: ok
 LaunchState: COLD
 Activity: com.xlox/.MAct
-TotalTime: 4126
-WaitTime: 4164
+TotalTime: 2918
+WaitTime: 3006
 Complete
-startup pid: 3710
-startup focus:   mCurrentFocus=Window{f20a5e u0 com.xlox/com.xlox.MAct}|  mFocusedApp=ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|
-startup resumed:     topResumedActivity=ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|    Resumed: ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|  ResumedActivity: ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|  mFocusedApp=ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|
-startup xlox activities:   * Task{52f9de8 #9 type=standard A=10174:com.xlox U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}|    topResumedActivity=ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|    * Hist  #0: ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|      packageName=com.xlox processName=com.xlox|      app=ProcessRecord{f8e828d 3710:com.xlox/u0a174}|      Intent { flg=0x10000000 cmp=com.xlox/.MAct (has extras) }|      rootOfTask=true task=Task{52f9de8 #9 type=standard A=10174:com.xlox}|      taskAffinity=10174:com.xlox|      mActivityComponent=com.xlox/.MAct|      baseDir=/data/app/~~DCaK6gMmYroXGEkX-WrptA==/com.xlox-qU6OYJpviya9DSmt9EzcIQ==/base.apk|      dataDir=/data/user/0/com.xlox|      windows=[Window{f20a5e u0 com.xlox/com.xlox.MAct}]|      * Hist  #0: ActivityRecord{58ba65e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}|    Resumed: ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|  ResumedActivity: ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|  topDisplayFocusedRootTask=Task{52f9de8 #9 type=standard A=10174:com.xlox}|  deepestLastOrientationSource=ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|  mCurrentFocus=Window{f20a5e u0 com.xlox/com.xlox.MAct}|  mFocusedApp=ActivityRecord{6316aa6 u0 com.xlox/.MAct} t9}|  mObscuringWindow=Window{f20a5e u0 com.xlox/com.xlox.MAct}|
-startup logcat count: 3816
-startup logcat crash: W/com.xlox:stub1( 3749): Unexpected CPU variant for x86: x86_64.|W/com.xlox:stub1( 3749): Known variants: atom, sandybridge, silvermont, kabylake, default|E/LogAct  ( 3710): libXloX.so failed to load|E/LogAct  ( 3710): java.lang.UnsatisfiedLinkError: dlopen failed: library "libXloX.so" not found|E/LogAct  ( 3710): 	at com.xlox.LogAct.<clinit>(LogAct.java:59)|E/LogAct  ( 3710): 	at com.xlox.MAct.readNative(MAct.java:828)|E/LogAct  ( 3710): 	at com.xlox.MAct.onCreate(MAct.java:358)|E/com.xlox( 3710): No implementation found for java.lang.String com.xlox.MAct.exdate() (tried Java_com_xlox_MAct_exdate and Java_com_xlox_MAct_exdate__)|W/MAct    ( 3710): java.lang.UnsatisfiedLinkError: No implementation found for java.lang.String com.xlox.MAct.exdate() (tried Java_com_xlox_MAct_exdate and Java_com_xlox_MAct_exdate__)|W/MAct    ( 3710): 	at com.xlox.MAct.exdate(Native Method)|W/MAct    ( 3710): 	at com.xlox.MAct.rawNative(MAct.java:854)|W/MAct    ( 3710): 	at com.xlox.MAct.readNative(MAct.java:834)|W/MAct    ( 3710): 	at com.xlox.MAct.onCreate(MAct.java:358)|W/ziparchive( 3749): Unable to open '/data/app/~~DCaK6gMmYroXGEkX-WrptA==/com.xlox-qU6OYJpviya9DSmt9EzcIQ==/base.dm': No such file or directory|W/ziparchive( 3749): Unable to open '/data/app/~~DCaK6gMmYroXGEkX-WrptA==/com.xlox-qU6OYJpviya9DSmt9EzcIQ==/base.dm': No such file or directory|I/com.xlox( 3710): Compiler allocated 4160KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)|D/nativeloader( 3749): Configuring classloader-namespace for other apk /data/app/~~DCaK6gMmYroXGEkX-WrptA==/com.xlox-qU6OYJpviya9DSmt9EzcIQ==/base.apk. target_sdk_version=28, uses_libraries=, library_path=/data/app/~~DCaK6gMmYroXGEkX-WrptA==/com.xlox-qU6OYJpviya9DSmt9EzcIQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.xlox|D/CoreBackPreview(  482): Window{f20a5e u0 com.xlox/com.xlox.MAct}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cdae30c, mPriority=0}|V/GraphicsEnvironment( 3749): ANGLE Developer option for 'com.xlox' set to: 'default'|V/GraphicsEnvironment( 3749): ANGLE GameManagerService for com.xlox: false|E/BoxApplication( 3749): libXloX.so failed to load|E/BoxApplication( 3749): java.lang.UnsatisfiedLinkError: dlopen failed: library "libXloX.so" not found|E/BoxApplication( 3749): 	at com.xlox.BoxApplication.<clinit>(BoxApplication.java:27)|E/com.xlox:stub1( 3749): No implementation found for java.lang.String com.xlox.BoxApplication.getSdkKey() (tried Java_com_xlox_BoxApplication_getSdkKey and Java_com_xlox_BoxApplication_getSdkKey__)|E/BoxApplication( 3749): java.lang.UnsatisfiedLinkError: No implementation found for java.lang.String com.xlox.BoxApplication.getSdkKey() (tried Java_com_xlox_BoxApplication_getSdkKey and Java_com_xlox_BoxApplication_getSdkKey__)|E/BoxApplication( 3749): 	at com.xlox.BoxApplication.getSdkKey(Native Method)|E/BoxApplication( 3749): 	at com.xlox.BoxApplication.onCreate(BoxApplication.java:62)|E/com.xlox:stub1( 3749): No implementation found for java.lang.Object top.bienvenido.mundo.common.initialize.MNative.ioctl(int, java.lang.Object) (tried Java_top_bienvenido_mundo_common_initialize_MNative_ioctl and Java_top_bienvenido_mundo_common_initialize_MNative_ioctl__ILjava_lang_Object_2)|E/com.xlox:stub1( 3749): No implementation found for java.lang.Object top.bienvenido.mundo.common.initialize.MNative.ioctl(int, java.lang.Object) (tried Java_top_bienvenido_mundo_common_initialize_MNative_ioctl and Java_top_bienvenido_mundo_common_initialize_MNative_ioctl__ILjava_lang_Object_2)|W/com.xlox:stub1( 3749): Verification of java.lang.Object top.bienvenido.date_24323.你爹我一顿暴打揍的你瞎妈的子宫打成稀巴烂浆糊然后把你蠢妈的肠子都拉出来做成美味可口的香肠大发慈悲喂给路边的那些流浪汉吃.狂犬疫苗忘了给你妈打不好意思让它到处咬人才会生出你这种上缺脑子下缺逼火葬场都不收的烂骨灰(java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) took 107.572ms (111.55 bytecodes/s) (1832B approximate peak alloc)|I/AiAiEcho( 1601): EchoSearch: AppFetcherImpl is initialized with [19] apps [time=7, reason=com.xlox is added]|W/ziparchive(  482): Unable to open '/data/app/~~DCaK6gMmYroXGEkX-WrptA==/com.xlox-qU6OYJpviya9DSmt9EzcIQ==/base.dm': No such file or directory|I/ActivityTaskManager(  482): Displayed com.xlox/.MAct: +4s126ms|I/GoogleInputMethodService( 1489): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.xlox fieldId=-1 fieldName=null extras=null}, false)|D/CoreBackPreview(  482): Window{65deec0 u0 Splash Screen com.xlox}: Setting back callback null|W/InputManager-JNI(  482): Input channel object '65deec0 Splash Screen com.xlox (client)' was disposed without first being removed with the input manager!|I/GoogleInputMethodService( 1489): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.xlox fieldId=-1 fieldName=null extras=null}, true)|I/BlockstoreStorage( 1282): Clearing Blockstore Data for package com.xlox [CONTEXT service_id=258 ]|I/FontLog ( 1047): Package com.xlox has no metadata [CONTEXT service_id=132 ]|D/ProfileInstaller( 3710): Installing profile for com.xlox|
-startup logcat tail: E/RecoverySnapshotStorage(  482): 	at com.android.server.locksettings.recoverablekeystore.storage.RecoverySnapshotStorage.get(RecoverySnapshotStorage.java:104)|E/RecoverySnapshotStorage(  482): 	at com.android.server.locksettings.recoverablekeystore.RecoverableKeyStoreManager.getKeyChainSnapshot(RecoverableKeyStoreManager.java:342)|E/RecoverySnapshotStorage(  482): 	at com.android.server.locksettings.LockSettingsService.getKeyChainSnapshot(LockSettingsService.java:2589)|E/RecoverySnapshotStorage(  482): 	at com.android.internal.widget.ILockSettings$Stub.onTransact(ILockSettings.java:786)|E/RecoverySnapshotStorage(  482): 	at android.os.Binder.execTransactInternal(Binder.java:1280)|E/RecoverySnapshotStorage(  482): 	at android.os.Binder.execTransact(Binder.java:1244)|E/RecoverySnapshotStorage(  482): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)|E/RecoverySnapshotStorage(  482): 	at libcore.io.Linux.open(Native Method)|E/RecoverySnapshotStorage(  482): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)|E/RecoverySnapshotStorage(  482): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)|E/RecoverySnapshotStorage(  482): 	at libcore.io.IoBridge.open(IoBridge.java:560)|E/RecoverySnapshotStorage(  482): 	... 8 more|I/RcsClientLib( 2789): shouldUseCarrierServicesJibeService: true, CarrierServices rcs service found: true|I/logd    (    0): logdr: UID=2000 GID=2000 PID=4184 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns|I/ProvidersCache( 4043): Provider returned no roots. Possibly naughty: com.google.android.apps.docs.storage|W/oid.documentsui( 4043): Long monitor contention with owner pool-2-thread-1 (4083) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:646) waiters=3 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 832ms|I/RcsClientLib( 2789): Connecting ContactsService|W/oid.documentsui( 4043): Long monitor contention with owner pool-2-thread-1 (4083) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:646) waiters=4 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 850ms|W/libc    ( 2571): Access denied finding property "persist.adb.tls_server.enable"|W/libc    ( 2571): Access denied finding property "service.adb.tls.port"|
+startup pid: 3763
+startup focus:   mCurrentFocus=Window{699a6b8 u0 com.xlox/com.xlox.MAct}|  mFocusedApp=ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|
+startup resumed:     topResumedActivity=ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|    Resumed: ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|  ResumedActivity: ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|  mFocusedApp=ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|
+startup xlox activities:   * Task{59c61e6 #9 type=standard A=10174:com.xlox U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}|    topResumedActivity=ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|    * Hist  #0: ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|      packageName=com.xlox processName=com.xlox|      app=ProcessRecord{f80e82a 3763:com.xlox/u0a174}|      Intent { flg=0x10000000 cmp=com.xlox/.MAct (has extras) }|      rootOfTask=true task=Task{59c61e6 #9 type=standard A=10174:com.xlox}|      taskAffinity=10174:com.xlox|      mActivityComponent=com.xlox/.MAct|      baseDir=/data/app/~~bAO10DKaQSf4J-wwZngDUQ==/com.xlox-FAraQ1F6Llc6jme7g6j-lA==/base.apk|      dataDir=/data/user/0/com.xlox|      windows=[Window{699a6b8 u0 com.xlox/com.xlox.MAct}]|      * Hist  #0: ActivityRecord{e13c7ac u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}|    Resumed: ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|  ResumedActivity: ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|  topDisplayFocusedRootTask=Task{59c61e6 #9 type=standard A=10174:com.xlox}|  deepestLastOrientationSource=ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|  mCurrentFocus=Window{699a6b8 u0 com.xlox/com.xlox.MAct}|  mFocusedApp=ActivityRecord{37099d4 u0 com.xlox/.MAct} t9}|  mObscuringWindow=Window{699a6b8 u0 com.xlox/com.xlox.MAct}|
+startup logcat count: 5080
+startup logcat crash: E/com.xlox( 3763): No implementation found for java.lang.String com.xlox.MAct.exdate() (tried Java_com_xlox_MAct_exdate and Java_com_xlox_MAct_exdate__)|W/MAct    ( 3763): java.lang.UnsatisfiedLinkError: No implementation found for java.lang.String com.xlox.MAct.exdate() (tried Java_com_xlox_MAct_exdate and Java_com_xlox_MAct_exdate__)|W/MAct    ( 3763): 	at com.xlox.MAct.exdate(Native Method)|W/MAct    ( 3763): 	at com.xlox.MAct.rawNative(MAct.java:854)|W/MAct    ( 3763): 	at com.xlox.MAct.readNative(MAct.java:834)|W/MAct    ( 3763): 	at com.xlox.MAct.onCreate(MAct.java:358)|D/ImsResolver(  967): maybeAddedImsService, packageName: com.xlox|I/com.xlox:stub1( 3812): Late-enabling -Xcheck:jni|I/com.xlox:stub1( 3812): Using CollectorTypeCC GC.|W/com.xlox:stub1( 3812): Unexpected CPU variant for x86: x86_64.|W/com.xlox:stub1( 3812): Known variants: atom, sandybridge, silvermont, kabylake, default|I/com.xlox( 3763): Compiler allocated 4160KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)|D/CoreBackPreview(  482): Window{699a6b8 u0 com.xlox/com.xlox.MAct}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@79c27f6, mPriority=0}|W/ziparchive( 3812): Unable to open '/data/app/~~bAO10DKaQSf4J-wwZngDUQ==/com.xlox-FAraQ1F6Llc6jme7g6j-lA==/base.dm': No such file or directory|W/ziparchive( 3812): Unable to open '/data/app/~~bAO10DKaQSf4J-wwZngDUQ==/com.xlox-FAraQ1F6Llc6jme7g6j-lA==/base.dm': No such file or directory|D/nativeloader( 3812): Configuring classloader-namespace for other apk /data/app/~~bAO10DKaQSf4J-wwZngDUQ==/com.xlox-FAraQ1F6Llc6jme7g6j-lA==/base.apk. target_sdk_version=28, uses_libraries=, library_path=/data/app/~~bAO10DKaQSf4J-wwZngDUQ==/com.xlox-FAraQ1F6Llc6jme7g6j-lA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.xlox|V/GraphicsEnvironment( 3812): ANGLE Developer option for 'com.xlox' set to: 'default'|V/GraphicsEnvironment( 3812): ANGLE GameManagerService for com.xlox: false|E/BoxApplication( 3812): libXloX.so failed to load|E/BoxApplication( 3812): java.lang.UnsatisfiedLinkError: dlopen failed: library "libXloX.so" not found|E/BoxApplication( 3812): 	at com.xlox.BoxApplication.<clinit>(BoxApplication.java:27)|E/com.xlox:stub1( 3812): No implementation found for java.lang.Object top.bienvenido.mundo.common.initialize.MNative.ioctl(int, java.lang.Object) (tried Java_top_bienvenido_mundo_common_initialize_MNative_ioctl and Java_top_bienvenido_mundo_common_initialize_MNative_ioctl__ILjava_lang_Object_2)|E/com.xlox:stub1( 3812): No implementation found for java.lang.String com.xlox.BoxApplication.getSdkKey() (tried Java_com_xlox_BoxApplication_getSdkKey and Java_com_xlox_BoxApplication_getSdkKey__)|E/BoxApplication( 3812): java.lang.UnsatisfiedLinkError: No implementation found for java.lang.String com.xlox.BoxApplication.getSdkKey() (tried Java_com_xlox_BoxApplication_getSdkKey and Java_com_xlox_BoxApplication_getSdkKey__)|E/BoxApplication( 3812): 	at com.xlox.BoxApplication.getSdkKey(Native Method)|E/BoxApplication( 3812): 	at com.xlox.BoxApplication.onCreate(BoxApplication.java:62)|E/com.xlox:stub1( 3812): No implementation found for java.lang.Object top.bienvenido.mundo.common.initialize.MNative.ioctl(int, java.lang.Object) (tried Java_top_bienvenido_mundo_common_initialize_MNative_ioctl and Java_top_bienvenido_mundo_common_initialize_MNative_ioctl__ILjava_lang_Object_2)|W/ziparchive(  482): Unable to open '/data/app/~~bAO10DKaQSf4J-wwZngDUQ==/com.xlox-FAraQ1F6Llc6jme7g6j-lA==/base.dm': No such file or directory|D/CoreBackPreview(  482): Window{2b6cee9 u0 Splash Screen com.xlox EXITING}: Setting back callback null|I/ActivityTaskManager(  482): Displayed com.xlox/.MAct: +2s918ms|W/InputManager-JNI(  482): Input channel object '2b6cee9 Splash Screen com.xlox (client)' was disposed without first being removed with the input manager!|I/GoogleInputMethodService( 1459): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.xlox fieldId=-1 fieldName=null extras=null}, false)|D/MediaPlayerList(  940): Name of package changed: com.xlox|D/CarrierSvcBindHelper(  967): onPackageModified: com.xlox|I/BlockstoreStorage( 1241): Clearing Blockstore Data for package com.xlox [CONTEXT service_id=258 ]|I/FontLog ( 1033): Package com.xlox has no metadata [CONTEXT service_id=132 ]|D/ImsResolver(  967): maybeAddedImsService, packageName: com.xlox|I/AiAiEcho( 1544): EchoSearch: AppFetcherImpl is initialized with [19] apps [time=9, reason=com.xlox is added]|D/ProfileInstaller( 3763): Installing profile for com.xlox|I/GoogleInputMethodService( 1459): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.xlox fieldId=-1 fieldName=null extras=null}, true)|
+startup logcat tail: D/CompatibilityChangeReporter( 1856): Compat change id reported: 194532703; UID 10107; state: ENABLED|D/CompatibilityChangeReporter(  482): Compat change id reported: 194532703; UID 10107; state: ENABLED|D/ConnectivityService(  482): requestNetwork for uid/pid:1000/482 asUid: 10107 activeRequest: null callbackRequest: 106 [NetworkRequest [ REQUEST id=107, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10107 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647|D/ConnectivityService(  482): NetReassign [107 : null → 101] [c 0] [a 1] [i 0]|D/WifiNetworkFactory(  482): got request NetworkRequest [ REQUEST id=107, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10107 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]|D/UntrustedWifiNetworkFactory(  482): got request NetworkRequest [ REQUEST id=107, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10107 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]|D/OemPaidWifiNetworkFactory(  482): got request NetworkRequest [ REQUEST id=107, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10107 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]|D/MultiInternetWifiNetworkFactory(  482): got request NetworkRequest [ REQUEST id=107, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10107 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]|D/CompatibilityChangeReporter(  482): Compat change id reported: 168419799; UID 10074; state: DISABLED|D/CompatibilityChangeReporter(  482): Compat change id reported: 273564678; UID 10074; state: DISABLED|D/ImsResolver(  967): updateBoundDeviceServices: called|I/ImsResolver(  967): updateBoundServices - carrier package changed: com.google.android.ims -> com.google.android.ims on slot 0, hasConfigChanged=false|D/ImsResolver(  967): scheduleQueryForFeatures: starting dynamic query for ComponentInfo{com.google.android.ims/com.google.android.ims.services.CarrierServicesImsService} in 0ms.|I/ImsResolver(  967): updateBoundServices - carrier package changed: com.google.android.ims -> com.google.android.ims on slot 0, hasConfigChanged=false|D/ImsResolver(  967): scheduleQueryForFeatures: dynamic query for ComponentInfo{com.google.android.ims/com.google.android.ims.services.CarrierServicesImsService} already scheduled|I/ImsResolver(  967): updateBoundServices - carrier package changed: com.google.android.ims -> com.google.android.ims on slot 0, hasConfigChanged=false|D/ImsResolver(  967): scheduleQueryForFeatures: dynamic query for ComponentInfo{com.google.android.ims/com.google.android.ims.services.CarrierServicesImsService} already scheduled|D/BoundBrokerSvc( 1241): onUnbind: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }|D/BoundBrokerSvc( 1241): onUnbind: Intent { act=com.google.android.gms.findmydevice.spot.service.locationreport.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }|I/logd    (    0): logdr: UID=2000 GID=2000 PID=4302 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns|
 Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
 Status: ok
 LaunchState: COLD
 Activity: com.xlox/.SplashActivity
-TotalTime: 2236
-WaitTime: 2289
+TotalTime: 1869
+WaitTime: 1978
 Complete
-focus for splash_reduced_welcome:   mCurrentFocus=Window{77d6dbf u0 com.xlox/com.xlox.SplashActivity}
-captured splash_reduced_welcome.png (57151 bytes)
-focus for splash:   mCurrentFocus=Window{77d6dbf u0 com.xlox/com.xlox.SplashActivity}
-captured splash.png (54817 bytes)
+focus for splash_reduced_welcome:   mCurrentFocus=Window{c5f2c93 u0 com.xlox/com.xlox.SplashActivity}
+captured splash_reduced_welcome.png (57915 bytes)
+focus for splash:   mCurrentFocus=Window{c5f2c93 u0 com.xlox/com.xlox.SplashActivity}
+captured splash.png (57382 bytes)
 clip check splash: ok
 Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
-focus for app_update_normal:   mCurrentFocus=Window{4cbdfe2 u0 com.xlox/com.xlox.AppUpdateActivity}
-captured app_update_normal.png (83812 bytes)
+focus for app_update_normal:   mCurrentFocus=Window{d562c01 u0 com.xlox/com.xlox.AppUpdateActivity}
+captured app_update_normal.png (84700 bytes)
 app update normal texts: text="UPDATE AVAILABLE" text="A new version is ready" text="2.4.4 → 2.4.0" text="WHAT'S NEW" text="Faster start-up" text="Clearer update messages" text="Fixes for the game files copy" text="Update now" text="Not now" 
-focus for app_update_downloading:   mCurrentFocus=Window{4cbdfe2 u0 com.xlox/com.xlox.AppUpdateActivity}
-captured app_update_downloading.png (104099 bytes)
-focus for app_update_failed:   mCurrentFocus=Window{4cbdfe2 u0 com.xlox/com.xlox.AppUpdateActivity}
-captured app_update_failed.png (97461 bytes)
+focus for app_update_downloading:   mCurrentFocus=Window{d562c01 u0 com.xlox/com.xlox.AppUpdateActivity}
+captured app_update_downloading.png (105217 bytes)
+focus for app_update_failed:   mCurrentFocus=Window{d562c01 u0 com.xlox/com.xlox.AppUpdateActivity}
+captured app_update_failed.png (98982 bytes)
 app update failed texts: text="UPDATE AVAILABLE" text="A new version is ready" text="2.4.4 → 2.4.0" text="WHAT'S NEW" text="Faster start-up" text="Clearer update messages" text="Fixes for the game files copy" text="Update failed" text="The downloaded file isn't a valid Anoy update." text="Try again" text="Not now" 
-app update not now focus:   mCurrentFocus=Window{634c948 u0 com.xlox/com.xlox.LogAct}
+app update not now focus:   mCurrentFocus=Window{1d75541 u0 com.xlox/com.xlox.LogAct}
 Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
-focus for app_update_mandatory:   mCurrentFocus=Window{bc96078 u0 com.xlox/com.xlox.AppUpdateActivity}
-captured app_update_mandatory.png (88202 bytes)
+focus for app_update_mandatory:   mCurrentFocus=Window{fa29681 u0 com.xlox/com.xlox.AppUpdateActivity}
+captured app_update_mandatory.png (88722 bytes)
 app update mandatory texts: text="UPDATE REQUIRED" text="A new version is ready" text="2.4.4 → 2.4.0" text="WHAT'S NEW" text="Faster start-up" text="Clearer update messages" text="Fixes for the game files copy" text="Update now" text="This update is required to continue." 
+app update mandatory back focus:   mCurrentFocus=Window{fa29681 u0 com.xlox/com.xlox.AppUpdateActivity}
+Starting: Intent { cmp=com.xlox/.AppUpdateActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.AppUpdateActivity
+TotalTime: 1339
+WaitTime: 1343
+Complete
+focus for app_update_state_installing:   mCurrentFocus=Window{1184568 u0 com.xlox/com.xlox.AppUpdateActivity}
+captured app_update_state_installing.png (76864 bytes)
+app update installing texts: text="UPDATE AVAILABLE" text="A new version is ready" text="2.4.4 → 2.4.0" text="WHAT'S NEW" text="Fixes and improvements." text="Confirm the install on the next screen." text="Installing…" text="Not now" 
+Starting: Intent { cmp=com.xlox/.AppUpdateActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.AppUpdateActivity
+TotalTime: 995
+WaitTime: 1023
+Complete
+app update downloading texts: text="UPDATE AVAILABLE" text="A new version is ready" text="2.4.4 → 2.4.0" text="WHAT'S NEW" text="Fixes and improvements." text="Keep Anoy open until the update finishes." text="Downloading 45%" text="11.0 of 24.0 MB" text="Cancel download" 
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+focus for splash_live_cold:   mCurrentFocus=Window{95e795b u0 com.xlox/com.xlox.SplashActivity}
+captured splash_live_cold.png (58232 bytes)
+focus for live_gate_required:   mCurrentFocus=Window{9c533ce u0 com.xlox/com.xlox.LogAct}
+captured live_gate_required.png (107843 bytes)
+gate texts: text="LIBRARY" text="Update required" text="Library 1.8 is required to continue." text="Download size 2.9 MB" text="Update now" 
+focus for live_gate_downloading:   mCurrentFocus=Window{9c533ce u0 com.xlox/com.xlox.LogAct}
+captured live_gate_downloading.png (98331 bytes)
+update gate passed
+gate result focus:   mCurrentFocus=Window{c04beda u0 com.xlox/com.xlox.LogAct}
+splash live log: I/SplashActivity: App update available: 2.4.0 (35)|I/SplashActivity: App update available: 2.4.0 (35)|I/SplashActivity: Checking for an app update|I/SplashActivity: App is up to date (34)|
+focus for login:   mCurrentFocus=Window{c04beda u0 com.xlox/com.xlox.LogAct}
+captured login.png (97747 bytes)
+clip check login: ok
+login texts: text="ANOY" text="HAX" text="Sign in" text="Enter your licence key to continue." text="Continue" text="Don't have a licence?" text="Buy licence on Telegram" text="App 2.4.4 · Library 1.8" 
+login button: Continue
+keyboard state:   mShowRequested=true mShowExplicitlyRequested=true mShowForced=false mInputShown=true
+focus for login_keyboard:   mCurrentFocus=Window{c04beda u0 com.xlox/com.xlox.LogAct}
+captured login_keyboard.png (142393 bytes)
+focus for login_error_empty:   mCurrentFocus=Window{c04beda u0 com.xlox/com.xlox.LogAct}
+captured login_error_empty.png (146980 bytes)
+malformed key typed:
+focus for login_error_malformed:   mCurrentFocus=Window{c04beda u0 com.xlox/com.xlox.LogAct}
+captured login_error_malformed.png (157161 bytes)
+focus for login_key_visible:   mCurrentFocus=Window{c04beda u0 com.xlox/com.xlox.LogAct}
+captured login_key_visible.png (143981 bytes)
+airplane mode enable
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+splash offline: handed off to sign in
+splash offline texts: text="LIBRARY" text="Couldn't check for updates" text="You're offline. Connect to Wi-Fi or mobile data and try again." text="Try again" 
+splash offline focus:   mCurrentFocus=Window{5919188 u0 com.xlox/com.xlox.LogAct}
+airplane mode disable
+airplane mode enable
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1657
+WaitTime: 1681
+Complete
+focus for gate_check_failed_live:   mCurrentFocus=Window{28ea389 u0 com.xlox/com.xlox.LogAct}
+captured gate_check_failed_live.png (107739 bytes)
+offline gate texts: text="LIBRARY" text="Couldn't check for updates" text="You're offline. Connect to Wi-Fi or mobile data and try again." text="Try again" 
+airplane mode disable
+airplane mode enable
+focus for login_offline:   mCurrentFocus=Window{63a3ac1 u0 com.xlox/com.xlox.LogAct}
+captured login_offline.png (117824 bytes)
+login offline texts: text="ANOY" text="HAX" text="Sign in" text="Enter your licence key to continue." text="•••••••••••••" text="You're offline. Connect to Wi-Fi or mobile data and try again." text="Try again" text="Continue" text="Don't have a licence?" text="Buy licence on Telegram" text="App 2.4.4 · Library 1.8" 
+airplane mode disable
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1672
+WaitTime: 1701
+Complete
+focus for login_loading:   mCurrentFocus=Window{e43bfba u0 com.xlox/com.xlox.LogAct}
+captured login_loading.png (89346 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1424
+WaitTime: 1432
+Complete
+focus for login_wrong:   mCurrentFocus=Window{3746b9c u0 com.xlox/com.xlox.LogAct}
+captured login_wrong.png (106768 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1762
+WaitTime: 1775
+Complete
+focus for login_maintenance:   mCurrentFocus=Window{fc64276 u0 com.xlox/com.xlox.LogAct}
+captured login_maintenance.png (112782 bytes)
+login maintenance texts: text="ANOY" text="HAX" text="Sign in" text="Enter your licence key to continue." text="•••••••••••••" text="Still logging in…" text="Don't have a licence?" text="Buy licence on Telegram" text="App 2.4.4 · Library 1.8" text="Server under maintenance" text="Please come back later." text="Try again" 
+login maintenance ids: screen-shown
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1462
+WaitTime: 1473
+Complete
+focus for login_server:   mCurrentFocus=Window{73b0500 u0 com.xlox/com.xlox.LogAct}
+captured login_server.png (107996 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1279
+WaitTime: 1287
+Complete
+focus for login_vpn:   mCurrentFocus=Window{d5ea91e u0 com.xlox/com.xlox.LogAct}
+captured login_vpn.png (108028 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1523
+WaitTime: 1525
+Complete
+focus for login_success:   mCurrentFocus=Window{b0bee08 u0 com.xlox/com.xlox.LogAct}
+captured login_success.png (93479 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1448
+WaitTime: 1451
+Complete
+WARN: sign-in form missing
+focus for login_ok_home:   mCurrentFocus=Window{7446412 u0 com.xlox/com.xlox.MAct}
+captured login_ok_home.png (151654 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1314
+WaitTime: 1323
+Complete
+focus for gate_checking:   mCurrentFocus=Window{f947b55 u0 com.xlox/com.xlox.LogAct}
+captured gate_checking.png (99103 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1466
+WaitTime: 1472
+Complete
+focus for gate_required:   mCurrentFocus=Window{3e6604c u0 com.xlox/com.xlox.LogAct}
+captured gate_required.png (113063 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1252
+WaitTime: 1267
+Complete
+focus for gate_downloading:   mCurrentFocus=Window{47ff3bf u0 com.xlox/com.xlox.LogAct}
+captured gate_downloading.png (97111 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1780
+WaitTime: 1785
+Complete
+focus for gate_downloading_unknown:   mCurrentFocus=Window{304d821 u0 com.xlox/com.xlox.LogAct}
+captured gate_downloading_unknown.png (98603 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1592
+WaitTime: 1627
+Complete
+focus for gate_installing:   mCurrentFocus=Window{ab78a9d u0 com.xlox/com.xlox.LogAct}
+captured gate_installing.png (91381 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1547
+WaitTime: 1558
+Complete
+focus for gate_done:   mCurrentFocus=Window{541d4c6 u0 com.xlox/com.xlox.LogAct}
+captured gate_done.png (95374 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1532
+WaitTime: 1539
+Complete
+focus for gate_check_failed:   mCurrentFocus=Window{d630a9a u0 com.xlox/com.xlox.LogAct}
+captured gate_check_failed.png (108249 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1524
+WaitTime: 1530
+Complete
+focus for gate_download_failed:   mCurrentFocus=Window{2316494 u0 com.xlox/com.xlox.LogAct}
+captured gate_download_failed.png (96666 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1394
+WaitTime: 1398
+Complete
+focus for home:   mCurrentFocus=Window{a5eb427 u0 com.xlox/com.xlox.MAct}
+captured home.png (151754 bytes)
+clip check home: ok
+focus for home_scrolled:   mCurrentFocus=Window{a5eb427 u0 com.xlox/com.xlox.MAct}
+captured home_scrolled.png (151754 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1535
+WaitTime: 1536
+Complete
+focus for home_note_empty:   mCurrentFocus=Window{6ba8bb0 u0 com.xlox/com.xlox.MAct}
+captured home_note_empty.png (141238 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1459
+WaitTime: 1460
+Complete
+focus for home_note_custom:   mCurrentFocus=Window{8488ca8 u0 com.xlox/com.xlox.MAct}
+captured home_note_custom.png (162496 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1473
+WaitTime: 1511
+Complete
+focus for home_expired:   mCurrentFocus=Window{10d89b3 u0 com.xlox/com.xlox.MAct}
+captured home_expired.png (149107 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1834
+WaitTime: 1838
+Complete
+focus for home_under_day:   mCurrentFocus=Window{bde13bd u0 com.xlox/com.xlox.MAct}
+captured home_under_day.png (150095 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1688
+WaitTime: 1715
+Complete
+expiry_ist texts: text="LICENCE" text="Licence" text="Licence key" text="ANOY••••••A7K2" text="Status" text="Expired" text="Expires" text="14 Nov 2026, 10:30 PM IST" text="Device binding" text="Request HWID reset" text="Sign out" 
+focus for account_expiry_ist:   mCurrentFocus=Window{f4e4348 u0 com.xlox/com.xlox.MAct}
+captured account_expiry_ist.png (156951 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1444
+WaitTime: 1467
+Complete
+focus for home_loading:   mCurrentFocus=Window{aa67b0f u0 com.xlox/com.xlox.MAct}
+captured home_loading.png (141080 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1364
+WaitTime: 1368
+Complete
+focus for home_server_warning:   mCurrentFocus=Window{257e267 u0 com.xlox/com.xlox.MAct}
+captured home_server_warning.png (156916 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1490
+WaitTime: 1492
+Complete
+focus for home_preparing:   mCurrentFocus=Window{226d1d u0 com.xlox/com.xlox.MAct}
+captured home_preparing.png (164847 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1600
+WaitTime: 1602
+Complete
+focus for home_launching:   mCurrentFocus=Window{38d1ec5 u0 com.xlox/com.xlox.MAct}
+captured home_launching.png (153406 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1345
+WaitTime: 1349
+Complete
+focus for home_error:   mCurrentFocus=Window{be9c0a1 u0 com.xlox/com.xlox.MAct}
+captured home_error.png (177549 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1512
+WaitTime: 1536
+Complete
+focus for home_snackbar:   mCurrentFocus=Window{bf17f7e u0 com.xlox/com.xlox.MAct}
+captured home_snackbar.png (154294 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1458
+WaitTime: 1476
+Complete
+focus for home_settings:   mCurrentFocus=Window{212b8c8 u0 com.xlox/com.xlox.MAct}
+captured home_settings.png (161805 bytes)
+clip check settings: ok
+settings texts: text="Settings" text="Premium licence" text="Expires 27 Jan 2027, 10:12 AM IST" text="Appearance" text="Canvas" text="Flowing contour lines behind the content" text="Rounded controls" text="Pill-shaped fields, buttons and cards" text="App" text="Check for app updates" text="Last checked 8 min ago" text="Re-download library" text="Storage" text="0 B" text="Support" text="Help" text="Report a problem" text="Report on Telegram" text="App information" text="About Anoy Hax" text="2.4.4 (34)" 
+settings storage texts: text="Settings" text="Premium licence" text="Expires 27 Jan 2027, 10:12 AM IST" text="Appearance" text="Canvas" text="Flowing contour lines behind the content" text="Rounded controls" text="Pill-shaped fields, buttons and cards" text="App" text="Check for app updates" text="Last checked 8 min ago" text="Re-download library" text="Storage" text="0 B" text="Support" text="Help" text="Report a problem" text="Report on Telegram" text="App information" text="About Anoy Hax" text="2.4.4 (34)" 
+settings appearance texts: text="Settings" text="Premium licence" text="Expires 27 Jan 2027, 10:12 AM IST" text="Appearance" text="Canvas" text="Flowing contour lines behind the content" text="Rounded controls" text="Pill-shaped fields, buttons and cards" text="App" text="Check for app updates" text="Last checked 8 min ago" text="Re-download library" text="Storage" text="0 B" text="Support" text="Help" text="Report a problem" text="Report on Telegram" text="App information" text="About Anoy Hax" text="2.4.4 (34)" 
+settings account row: present
+focus for home_settings_bottom:   mCurrentFocus=Window{212b8c8 u0 com.xlox/com.xlox.MAct}
+captured home_settings_bottom.png (185839 bytes)
+settings bottom texts: text="Canvas" text="Flowing contour lines behind the content" text="Rounded controls" text="Pill-shaped fields, buttons and cards" text="App" text="Check for app updates" text="Last checked 8 min ago" text="Re-download library" text="Storage" text="0 B" text="Support" text="Help" text="Report a problem" text="Report on Telegram" text="App information" text="About Anoy Hax" text="2.4.4 (34)" text="Open-source licences" text="Device and app info" 
+focus for home_signout_sheet:   mCurrentFocus=Window{788a25c u0 com.xlox/com.xlox.MAct}
+captured home_signout_sheet.png (172796 bytes)
+signout sheet texts: text="ACCOUNT" text="Sign out of this device?" text="Your licence key stays saved on this phone, so signing back in takes one tap." text="Sign out" text="Your key stays saved on this device." text="Forget this key" text="Removes the key from this device. You'll need to enter it again." text="Cancel" 
+focus for signout_done:   mCurrentFocus=Window{cc04c0c u0 com.xlox/com.xlox.LogAct}
+captured signout_done.png (93144 bytes)
+signout focus:   mCurrentFocus=Window{cc04c0c u0 com.xlox/com.xlox.LogAct}
+signout key field: text=•••••••••••••• len=14
+signout saved key: 1
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1378
+WaitTime: 1387
+Complete
+focus for forget_key_done:   mCurrentFocus=Window{2b39a57 u0 com.xlox/com.xlox.LogAct}
+captured forget_key_done.png (97342 bytes)
+forget focus:   mCurrentFocus=Window{2b39a57 u0 com.xlox/com.xlox.LogAct}
+forget key field: text= len=0
+forget saved key: 0
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1294
+WaitTime: 1301
+Complete
+focus for hwid_reset_preview:   mCurrentFocus=Window{c899faa u0 com.xlox/com.xlox.MAct}
+captured hwid_reset_preview.png (175934 bytes)
+hwid reset texts: text="DEVICE BINDING" text="Request an HWID reset" text="Send to: @libAkAudioVisiual" text="A reset unbinds this phone from your licence. Review what will be sent before anything leaves the app." text="Please reset the HWID for my Anoy Hax licence.&#10;ANOY-30D-QA7K2" text="This message contains your full licence key. Only send it to the verified support account above." text="Copy request" text="Open Telegram" text="Cancel" 
+hwid reset message: Please reset the HWID for my Anoy Hax licence. | ANOY-30D-QA7K2
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1386
+WaitTime: 1389
+Complete
+focus for report_problem_sheet:   mCurrentFocus=Window{f43ee9c u0 com.xlox/com.xlox.MAct}
+captured report_problem_sheet.png (168062 bytes)
+report problem texts: text="SUPPORT" text="Report a problem" text="Describe what went wrong. You can review everything below before it is sent." text="What happened?" text="What will be included" text="Anoy 2.4.4 (34)&#10;Library: 1.8&#10;Android: 13 (API 33)&#10;Device: Google sdk_gphone64_x86_64&#10;BGMI: ; libbgmi.so installed&#10;Access: allowed&#10;Licence status: Active&#10;Plan: Unknown&#10;Expires (IST): 27 Jan 2027, 10:14 AM" text="Open Telegram" text="Cancel" 
+report problem diagnostics: Anoy 2.4.4 (34) | Library: 1.8 | Android: 13 (API 33) | Device: Google sdk_gphone64_x86_64 | BGMI: ; libbgmi.so installed | Access: allowed | Licence status: Active | Plan: Unknown | Expires (IST): 27 Jan 2027, 10:14 AM
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1261
+WaitTime: 1265
+Complete
+focus for storage_sheet:   mCurrentFocus=Window{91fbe8a u0 com.xlox/com.xlox.MAct}
+captured storage_sheet.png (146935 bytes)
+storage sheet texts: text="APP" text="Storage" text="Cache" text="0 B" text="Library" text="7.5 MB" text="Temporary files Anoy can rebuild. Nothing here is your licence." text="Clear cache" 
+storage cache: 0 B
+storage library: 7.5 MB
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1722
+WaitTime: 1727
+Complete
+focus for crash_prompt:   mCurrentFocus=Window{e30daa9 u0 com.xlox/com.xlox.MAct}
+captured crash_prompt.png (164262 bytes)
+crash prompt texts: text="SOMETHING WENT WRONG" text="Anoy closed unexpectedly" text="Anoy stopped the last time it was open. You can review what happened and send a report." text="Review report" text="Not now" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1647
+WaitTime: 1669
+Complete
+launch started target focus:   mCurrentFocus=Window{beecec u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+focus for home_launch_started_return:   mCurrentFocus=Window{339437d u0 com.xlox/com.xlox.MAct}
+captured home_launch_started_return.png (149511 bytes)
+launch started texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Running" text="Stop" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1617
+WaitTime: 1645
+Complete
+focus for home_launch_polish_throws_return:   mCurrentFocus=Window{89b89d7 u0 com.xlox/com.xlox.MAct}
+captured home_launch_polish_throws_return.png (149511 bytes)
+launch started_polish_throws texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Running" text="Stop" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1488
+WaitTime: 1496
+Complete
+focus for home_launch_null_running:   mCurrentFocus=Window{4b0bf48 u0 com.xlox/com.xlox.MAct}
+captured home_launch_null_running.png (149573 bytes)
+launch null_running texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Running" text="Stop" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1360
+WaitTime: 1363
+Complete
+focus for home_launch_failed:   mCurrentFocus=Window{61605d u0 com.xlox/com.xlox.MAct}
+captured home_launch_failed.png (162121 bytes)
+launch null_dead texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Couldn't launch the game. Try again." text="Launch" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1800
+WaitTime: 1804
+Complete
+launch throws texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Couldn't launch the game. Try again." text="Launch" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1500
+WaitTime: 1505
+Complete
+game_closed target focus:   mCurrentFocus=Window{7016ed1 u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+game_closed running texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Running" text="Stop" text="Play safe else flag ban" 
+focus for home_game_closed:   mCurrentFocus=Window{b8f9a08 u0 com.xlox/com.xlox.MAct}
+captured home_game_closed.png (151272 bytes)
+game_closed after texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+game_closed log: D/MAct    : Container state changed: com.pubg.imobile|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1641
+WaitTime: 1652
+Complete
+licence_extend before texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: WARM
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 396
+WaitTime: 402
+Complete
+focus for home_licence_extended:   mCurrentFocus=Window{187adff u0 com.xlox/com.xlox.MAct}
+captured home_licence_extended.png (151303 bytes)
+licence_extend after texts: text="ANOY" text="HAX" text="Premium" text="59 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+licence_extend log: D/MAct    : Licence refreshed: expiry changed|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1673
+WaitTime: 1677
+Complete
+licence_soon before texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: WARM
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 404
+WaitTime: 409
+Complete
+focus for home_licence_soon:   mCurrentFocus=Window{c6e54f5 u0 com.xlox/com.xlox.MAct}
+captured home_licence_soon.png (141588 bytes)
+licence_soon after texts: text="ANOY" text="HAX" text="Premium" text="3 hours left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+licence_soon log: D/MAct    : Licence refreshed: expiry changed|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1580
+WaitTime: 1584
+Complete
+licence_fail before texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: WARM
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 384
+WaitTime: 401
+Complete
+licence_fail account texts: text="LICENCE" text="Licence" text="Licence key" text="ANOY••••••A7K2" text="Status" text="Active" text="Expires" text="27 Jan 2027, 10:17 AM IST" text="Offline · last checked just now" text="Device binding" text="Request HWID reset" text="Sign out" 
+focus for home_licence_offline_account:   mCurrentFocus=Window{bdd0ec0 u0 com.xlox/com.xlox.MAct}
+captured home_licence_offline_account.png (162172 bytes)
+licence_fail after texts: text="LICENCE" text="Licence" text="Licence key" text="ANOY••••••A7K2" text="Status" text="Active" text="Expires" text="27 Jan 2027, 10:17 AM IST" text="Offline · last checked just now" text="Device binding" text="Request HWID reset" text="Sign out" 
+licence_fail log: I/MAct    : Licence refresh failed, keeping the last known time: Couldn't resolve host name|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1729
+WaitTime: 1731
+Complete
+licence_expired before texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: WARM
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 362
+WaitTime: 375
+Complete
+focus for home_licence_expired_by_panel:   mCurrentFocus=Window{bea0d5c u0 com.xlox/com.xlox.MAct}
+captured home_licence_expired_by_panel.png (140339 bytes)
+licence_expired after texts: text="ANOY" text="HAX" text="Premium" text="Expired" text="Safe" text="BGMI" text="Log in again" text="Play safe else flag ban" 
+licence_expired log: D/MAct    : Licence refreshed: the panel reports the key expired|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1692
+WaitTime: 1697
+Complete
+licence summary description: content-desc="Licence active, 29 days 21 hours left, expires 27 January 2027"
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+focus for anim_splash_t05:   mCurrentFocus=Window{73209e8 u0 com.xlox/com.xlox.SplashActivity}
+captured anim_splash_t05.png (38531 bytes)
+focus for anim_splash_t10:   mCurrentFocus=Window{e81e4fd u0 com.xlox/com.xlox.LogAct}
+captured anim_splash_t10.png (53549 bytes)
+focus for anim_splash_t15:   mCurrentFocus=Window{18cd3f9 u0 com.xlox/com.xlox.LogAct}
+captured anim_splash_t15.png (92824 bytes)
+focus for anim_splash_t20:   mCurrentFocus=Window{18cd3f9 u0 com.xlox/com.xlox.LogAct}
+captured anim_splash_t20.png (92824 bytes)
+screenrecord ok
+focus for anim_login:   mCurrentFocus=Window{18cd3f9 u0 com.xlox/com.xlox.LogAct}
+captured anim_login.png (92824 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1518
+WaitTime: 1523
+Complete
+focus for anim_gate_checking:   mCurrentFocus=Window{8e854fe u0 com.xlox/com.xlox.LogAct}
+captured anim_gate_checking.png (99023 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1918
+WaitTime: 1940
+Complete
+focus for anim_gate_done:   mCurrentFocus=Window{1fc4c8d u0 com.xlox/com.xlox.LogAct}
+captured anim_gate_done.png (94552 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1922
+WaitTime: 1945
+Complete
+focus for anim_home_loading:   mCurrentFocus=Window{dbf440b u0 com.xlox/com.xlox.MAct}
+captured anim_home_loading.png (140583 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1556
+WaitTime: 1595
+Complete
+focus for login_font085:   mCurrentFocus=Window{b7d447b u0 com.xlox/com.xlox.LogAct}
+captured login_font085.png (84886 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1748
+WaitTime: 1752
+Complete
+focus for home_font085:   mCurrentFocus=Window{3b6d21a u0 com.xlox/com.xlox.MAct}
+captured home_font085.png (145992 bytes)
+focus for home_font085_scrolled:   mCurrentFocus=Window{3b6d21a u0 com.xlox/com.xlox.MAct}
+captured home_font085_scrolled.png (145992 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1401
+WaitTime: 1404
+Complete
+focus for gate_font085:   mCurrentFocus=Window{15b00bd u0 com.xlox/com.xlox.LogAct}
+captured gate_font085.png (102769 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1490
+WaitTime: 1550
+Complete
+focus for login_font20:   mCurrentFocus=Window{b99b085 u0 com.xlox/com.xlox.LogAct}
+captured login_font20.png (134820 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1814
+WaitTime: 1815
+Complete
+focus for home_font20:   mCurrentFocus=Window{4b521e u0 com.xlox/com.xlox.MAct}
+captured home_font20.png (184518 bytes)
+focus for home_font20_scrolled:   mCurrentFocus=Window{4b521e u0 com.xlox/com.xlox.MAct}
+captured home_font20_scrolled.png (185642 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1328
+WaitTime: 1332
+Complete
+focus for gate_font20:   mCurrentFocus=Window{57adaba u0 com.xlox/com.xlox.LogAct}
+captured gate_font20.png (156776 bytes)
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.SplashActivity
+TotalTime: 1086
+WaitTime: 1086
+Complete
+focus for splash_360:   mCurrentFocus=Window{4a18be3 u0 com.xlox/com.xlox.SplashActivity}
+captured splash_360.png (35867 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1562
+WaitTime: 1566
+Complete
+focus for login_360:   mCurrentFocus=Window{8c999bc u0 com.xlox/com.xlox.LogAct}
+captured login_360.png (60561 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1736
+WaitTime: 1738
+Complete
+focus for home_360:   mCurrentFocus=Window{f964e05 u0 com.xlox/com.xlox.MAct}
+captured home_360.png (89224 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 2112
+WaitTime: 2113
+Complete
+focus for settings_360:   mCurrentFocus=Window{6d7f4ef u0 com.xlox/com.xlox.MAct}
+captured settings_360.png (96471 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1163
+WaitTime: 1166
+Complete
+focus for gate_360:   mCurrentFocus=Window{3155b16 u0 com.xlox/com.xlox.LogAct}
+captured gate_360.png (70510 bytes)
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.SplashActivity
+TotalTime: 932
+WaitTime: 939
+Complete
+focus for splash_390:   mCurrentFocus=Window{b4ffada u0 com.xlox/com.xlox.SplashActivity}
+captured splash_390.png (36702 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1388
+WaitTime: 1415
+Complete
+focus for login_390:   mCurrentFocus=Window{2a30b37 u0 com.xlox/com.xlox.LogAct}
+captured login_390.png (62153 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1419
+WaitTime: 1428
+Complete
+focus for home_390:   mCurrentFocus=Window{c6ab99 u0 com.xlox/com.xlox.MAct}
+captured home_390.png (95539 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1337
+WaitTime: 1338
+Complete
+focus for settings_390:   mCurrentFocus=Window{5acabb u0 com.xlox/com.xlox.MAct}
+captured settings_390.png (122385 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1388
+WaitTime: 1397
+Complete
+focus for gate_390:   mCurrentFocus=Window{e66c913 u0 com.xlox/com.xlox.LogAct}
+captured gate_390.png (77357 bytes)
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.SplashActivity
+TotalTime: 891
+WaitTime: 898
+Complete
+focus for splash_412:   mCurrentFocus=Window{bdd492d u0 com.xlox/com.xlox.SplashActivity}
+captured splash_412.png (38114 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1471
+WaitTime: 1474
+Complete
+focus for login_412:   mCurrentFocus=Window{2afbf60 u0 com.xlox/com.xlox.LogAct}
+captured login_412.png (63523 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1262
+WaitTime: 1264
+Complete
+focus for home_412:   mCurrentFocus=Window{d57a13d u0 com.xlox/com.xlox.MAct}
+captured home_412.png (91535 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1406
+WaitTime: 1411
+Complete
+focus for settings_412:   mCurrentFocus=Window{7aea46b u0 com.xlox/com.xlox.MAct}
+captured settings_412.png (109351 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1140
+WaitTime: 1142
+Complete
+focus for gate_412:   mCurrentFocus=Window{9b9fd26 u0 com.xlox/com.xlox.LogAct}
+captured gate_412.png (78040 bytes)
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.SplashActivity
+TotalTime: 603
+WaitTime: 610
+Complete
+focus for splash_tablet:   mCurrentFocus=Window{1660eaa u0 com.xlox/com.xlox.SplashActivity}
+captured splash_tablet.png (83459 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1177
+WaitTime: 1182
+Complete
+focus for login_tablet:   mCurrentFocus=Window{71f2ee8 u0 com.xlox/com.xlox.LogAct}
+captured login_tablet.png (111064 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1105
+WaitTime: 1113
+Complete
+focus for home_tablet:   mCurrentFocus=Window{5d91f88 u0 com.xlox/com.xlox.MAct}
+captured home_tablet.png (142258 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1133
+WaitTime: 1141
+Complete
+focus for settings_tablet:   mCurrentFocus=Window{ec2cb95 u0 com.xlox/com.xlox.MAct}
+captured settings_tablet.png (197430 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 980
+WaitTime: 986
+Complete
+focus for gate_tablet:   mCurrentFocus=Window{558075a u0 com.xlox/com.xlox.LogAct}
+captured gate_tablet.png (126086 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1603
+WaitTime: 1616
+Complete
+focus for home_typical:   mCurrentFocus=Window{627341e u0 com.xlox/com.xlox.MAct}
+captured home_typical.png (139477 bytes)
+typical phone: gameCard action: inside its card
+typical phone: airGameCard/action bounds missing or offscreen
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.SplashActivity
+TotalTime: 839
+WaitTime: 843
+Complete
+captured icon_recents.png
+captured icon_drawer_default.png
+drawer icon default: content-desc="Anoy" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="true" password="false" selected="false" bounds="[58,761][299,1089]"
+Error: Unable to retrieve overlay information for com.android.theme.icon.circle
+icon shape overlay circle unavailable
+Error: Unable to retrieve overlay information for com.android.theme.icon.squircle
+icon shape overlay squircle unavailable
+Error: Unable to retrieve overlay information for com.android.theme.icon.roundedrect
+icon shape overlay roundedrect unavailable
+Error: Unable to retrieve overlay information for com.android.theme.icon.teardrop
+icon shape overlay teardrop unavailable
+obb source listing: total 354320|-rw-rw---- 1 shell ext_obb_rw   2097152 2026-12-28 07:48 main.19.com.pubg.imobile.obb|-rw-rw---- 1 shell ext_obb_rw 335544320 2026-12-28 07:48 main.20.com.pubg.imobile.obb|-rw-rw---- 1 shell ext_obb_rw  25165824 2026-12-28 07:48 patch.20.com.pubg.imobile.obb|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 2112
+WaitTime: 2119
+Complete
+focus for home_ready:   mCurrentFocus=Window{6da05e6 u0 com.xlox/com.xlox.MAct}
+captured home_ready.png (151599 bytes)
+clip check home_ready: ok
+home ready texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1745
+WaitTime: 1748
+Complete
+obb0 focus:   mCurrentFocus=Window{246f953 u0 com.xlox/com.xlox.MAct}
+obb0 texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Files access needed" text="Couldn't prepare game files: Android is blocking access to the game files folder on this phone." text="Launch" text="Play safe else flag ban" 
+obb0 log: D/MAct    : Launch: preparing game files|W/AppManager: Android blocks listing /storage/emulated/0/Android/obb/com.pubg.imobile|D/AppManager: No source OBB for com.pubg.imobile: Android is blocking access to the game files folder on this phone.|D/MAct    : Launch stopped: game files not ready (Android is blocking access to the game files folder on this phone.)|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1694
+WaitTime: 1696
+Complete
+obb1 mid texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="Running" text="Stop" 
+obb1 focus:   mCurrentFocus=Window{555023d u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+obb1 log: D/MAct    : Launch: preparing game files|D/AppManager: Source /storage/emulated/0/Android/obb/com.pubg.imobile main=/storage/emulated/0/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb (335544320 B) patch=/storage/emulated/0/Android/obb/com.pubg.imobile/patch.20.com.pubg.imobile.obb (25165824 B)|D/AppManager: Destination /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile|D/AppManager: Copy /storage/emulated/0/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb (335544320 B) -> /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb|D/AppManager: Copy /storage/emulated/0/Android/obb/com.pubg.imobile/patch.20.com.pubg.imobile.obb (25165824 B) -> /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/patch.20.com.pubg.imobile.obb|D/AppManager: Copy progress 0%|D/AppManager: Copy progress 25%|D/AppManager: Copy progress 50%|D/AppManager: Copy progress 75%|D/AppManager: Copied and verified /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb (335544320 B)|D/AppManager: Copy progress 100%|D/AppManager: Copied and verified /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/patch.20.com.pubg.imobile.obb (25165824 B)|D/MAct    : Launch: game files ready, launching|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1629
+WaitTime: 1632
+Complete
+obb2 mid texts: text="Settings" text="Search settings" text="Network &amp; internet" text="Mobile, Wi‑Fi, hotspot" text="Connected devices" text="Bluetooth, pairing" text="Apps" text="Assistant, recent apps, default apps" text="Notifications" text="Notification history, conversations" text="Battery" text="100%" text="Storage" text="44% used - 4.51 GB free" text="Sound &amp; vibration" 
+obb2 focus:   mCurrentFocus=Window{555023d u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+obb2 log: D/MAct    : Launch: preparing game files|D/AppManager: Source /storage/emulated/0/Android/obb/com.pubg.imobile main=/storage/emulated/0/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb (335544320 B) patch=/storage/emulated/0/Android/obb/com.pubg.imobile/patch.20.com.pubg.imobile.obb (25165824 B)|D/AppManager: Destination /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile|D/AppManager: Skip (current) main.20.com.pubg.imobile.obb 335544320 B -> /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb|D/AppManager: Skip (current) patch.20.com.pubg.imobile.obb 25165824 B -> /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/patch.20.com.pubg.imobile.obb|D/AppManager: OBB already current in the container; no copy needed|D/MAct    : Launch: game files ready, launching|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1516
+WaitTime: 1518
+Complete
+obb3 focus:   mCurrentFocus=Window{ad6e7e4 u0 com.xlox/com.xlox.MAct}
+focus for home_obb3_missing:   mCurrentFocus=Window{ad6e7e4 u0 com.xlox/com.xlox.MAct}
+captured home_obb3_missing.png (187031 bytes)
+obb3 texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="OBB not found" text="Game files not found. Open BGMI normally once to download its game files, then try again." text="Launch" text="Play safe else flag ban" 
+obb3 log: D/MAct    : Launch: preparing game files|D/AppManager: No source OBB for com.pubg.imobile: Game files folder not found.|D/MAct    : Launch stopped: game files not ready (Game files folder not found.)|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1496
+WaitTime: 1497
+Complete
+perm_allow pid before: 24992
+perm_explain_all_files focus:   mCurrentFocus=Window{64288bd u0 com.xlox/com.xlox.MAct}
+perm_explain_all_files texts: text="PERMISSION" text="All files access" text="WHY WE ASK" text="Anoy needs this to prepare game files." text="HOW TO ALLOW" text="1" text="Tap Continue to open Settings." text="2" text="Turn it on for Anoy, then come back." text="Continue to Settings" text="Not now" 
+perm_allow step1 focus:   mCurrentFocus=Window{27800b7 u0 com.android.settings/com.android.settings.Settings$AppManageExternalStorageActivity}
+perm_allow step2 focus:   mCurrentFocus=Window{c8e3a80 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+perm_explain_install focus:   mCurrentFocus=Window{edca4eb u0 com.xlox/com.xlox.MAct}
+perm_explain_install texts: text="PERMISSION" text="Install unknown apps" text="WHY WE ASK" text="Anoy needs this to install the library update and prepare game files." text="HOW TO ALLOW" text="1" text="Tap Continue to open Settings." text="2" text="Turn it on for Anoy, then come back." text="Continue to Settings" text="Not now" 
+perm_allow step3 focus:   mCurrentFocus=Window{e8cd00d u0 com.android.settings/com.android.settings.Settings$ManageAppExternalSourcesActivity}
+perm_allow final focus:   mCurrentFocus=Window{d29c350 u0 com.xlox/com.xlox.LogAct}
+perm_allow pid after: 25352
+perm_allow log: D/MAct    : Permission explained: ALL_FILES|D/MAct    : Permission prompt: ALL_FILES|D/MAct    : Permission prompt: FILES|D/MAct    : Permission explained: INSTALL|D/MAct    : Permission prompt: INSTALL|D/MAct    : Permissions granted: continuing the launch|D/MAct    : Launch: preparing game files|W/AppManager: Android blocks listing /storage/emulated/0/Android/obb/com.pubg.imobile|D/AppManager: No source OBB for com.pubg.imobile: Android is blocking access to the game files folder on this phone.|D/MAct    : Launch: restarting to finish setting up game files|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1297
+WaitTime: 1299
+Complete
+perm_resume focus:   mCurrentFocus=Window{555023d u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+perm_resume log: D/MAct    : Launch: resuming after the restart|D/MAct    : Launch: preparing game files|D/AppManager: Source /storage/emulated/0/Android/obb/com.pubg.imobile main=/storage/emulated/0/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb (67108864 B) patch=none|D/AppManager: Destination /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile|D/AppManager: Copy /storage/emulated/0/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb (67108864 B) -> /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb|D/AppManager: Copy progress 0%|D/AppManager: Copy progress 25%|D/AppManager: Copy progress 50%|D/AppManager: Copy progress 75%|D/AppManager: Copy progress 100%|D/AppManager: Copied and verified /storage/emulated/0/Android/obb/com.xlox/scopedStorage/com.pubg.imobile/Android/obb/com.pubg.imobile/main.20.com.pubg.imobile.obb (67108864 B)|D/MAct    : Launch: game files ready, launching|
+perm_allow granted: android.permission.ACCESS_FINE_LOCATION:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.BLUETOOTH_CONNECT:granted=true,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.POST_NOTIFICATIONS:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.READ_EXTERNAL_STORAGE:granted=true,flags=[USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] android.permission.RECORD_AUDIO:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.WRITE_EXTERNAL_STORAGE:granted=true,flags=[USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1456
+WaitTime: 1470
+Complete
+perm_files_deny prompt focus:   mCurrentFocus=Window{5a1711c u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+perm_files_deny focus:   mCurrentFocus=Window{dc38a53 u0 com.xlox/com.xlox.MAct}
+perm_files_deny texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Files access needed" text="Allow Files access so game files can be prepared." text="Launch" text="Play safe else flag ban" 
+perm_files_deny log: D/MAct    : Permission prompt: FILES|D/MAct    : Permission refused: FILES|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1346
+WaitTime: 1349
+Complete
+perm_install_deny_explain focus:   mCurrentFocus=Window{7a6612d u0 com.xlox/com.xlox.MAct}
+perm_install_deny_explain texts: text="PERMISSION" text="Install unknown apps" text="WHY WE ASK" text="Anoy needs this to install the library update and prepare game files." text="HOW TO ALLOW" text="1" text="Tap Continue to open Settings." text="2" text="Turn it on for Anoy, then come back." text="Continue to Settings" text="Not now" 
+perm_install_deny prompt focus:   mCurrentFocus=Window{f2618ea u0 com.android.settings/com.android.settings.Settings$ManageAppExternalSourcesActivity}
+perm_install_deny focus:   mCurrentFocus=Window{4af8c49 u0 com.xlox/com.xlox.MAct}
+focus for home_perm_install_denied:   mCurrentFocus=Window{4af8c49 u0 com.xlox/com.xlox.MAct}
+captured home_perm_install_denied.png (181096 bytes)
+perm_install_deny texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Files access needed" text="Allow Install unknown apps for Anoy so game files can be prepared." text="Launch" text="Play safe else flag ban" 
+perm_install_deny log: D/MAct    : Permission explained: INSTALL|D/MAct    : Permission prompt: INSTALL|D/MAct    : Permission refused: INSTALL|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1418
+WaitTime: 1418
+Complete
+perm_all_files_deny_explain focus:   mCurrentFocus=Window{b216425 u0 com.xlox/com.xlox.MAct}
+perm_all_files_deny_explain texts: text="PERMISSION" text="All files access" text="WHY WE ASK" text="Anoy needs this to prepare game files." text="HOW TO ALLOW" text="1" text="Tap Continue to open Settings." text="2" text="Turn it on for Anoy, then come back." text="Continue to Settings" text="Not now" 
+perm_all_files_deny prompt focus:   mCurrentFocus=Window{dab14d0 u0 com.android.settings/com.android.settings.Settings$AppManageExternalStorageActivity}
+perm_all_files_deny focus:   mCurrentFocus=Window{7863266 u0 com.xlox/com.xlox.MAct}
+perm_all_files_deny texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Files access needed" text="Allow All files access so game files can be prepared." text="Launch" text="Play safe else flag ban" 
+perm_all_files_deny log: D/MAct    : Permission explained: ALL_FILES|D/MAct    : Permission prompt: ALL_FILES|D/MAct    : Permission refused: ALL_FILES|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1392
+WaitTime: 1393
+Complete
+perm_not_now sheet focus:   mCurrentFocus=Window{a94291e u0 com.xlox/com.xlox.MAct}
+perm_not_now focus:   mCurrentFocus=Window{7c03a79 u0 com.xlox/com.xlox.MAct}
+focus for home_perm_not_now:   mCurrentFocus=Window{7c03a79 u0 com.xlox/com.xlox.MAct}
+captured home_perm_not_now.png (176311 bytes)
+perm_not_now texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Files access needed" text="Allow All files access so game files can be prepared." text="Launch" text="Play safe else flag ban" 
+perm_not_now log: D/MAct    : Permission explained: ALL_FILES|D/MAct    : Permission not now: ALL_FILES|D/MAct    : Permission refused: ALL_FILES|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1296
+WaitTime: 1308
+Complete
+focus for home_clock_a:   mCurrentFocus=Window{c380264 u0 com.xlox/com.xlox.MAct}
+captured home_clock_a.png (151078 bytes)
+home_clock_a texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+focus for home_clock_b:   mCurrentFocus=Window{c380264 u0 com.xlox/com.xlox.MAct}
+captured home_clock_b.png (151078 bytes)
+home_clock_b texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1375
+WaitTime: 1384
+Complete
+help_first first: none
+home texts: text="ANOY" text="HAX" text="Premium" text="29 days left" text="Safe" text="BGMI" text="Launch" text="Play safe else flag ban" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1202
+WaitTime: 1207
+Complete
+help_first second: none
+help_first log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1256
+WaitTime: 1258
+Complete
+focus for help_sheet:   mCurrentFocus=Window{6d901c8 u0 com.xlox/com.xlox.MAct}
+captured help_sheet.png (156310 bytes)
+help sheet texts: text="HELP" text="Help and tips" text="How do I sign in?" text="Paste your licence key and tap Continue." text="Changed phones?" text="Open Licence info and request an HWID reset." text="Something went wrong?" text="Check App status first. If the issue continues, send a report." text="Support details" text="Review details" text="Report a problem" text="Got it" 
+focus for help_support_info:   mCurrentFocus=Window{b228c18 u0 com.xlox/com.xlox.MAct}
+captured help_support_info.png (195932 bytes)
+help support info: Anoy 2.4.4 (34) | Library: not installed | Android: 13 (API 33) | Device: Google sdk_gphone64_x86_64 | BGMI: ; libbgmi.so not installed | Access: allowed | Licence status: Active | Plan: Unknown | Expires (IST): 27 Jan 2027, 10:26 AM | BGMI status: Game files not found. Open BGMI once from the Play Store to download them.
+help support texts: text="HELP" text="Support info" text="Your licence key is not included. Review the details before you share them." text="Anoy 2.4.4 (34)&#10;Library: not installed&#10;Android: 13 (API 33)&#10;Device: Google sdk_gphone64_x86_64&#10;BGMI: ; libbgmi.so not installed&#10;Access: allowed&#10;Licence status: Active&#10;Plan: Unknown&#10;Expires (IST): 27 Jan 2027, 10:26 AM&#10;BGMI status: Game files not found. Open BGMI once from the Play Store to download them." text="Copy" text="Cancel" 
+help copied texts: text="HELP" text="Support info" text="Your licence key is not included. Review the details before you share them." text="Anoy 2.4.4 (34)&#10;Library: not installed&#10;Android: 13 (API 33)&#10;Device: Google sdk_gphone64_x86_64&#10;BGMI: ; libbgmi.so not installed&#10;Access: allowed&#10;Licence status: Active&#10;Plan: Unknown&#10;Expires (IST): 27 Jan 2027, 10:26 AM&#10;BGMI status: Game files not found. Open BGMI once from the Play Store to download them." text="Copied" text="Cancel" 
+focus for help_support_copied:   mCurrentFocus=Window{f54e5d7 u0 com.xlox/com.xlox.MAct}
+captured help_support_copied.png (182779 bytes)
+help log: D/MAct    : Help: sheet shown|D/MAct    : Help: support info copied|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 2139
+WaitTime: 2143
+Complete
+licence masked: ANOY••••••A7K2
+licence card description: content-desc="Licence key, hidden. Double-tap to copy."
+licence settings texts: text="LICENCE" text="Licence" text="Licence key" text="ANOY••••••A7K2" text="Status" text="Active" text="Expires" text="27 Jan 2027, 10:26 AM IST" text="Device binding" text="Request HWID reset" text="Sign out" 
+focus for settings_licence:   mCurrentFocus=Window{8eebf2b u0 com.xlox/com.xlox.MAct}
+captured settings_licence.png (155411 bytes)
+licence revealed: ANOY-30D-QA7K2
+focus for settings_key_revealed:   mCurrentFocus=Window{8eebf2b u0 com.xlox/com.xlox.MAct}
+captured settings_key_revealed.png (157882 bytes)
+licence copied: Copied
+focus for settings_key_copied:   mCurrentFocus=Window{8eebf2b u0 com.xlox/com.xlox.MAct}
+captured settings_key_copied.png (165771 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1698
+WaitTime: 1707
+Complete
+app check current: Up to date
+focus for settings_update_current:   mCurrentFocus=Window{c70cc7 u0 com.xlox/com.xlox.MAct}
+captured settings_update_current.png (163035 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1320
+WaitTime: 1328
+Complete
+app check failed: Couldn't check
+focus for settings_update_failed:   mCurrentFocus=Window{16d687e u0 com.xlox/com.xlox.MAct}
+captured settings_update_failed.png (163789 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1347
+WaitTime: 1349
+Complete
+app check available focus:   mCurrentFocus=Window{8fcd862 u0 com.xlox/com.xlox.AppUpdateActivity}
+app check available texts: text="UPDATE AVAILABLE" text="A new version is ready" text="2.4.4 → 2.4.0" text="WHAT'S NEW" text="Faster start-up" text="Clearer update messages" text="Update now" text="Not now" 
+focus for settings_update_available:   mCurrentFocus=Window{8fcd862 u0 com.xlox/com.xlox.AppUpdateActivity}
+captured settings_update_available.png (73590 bytes)
+app check not now focus:   mCurrentFocus=Window{36e5a91 u0 com.xlox/com.xlox.MAct}
+app check not now settings: shown
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.MAct
+TotalTime: 1321
+WaitTime: 1323
+Complete
+redownload sheet texts: text="LIBRARY" text="Re-download library?" text="This downloads the current library again. Use it if the game won't launch properly." text="Re-download" text="Cancel" 
+focus for settings_redownload_confirm:   mCurrentFocus=Window{2401a1e u0 com.xlox/com.xlox.MAct}
+captured settings_redownload_confirm.png (157206 bytes)
+redownload cancel: closed
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.LogAct
+TotalTime: 1229
+WaitTime: 1233
+Complete
+redownload done texts: text="LIBRARY" text="Library 1.13 installed" 
+focus for gate_redownloaded:   mCurrentFocus=Window{2fa7e0a u0 com.xlox/com.xlox.LogAct}
+captured gate_redownloaded.png (93632 bytes)
+direct install failed (Performing Streamed Install
+adb: failed to install app/build/outputs/apk/anoy/release/app-anoy-release.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]); stripping native libs
+ABI-neutral install ok: app/build/outputs/apk/anoy/release/app-anoy-release.apk
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.xlox/.SplashActivity
+TotalTime: 958
+WaitTime: 967
+Complete
+release focus:   mCurrentFocus=Window{20321a5 u0 com.xlox/com.xlox.LogAct}
+focus for release_login:   mCurrentFocus=Window{20321a5 u0 com.xlox/com.xlox.LogAct}
+captured release_login.png (96765 bytes)
+=== emulator QA finished Mon Dec 28 07:54:24 UTC 2026 ===
