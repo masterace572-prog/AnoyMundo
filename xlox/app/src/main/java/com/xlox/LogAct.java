@@ -326,7 +326,6 @@ public class LogAct extends AppCompatActivity {
                 showMaintenance();
                 return;
             default:
-            default:
                 message = null;
                 break;
         }
