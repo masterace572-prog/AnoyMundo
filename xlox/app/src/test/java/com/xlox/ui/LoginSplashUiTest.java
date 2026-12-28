@@ -314,7 +314,10 @@ public class LoginSplashUiTest {
         Rect paste = bounds(l, l.findViewById(R.id.pasteKey));
         assertTrue(field.contains(eye));
         assertFalse(field.contains(paste));
-        assertTrue(paste.right <= 390 - Ui.dp(l.getContext(), 24));
+        // The paste button keeps the approved horizontal gutter, which the
+        // layout takes from gutter_wide (22dp) rather than a literal here.
+        int gutter = l.getResources().getDimensionPixelSize(R.dimen.gutter_wide);
+        assertTrue(paste.right <= 390 - gutter);
         assertTrue(paste.width() >= Ui.dp(l.getContext(), 48));
     }
 }
