@@ -183,6 +183,8 @@ public class MAct extends AppCompatActivity {
     private View licenceSummary;
     private int statusLook = -1;
     private String formattedExpiry;
+    /** Approved licence card: the same IST expiry without the time ("14 Nov 2026"). */
+    private String formattedExpiryDate;
     /** Approved licence card: the IST expiry under the account title. */
     private TextView settingsCardExpiry;
     /** Compact header expiry; the exact IST date remains in Settings and TalkBack. */
@@ -260,6 +262,7 @@ public class MAct extends AppCompatActivity {
 
     private long expiryMillis = -1L;
     private SimpleDateFormat expiryFormat;
+    private SimpleDateFormat expiryDateFormat;
     private TextView licenceChecked;
     /** Licence refresh (see maybeRefreshLicence). */
     private final ExecutorService licenceExecutor =
@@ -430,6 +433,7 @@ public class MAct extends AppCompatActivity {
         // zone the phone is set to ("14 Nov 2026, 10:30 PM IST").
         longDate = istFormat("d MMMM yyyy");
         expiryFormat = istFormat(EXPIRY_PATTERN);
+        expiryDateFormat = istFormat(EXPIRY_DATE_PATTERN);
         setExpiry(expiry);
         // Sign in just checked the licence: the first refresh waits its turn.
         lastLicenceAttempt = SystemClock.elapsedRealtime();
@@ -1041,9 +1045,14 @@ public class MAct extends AppCompatActivity {
     private void setExpiry(String expiry) {
         expiryMillis = parseExpiryMillis(expiry);
         if (expiryMillis > 0) {
-            formattedExpiry = expiryFormat.format(new Date(expiryMillis));
+            Date at = new Date(expiryMillis);
+            formattedExpiry = expiryFormat.format(at);
+            formattedExpiryDate = expiryDateFormat.format(at);
         } else if (hasExpiry(expiry)) {
             formattedExpiry = expiry;
+            formattedExpiryDate = expiry;
+        } else {
+            formattedExpiryDate = null;
         }
         lastA11yMinute = Long.MIN_VALUE;
         if (expired && expiryMillis > System.currentTimeMillis()) {
@@ -1102,12 +1111,13 @@ public class MAct extends AppCompatActivity {
             String settingsExpiry = formattedExpiry != null ? formattedExpiry : getString(R.string.dash);
             if (!settingsExpiry.contentEquals(licenceExpiresValue.getText())) licenceExpiresValue.setText(settingsExpiry);
         }
-        // Approved licence card: "Expires <date>" under the account title, the
-        // same IST expiry the sheet shows. When the expiry is unknown the card
-        // shows the bare dash rather than a word that would imply a date.
+        // Approved licence card: "Expires <date>" under the account title. The
+        // card carries the date only; the exact IST time is in Licence info.
+        // When the expiry is unknown the card shows the bare dash rather than a
+        // word that would imply a date.
         if (settingsCardExpiry != null) {
-            CharSequence cardExpiry = formattedExpiry != null
-                    ? getString(R.string.licence_card_expiry, formattedExpiry)
+            CharSequence cardExpiry = formattedExpiryDate != null
+                    ? getString(R.string.licence_card_expiry, formattedExpiryDate)
                     : getString(R.string.dash);
             if (!cardExpiry.toString().contentEquals(settingsCardExpiry.getText())) {
                 settingsCardExpiry.setText(cardExpiry);
@@ -1201,14 +1211,19 @@ public class MAct extends AppCompatActivity {
         if (licenceStatusValue != null) applyLook(licenceStatusValue, look);
     }
 
-    /** Home's status and Settings > Licence > Status show the same dot + word. */
+    /**
+     * Settings > Licence > Status: the real licence status in words, without a
+     * dot. The approved row is a label and a value, and the state colour alone
+     * would be read as a status indicator the panel never sends, so the word is
+     * the only signal. The word still comes from the panel's own status.
+     */
     private void applyLook(TextView view, int look) {
         if (look == LOOK_ACTIVE) {
-            setDot(view, getString(R.string.active), R.color.success, R.color.text_primary);
+            setDot(view, getString(R.string.active), 0, R.color.text_primary);
         } else if (look == LOOK_SOON) {
-            setDot(view, getString(R.string.expires_soon), R.color.warning, R.color.text_secondary);
+            setDot(view, getString(R.string.expires_soon), 0, R.color.text_secondary);
         } else if (look == LOOK_EXPIRED) {
-            setDot(view, getString(R.string.expired), R.color.danger, R.color.text_secondary);
+            setDot(view, getString(R.string.expired), 0, R.color.text_secondary);
         } else {
             setDot(view, getString(R.string.dash), 0, R.color.text_tertiary);
         }
@@ -1321,6 +1336,8 @@ public class MAct extends AppCompatActivity {
     static final TimeZone IST = TimeZone.getTimeZone("Asia/Kolkata");
     /** Same text as the panel's humanDate(): "14 Nov 2026, 10:30 PM IST". */
     static final String EXPIRY_PATTERN = "d MMM yyyy, h:mm a 'IST'";
+    /** The Settings card carries the date only; the exact time stays in Licence info. */
+    static final String EXPIRY_DATE_PATTERN = "d MMM yyyy";
 
     /** A formatter that shows Indian Standard Time in English, like the panel. */
     static SimpleDateFormat istFormat(String pattern) {

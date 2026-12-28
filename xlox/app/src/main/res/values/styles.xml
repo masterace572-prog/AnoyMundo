@@ -140,7 +140,9 @@
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
-    <!-- Sheet content root: surface + 24 dp gutters (bottom inset added in code). -->
+    <!-- Sheet content root: surface + the approved 22 dp horizontal gutter
+         (section{padding:26px 22px ...}). The vertical padding keeps its own
+         24 dp token so the gutter change stays horizontal only. -->
     <style name="Sheet" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -148,8 +150,8 @@
         <item name="android:orientation">vertical</item>
         <item name="android:paddingStart">@dimen/gutter_wide</item>
         <item name="android:paddingEnd">@dimen/gutter_wide</item>
-        <item name="android:paddingTop">@dimen/gutter_wide</item>
-        <item name="android:paddingBottom">@dimen/gutter_wide</item>
+        <item name="android:paddingTop">@dimen/space_24</item>
+        <item name="android:paddingBottom">@dimen/space_24</item>
     </style>
 
     <!-- Dismissible sheets: the content starts below the 36 x 4 dp handle. -->
@@ -453,12 +455,16 @@
     </style>
 
     <!-- Primary inside a sheet: 48 dp. -->
-    <style name="Widget.Anoy.Button.Sheet">
+    <!-- The approved sheet CTA is a 14dp rounded rectangle (the .cta rule
+         rounds by the field radius and is 52dp tall), not Material's pill:
+         these inherit Widget.Anoy.Button (cornerRadius 14dp, type, insets)
+         and only shorten the minimum height. -->
+    <style name="Widget.Anoy.Button.Sheet" parent="Widget.Anoy.Button">
         <item name="android:minHeight">@dimen/button_height_sheet</item>
     </style>
 
     <!-- Tonal inside a sheet: surface-3 fill, primary label, 48 dp. -->
-    <style name="Widget.Anoy.Button.Tonal">
+    <style name="Widget.Anoy.Button.Tonal" parent="Widget.Anoy.Button">
         <item name="android:minHeight">@dimen/button_height_sheet</item>
         <item name="backgroundTint">@color/tonal_bg</item>
         <item name="android:textColor">@color/tonal_text</item>

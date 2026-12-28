@@ -67,6 +67,7 @@
                 <LinearLayout
                     android:id="@+id/settingsAccountRow"
                     style="@style/Row.Settings"
+                    android:minHeight="@dimen/licence_card_height"
                     android:focusable="false">
                     <!-- Approved: the crown sits in its own gold-tinted 40dp
                          rounded square, not as a bare tinted row icon. -->
@@ -127,14 +128,23 @@
                     <LinearLayout
                         android:id="@+id/settingsCanvasRow"
                         style="@style/Row.Settings"
+                        android:minHeight="@dimen/ah_switch_row"
                         android:clickable="true"
                         android:focusable="true">
-                        <!-- The approved sheet shows a bare label and the control: no
-                             leading icon, no second line. -->
+                        <!-- Approved toggle(id,t) = icon + label + track. The row
+                             keeps the 56 dp switch height of
+                             .row[role=switch]{min-height:56px}. -->
+                        <ImageView
+                            android:layout_width="@dimen/ah_row_icon"
+                            android:layout_height="@dimen/ah_row_icon"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_canvas"
+                            app:tint="@color/ah_icon" />
                         <TextView
                             style="@style/Text.Settings.Label"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_14"
                             android:layout_weight="1"
                             android:text="@string/settings_canvas" />
                         <Switch
@@ -152,12 +162,20 @@
                     <LinearLayout
                         android:id="@+id/settingsRoundedRow"
                         style="@style/Row.Settings"
+                        android:minHeight="@dimen/ah_switch_row"
                         android:clickable="true"
                         android:focusable="true">
+                        <ImageView
+                            android:layout_width="@dimen/ah_row_icon"
+                            android:layout_height="@dimen/ah_row_icon"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ah_round"
+                            app:tint="@color/ah_icon" />
                         <TextView
                             style="@style/Text.Settings.Label"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_14"
                             android:layout_weight="1"
                             android:text="@string/settings_rounded" />
                         <Switch
@@ -223,11 +241,13 @@
                         style="@style/Row.Settings"
                         android:clickable="true"
                         android:focusable="true">
+                        <!-- Approved row('phone','Device info','device'): the
+                             phone glyph, not a navigation chevron. -->
                         <ImageView
                             android:layout_width="@dimen/ah_row_icon"
                             android:layout_height="@dimen/ah_row_icon"
                             android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
+                            app:srcCompat="@drawable/ah_phone"
                             app:tint="@color/ah_icon" />
                         <TextView
                             style="@style/Text.Settings.Label"
@@ -354,12 +374,13 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="@string/settings_section_report">
+                        <!-- Approved row('tg','Report a problem','report'): the
+                             blue Telegram artwork, not a megaphone. -->
                         <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
+                            android:layout_width="@dimen/ah_telegram"
+                            android:layout_height="@dimen/ah_telegram"
                             android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ic_megaphone"
-                            app:tint="@color/ah_icon" />
+                            app:srcCompat="@drawable/ah_telegram_blue" />
                         <TextView
                             style="@style/Text.Settings.Label"
                             android:layout_width="0dp"
