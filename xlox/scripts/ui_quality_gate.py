@@ -182,6 +182,11 @@ for f in xml_files:
         d = m.group(1)
         if re.search(r"NaN|undefined|Infinity", d) or not re.match(r"^\s*[Mm]", d):
             bad_paths.append(f"{rel(f)}: {d[:60]}")
+        # Lint's InvalidVectorPath check rejects a number written with a leading
+        # dot (".2"): it crashes on some pre-Marshmallow devices. Approved SVG
+        # path data copied verbatim often carries them, so write 0.2 instead.
+        if re.search(r"(?<![0-9])\.[0-9]", d):
+            bad_paths.append(f"{rel(f)}: path data uses a leading-dot number: {d[:60]}")
 gate("Vector drawables have valid path data", bad_paths)
 
 # ----------------------------------- 2c. layout attributes that crash at inflation
