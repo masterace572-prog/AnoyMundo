@@ -1,0 +1,177 @@
+name: Build Mundo AAR test (experimental, Anoy only)
+
+# ISOLATED EXPERIMENTAL BUILD. Manual trigger only.
+#
+# This workflow exists solely to test a custom Mundo AAR against the Anoy
+# variant inside mundo-test/. It can never affect production:
+#   - it never runs on push, only on workflow_dispatch
+#   - it builds from mundo-test/xlox/, never from the working xlox/ tree
+#   - it generates its own throwaway signing key (mundotest.jks) and never
+#     reads any production secret
+#   - it publishes nothing: no release, no asset, no panel, no Supabase,
+#     no Vercel
+#   - it builds the Anoy flavor only; Kenny is not part of this project copy
+#   - it skips the 40-minute emulator QA: compile, dependency verification and
+#     a short startup smoke test only
+
+on:
+  workflow_dispatch:
+    inputs:
+      aar_name:
+        description: 'AAR filename in mundo-test/custom-aar/ to test'
+        type: string
+        default: 'mundo-release.aar'
+      run_smoke:
+        description: 'Run the quick emulator startup smoke test'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mundo-aar-test
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mundo-test/xlox
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Confirm the AAR under test is present
+        working-directory: ${{ github.workspace }}
+        run: |
+          AAR="mundo-test/custom-aar/${{ inputs.aar_name }}"
+          if [ ! -f "$AAR" ]; then
+            echo "::error::No AAR at $AAR - upload your custom AAR there first"
+            exit 1
+          fi
+          echo "Testing: $AAR"
+          ls -l "$AAR"
+          sha256sum "$AAR"
+
+      - name: Swap in the custom AAR (test copy only)
+        working-directory: ${{ github.workspace }}
+        run: |
+          # The AAR is consumed by implementation fileTree(dir: 'libs', includes: ['*.aar']).
+          # A differently named file would add a second AAR, so normalise the name.
+          SRC="mundo-test/custom-aar/${{ inputs.aar_name }}"
+          DST="mundo-test/xlox/app/libs/mundo-release.aar"
+          cp "$SRC" "$DST"
+          sha256sum "$DST"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            mundo-test/xlox/gradle/wrapper/gradle-wrapper.properties
+            mundo-test/xlox/build.gradle
+            mundo-test/xlox/app/build.gradle
+
+      - name: Install the SDK and pinned NDK
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+          mkdir -p "$SDK"
+          if [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SM="$(command -v sdkmanager)"
+          else
+            curl -fsSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+            mkdir -p "$SDK/cmdline-tools/latest"
+            cp -r /tmp/cmdtools/cmdline-tools/. "$SDK/cmdline-tools/latest/"
+            SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+          "$SM" --sdk_root="$SDK" --install 'platform-tools' 'platforms;android-36' 'build-tools;34.0.0' 'ndk;24.0.8215888'
+
+      - name: Generate the throwaway test signing key
+        run: |
+          # Nothing production-derived. A key that only this test build can use.
+          keytool -genkeypair -v \
+            -keystore app/mundotest.jks \
+            -storetype PKCS12 \
+            -storepass changeit \
+            -keypass changeit \
+            -alias mundotest \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -dname "CN=Mundo AAR Test (throwaway), OU=Test, O=Test, C=IN"
+          echo "MUNDO_TEST_STORE_FILE=$GITHUB_WORKSPACE/mundo-test/xlox/app/mundotest.jks" >> "$GITHUB_ENV"
+
+      - name: Inspect the AAR (manifest, classes, ABIs, deps)
+        run: |
+          python3 "$GITHUB_WORKSPACE/mundo-test/scripts/inspect_aar.py" \
+            app/libs/mundo-release.aar | tee aar-report.txt
+
+      - name: Dependency verification (Anoy release runtime classpath)
+        run: |
+          ./gradlew :app:dependencies --configuration anoyReleaseRuntimeClasspath \
+            --console=plain 2>&1 | tee dependencies-anoy-release.txt
+
+      - name: Compile and assemble the Anoy test APK
+        run: ./gradlew :app:assembleAnoyRelease --console=plain
+
+      - name: Verify the APK is a separate test identity
+        run: |
+          APK=$(ls app/build/outputs/apk/anoy/release/*.apk | head -1)
+          [ -n "$APK" ] || { echo '::error::no APK produced'; exit 1; }
+          BT="${ANDROID_HOME}/build-tools/34.0.0"
+          "$BT/aapt2" dump packagename "$APK"
+          PKG=$("$BT/aapt2" dump packagename "$APK")
+          if [ "$PKG" != "com.xlox.mundotest" ]; then
+            echo "::error::expected com.xlox.mundotest, got $PKG - production identity in a test build"
+            exit 1
+          fi
+          "$BT/apksigner" verify --print-certs "$APK" | tee apk-signer.txt
+          cp "$APK" "$GITHUB_WORKSPACE/Anoy-Mundo-Test.apk"
+          ls -l "$GITHUB_WORKSPACE/Anoy-Mundo-Test.apk"
+          sha256sum "$GITHUB_WORKSPACE/Anoy-Mundo-Test.apk"
+
+      - name: Upload the Anoy test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Anoy-Mundo-Test
+          path: Anoy-Mundo-Test.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload the AAR and dependency reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: AAR-compatibility-report
+          path: |
+            mundo-test/xlox/aar-report.txt
+            mundo-test/xlox/dependencies-anoy-release.txt
+            mundo-test/xlox/apk-signer.txt
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Quick startup smoke test (Anoy)
+        if: inputs.run_smoke
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          working-directory: mundo-test/xlox
+          script: |
+            ADB="$ANDROID_HOME/platform-tools/adb"
+            "$ADB" install -r "$GITHUB_WORKSPACE/Anoy-Mundo-Test.apk"
+            "$ADB" shell monkey -p com.xlox.mundotest -c android.intent.category.LAUNCHER 1
+            sleep 25
+            if "$ADB" shell pidof com.xlox.mundotest | grep -q .; then
+              echo 'SMOKE: process alive after 25s'
+            else
+              echo 'SMOKE: process died after launch'
+            fi
+            "$ADB" logcat -d -t 400 | grep -iE 'FATAL|AndroidRuntime|Unity|mundo' | head -40 || true

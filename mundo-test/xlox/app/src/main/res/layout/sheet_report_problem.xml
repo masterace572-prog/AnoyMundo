@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:background="@drawable/bg_sheet">
+    <LinearLayout
+    android:id="@+id/reportProblemRoot"
+    style="@style/Sheet.Draggable"
+    android:background="@null">
+
+    <View style="@style/SheetHandle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.TitleM"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/help_report_problem" />
+
+        <!-- Approved: every sheet carries a close control in its header. -->
+        <ImageButton
+            android:id="@+id/sheetClose"
+            style="@style/IconButton.Sheet"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/ah_close" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Text.BodyS.Medium"
+        android:labelFor="@id/reportProblemInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:text="@string/report_problem_intro" />
+
+    <!-- The user's own description. Local until they hand it over. -->
+    <EditText
+        android:id="@+id/reportProblemInput"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:background="@drawable/bg_report_input"
+        android:backgroundTint="@null"
+        app:backgroundTint="@null"
+        android:textColorHint="@color/field_prompt"
+        android:minHeight="@dimen/report_min_height"
+        android:paddingStart="@dimen/space_16"
+        android:paddingEnd="@dimen/space_16"
+        android:paddingTop="@dimen/space_12"
+        android:paddingBottom="@dimen/space_12"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:autofillHints=""
+        android:gravity="top|start"
+        android:hint="@string/report_problem_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:minLines="3"
+        android:maxLines="6" />
+
+
+    <TextView
+        style="@style/Text.Dashboard.Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:accessibilityHeading="true"
+        android:text="@string/report_problem_included" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:background="@drawable/bg_draft">
+        <TextView
+            android:id="@+id/reportProblemPreview"
+            style="@style/Text.BodyS"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="false"
+            android:textIsSelectable="false"
+            android:textColor="@color/info_readonly"
+            android:textSize="@dimen/info_size"
+            android:padding="@dimen/space_14" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Text.Fine"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/support_info_includes_key" />
+
+    <TextView
+        android:id="@+id/supportDraftError"
+        style="@style/Text.Error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/reportProblemSend"
+        style="@style/Widget.Anoy.Button.Sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        app:icon="@drawable/ah_telegram_blue"
+        app:iconGravity="textStart"
+        app:iconTint="@null"
+        android:text="@string/report_problem_send" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/supportDraftAlternatives"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/support_draft_alternatives"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/reportProblemCancel"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/cancel" />
+</LinearLayout>
+</androidx.core.widget.NestedScrollView>

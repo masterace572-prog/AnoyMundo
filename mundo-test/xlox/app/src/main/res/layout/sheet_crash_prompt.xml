@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Approved crash-recovery prompt. Shown once, after the next stable start
+  following a confirmed previous crash, and dismissible.
+
+  "Review report" opens the ordinary Report a problem sheet, so the user sees
+  exactly what would be sent and can remove anything before handing it over.
+  "Not now" dismisses it. The prompt is non-blocking: nothing is required, and
+  it never appears for a force-stop, a background eviction or a plain process
+  restart, because none of those reach the uncaught-exception signal.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/crashPromptRoot"
+    style="@style/Sheet.Draggable">
+
+    <View style="@style/SheetHandle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.TitleM"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/crash_prompt_title" />
+
+        <!-- Approved: every sheet carries a close control in its header. -->
+        <ImageButton
+            android:id="@+id/sheetClose"
+            style="@style/IconButton.Sheet"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/ah_close" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Text.BodyS"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:text="@string/crash_prompt_body" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/crashPromptReview"
+        style="@style/Widget.Anoy.Button.Sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:text="@string/crash_prompt_review" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/crashPromptNotNow"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/crash_prompt_not_now" />
+</LinearLayout>

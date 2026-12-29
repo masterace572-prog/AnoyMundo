@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App status uses the most recent real check. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/statusRoot"
+    style="@style/Sheet.Draggable">
+
+    <View style="@style/SheetHandle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.TitleM"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/status_title" />
+
+        <!-- Approved: every sheet carries a close control in its header. -->
+        <ImageButton
+            android:id="@+id/sheetClose"
+            style="@style/IconButton.Sheet"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/ah_close" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:background="@drawable/bg_well"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_4"
+        android:paddingEnd="@dimen/space_4"
+        android:paddingTop="@dimen/space_4"
+        android:paddingBottom="@dimen/space_4">
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/status_permissions" />
+            <TextView
+                android:id="@+id/statusPermissions"
+                style="@style/Text.Dashboard.RowValue.SingleLine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+        <View style="@style/RowDivider" />
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/status_library" />
+            <TextView
+                android:id="@+id/statusLibrary"
+                style="@style/Text.Dashboard.RowValue"
+                android:gravity="end"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+        <View style="@style/RowDivider" />
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/status_server" />
+            <TextView
+                android:id="@+id/statusServer"
+                style="@style/Text.Dashboard.RowValue"
+                android:gravity="end"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/statusRedownloadRow"
+        style="@style/Widget.Anoy.Button.Control"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        app:icon="@drawable/ah_re_download_library_icon"
+        android:text="@string/status_redownload" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/statusReportRow"
+        style="@style/Widget.Anoy.Button.Control"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        app:icon="@drawable/ah_telegram_blue"
+        android:text="@string/settings_section_report" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/statusDoneButton"
+        style="@style/Widget.Anoy.Button.Sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:text="@string/status_done" />
+</LinearLayout>
