@@ -68,6 +68,11 @@ jobs:
           python3 "$GITHUB_WORKSPACE/.github/scripts/check_workflow_syntax.py" --root "$GITHUB_WORKSPACE"
           python3 scripts/ui_quality_gate.py
 
+      - name: Install pinned artwork-check dependency (not bundled in APKs)
+        # Pillow is used by scripts/canvas_pixels.py to compare the Canvas
+        # on/off captures pixel by pixel; it is never an app dependency.
+        run: python3 -m pip install --disable-pip-version-check -r scripts/icon-requirements.txt
+
       - name: JDK 17
         uses: actions/setup-java@v6
         with:
@@ -850,6 +855,13 @@ jobs:
           # The secondary views the handoff asks for: help, support info, the
           # account / licence sheet, sign-out, re-download and the update states.
           for extra in home_ready help_sheet help_support_info app_status_sheet settings_licence home_signout_sheet signout_done settings_redownload_confirm settings_update_current settings_update_available settings_update_failed app_update_state_installing home_licence_offline_account; do
+            src="xlox/docs/ui-redesign/after/${extra}.png"
+            [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
+          done
+          # The Canvas on each screen, off and on from the same state, plus the
+          # real switch toggled, followed home, cold-started and tapped three
+          # times. The pixel verdicts for the pairs are in the trace.
+          for extra in canvas_login_off canvas_login_on canvas_home_off canvas_home_on canvas_settings_off canvas_settings_on canvas_settings_toggled_on canvas_home_toggled_on canvas_settings_cold_start canvas_settings_rapid; do
             src="xlox/docs/ui-redesign/after/${extra}.png"
             [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
           done

@@ -158,6 +158,11 @@ public class MAct extends AppCompatActivity {
     /** Debug builds only: open the sample screen with Settings showing. */
     public static final String EXTRA_QA_SETTINGS = "qa_settings";
     /**
+     * Debug builds only: store the Canvas preference exactly as the Settings
+     * switch would have left it, so a capture can show the artwork on or off.
+     */
+    public static final String EXTRA_QA_CANVAS = "qa_canvas";
+    /**
      * Debug builds only (with qa_preview): draw the countdown once and stop the
      * per-second tick, so the UI goes idle for uiautomator dumps in QA.
      */
@@ -370,6 +375,11 @@ public class MAct extends AppCompatActivity {
         qaLaunch = preview ? getIntent().getStringExtra(EXTRA_QA_LAUNCH) : null;
         qaFreezeClock = preview && getIntent().getBooleanExtra(EXTRA_QA_FREEZE_CLOCK, false);
         qaGameMs = preview ? getIntent().getLongExtra(EXTRA_QA_GAME_MS, 0L) : 0L;
+        // Debug builds only (QA): force the shared Canvas preference before the
+        // switches bind, so a capture can show the artwork on or off.
+        if (preview && getIntent().hasExtra(EXTRA_QA_CANVAS)) {
+            Appearance.setCanvas(this, getIntent().getBooleanExtra(EXTRA_QA_CANVAS, false));
+        }
         if (!preview && (expiry == null || expiry.isEmpty() || "NULL".equalsIgnoreCase(expiry))) {
             // Process was restarted and the native session is gone: sign in again.
             Log.i(TAG, "No active session, returning to sign in");

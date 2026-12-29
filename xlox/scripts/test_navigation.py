@@ -63,18 +63,29 @@ class NavigationWiring(unittest.TestCase):
             body = ui.split('public static void ' + name + '(')[1].split('}')[0]
             self.assertNotIn('performHapticFeedback', body)
 
-    def test_canvas_is_the_approved_47_contour_lines(self):
-        """The restored Canvas keeps all 47 approved contour paths."""
-        drawable = (RES / 'drawable' / 'canvas_contours.xml').read_text()
-        self.assertEqual(drawable.count('<path'), 47)
-        self.assertIn('android:strokeWidth="0.75"', drawable)
-        self.assertIn('@color/canvas_line', drawable)
-        colours = (RES / 'values' / 'colors.xml').read_text()
-        self.assertIn('<color name="canvas_line">#13EDEEF8</color>', colours)
-        # Behind all content on the main surface, and off by default.
-        main = (RES / 'layout' / 'activity_main.xml').read_text()
-        self.assertIn('@+id/canvasOverlay', main)
-        self.assertIn('android:alpha="0.85"', main)
+    def test_airdrop_tile_is_shared_by_login_home_and_settings(self):
+        drawable = RES / 'drawable' / 'canvas_airdrop.xml'
+        tile = ET.parse(drawable).getroot()
+        self.assertEqual(tile.get(A + 'width'), '372dp')
+        self.assertEqual(tile.get(A + 'height'), '520dp')
+        self.assertEqual(hashlib.sha256(drawable.read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
+                         "0803ee2130aa555de9a633e830e87e7a5555b283acdb6bc5c15303eaba3ddff5")
+        self.assertIn('<color name="canvas_line">#FFCDD5E2</color>',
+                      (RES / 'values' / 'colors.xml').read_text())
+        layer = (JAVA / 'ui' / 'AirdropCanvas.java').read_text()
+        self.assertIn('R.drawable.canvas_airdrop', layer)
+        self.assertIn('Shader.TileMode.REPEAT, Shader.TileMode.REPEAT', layer)
+        self.assertIn('ink.setAlpha(27)', layer)
+        for kind in ('login', 'main'):
+            root = ET.parse(RES / 'layout' / ('activity_' + kind + '.xml')).getroot()
+            found = [v for v in root.iter() if v.get(A + 'id') == '@+id/canvasOverlay']
+            self.assertEqual(len(found), 1)
+            self.assertEqual(found[0].tag, 'com.xlox.ui.AirdropCanvas')
+            self.assertEqual(found[0].get(A + 'alpha'), '0.85')
+            self.assertEqual(found[0].get(A + 'visibility'), 'gone')
+            self.assertEqual(found[0].get(A + 'importantForAccessibility'), 'no')
+        for layout in ('page_home.xml', 'page_settings.xml'):
+            self.assertIsNone(ET.parse(RES / 'layout' / layout).getroot().get(A + 'background'))
 
     def test_pages_share_the_matte_canvas_and_keep_launch_actions_inside_home(self):
         main = ET.parse(RES / 'layout/activity_main.xml').getroot()

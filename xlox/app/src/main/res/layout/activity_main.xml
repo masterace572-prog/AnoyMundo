@@ -17,16 +17,14 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- 47 thin contour lines, scaled to cover, behind all content. -->
-        <ImageView
+        <!-- One repeated tile behind content. Appearance controls visibility. -->
+        <com.xlox.ui.AirdropCanvas
             android:id="@+id/canvasOverlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:alpha="0.85"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
-            android:src="@drawable/canvas_contours"
             android:visibility="gone" />
 
         <com.xlox.ui.HomeSettingsPager

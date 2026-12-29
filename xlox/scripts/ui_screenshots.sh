@@ -253,6 +253,59 @@ scroll_settings() {
     sleep 0.6
 }
 
+# One short scroll of the Settings page, for walking down to a row.
+scroll_settings_step() {
+    xy=$(centre_of settingsScroll)
+    [ -z "$xy" ] && return 1
+    x=${xy% *}; y=${xy#* }
+    adb shell input swipe "$x" "$y" "$x" $((y - 420)) 220 >/dev/null 2>&1 || return 1
+    sleep 0.5
+}
+
+screen_h() {
+    adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | head -1 | cut -dx -f2
+}
+
+# Scrolls Settings until $1 is inside the viewport. The Appearance card sits
+# below the licence card, so it is off-screen on a phone at the default size.
+scroll_settings_to() {
+    i=0
+    while [ "$i" -lt 12 ]; do
+        xy=$(centre_of "$1")
+        if [ -n "$xy" ]; then
+            y=${xy#* }
+            h=$(screen_h)
+            if [ -n "$h" ] && [ "$y" -gt 200 ] && [ "$y" -lt $((h - 200)) ]; then return 0; fi
+        fi
+        scroll_settings_step || return 1
+        i=$((i + 1))
+    done
+    return 1
+}
+
+# The Canvas switch's own state: on | off | missing.
+canvas_switch_state() {
+    dump_ui | python3 -c '
+import re, sys
+xml = sys.stdin.read()
+for rid in ("settingsCanvas", "settingsCanvasRow"):
+    m = re.search(r"<node[^>]*resource-id=\"com\.xlox:id/%s\"[^>]*>" % rid, xml)
+    if m and "checked=" in m.group(0):
+        print("on" if "checked=\"true\"" in m.group(0) else "off")
+        break
+else:
+    print("missing")
+'
+}
+
+# Compares the off/on pair of one screen. A verdict is logged, never fatal:
+# the walkthrough continues so every other capture still lands.
+canvas_check() { # $1 = label, $2 = off png, $3 = on png
+    out=$(python3 scripts/canvas_pixels.py "$OUT/$2" "$OUT/$3" --label "$1" 2>&1) || true
+    log "$out"
+    case "$out" in *"verdict=PASS"*) ;; *) log "CANVAS CHECK FAILED: $1" ;; esac
+}
+
 airplane() {
     adb shell cmd connectivity airplane-mode "$1" >/dev/null 2>&1 \
         || adb shell settings put global airplane_mode_on "$([ "$1" = enable ] && echo 1 || echo 0)" >/dev/null 2>&1 || true
@@ -560,6 +613,57 @@ log "settings account row: $(has_id settingsAccountRow && echo present || echo g
 scroll_settings || true
 shot home_settings_bottom
 log "settings bottom texts: $(texts)"
+
+# ------------------------------------- 5a2. Canvas ON / OFF on all three screens
+# One shared preference, off by default, applied to Login, Home and Settings.
+# Each pair is the same screen state captured twice, so the pixel comparison can
+# only see the artwork. A "view is VISIBLE" flag cannot prove that: one opaque
+# page background would hide the tile and the capture would still look right.
+# `qa_canvas` (debug only) stores the preference exactly as the switch would.
+open_login --ez qa_canvas false
+shot canvas_login_off
+open_login --ez qa_canvas true
+shot canvas_login_on
+canvas_check canvas_login canvas_login_off.png canvas_login_on.png
+
+open_home --ez qa_canvas false
+shot canvas_home_off
+open_home --ez qa_canvas true
+shot canvas_home_on
+canvas_check canvas_home canvas_home_off.png canvas_home_on.png
+
+open_settings --ez qa_canvas false
+shot canvas_settings_off
+open_settings --ez qa_canvas true
+shot canvas_settings_on
+canvas_check canvas_settings canvas_settings_off.png canvas_settings_on.png
+
+# The real switch, in place: toggled from Settings, followed back to Home, and
+# kept across a cold start. A rapid off-on-off must end where the switch is.
+open_settings --es qa_saved_key ANOY-30D-QA7K2 --ez qa_canvas false
+scroll_settings_to settingsCanvasRow || log "WARN: Canvas row not reachable"
+tap_id settingsCanvasRow || true
+sleep 0.9
+log "canvas switch after toggle: $(canvas_switch_state)"
+shot canvas_settings_toggled_on
+tap_id settingsBackButton || true
+wait_for_id primaryAction 6 || log "WARN: back to home failed"
+sleep 0.8
+shot canvas_home_toggled_on
+stop_app
+open_settings --es qa_saved_key ANOY-30D-QA7K2
+scroll_settings_to settingsCanvasRow || log "WARN: Canvas row not reachable after cold start"
+log "canvas switch after cold start: $(canvas_switch_state)"
+shot canvas_settings_cold_start
+tap_id settingsCanvasRow || true
+sleep 0.2
+tap_id settingsCanvasRow || true
+sleep 0.2
+tap_id settingsCanvasRow || true
+sleep 0.9
+log "canvas switch after rapid off-on-off: $(canvas_switch_state)"
+shot canvas_settings_rapid
+
 # The licence card is at the TOP of Settings; the page was just scrolled to its
 # end, so go back up before tapping it or the tap lands on nothing.
 scroll_settings_top || true

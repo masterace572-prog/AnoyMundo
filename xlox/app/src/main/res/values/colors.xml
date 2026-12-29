@@ -82,9 +82,8 @@
     <color name="key_visibility">#FFBFC0C9</color>
     <color name="eye_backing">#FF25262C</color>
 
-    <!-- The approved static Canvas: 0.75dp contour strokes in #EDEEF8 at 7.5%
-         opacity. The group itself sits at 85% opacity on the view. -->
-    <color name="canvas_line">#13EDEEF8</color>
+    <!-- AirdropCanvas applies opacity once to the complete tile. -->
+    <color name="canvas_line">#FFCDD5E2</color>
 
     <!-- Effects -->
     <color name="scrim">#A3000000</color>

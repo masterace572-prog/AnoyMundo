@@ -8,18 +8,14 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <!-- The approved static Canvas: 47 contour lines behind all content,
-         scaled to cover. Off by default, so the plain matte shows until the
-         Appearance switch is turned on. -->
-    <ImageView
+    <!-- One repeated tile behind content. Appearance controls visibility. -->
+    <com.xlox.ui.AirdropCanvas
         android:id="@+id/canvasOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:alpha="0.85"
         android:contentDescription="@null"
         android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/canvas_contours"
         android:visibility="gone" />
 
     <!-- Approved dedicated maintenance screen. Shown ONLY for a confirmed

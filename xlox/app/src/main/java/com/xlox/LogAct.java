@@ -100,6 +100,12 @@ public class LogAct extends AppCompatActivity {
     public static final String EXTRA_QA_RESULT = "qa_result";
     /** Debug builds only (screenshot QA): show an update-gate state. */
     public static final String EXTRA_QA_GATE = "qa_gate";
+    /**
+     * Debug builds only (screenshot QA): store the Canvas preference exactly as
+     * the Settings switch would have left it, so a capture can show the artwork
+     * on or off. Never read in a release build.
+     */
+    public static final String EXTRA_QA_CANVAS = "qa_canvas";
     /** Panel reason that signed the user out (e.g. "USER BLOCKED"), shown once. */
     public static final String EXTRA_SIGNED_OUT = "signed_out";
 
@@ -157,6 +163,11 @@ public class LogAct extends AppCompatActivity {
             fieldErrors.add(getString(id));
         }
         setupInsets();
+        // Debug builds only (QA): force the shared Canvas preference before the
+        // login surface is dressed, so the artwork can be captured on and off.
+        if (BuildConfig.DEBUG && getIntent() != null && getIntent().hasExtra(EXTRA_QA_CANVAS)) {
+            Appearance.setCanvas(this, getIntent().getBooleanExtra(EXTRA_QA_CANVAS, false));
+        }
         applyAppearance();
 
         keyInput.setFilters(new InputFilter[]{new KeyFilter(), new InputFilter.LengthFilter(MAX_KEY_LENGTH)});
@@ -347,6 +358,14 @@ public class LogAct extends AppCompatActivity {
         View retry = findViewById(R.id.maintenanceRetry);
         if (retry != null) retry.setEnabled(true);
         Log.i(TAG, "Maintenance: dedicated screen shown");
+        // The Canvas never appears on the maintenance screen, not even under
+        // its fade-in: hide it at once instead of cross-fading the artwork out.
+        View canvas = findViewById(R.id.canvasOverlay);
+        if (canvas != null) {
+            canvas.animate().cancel();
+            canvas.setAlpha(0f);
+            canvas.setVisibility(View.INVISIBLE);
+        }
         // The approved crane animates; reduced motion shows the finished frame.
         Motion.maintenanceCrane(findViewById(R.id.maintenanceCrane));
         screen.setAlpha(0f);
@@ -368,6 +387,9 @@ public class LogAct extends AppCompatActivity {
             // Stop the crane so it is not drawing behind the login form.
             View crane = findViewById(R.id.maintenanceCrane);
             if (crane instanceof LottieAnimationView) Motion.hide((LottieAnimationView) crane);
+            // The saved Appearance choice returns with the login screen.
+            View canvas = findViewById(R.id.canvasOverlay);
+            if (canvas != null) Appearance.showCanvas(canvas, Appearance.canvas(this));
         }
     }
 
