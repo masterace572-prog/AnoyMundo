@@ -41,8 +41,8 @@ SCREENS = ("splash", "login", "home", "settings", "gate")
 
 # The canvas is #0B0B0D-ish; anything clearly brighter is content.
 BRIGHT = 60
-# HAX gold, #FFB016, with tolerance for the emulator's colour conversion.
-GOLD = (255, 176, 22)
+# HAX gold, #FFBC49, with tolerance for the emulator's colour conversion.
+GOLD = (255, 188, 73)
 GOLD_TOLERANCE = 70
 
 
@@ -145,15 +145,17 @@ def review(root: str) -> int:
                           f"did not render")
                     problems += 1
                     continue
-                # ANOY sits above HAX; a light band above the gold one proves the
-                # lockup is two lines and not one collapsed label.
-                pixels = image.convert("L").load()
-                first_gold = bands[0][0]
-                upper = [y for y in range(max(0, first_gold - 160), first_gold - 6)
-                         if any(pixels[x, y] > 180 for x in range(0, width, 3))]
-                notes.append(f"light rows above HAX {len(upper)}")
-                if len(upper) < 8:
-                    print(f"FAIL  {screen}_{label}: no ANOY band above the HAX band")
+                # HAX is the lower gold band. ANOY must overlap its rows on the left.
+                pixels = image.convert("RGB").load()
+                first, last = bands[-1]
+                overlap = 0
+                for y in range(first, last + 1):
+                    gold = next((x for x in range(width) if is_gold(pixels[x, y])), width)
+                    if gold < width and any(min(pixels[x, y]) > 185 for x in range(gold)):
+                        overlap += 1
+                notes.append(f"ANOY and HAX share {overlap} rows")
+                if len(bands) < 2 or overlap < max(4, (last - first + 1) * 0.65):
+                    print(f"FAIL  {screen}_{label}: missing mark or misaligned wordmark")
                     problems += 1
                     continue
 

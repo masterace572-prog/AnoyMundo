@@ -100,13 +100,19 @@
     <color name="sheet_control">#FF26272D</color>
     <color name="sheet_outline">#FF3D3F47</color>
     <color name="sheet_press">#16FFFFFF</color>
-    <color name="sheet_exit">#FF301F23</color>
-    <color name="sheet_exit_edge">#FF553239</color>
+    <color name="sheet_exit">#FF222328</color>
+    <color name="sheet_exit_edge">#FF393B43</color>
     <color name="toggle_off">#FF50525D</color>
 
     <!-- Only explicit panel states receive semantic colour on Home. -->
-    <color name="home_safe">#FF69C995</color>
-    <color name="home_unsafe">#FFEF7777</color>
-    <color name="home_shield">#FF75B2FF</color>
+    <color name="home_safe">#FFE3E5EA</color>
+    <color name="home_unsafe">#FFF58D89</color>
+    <color name="home_shield">#FFE3E5EA</color>
     <color name="home_announcement">#FFF4B968</color>
+    <color name="exit_glyph">#FFFF968C</color>
+    <color name="info_readonly">#FFD1D3DC</color>
+    <color name="field_inset">#FF0F1014</color>
+    <color name="field_line">#FF50535E</color>
+    <color name="field_prompt">#FF9B9DA7</color>
+    <color name="overview_label">#FFB7BAC4</color>
 </resources>

@@ -13,10 +13,23 @@
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/appUpdateRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background">
+
+    <com.xlox.ui.AirdropCanvas
+        android:id="@+id/canvasOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.85"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/appUpdateRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
     <ScrollView
         android:id="@+id/appUpdateScroll"
@@ -187,4 +200,5 @@
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
+</FrameLayout>
 </FrameLayout>

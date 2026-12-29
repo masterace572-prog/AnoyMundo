@@ -6,21 +6,13 @@ name: Android UI QA
 # update-gate / sign-in / home state, animations on + off, font 0.85 / 2.0,
 # 360 dp, tablet and the minified release build.
 #
-# 2.3.2: manual only (Actions > Android UI QA > Run workflow). Pushes run the
-# fast build-xlox.yml, which now carries the static UI gates and the
-# permissions check. The full dump and the logs go to the "ui-qa" artifact.
-#
-# 2.4.5: the four screens at the size under test are also copied to
-# xlox/docs/ui-redesign-review/<size>/ and pushed back to the branch, so the
-# review set is visible on the branch itself instead of only inside the
-# artifact (the rest of the capture stays out of git). `size` selects 360 /
-# 390 / 412 / tablet; one size per run, because resizing the emulator between
-# passes breaks its screencap surface.
+# Full runs capture all four profiles in one emulator session. Keep the legacy
+# size input for compatibility. The full run also compares Canvas on tablet.
 on:
   workflow_dispatch:
     inputs:
       size:
-        description: 'Screen size under test (the four screens are captured at this width)'
+        description: 'Legacy label only. Full QA captures all sizes.'
         required: false
         default: '360'
         type: choice
@@ -237,6 +229,7 @@ jobs:
               'home_clock_a', 'home_clock_b',
           ]
           need += [f'{n}_{s_}' for s_ in sizes for n in ('splash', 'login', 'home', 'settings', 'gate')]
+          need += [f'canvas_{n}_tablet_on' for n in ('login', 'home', 'settings')]
           errors = []
           files = {p.stem: p for p in shots.glob('*.png')}
           for n in need:
@@ -271,6 +264,10 @@ jobs:
               seen[h] = n
           trace = Path('qa-logs/emulator-trace.txt')
           t = trace.read_text(errors='replace') if trace.exists() else ''
+          for page in ('login', 'home', 'settings'):
+              key = f'CANVAS canvas_{page}_tablet:'
+              if not any(key in row and 'verdict=PASS' in row for row in t.splitlines()):
+                  errors.append('Missing successful tablet comparison for ' + page)
           # The Canvas on/off pixel verdicts are the only proof that the artwork
           # reached the screen, so they are surfaced as annotations.
           for line in t.splitlines():
@@ -465,7 +462,7 @@ jobs:
           # Approved Report a problem: the user describes the issue and reviews
           # the allowlisted diagnostics before handing anything over.
           rp = line('report problem texts')
-          for want in ('Report a problem', 'What happened?', 'What will be included',
+          for want in ('Report a problem', 'What happened?', 'Included automatically',
                        'Open Telegram', 'Cancel'):
               if want not in rp:
                   errors.append('Report a problem: %r missing: %s' % (want, rp[:400]))
@@ -584,11 +581,13 @@ jobs:
               errors.append('Support details: sheet is not titled "Support details": ' + st[:400])
           if 'Your key and device ID are excluded.' not in st:
               errors.append('Support details: the approved .fine note is missing: ' + st[:400])
-          # Approved: the draft is a textarea, so the user can review AND edit
-          # it before sharing. A read-only TextView would fail this.
-          sd = line('help support draft')
-          if 'android.widget.EditText' not in sd:
-              errors.append('Support details: the draft is not editable: ' + sd[:400])
+          # Only the description accepts typing. Keep the privacy and payload checks below.
+          for tag in ('help support draft', 'report facts view'):
+              node = line(tag)
+              if 'class="android.widget.TextView"' not in node or 'focusable="true"' in node:
+                  errors.append(tag + ' must be read-only: ' + node[:400])
+          if 'class="android.widget.EditText"' not in line('report editor view'):
+              errors.append('Report description must be editable')
           # Approved privacy: an ordinary support report carries diagnostics but
           # NEVER the licence key, an identifier, a token, a path or a raw log.
           # Only the user-initiated HWID reset carries the full key, and that is
@@ -873,7 +872,7 @@ jobs:
           # The Canvas on each screen, off and on from the same state, plus the
           # real switch toggled, followed home, cold-started and tapped three
           # times. The pixel verdicts for the pairs are in the trace.
-          for extra in canvas_login_off canvas_login_on canvas_home_off canvas_home_on canvas_settings_off canvas_settings_on canvas_settings_toggled_on canvas_home_toggled_on canvas_settings_cold_start canvas_settings_rapid; do
+          for extra in canvas_login_tablet_on canvas_home_tablet_on canvas_settings_tablet_on canvas_login_off canvas_login_on canvas_home_off canvas_home_on canvas_settings_off canvas_settings_on canvas_settings_toggled_on canvas_home_toggled_on canvas_settings_cold_start canvas_settings_rapid; do
             src="xlox/docs/ui-redesign/after/${extra}.png"
             [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
           done
@@ -890,7 +889,7 @@ jobs:
             echo "::error::publish: git add failed"
           fi
           if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
-          if ! out=$(git commit -q -m "QA: the four screens at ${QA_SIZE} dp [skip ci]" 2>&1); then
+          if ! out=$(git commit -q -m "QA: phone and tablet review frames [skip ci]" 2>&1); then
             echo "::error::publish: git commit: $out"; exit 1
           fi
           # The branch may have moved while the emulator was running - a
@@ -923,7 +922,7 @@ jobs:
               echo "nothing new to publish after moving onto the remote tip"
               exit 0
             fi
-            if ! out=$(git commit -q -m "QA: the four screens at ${QA_SIZE} dp [skip ci]" 2>&1); then
+            if ! out=$(git commit -q -m "QA: phone and tablet review frames [skip ci]" 2>&1); then
               echo "::error::publish: git commit: $out"
               exit 1
             fi

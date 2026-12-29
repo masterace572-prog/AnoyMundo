@@ -183,9 +183,9 @@
     <string name="help_report_problem">Report a problem</string>
     <!-- Approved "Report a problem": the user describes the issue, reviews
          what will be included, and hands it over themselves. -->
-    <string name="report_problem_intro">Describe what went wrong. You can review everything below before it is sent.</string>
-    <string name="report_problem_hint">What happened?</string>
-    <string name="report_problem_included">What will be included</string>
+    <string name="report_problem_intro">What happened?</string>
+    <string name="report_problem_hint">Describe the issue…</string>
+    <string name="report_problem_included">Included automatically</string>
     <string name="report_problem_send">Open Telegram</string>
     <string name="report_problem_diagnostics">Diagnostics:\n</string>
     <!-- Approved crash recovery: one dismissible prompt after a confirmed
@@ -199,7 +199,7 @@
     <string name="help_got_it">Got it</string>
     <string name="support_info_title">Support details</string>
     <string name="support_info_copy">Copy</string>
-    <string name="support_info_edit_hint">You can remove any line you do not want to share.</string>
+    <string name="support_info_edit_hint">These details are included automatically.</string>
     <string name="support_info_copied">Support info copied</string>
     <string name="state_not_installed">Not installed</string>
     <string name="state_running">Running</string>

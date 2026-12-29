@@ -492,7 +492,15 @@ public class MAct extends AppCompatActivity {
         View root = findViewById(R.id.mainRoot);
         Ui.maxWidth(findViewById(R.id.mainContent), 600);
         Ui.onInsets(root, (bars, bottom, ime) -> {
-            root.setPadding(bars.left, bars.top, bars.right, bottom);
+            // Only the pager avoids system controls. Its sibling draws to every edge.
+            View pager = findViewById(R.id.homeSettingsPager);
+            android.view.ViewGroup.MarginLayoutParams lp =
+                    (android.view.ViewGroup.MarginLayoutParams) pager.getLayoutParams();
+            if (lp.leftMargin != bars.left || lp.topMargin != bars.top
+                    || lp.rightMargin != bars.right || lp.bottomMargin != bottom) {
+                lp.setMargins(bars.left, bars.top, bars.right, bottom);
+                pager.setLayoutParams(lp);
+            }
         });
     }
 
@@ -904,6 +912,10 @@ public class MAct extends AppCompatActivity {
             // Only exact, explicit signals receive colour. Unknown wording is neutral.
             setDot(serverValue, status, 0, PanelState.homeColour(status));
         }
+        ImageView shield = findViewById(R.id.overviewShield);
+        boolean safe = !loading && "safe".equalsIgnoreCase(status);
+        shield.setImageResource(safe ? R.drawable.ah_shield_checked : R.drawable.ah_shield_outline);
+        shield.setImageTintList(android.content.res.ColorStateList.valueOf(serverValue.getCurrentTextColor()));
         String rawNote = preview ? qaNote() : readNative(NativeField.CREDIT);
         String note = tidyNote(rawNote);
         if (note.isEmpty()) {
@@ -1598,25 +1610,17 @@ public class MAct extends AppCompatActivity {
         });
     }
 
-    /** Shows exactly what "Copy support info" copies; nothing leaves the phone unless the user pastes it. */
-    /**
-     * Approved "Support details": the exact diagnostics a report carries, in
-     * an editable draft block with the note that the key and device ID are
-     * excluded. The user can remove any line before copying it or opening the
-     * report flow. Nothing leaves the phone on its own.
-     */
+    /** Display and copy one immutable, allowlisted snapshot. */
     private void showSupportInfo() {
         final String info = supportInfo();
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_support_info, null, false);
-        EditText draft = sheetView.findViewById(R.id.supportInfoText);
+        TextView draft = sheetView.findViewById(R.id.supportInfoText);
         if (draft != null) draft.setText(info);
         BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
         MaterialButton copy = sheetView.findViewById(R.id.supportInfoCopy);
         if (copy != null) copy.setOnClickListener(v -> {
             Ui.tap(v);
-            // Copy what the user actually left in the draft, not the original.
-            String payload = draft != null && !draft.getText().toString().trim().isEmpty()
-                    ? draft.getText().toString() : info;
+            String payload = info;
             boolean copied = false;
             try {
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -1670,8 +1674,10 @@ public class MAct extends AppCompatActivity {
         b.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         b.append("Device: ").append(deviceName()).append('\n');
         for (GameSession game : games) {
-            b.append(game.target.displayName).append(": ").append(game.state.getText())
-                    .append("; ").append(game.target.libraryName).append(" ")
+            String state = game.state.getText().toString().trim();
+            b.append(game.target.displayName).append(": ");
+            if (!state.isEmpty()) b.append(state).append("; ");
+            b.append(game.target.libraryName).append(" ")
                     .append(LibManager.isUsableLib(this, game.target) ? "installed" : "not installed").append('\n');
         }
         StringBuilder missing = new StringBuilder();
@@ -2327,7 +2333,7 @@ public class MAct extends AppCompatActivity {
         TextView storage = findViewById(R.id.settingsStorageValue);
         if (storage != null) storage.setText(formatBytes(cacheBytes()));
         settingsCardExpiry = findViewById(R.id.accountExpiryValue);
-        // Insets: mainRoot pads the status bar and sides; setupInsets pads the bottom.
+        // Insets: setupInsets positions the pager inside the safe area.
         Ui.maxWidth(findViewById(R.id.settingsContent), 600);
         // Approved App group order: App status, Device info, App info, Storage.
         // App status is the live permission / library / server read-out.
@@ -2337,10 +2343,10 @@ public class MAct extends AppCompatActivity {
             showAppStatusSheet();
         });
         // Approved Appearance: two independent, local switches. Rounded
-        // controls defaults on, Canvas defaults off. Both persist across a
+        // controls defaults on, Canvas defaults on. Both persist across a
         // restart and a sign-out, and both apply in place without a restart.
         bindAppearanceSwitch(R.id.settingsCanvas, R.id.settingsCanvasRow,
-                Appearance.KEY_CANVAS, false);
+                Appearance.KEY_CANVAS, true);
         bindAppearanceSwitch(R.id.settingsRounded, R.id.settingsRoundedRow,
                 Appearance.KEY_ROUNDED, true);
         // Apply once at startup too, so the page opens in the saved shape
@@ -2556,7 +2562,7 @@ public class MAct extends AppCompatActivity {
     private void showReportProblem() {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_report_problem, null, false);
         EditText input = sheetView.findViewById(R.id.reportProblemInput);
-        EditText draft = sheetView.findViewById(R.id.reportProblemPreview);
+        TextView draft = sheetView.findViewById(R.id.reportProblemPreview);
         final String diagnostics = supportInfo();
         if (draft != null) draft.setText(diagnostics);
         BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
@@ -2565,14 +2571,12 @@ public class MAct extends AppCompatActivity {
         if (send != null) send.setOnClickListener(v -> {
             Ui.tap(v);
             String typed = input != null ? input.getText().toString().trim() : "";
-            // The draft is the user's own text now: whatever they left in it,
-            // including anything they removed, is what gets handed over.
-            String body = draft != null ? draft.getText().toString().trim() : diagnostics;
+            // Use the same facts shown at review time, independent of view content.
             StringBuilder message = new StringBuilder();
             if (!typed.isEmpty()) {
                 message.append(typed).append("\n\n");
             }
-            message.append(body);
+            message.append(diagnostics);
             sheet.dismiss();
             // Hand the message to Telegram as the user's own text. The app does
             // not post it; they still have to send it.

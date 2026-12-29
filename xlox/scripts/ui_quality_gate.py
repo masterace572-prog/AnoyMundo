@@ -428,8 +428,8 @@ if not re.search(r'name="android:textColorPrimary">@color/(white|text_primary)<'
     theme.append("primary text colour is not the approved off-white")
 
 # Neutral diagnostics remain monochrome. Home uses dedicated semantic tokens.
-for name, expected in (("home_safe", "#FF69C995"), ("home_unsafe", "#FFEF7777"),
-                       ("home_shield", "#FF75B2FF"), ("home_announcement", "#FFF4B968")):
+for name, expected in (("home_safe", "#FFE3E5EA"), ("home_unsafe", "#FFF58D89"),
+                       ("home_shield", "#FFE3E5EA"), ("home_announcement", "#FFF4B968")):
     if colour(name) != expected:
         theme.append(f"@color/{name} must be {expected}")
 for name in ("success", "ah_success"):
@@ -598,7 +598,7 @@ TOKEN_DIMS = [
     (".ver right", "splash_version_end", "23dp"),
     (".ver top", "splash_version_top", "28dp"),
     (".lock svg margin", "splash_anoy_gap", "16dp"),
-    (".lock em margin", "splash_hax_gap", "8dp"),
+    (".lock em gap", "splash_hax_gap", "10dp"),
     (".row min-height", "ah_settings_row", "53dp"),
     ("summary padding", "help_faq_summary_pad", "16dp"),
     ("details p pull-up", "help_faq_summary_pad_open", "11dp"),
@@ -629,12 +629,12 @@ for label, name, want in TOKEN_COLOURS:
         parity.append(f"{label}: @color/{name} is #{got}, approved is #{want}")
 
 # Typography: size / letter-spacing, and the exact weight where the approved
-# design names one (h1 680, .lock 810, .lock em 700, .cta 650, .brand 780).
+# design names one (h1 680, .lock 810, .lock em 810, .cta 650, .brand 780).
 TOKEN_TYPE = [
     ("h1", "Text.Dashboard.SettingsTitle.V3", "26sp", "-0.045", "680"),
     ("h2", "Text.Dashboard.Title", "21sp", "-0.035", "660"),
     (".lock", "Text.Splash.Anoy", "35sp", "0.035", "810"),
-    (".lock em", "Text.Splash.Hax", "16sp", "0.41", "700"),
+    (".lock em", "Text.Splash.Hax", "35sp", "0.035", "810"),
     (".cta", "TextAppearance.Anoy.Button", "15sp", "-0.018", None),
     ("summary", "Text.Help.Summary", "14sp", None, None),
     (".fine", "Text.Fine", "12sp", None, None),

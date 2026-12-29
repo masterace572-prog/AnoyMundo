@@ -248,7 +248,7 @@ public class LogAct extends AppCompatActivity {
      * Applies both Appearance switches in place. The visibility eye keeps its
      * 48dp target and centred position in both modes; only the 40dp dark
      * circular backing is conditional on Rounded controls. The Canvas stays
-     * gone until its own switch is on, so the plain matte is the default.
+     * visible unless the user disables it in Settings.
      */
     private void applyAppearance() {
         boolean rounded = Appearance.rounded(this);
@@ -280,6 +280,9 @@ public class LogAct extends AppCompatActivity {
         Ui.maxWidth(findViewById(R.id.loginBrandRow), 440);
         Ui.onInsets(root, (bars, bottom, ime) -> {
             root.setPadding(bars.left, bars.top, bars.right, bottom);
+            View maintenance = findViewById(R.id.maintenanceScreen);
+            int gutter = getResources().getDimensionPixelSize(R.dimen.screen_padding);
+            maintenance.setPadding(bars.left + gutter, bars.top, bars.right + gutter, bars.bottom);
             // Keyboard open: the brand row stays, the top space shrinks, the
             // footer hides and Sign in is scrolled into view above the keyboard.
             footer.setVisibility(ime ? View.GONE : View.VISIBLE);
@@ -358,14 +361,11 @@ public class LogAct extends AppCompatActivity {
         View retry = findViewById(R.id.maintenanceRetry);
         if (retry != null) retry.setEnabled(true);
         Log.i(TAG, "Maintenance: dedicated screen shown");
-        // The Canvas never appears on the maintenance screen, not even under
-        // its fade-in: hide it at once instead of cross-fading the artwork out.
-        View canvas = findViewById(R.id.canvasOverlay);
-        if (canvas != null) {
-            canvas.animate().cancel();
-            canvas.setAlpha(0f);
-            canvas.setVisibility(View.INVISIBLE);
-        }
+        // Keep one shared Canvas and prevent login controls showing through
+        // the transparent maintenance view, including during its fade.
+        hideKeyboard();
+        findViewById(R.id.loginRoot).setVisibility(View.INVISIBLE);
+        Appearance.showCanvas(findViewById(R.id.canvasOverlay), Appearance.canvas(this));
         // The approved crane animates; reduced motion shows the finished frame.
         Motion.maintenanceCrane(findViewById(R.id.maintenanceCrane));
         screen.setAlpha(0f);
@@ -383,7 +383,9 @@ public class LogAct extends AppCompatActivity {
     private void hideMaintenance() {
         View screen = findViewById(R.id.maintenanceScreen);
         if (screen != null && screen.getVisibility() == View.VISIBLE) {
+            screen.animate().cancel();
             screen.setVisibility(View.GONE);
+            findViewById(R.id.loginRoot).setVisibility(View.VISIBLE);
             // Stop the crane so it is not drawing behind the login form.
             View crane = findViewById(R.id.maintenanceCrane);
             if (crane instanceof LottieAnimationView) Motion.hide((LottieAnimationView) crane);

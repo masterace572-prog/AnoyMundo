@@ -119,7 +119,28 @@ def main() -> int:
     card_changed = count(ImageChops.multiply(diff, solid))
     total = count(diff)
 
-    ok = card_changed == 0 and bg_changed >= args.min_background
+    # When no XML dump was passed, an empty mask always counted zero changed
+    # card pixels. Independently sample flat interiors on the new tablet pairs.
+    if args.label.endswith("_tablet"):
+        from PIL import ImageFilter
+        def solid_colour(rgb):
+            mask_rgb = ImageChops.difference(off, Image.new("RGB", off.size, rgb))
+            r, g, b = mask_rgb.split()
+            return ImageChops.lighter(ImageChops.lighter(r, g), b).point(
+                lambda x: 255 if x <= 1 else 0)
+        surface = solid_colour((24, 25, 29))
+        # Exclude icons, corners, visible labels and the moving switch thumb.
+        flat = surface.filter(ImageFilter.MinFilter(7))
+        flat = ImageChops.multiply(flat, content)
+        matte = ImageChops.multiply(solid_colour((13, 14, 17)), content)
+        bg_changed = count(ImageChops.multiply(diff, matte))
+        card_changed = count(ImageChops.multiply(diff, flat))
+        ok = (off.size == (1600, 2560) and count(flat) > 5000
+              and count(matte) > 100000
+              and bg_changed >= max(args.min_background, count(matte) * 0.025)
+              and card_changed <= count(flat) * 0.003)
+    else:
+        ok = card_changed == 0 and bg_changed >= args.min_background
     print(
         f"CANVAS {args.label}: background_changed={bg_changed} "
         f"card_changed={card_changed} total_changed={total} "

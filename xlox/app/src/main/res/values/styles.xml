@@ -1055,10 +1055,10 @@
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">16sp</item>
-        <item name="lineHeight">19sp</item>
+        <item name="android:textSize">35sp</item>
+        <item name="lineHeight">40sp</item>
         <item name="android:textColor">@color/accent</item>
-        <item name="android:letterSpacing">0.41</item>
+        <item name="android:letterSpacing">0.035</item>
     </style>
     <!-- Approved Help FAQ: summary{font-weight:530;padding:16px 0} and
          details p{margin-top:-5px} on the 14px/1.45 body scale. The answer's
@@ -1176,7 +1176,8 @@
     <style name="Widget.Anoy.Button.Exit" parent="Widget.Anoy.Button.Control">
         <item name="backgroundTint">@color/sheet_exit</item>
         <item name="strokeColor">@color/sheet_exit_edge</item>
-        <item name="android:textColor">@color/danger</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="iconTint">@color/exit_glyph</item>
         <item name="icon">@drawable/ah_exit_action</item>
     </style>
 </resources>

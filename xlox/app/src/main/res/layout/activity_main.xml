@@ -3,8 +3,7 @@
      dashboard gear (open Settings) and the Settings back arrow (return).
 
      The approved static Canvas sits behind both pages, above the matte
-     background. It is off by default, so an install that has never touched the
-     Appearance switch keeps the plain matte fallback. -->
+     background. It is enabled by default and respects saved choices. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"

@@ -27,7 +27,7 @@ class NavigationWiring(unittest.TestCase):
         self.assertEqual(pager.get(A + 'layout_height'), 'match_parent')
         self.assertEqual([e.get('layout') for e in pager],
                          ['@layout/page_home', '@layout/page_settings'])
-        # The Canvas is behind the pages and off by default.
+        # The Canvas is behind the pages and activated from the stored preference on bind.
         canvas = next(e for e in root.iter() if e.get(A + 'id') == '@+id/canvasOverlay')
         self.assertEqual(canvas.get(A + 'visibility'), 'gone')
         # V3 has no bottom capsule / tab labels.
@@ -38,15 +38,15 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('@+id/settingsButton', home)
         self.assertIn('@+id/settingsBackButton', settings)
 
-    def test_appearance_switches_default_rounded_on_canvas_off(self):
+    def test_appearance_switches_default_on(self):
         """Approved Appearance: two independent local switches, Rounded on,
-        Canvas off, and no Vibration anywhere."""
+        Canvas on, and no Vibration anywhere."""
         appearance = (JAVA / 'ui' / 'Appearance.java').read_text()
         self.assertIn('KEY_ROUNDED = "appearance_rounded"', appearance)
         self.assertIn('KEY_CANVAS = "appearance_canvas"', appearance)
-        # Defaults: rounded controls ON, canvas OFF.
+        # Defaults: rounded controls ON, canvas ON.
         self.assertIn('getBool(KEY_ROUNDED, true)', appearance)
-        self.assertIn('getBool(KEY_CANVAS, false)', appearance)
+        self.assertIn('getBool(KEY_CANVAS, true)', appearance)
         # Both apply in place, so a switch never restarts the activity.
         self.assertIn('applyEyeBacking', appearance)
 
@@ -63,6 +63,26 @@ class NavigationWiring(unittest.TestCase):
             body = ui.split('public static void ' + name + '(')[1].split('}')[0]
             self.assertNotIn('performHapticFeedback', body)
 
+    def test_automatic_diagnostics_and_splash_row(self):
+        for name, key in (('sheet_support_info.xml', 'supportInfoText'),
+                          ('sheet_report_problem.xml', 'reportProblemPreview')):
+            view = ids(name)['@+id/' + key]
+            self.assertEqual(view.tag, 'TextView')
+            self.assertEqual(view.get(A + 'focusable'), 'false')
+            self.assertIsNone(view.get(A + 'inputType'))
+        report = ids('sheet_report_problem.xml')['@+id/reportProblemInput']
+        self.assertEqual(report.tag, 'EditText')
+        self.assertEqual(report.get(A + 'background'), '@drawable/bg_report_input')
+        main = (JAVA / 'MAct.java').read_text()
+        self.assertIn('message.append(diagnostics)', main)
+        self.assertIn('Appearance.KEY_CANVAS, true', main)
+        self.assertIn('String payload = info;', main)
+        splash = ET.parse(RES / 'layout' / 'activity_splash.xml').getroot()
+        words = splash.find('.//com.xlox.ui.BrandLine')
+        self.assertEqual(words.get(A + 'orientation'), 'horizontal')
+        self.assertEqual([v.get(A + 'id') for v in words], ['@+id/splashAnoy', '@+id/splashHax'])
+        self.assertTrue(all(v.get(A + 'maxLines') == '1' for v in words))
+
     def test_airdrop_tile_is_shared_by_login_home_and_settings(self):
         drawable = RES / 'drawable' / 'canvas_airdrop.xml'
         tile = ET.parse(drawable).getroot()
@@ -76,7 +96,7 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('R.drawable.canvas_airdrop', layer)
         self.assertIn('Shader.TileMode.REPEAT, Shader.TileMode.REPEAT', layer)
         self.assertIn('ink.setAlpha(27)', layer)
-        for kind in ('login', 'main'):
+        for kind in ('login', 'main', 'splash', 'app_update'):
             root = ET.parse(RES / 'layout' / ('activity_' + kind + '.xml')).getroot()
             found = [v for v in root.iter() if v.get(A + 'id') == '@+id/canvasOverlay']
             self.assertEqual(len(found), 1)
@@ -149,7 +169,9 @@ class NavigationWiring(unittest.TestCase):
 
     def test_navigation_insets_are_not_added_twice_to_the_pages(self):
         main = (JAVA / 'MAct.java').read_text()
-        self.assertIn('root.setPadding(bars.left, bars.top, bars.right, bottom)', main)
+        self.assertNotIn('root.setPadding(bars.left, bars.top, bars.right, bottom)', main)
+        self.assertIn('lp.setMargins(bars.left, bars.top, bars.right, bottom)', main)
+        self.assertIn('pager.setLayoutParams(lp)', main)
         self.assertNotIn('Ui.padBottom(settingsContent, bars.bottom)', main)
         self.assertNotIn('Ui.padBottom(actionPanel, bars.bottom)', main)
         self.assertNotIn('R.id.actionBar', main)
@@ -205,7 +227,8 @@ class NavigationWiring(unittest.TestCase):
         self.assertEqual(home['@+id/panelNoteKicker'].get(A + 'visibility'), 'gone')
         icon = note.find('.//ImageView')
         self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/home_announcement')
-        self.assertEqual(home['@+id/mainContent'][-2].get(A + 'layout_weight'), '1')
+        self.assertEqual(home['@+id/mainContent'][-2], home['@+id/gameCard'])
+        self.assertEqual(note.get(A + 'layout_marginTop'), '@dimen/space_32')
         self.assertEqual(home['@+id/mainContent'][-1], note)
 
     def test_swipes_arbitrate_actual_events_before_child_scroll_interception(self):

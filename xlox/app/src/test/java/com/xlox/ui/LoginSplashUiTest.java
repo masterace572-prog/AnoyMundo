@@ -279,6 +279,12 @@ public class LoginSplashUiTest {
                 splash.<TextView>findViewById(R.id.splashHax).getText().toString());
         assertEquals(ContextCompat.getColor(splash.getContext(), R.color.accent),
                 splash.<TextView>findViewById(R.id.splashHax).getCurrentTextColor());
+        TextView leftWord = splash.findViewById(R.id.splashAnoy);
+        TextView rightWord = splash.findViewById(R.id.splashHax);
+        assertSame(leftWord.getParent(), rightWord.getParent());
+        assertEquals(leftWord.getTextSize(), rightWord.getTextSize(), 0.1f);
+        assertEquals(leftWord.getTop() + leftWord.getBaseline(),
+                rightWord.getTop() + rightWord.getBaseline());
         assertNotNull(splash.findViewById(R.id.splashVersion));
     }
 

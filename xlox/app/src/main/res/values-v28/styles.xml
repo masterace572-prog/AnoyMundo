@@ -70,10 +70,10 @@
         <item name="android:fontFamily">@font/ah_inter</item>
         <item name="fontFamily">@font/ah_inter</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textFontWeight">700</item>
-        <item name="android:textSize">16sp</item>
-        <item name="lineHeight">19sp</item>
+        <item name="android:textFontWeight">810</item>
+        <item name="android:textSize">35sp</item>
+        <item name="lineHeight">40sp</item>
         <item name="android:textColor">@color/accent</item>
-        <item name="android:letterSpacing">0.41</item>
+        <item name="android:letterSpacing">0.035</item>
     </style>
 </resources>

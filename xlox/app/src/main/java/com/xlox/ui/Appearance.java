@@ -19,7 +19,7 @@ import com.xlox.utils.Prefs;
 
 /**
  * The two independent, local Appearance switches from Anoy-Approved.html:
- * Rounded controls (default ON) and Canvas (default OFF).
+ * Rounded controls (default ON) and Canvas (default ON).
  *
  * <p>Both live in the same "settings" preferences file as the rest of the app,
  * so they survive a restart and a sign-out, and neither is a theme picker, a
@@ -35,7 +35,7 @@ public final class Appearance {
 
     /** Rounded controls: on by default. */
     public static final String KEY_ROUNDED = "appearance_rounded";
-    /** Canvas: off by default. */
+    /** Canvas is on unless the user explicitly turned it off. */
     public static final String KEY_CANVAS = "appearance_canvas";
 
     private Appearance() {}
@@ -45,7 +45,7 @@ public final class Appearance {
     }
 
     public static boolean canvas(Context context) {
-        return new Prefs(context).getBool(KEY_CANVAS, false);
+        return new Prefs(context).getBool(KEY_CANVAS, true);
     }
 
     public static void setRounded(Context context, boolean value) {

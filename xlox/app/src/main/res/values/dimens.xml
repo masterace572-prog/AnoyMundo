@@ -91,7 +91,7 @@
     <dimen name="ah_splash_mark">112dp</dimen>
     <!-- Figma splash: mark bottom to ANOY cap top, and ANOY to HAX. -->
     <dimen name="splash_anoy_gap">16dp</dimen>
-    <dimen name="splash_hax_gap">8dp</dimen>
+    <dimen name="splash_hax_gap">10dp</dimen>
     <dimen name="splash_hax_indent">7dp</dimen>
     <dimen name="splash_version_top">28dp</dimen>
     <dimen name="splash_version_end">23dp</dimen>
@@ -186,4 +186,7 @@
     <dimen name="login_top_space">64dp</dimen>
     <dimen name="text_login_key">15sp</dimen>
     <dimen name="text_splash_wordmark">42dp</dimen>
+    <dimen name="info_size">13sp</dimen>
+    <dimen name="report_min_height">105dp</dimen>
+    <dimen name="summary_row_height">54dp</dimen>
 </resources>

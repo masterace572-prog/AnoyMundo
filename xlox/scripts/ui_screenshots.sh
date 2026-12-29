@@ -721,6 +721,8 @@ sleep 1.2
 shot report_problem_sheet
 log "report problem texts: $(texts)"
 log "report problem diagnostics: $(node_text reportProblemPreview)"
+log "report facts view: $(dump_ui | grep -o 'resource-id="com.xlox:id/reportProblemPreview"[^>]*' | head -1)"
+log "report editor view: $(dump_ui | grep -o 'resource-id="com.xlox:id/reportProblemInput"[^>]*' | head -1)"
 
 # Storage: the approved sheet shows the cache size, the library size and a
 # Clear cache action. Both sizes are measured, so the rows must carry a real
@@ -894,14 +896,7 @@ done
 adb shell settings put system font_scale 1.0
 
 # ------------------------------------------------- 10. 360 dp and tablet
-# All four screens at 360 / 390 / 412 dp: the Figma frames are 390 dp, so the
-# two neighbours prove the layout holds on a small and a large phone. One pass
-# per display configuration: resizing between passes breaks the emulator's
-# screencap surface (run 88), so each configuration is its own run.
-# All four screens at 360 / 390 / 412 dp: the Figma frames are 390 dp, so the
-# two neighbours prove the layout holds on a small and a large phone. One pass
-# per display configuration: resizing between passes breaks the emulator's
-# screencap surface (run 88), so each configuration is its own run.
+# Reuse the existing four-size sweep. Capture tablet Canvas pairs in this same boot.
 size_pass() {
     label="$1"; size="$2"; density="$3"
     adb shell wm size "$size" || true
@@ -925,7 +920,15 @@ size_pass() {
 size_pass 360 720x1440 320
 size_pass 390 780x1560 320
 size_pass 412 824x1648 320
+# Set an explicit OFF state for the reference frames, independent of prior tests.
+open_login --ez qa_canvas false
 size_pass tablet 1600x2560 320
+# The base tablet frames double as the OFF controls. Compare each with ON.
+for screen in login home settings; do
+    "open_$screen" --ez qa_canvas true
+    shot "canvas_${screen}_tablet_on"
+    canvas_check "canvas_${screen}_tablet" "${screen}_tablet.png" "canvas_${screen}_tablet_on.png"
+done
 adb shell wm size reset || true
 adb shell wm density reset || true
 sleep 2
@@ -935,7 +938,7 @@ sleep 2
 adb shell wm size 1080x2400 || true
 adb shell wm density 420 || true
 sleep 3
-open_home
+open_home --ez qa_canvas false
 shot home_typical
 dump_ui | python3 -c '
 import re, sys
@@ -1271,7 +1274,7 @@ sleep 1.2
 shot help_support_info
 log "help support info: $(node_text supportInfoText)"
 log "help support texts: $(texts)"
-# Approved: the draft is an editable textarea, not a read-only block.
+# Support facts are read-only. Capture the actual class for the validator.
 log "help support draft: $(dump_ui | grep -o 'resource-id="com.xlox:id/supportInfoText"[^>]*' | head -1)"
 tap_id supportInfoCopy || true
 sleep 0.4

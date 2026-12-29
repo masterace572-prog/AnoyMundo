@@ -154,6 +154,8 @@ public class SplashActivity extends AppCompatActivity {
             Ui.edgeToEdge(this);
             setContentView(R.layout.activity_splash);
             root = findViewById(R.id.splashRoot);
+            com.xlox.ui.Appearance.showCanvas(findViewById(R.id.canvasOverlay),
+                    com.xlox.ui.Appearance.canvas(this));
             mark = findViewById(R.id.splashMark);
             swoosh = findViewById(R.id.splashSwoosh);
             anoy = findViewById(R.id.splashAnoy);
@@ -209,7 +211,7 @@ public class SplashActivity extends AppCompatActivity {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
                 try {
                     anoy.setFontVariationSettings("'wght' 810");
-                    hax.setFontVariationSettings("'wght' 700");
+                    hax.setFontVariationSettings("'wght' 810");
                 } catch (RuntimeException error) {
                     Log.w("SplashActivity", "Keeping the styled wordmark", error);
                 }
@@ -527,7 +529,7 @@ public class SplashActivity extends AppCompatActivity {
         anoy.seek(t);
         anoy.setAlpha("anoy".equals(BuildConfig.RELEASE_CHANNEL)
                 ? 1f : progress(t, 510, 360, FAST_OUT_SLOW_IN));
-        float gold = progress(t, 850, 340, FAST_OUT_SLOW_IN);
+        float gold = progress(t, 760, 340, FAST_OUT_SLOW_IN);
         hax.setAlpha(gold);
         version.setAlpha(progress(t, VERSION_AT_MS, VERSION_MS, FAST_OUT_SLOW_IN));
         // No routine status text during the reveal. A real failure stays visible.
