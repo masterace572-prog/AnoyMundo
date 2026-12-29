@@ -261,11 +261,23 @@ jobs:
               # normal sizes, so the scrolled frame can equal the top one. 2.3.0: the
               # same holds for Settings on tall screens ('settings_bottom'). 2.3.1:
               # 'settings_licence' is the Settings top again (= home_settings).
-              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock', 'login_ok_home')):
+              # 'canvas_settings_cold_start': a cold start that honours the saved
+              # Canvas choice reproduces the toggled frame exactly. That equality
+              # IS the persistence proof, so it is not a stuck capture.
+              # 'canvas_settings_rapid': off-on-off ends where it began, so the
+              # frame may equal the plain off capture. The switch state is logged.
+              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock', 'login_ok_home', 'canvas_settings_cold_start', 'canvas_settings_rapid')):
                   errors.append(f'identical frames: {seen[h]} / {n}')
               seen[h] = n
           trace = Path('qa-logs/emulator-trace.txt')
           t = trace.read_text(errors='replace') if trace.exists() else ''
+          # The Canvas on/off pixel verdicts are the only proof that the artwork
+          # reached the screen, so they are surfaced as annotations.
+          for line in t.splitlines():
+              if line.startswith('CANVAS '):
+                  print('::notice::' + line)
+                  if 'verdict=PASS' not in line:
+                      errors.append('canvas check: ' + line)
           for line in t.splitlines():
               if line.startswith('CLIP '):
                   errors.append('clipped text: ' + line)
