@@ -104,6 +104,15 @@
         android:text="@string/report_problem_send" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/supportDraftAlternatives"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/support_draft_alternatives"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/supportInfoCopy"
         style="@style/Widget.Anoy.Button.Tonal"
         android:layout_width="match_parent"

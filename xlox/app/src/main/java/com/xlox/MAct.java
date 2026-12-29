@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,6 +28,7 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -53,6 +55,7 @@ import com.xlox.utils.UpdateException;
 import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -2560,7 +2563,8 @@ public class MAct extends AppCompatActivity {
         View open = root.findViewById(buttonId);
         EditText issue = root.findViewById(inputId);
         TextView error = root.findViewById(R.id.supportDraftError);
-        open.setOnClickListener(v -> {
+        View alternatives = root.findViewById(R.id.supportDraftAlternatives);
+        View.OnClickListener compose = v -> {
             Ui.tap(v);
             error.setVisibility(View.GONE);
             String text = SupportDraft.format(issue.getText().toString(), snapshot);
@@ -2571,21 +2575,70 @@ public class MAct extends AppCompatActivity {
             }
             issue.setError(null);
             String recipient = telegramHandle().substring(1);
-            if (recipient.matches("[A-Za-z0-9_]{1,32}")) {
-                Uri uri = SupportDraft.link(recipient, text);
-                // Restrict the draft to Telegram. No browser history, share chooser or clipboard.
-                for (String pkg : new String[]{"org.telegram.messenger", "org.telegram.messenger.web"}) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(pkg));
-                        return;
-                    } catch (ActivityNotFoundException | SecurityException unavailable) {
-                        // A second official distribution may be installed.
-                    }
-                }
+            if (!recipient.matches("[A-Za-z0-9_]{1,32}")) {
+                error.setText(R.string.support_draft_invalid_recipient);
+                error.setVisibility(View.VISIBLE);
+                return;
             }
-            error.setText(R.string.support_draft_unavailable);
-            error.setVisibility(View.VISIBLE);
-        });
+            // Allow a second route even if an installed client accepts the
+            // intent but ignores the text. Compose again on every tap.
+            alternatives.setVisibility(View.VISIBLE);
+            if (v == open && SupportDraft.openKnown(recipient, text, this::startActivity)) return;
+            chooseSupportRoute(recipient, text, error);
+        };
+        open.setOnClickListener(compose);
+        alternatives.setOnClickListener(compose);
+    }
+
+    private void chooseSupportRoute(String recipient, String text, TextView error) {
+        // Discover with an empty draft. Never forward diagnostics to an
+        // arbitrary tg: handler without the user selecting that client.
+        PackageManager pm = getPackageManager();
+        Intent probe = new Intent(Intent.ACTION_VIEW, SupportDraft.link(recipient, ""));
+        ArrayList<String> packages = new ArrayList<>();
+        ArrayList<String> labels = new ArrayList<>();
+        try {
+            for (ResolveInfo target : pm.queryIntentActivities(probe, PackageManager.MATCH_DEFAULT_ONLY)) {
+                if (target.activityInfo == null || !target.activityInfo.exported) continue;
+                String pkg = target.activityInfo.packageName;
+                if (pkg == null || pkg.isEmpty() || pkg.equals(getPackageName()) || packages.contains(pkg)) continue;
+                String label = target.loadLabel(pm).toString();
+                labels.add(label + "\n" + pkg);
+                packages.add(pkg);
+            }
+        } catch (SecurityException ignored) {
+            // The browser fallback is independent of package discovery.
+        }
+        if (packages.isEmpty()) {
+            confirmSupportLink(recipient, text, error);
+            return;
+        }
+        labels.add(getString(R.string.support_draft_browser));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.support_draft_choose)
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    if (which == packages.size()) {
+                        confirmSupportLink(recipient, text, error);
+                    } else if (!SupportDraft.openClient(recipient, text, packages.get(which), this::startActivity)) {
+                        confirmSupportLink(recipient, text, error);
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void confirmSupportLink(String recipient, String text, TextView error) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.support_draft_web_title)
+                .setMessage(R.string.support_draft_web_notice)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.support_draft_browser, (dialog, which) -> {
+                    if (!SupportDraft.openWeb(recipient, text, this::startActivity)) {
+                        error.setText(R.string.support_draft_unavailable);
+                        error.setVisibility(View.VISIBLE);
+                    }
+                })
+                .show();
     }
 
     /**

@@ -189,7 +189,13 @@
     <string name="report_problem_send">Open Telegram</string>
     <string name="support_issue_hint">Add a message (optional)</string>
     <string name="support_draft_long">Shorten your message to include all details.</string>
-    <string name="support_draft_unavailable">Couldn’t open Telegram. Check that the app is installed and try again.</string>
+    <string name="support_draft_unavailable">Couldn’t open the support link. Your draft is still here.</string>
+    <string name="support_draft_invalid_recipient">The support username is invalid. Your draft is still here.</string>
+    <string name="support_draft_alternatives">Try another app or browser</string>
+    <string name="support_draft_choose">Choose a trusted app</string>
+    <string name="support_draft_browser">Open in browser</string>
+    <string name="support_draft_web_title">Open the Telegram link?</string>
+    <string name="support_draft_web_notice">The link includes your message and device details. Your browser may save it in history. Review the draft before sending.</string>
     <string name="report_problem_diagnostics">Diagnostics:\n</string>
     <!-- Approved crash recovery: one dismissible prompt after a confirmed
          previous crash, on the next stable start. -->
