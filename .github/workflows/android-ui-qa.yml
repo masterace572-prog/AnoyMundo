@@ -865,7 +865,7 @@ jobs:
           done
           # The secondary views the handoff asks for: help, support info, the
           # account / licence sheet, sign-out, re-download and the update states.
-          for extra in home_ready help_sheet help_support_info app_status_sheet settings_licence home_signout_sheet signout_done settings_redownload_confirm settings_update_current settings_update_available settings_update_failed app_update_state_installing home_licence_offline_account; do
+          for extra in home_ready home_launch_started_return help_sheet help_support_info app_status_sheet settings_licence home_signout_sheet signout_done settings_redownload_confirm settings_update_current settings_update_available settings_update_failed app_update_state_installing home_licence_offline_account; do
             src="xlox/docs/ui-redesign/after/${extra}.png"
             [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
           done

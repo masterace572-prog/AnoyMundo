@@ -46,6 +46,7 @@
     <color name="action_light">#FFF4F4F6</color>
     <color name="action_light_text">#FF101114</color>
     <color name="action_light_pressed">#FFD9D9DE</color>
+    <color name="game_stop_fill">#FFCF3541</color>
     <color name="ah_draft_border">#FF34353C</color>
     <color name="ah_fine">#FFAAABB4</color>
     <color name="telegram">#FF2AABEC</color>

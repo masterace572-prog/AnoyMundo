@@ -1778,23 +1778,17 @@ public class MAct extends AppCompatActivity {
                     : getString(R.string.launch);
             Ui.setLoading(game.action, false, label);
             game.action.setEnabled(!blocked);
-            // Approved palette: the launch action is the light primary button
-            // (#F4F4F6 on #101114); stopping is the tonal card surface with the
-            // soft red ink. The old tonal_bg_on_black and danger_text tokens were
-            // dropped when the palette was rebuilt, so they are gone from here.
-            game.action.setBackgroundTintList(ContextCompat.getColorStateList(this,
-                    stop ? R.color.surface_1 : R.color.action_light));
-            game.action.setTextColor(ContextCompat.getColorStateList(this,
-                    stop ? R.color.danger : R.color.action_light_text));
+            // Rebind both colours so Stop never leaves a red tint on Launch.
+            int fill = stop ? R.color.game_stop_fill : R.color.action_light;
+            int ink = stop ? R.color.white : R.color.action_light_text;
+            game.action.setBackgroundTintList(ContextCompat.getColorStateList(this, fill));
+            game.action.setTextColor(ContextCompat.getColorStateList(this, ink));
             boolean play = !expired && game.installed;
             if (stop || play) {
-                // Approved launch action: the solid play mark (ah_play). Stop keeps its
-                // own square glyph, which is what "stop" looks like here.
-                game.action.setIconResource(stop ? R.drawable.ic_stop : R.drawable.ah_play);
+                game.action.setIconResource(stop ? R.drawable.ah_stop : R.drawable.ah_play);
                 game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.icon_inline));
                 game.action.setIconPadding(Ui.dp(this, 8));
-                game.action.setIconTint(ContextCompat.getColorStateList(this,
-                        stop ? R.color.danger : R.color.action_light_text));
+                game.action.setIconTint(ContextCompat.getColorStateList(this, ink));
             } else {
                 game.action.setIcon(null);
             }
