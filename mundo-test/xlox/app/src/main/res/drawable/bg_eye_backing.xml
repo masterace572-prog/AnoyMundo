@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The visibility eye's 40dp dark circular backing. Shown only while Rounded
-     controls is on; with it off the eye sits bare on the field. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="@color/eye_backing" />
-</shape>

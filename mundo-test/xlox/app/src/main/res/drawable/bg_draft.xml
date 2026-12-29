@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Approved .draft block: 1px #34353c border, 16px radius, 14px padding,
-     #202126 fill. Used for the read-only support facts. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/surface_3" />
-    <stroke android:width="1dp" android:color="@color/ah_draft_border" />
-    <corners android:radius="@dimen/radius_tile" />
-</shape>
