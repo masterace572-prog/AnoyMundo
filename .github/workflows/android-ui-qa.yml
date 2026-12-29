@@ -259,7 +259,10 @@ jobs:
               # IS the persistence proof, so it is not a stuck capture.
               # 'canvas_settings_rapid': off-on-off ends where it began, so the
               # frame may equal the plain off capture. The switch state is logged.
-              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock', 'login_ok_home', 'canvas_settings_cold_start', 'canvas_settings_rapid')):
+              # 'canvas_*_toggled_on': the real switch reaching ON reproduces the
+              # forced-ON frame exactly - that equality is the toggle proof, not a
+              # stuck capture, and the pixel comparison already checks the render.
+              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock', 'login_ok_home', 'canvas_settings_cold_start', 'canvas_settings_rapid', 'canvas_settings_toggled_on', 'canvas_home_toggled_on')):
                   errors.append(f'identical frames: {seen[h]} / {n}')
               seen[h] = n
           trace = Path('qa-logs/emulator-trace.txt')
