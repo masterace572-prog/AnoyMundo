@@ -35,6 +35,30 @@
     </LinearLayout>
 
 
+    <EditText
+        android:id="@+id/supportIssue"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:background="@drawable/bg_report_input"
+        android:backgroundTint="@null"
+        app:backgroundTint="@null"
+        android:textColorHint="@color/field_prompt"
+        android:minHeight="@dimen/ah_action_height"
+        android:paddingStart="@dimen/space_16"
+        android:paddingEnd="@dimen/space_16"
+        android:paddingTop="@dimen/space_12"
+        android:paddingBottom="@dimen/space_12"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:autofillHints=""
+        android:gravity="top|start"
+        android:hint="@string/support_issue_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:minLines="1"
+        android:maxLines="4" />
+
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -59,12 +83,32 @@
         android:layout_marginTop="@dimen/space_12"
         android:text="@string/support_info_includes_key" />
 
+    <TextView
+        android:id="@+id/supportDraftError"
+        style="@style/Text.Error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/supportInfoCopy"
+        android:id="@+id/supportInfoReport"
         style="@style/Widget.Anoy.Button.Sheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_20"
+        app:icon="@drawable/ah_telegram_blue"
+        app:iconGravity="textStart"
+        app:iconTint="@null"
+        android:text="@string/report_problem_send" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/supportInfoCopy"
+        style="@style/Widget.Anoy.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
         android:text="@string/support_info_copy" />
 
     <com.google.android.material.button.MaterialButton
@@ -75,15 +119,5 @@
         android:layout_marginTop="@dimen/space_12"
         android:text="@string/cancel" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/supportInfoReport"
-        style="@style/Widget.Anoy.Button.Tonal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_12"
-        android:text="@string/help_report_problem"
-        app:icon="@drawable/ah_telegram_blue"
-        app:iconGravity="textStart"
-        app:iconTint="@null" />
 </LinearLayout>
 </androidx.core.widget.NestedScrollView>

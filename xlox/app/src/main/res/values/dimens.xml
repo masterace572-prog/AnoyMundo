@@ -49,6 +49,7 @@
 
     <!-- Figma V3 handoff tokens -->
     <dimen name="ah_gutter">22dp</dimen>
+    <dimen name="game_action_icon">26dp</dimen>
     <dimen name="ah_action_height">52dp</dimen>
     <dimen name="ah_field_height">56dp</dimen>
     <dimen name="ah_action_radius">14dp</dimen>

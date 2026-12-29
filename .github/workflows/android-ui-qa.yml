@@ -470,7 +470,9 @@ jobs:
               if want not in rp:
                   errors.append('Report a problem: %r missing: %s' % (want, rp[:400]))
           rd = line('report problem diagnostics')
-          for want in ('Library:', 'Android:', 'Device:', 'Licence status:', 'Expires (IST):', 'Plan:'):
+          if 'Plan:' in rd or 'Plan:' in rp:
+              errors.append('Report must omit the plan line')
+          for want in ('Library:', 'Android:', 'Device:', 'Licence status:', 'Expires (IST):'):
               if want not in rd:
                   errors.append('Report a problem: diagnostics %r missing: %s' % (want, rd[:400]))
           # The privacy rule the whole flow exists for: a report never carries
@@ -580,6 +582,10 @@ jobs:
           # Approved: the sheet is titled "Support details" and carries the
           # .fine note that the key and device ID are excluded.
           st = line('help support texts')
+          if 'Plan:' in si or 'Plan:' in st:
+              errors.append('Support details must omit the plan line')
+          if 'Open Telegram' not in st:
+              errors.append('Support details needs the direct Telegram action')
           if 'Support details' not in st:
               errors.append('Support details: sheet is not titled "Support details": ' + st[:400])
           if 'Your key and device ID are excluded.' not in st:

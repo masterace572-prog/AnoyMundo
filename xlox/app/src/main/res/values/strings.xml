@@ -187,6 +187,9 @@
     <string name="report_problem_hint">Describe the issue…</string>
     <string name="report_problem_included">Included automatically</string>
     <string name="report_problem_send">Open Telegram</string>
+    <string name="support_issue_hint">Add a message (optional)</string>
+    <string name="support_draft_long">Shorten your message to include all details.</string>
+    <string name="support_draft_unavailable">Couldn’t open Telegram. Check that the app is installed and try again.</string>
     <string name="report_problem_diagnostics">Diagnostics:\n</string>
     <!-- Approved crash recovery: one dismissible prompt after a confirmed
          previous crash, on the next stable start. -->

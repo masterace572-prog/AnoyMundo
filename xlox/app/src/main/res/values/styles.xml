@@ -896,7 +896,7 @@
         <item name="iconTint">@color/action_light_text</item>
         <item name="icon">@drawable/ah_play</item>
         <item name="iconGravity">textStart</item>
-        <item name="iconSize">@dimen/ah_eye</item>
+        <item name="iconSize">@dimen/game_action_icon</item>
         <item name="cornerRadius">@dimen/ah_action_radius</item>
         <item name="rippleColor">@color/ripple_none</item>
         <item name="android:textAppearance">@style/TextAppearance.Anoy.Continue</item>

@@ -1645,22 +1645,11 @@ public class MAct extends AppCompatActivity {
         });
         View cancel = sheetView.findViewById(R.id.supportInfoCancel);
         if (cancel != null) cancel.setOnClickListener(v -> sheet.dismiss());
-        // Approved: the sheet hands the user on to the report flow.
-        View report = sheetView.findViewById(R.id.supportInfoReport);
-        if (report != null) report.setOnClickListener(v -> {
-            Ui.tap(v);
-            sheet.dismiss();
-            showReportProblem();
-        });
+        bindSupportDraft(sheetView, R.id.supportInfoReport, R.id.supportIssue, info);
         sheet.show();
     }
 
-
-    /**
-     * Device and app facts for support. Since 2.3.1 it includes the licence
-     * key, its status and the IST expiry (the sheet says so); never the
-     * username, file paths, secrets or anything else from the panel.
-     */
+    /** Allowlisted support snapshot. Never include keys or a guessed plan. */
     private String supportInfo() {
         StringBuilder b = new StringBuilder();
         b.append(BuildConfig.DISPLAY_BRAND).append(" ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
@@ -1693,9 +1682,6 @@ public class MAct extends AppCompatActivity {
         // or a raw log. Only the user-initiated HWID reset carries the full key,
         // and that is a separate flow with its own preview and private draft.
         b.append("Licence status: ").append(lookWord()).append('\n');
-        // The brief lists the plan among what a report carries. The app has no
-        // native plan value, so this says so rather than inventing one.
-        b.append("Plan: ").append(getString(R.string.support_unknown)).append('\n');
         b.append("Expires (IST): ").append(expiryMillis > 0
                 ? istFormat("d MMM yyyy, h:mm a").format(new Date(expiryMillis)) : "unknown");
         for (GameSession game : games) {
@@ -1786,7 +1772,7 @@ public class MAct extends AppCompatActivity {
             boolean play = !expired && game.installed;
             if (stop || play) {
                 game.action.setIconResource(stop ? R.drawable.ah_stop : R.drawable.ah_play);
-                game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.icon_inline));
+                game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.game_action_icon));
                 game.action.setIconPadding(Ui.dp(this, 8));
                 game.action.setIconTint(ContextCompat.getColorStateList(this, ink));
             } else {
@@ -2547,7 +2533,7 @@ public class MAct extends AppCompatActivity {
      * what will be included, and hands it over themselves.
      *
      * The diagnostics come from the same allowlisted block the support info
-     * sheet shows -- model, Android version, app and library versions, plan,
+     * sheet shows -- model, Android version, app and library versions,
      * expiry, permission and library status, and an error category when one is
      * known. Keys, identifiers, tokens, paths, raw logs, raw exceptions and
      * private content are never included. The user's own words stay in the
@@ -2555,47 +2541,51 @@ public class MAct extends AppCompatActivity {
      */
     private void showReportProblem() {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_report_problem, null, false);
-        EditText input = sheetView.findViewById(R.id.reportProblemInput);
         TextView draft = sheetView.findViewById(R.id.reportProblemPreview);
         final String diagnostics = supportInfo();
         if (draft != null) draft.setText(diagnostics);
         BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
 
-        MaterialButton send = sheetView.findViewById(R.id.reportProblemSend);
-        if (send != null) send.setOnClickListener(v -> {
-            Ui.tap(v);
-            String typed = input != null ? input.getText().toString().trim() : "";
-            // Use the same facts shown at review time, independent of view content.
-            StringBuilder message = new StringBuilder();
-            if (!typed.isEmpty()) {
-                message.append(typed).append("\n\n");
-            }
-            message.append(diagnostics);
-            sheet.dismiss();
-            // Hand the message to Telegram as the user's own text. The app does
-            // not post it; they still have to send it.
-            try {
-                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
-                intent.setType("text/plain");
-                intent.putExtra(android.content.Intent.EXTRA_TEXT, message.toString());
-                intent.setPackage("org.telegram.messenger");
-                startActivity(intent);
-                Log.i(TAG, "Report a problem: handed to Telegram for review");
-            } catch (RuntimeException noTelegram) {
-                // No Telegram client: fall back to the verified link. The
-                // message is not put in a URL, so nothing sensitive leaks into
-                // a link or a log.
-                Ui.openUrl(this, getString(R.string.telegram_url));
-                Log.w(TAG, "Report a problem: Telegram not installed, opened the link instead");
-            }
-        });
-
+        bindSupportDraft(sheetView, R.id.reportProblemSend, R.id.reportProblemInput, diagnostics);
         View cancel = sheetView.findViewById(R.id.reportProblemCancel);
         if (cancel != null) cancel.setOnClickListener(v -> {
             Ui.tap(v);
             sheet.dismiss();
         });
         sheet.show();
+    }
+
+    /** Keep the reviewed sheet and its input intact when returning from Telegram. */
+    private void bindSupportDraft(View root, int buttonId, int inputId, String snapshot) {
+        View open = root.findViewById(buttonId);
+        EditText issue = root.findViewById(inputId);
+        TextView error = root.findViewById(R.id.supportDraftError);
+        open.setOnClickListener(v -> {
+            Ui.tap(v);
+            error.setVisibility(View.GONE);
+            String text = SupportDraft.format(issue.getText().toString(), snapshot);
+            if (text.length() > SupportDraft.MAX_LENGTH) {
+                issue.setError(getString(R.string.support_draft_long));
+                issue.requestFocus();
+                return;
+            }
+            issue.setError(null);
+            String recipient = telegramHandle().substring(1);
+            if (recipient.matches("[A-Za-z0-9_]{1,32}")) {
+                Uri uri = SupportDraft.link(recipient, text);
+                // Restrict the draft to Telegram. No browser history, share chooser or clipboard.
+                for (String pkg : new String[]{"org.telegram.messenger", "org.telegram.messenger.web"}) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(pkg));
+                        return;
+                    } catch (ActivityNotFoundException | SecurityException unavailable) {
+                        // A second official distribution may be installed.
+                    }
+                }
+            }
+            error.setText(R.string.support_draft_unavailable);
+            error.setVisibility(View.VISIBLE);
+        });
     }
 
     /**
