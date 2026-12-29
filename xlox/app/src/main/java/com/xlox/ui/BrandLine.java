@@ -2,7 +2,7 @@ package com.xlox.ui;
 
 import android.content.Context;
 import android.util.AttributeSet;
-import android.view.MeasureSpec;
+import android.view.View.MeasureSpec;
 import android.widget.LinearLayout;
 
 /** Measure the two words together. Only the decorative lockup scales to fit. */
