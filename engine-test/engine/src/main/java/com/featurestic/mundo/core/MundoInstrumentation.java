@@ -1,0 +1,527 @@
+// reverse by :- ZervexTeam Baap Of Featurestic xhut
+package com.featurestic.mundo.core;
+
+import android.app.Activity;
+import android.app.Application;
+import android.app.Instrumentation;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.res.AssetManager;
+import android.content.res.Resources;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.IBinder;
+import android.util.Log;
+import android.view.ContextThemeWrapper;
+
+import com.featurestic.mundo.engine.BinderHooks;
+import com.featurestic.mundo.engine.VirtualStorageContext;
+import com.featurestic.mundo.auth.GoogleSignInHelper;
+
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
+// reverse by :- ZervexTeam Baap Of Featurestic xhut
+/**
+ * Instrumentation shim installed into {@code ActivityThread.mInstrumentation}.
+ *
+ * <p>It swaps the guest APK's resources, Application and base-context identity
+ * into each virtual Activity, restores the real guest intent in place of the
+ * stub launch intent, and instantiates the real guest Activity class when a
+ * wrapped stub launch reaches {@code ActivityThread}.</p>
+ */
+public final class MundoInstrumentation extends Instrumentation {
+
+    private static final String TAG = "MundoInst";
+    private static final String EXTRA_REAL_INTENT = "mundo_real_intent";
+    private static final int FLAG_ACTIVITY_NO_ANIMATION = 0x00010000;
+
+    private final Instrumentation base;
+    private final ClassLoader virtualLoader;
+    private final Application virtualApp;
+    private final String hostPkg;
+    private final String targetPkg;
+    private final String sourceDir;
+
+    public MundoInstrumentation(Instrumentation base, ClassLoader virtualLoader,
+                                Application virtualApp, String hostPkg,
+                                String targetPkg, String sourceDir) {
+        this.base = base;
+        this.virtualLoader = virtualLoader;
+        this.virtualApp = virtualApp;
+        this.hostPkg = hostPkg;
+        this.targetPkg = targetPkg;
+        this.sourceDir = sourceDir;
+    }
+
+    /** Replaces mInstrumentation on the current ActivityThread (idempotent). */
+    public static void install(Object activityThread, ClassLoader virtualLoader,
+                               Application virtualApp, String hostPkg,
+                               String targetPkg, String sourceDir) {
+        if (activityThread == null) {
+            return;
+        }
+        try {
+            Field field = activityThread.getClass().getDeclaredField("mInstrumentation");
+            field.setAccessible(true);
+            Instrumentation current = (Instrumentation) field.get(activityThread);
+            if (current instanceof MundoInstrumentation) {
+                MundoInstrumentation existing = (MundoInstrumentation) current;
+                if (existing.virtualLoader == virtualLoader
+                        && equals(existing.targetPkg, targetPkg)
+                        && equals(existing.sourceDir, sourceDir)) {
+                    return;
+                }
+                // A different guest is being bootstrapped in this process.
+                // Re-wrap the original host Instrumentation, not our old shim.
+                current = existing.base;
+            }
+            if (current == null) {
+                current = new Instrumentation();
+            }
+            field.set(activityThread, new MundoInstrumentation(current, virtualLoader,
+                    virtualApp, hostPkg, targetPkg, sourceDir));
+            Log.i(TAG, "Installed MundoInstrumentation for " + targetPkg + " host=" + hostPkg);
+        } catch (Throwable t) {
+            Log.e(TAG, "install failed", t);
+        }
+    }
+
+    private static boolean equals(String a, String b) {
+        return a == null ? b == null : a.equals(b);
+    }
+
+    @Override
+    public void callActivityOnCreate(Activity activity, Bundle savedInstanceState) {
+        if (activity != null && activity.getClass().getClassLoader() == virtualLoader) {
+            attachVirtualResources(activity);
+            if (virtualApp != null) {
+                bindVirtualApplication(activity);
+            }
+            restoreRealIntent(activity);
+        }
+        if (MundoStreamproofGuard.isEnabled() && activity != null) {
+            MundoStreamproofGuard.applyNow(activity);
+        }
+        Log.i(TAG, "callActivityOnCreate: "
+                + (activity != null ? activity.getClass().getName() : "null"));
+        if (activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader) {
+            logGuestPaths(activity);
+        }
+        base.callActivityOnCreate(activity, savedInstanceState);
+        if (activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader) {
+            MundoEngine.registerGuestActivity(activity, targetPkg);
+        }
+        if (MundoNative.isLoaded()) {
+            try {
+                MundoNative.nativeInstallVfsHooks();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    @Override
+    public void callActivityOnDestroy(Activity activity) {
+        if (activity != null) {
+            MundoEngine.unregisterGuestActivity(activity);
+        }
+        base.callActivityOnDestroy(activity);
+    }
+
+    @Override
+    public void callActivityOnResume(Activity activity) {
+        if (MundoNative.isLoaded()) {
+            try {
+                MundoNative.nativeInstallVfsHooks();
+            } catch (Throwable ignored) {
+            }
+        }
+        base.callActivityOnResume(activity);
+        if (MundoStreamproofGuard.isEnabled() && activity != null) {
+            MundoStreamproofGuard.applyNow(activity);
+        }
+    }
+
+    @Override
+    public Activity newActivity(ClassLoader classLoader, String className, Intent intent)
+            throws InstantiationException, IllegalAccessException, ClassNotFoundException {
+        if (isGuestLaunch(intent) && virtualLoader != null) {
+            Intent real = getRealIntent(intent);
+            if (real != null && real.getComponent() != null) {
+                String realClass = real.getComponent().getClassName();
+                try {
+                    Log.i(TAG, "newActivity instantiating real class: " + realClass);
+                    return (Activity) virtualLoader.loadClass(realClass).newInstance();
+                } catch (Throwable t) {
+                    Log.e(TAG, "newActivity failed for " + realClass, t);
+                }
+            }
+        }
+        return base.newActivity(classLoader, className, intent);
+    }
+
+    /**
+     * Only final stubs and guest-wrapped starts carry a real guest activity to
+     * instantiate. The initial bootstrap stub also carries the launch intent as
+     * EXTRA_REAL_INTENT, but must stay a stub so it can bootstrap the guest.
+     */
+    private static boolean isGuestLaunch(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_REAL_INTENT)) {
+            return false;
+        }
+        return intent.getBooleanExtra(MundoEngine.EXTRA_FINAL_STUB, false)
+                || intent.getBooleanExtra(MundoEngine.EXTRA_GUEST_LAUNCH, false);
+    }
+
+    /**
+     * Wraps Activity.startActivity calls targeting the guest package so the
+     * framework launches one of our stubs instead. Other intents pass through.
+     */
+    // No @Override: execStartActivity is a package-private hidden API absent
+    // from the public SDK stub, so @Override fails against compileSdk 34.
+    public Instrumentation.ActivityResult execStartActivity(Context who, IBinder contextThread,
+                                            IBinder token, Activity target, Intent intent,
+                                            int requestCode, Bundle options) {
+        Intent dispatch = intent;
+        if (intent != null && !intent.hasExtra(EXTRA_REAL_INTENT)) {
+            ComponentName component = intent.getComponent();
+            String pkg = component != null ? component.getPackageName() : intent.getPackage();
+            if (isGoogleSignInIntent(intent, pkg, component)) {
+                Intent google = new Intent();
+                google.setClassName(hostPkg,
+                        "com.featurestic.mundo.manifest.MundoGoogleAuthActivity");
+                google.putExtra("mundo_google_target_pkg", targetPkg);
+                try {
+                    GoogleSignInHelper.a(intent, targetPkg, hostPkg);
+                    String clientId = GoogleSignInHelper.a;
+                    if (clientId != null && !clientId.isEmpty()) {
+                        google.putExtra("mundo_google_server_client_id", clientId);
+                    }
+                    String scopes = GoogleSignInHelper.a();
+                    if (scopes != null && !scopes.isEmpty()) {
+                        google.putExtra("mundo_google_scopes", scopes);
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "Google sign-in intent preparation failed", t);
+                }
+                dispatch = google;
+                Log.i(TAG, "execStartActivity routed Google Sign-In to MundoGoogleAuthActivity");
+            } else if (targetPkg != null && targetPkg.equals(pkg)) {
+                int slot = Math.abs(targetPkg.hashCode()) % 8;
+                Intent wrapper = new Intent();
+                wrapper.setClassName(hostPkg,
+                        "com.featurestic.mundo.manifest.MundoStubActivity$P" + slot);
+                wrapper.putExtra(EXTRA_REAL_INTENT, intent);
+                wrapper.putExtra(MundoEngine.EXTRA_GUEST_LAUNCH, true);
+                wrapper.addFlags(FLAG_ACTIVITY_NO_ANIMATION);
+                dispatch = wrapper;
+            } else if ("android.intent.action.VIEW".equals(intent.getAction())
+                    && intent.getData() != null) {
+                String scheme = intent.getData().getScheme();
+                String host = intent.getData().getHost();
+                if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                        && isOAuthHost(host)) {
+                    Intent oauth = new Intent();
+                    oauth.setClassName(hostPkg,
+                            "com.featurestic.mundo.manifest.MundoOAuthWebActivity");
+                    oauth.putExtra("mundo_oauth_url", intent.getDataString());
+                    oauth.putExtra("mundo_target_pkg", targetPkg);
+                    dispatch = oauth;
+                    Log.i(TAG, "execStartActivity routed OAuth URL to MundoOAuthWebActivity: " + host);
+                }
+            }
+        }
+        try {
+            Method method = Instrumentation.class.getDeclaredMethod("execStartActivity",
+                    Context.class, IBinder.class, IBinder.class,
+                    Activity.class, Intent.class, Integer.TYPE, Bundle.class);
+            method.setAccessible(true);
+            return (Instrumentation.ActivityResult) method.invoke(base, who, contextThread, token, target,
+                    dispatch, Integer.valueOf(requestCode), options);
+        } catch (Throwable t) {
+            Log.e(TAG, "execStartActivity invoke failed", t);
+            return null;
+        }
+    }
+
+    private void logGuestPaths(Activity activity) {
+        try {
+            File ext = Environment.getExternalStorageDirectory();
+            String pkg = activity.getPackageName();
+            File obbDir = activity.getObbDir();
+            File dataDir = activity.getExternalFilesDir(null);
+            File probe = new File(new File(new File(ext, "Android/obb"), pkg),
+                    "main.21735.com.pubg.imobile.obb");
+            File obbProbe = new File(obbDir, "main.21735.com.pubg.imobile.obb");
+            String reflEnv;
+            String guestK;
+            try {
+                Method envGet = Environment.class.getDeclaredMethod("getExternalStorageDirectory");
+                envGet.setAccessible(true);
+                reflEnv = String.valueOf(envGet.invoke(null));
+            } catch (Throwable t) {
+                reflEnv = "ERR:" + t;
+            }
+            try {
+                Class<?> j4d = Class.forName("j4.d", false, activity.getClass().getClassLoader());
+                Method k = j4d.getDeclaredMethod("k", Context.class);
+                k.setAccessible(true);
+                guestK = String.valueOf(k.invoke(null, activity));
+            } catch (Throwable t) {
+                guestK = "ERR:" + t;
+            }
+            Log.i(TAG, "Guest ctx pkg=" + pkg
+                    + " ext=" + ext
+                    + " reflEnv=" + reflEnv
+                    + " guestK=" + guestK
+                    + " obbDir=" + obbDir
+                    + " dataDir=" + dataDir
+                    + " probeExists=" + probe.exists()
+                    + " probeLen=" + probe.length()
+                    + " probeRead=" + probe.canRead()
+                    + " obbProbeExists=" + obbProbe.exists()
+                    + " obbProbeLen=" + obbProbe.length()
+                    + " obbProbeRead=" + obbProbe.canRead());
+            try {
+                com.featurestic.mundo.engine.nativebridge.NativeCore.debugLog(
+                        "GuestCtx pkg=" + pkg + " ext=" + ext + " reflEnv=" + reflEnv
+                                + " guestK=" + guestK + " obbDir=" + obbDir
+                                + " dataDir=" + dataDir + " probeExists=" + probe.exists()
+                                + " probeLen=" + probe.length() + " probeRead=" + probe.canRead()
+                                + " obbProbeExists=" + obbProbe.exists()
+                                + " obbProbeLen=" + obbProbe.length()
+                                + " obbProbeRead=" + obbProbe.canRead());
+            } catch (Throwable ignored) {
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "logGuestPaths failed", t);
+        }
+    }
+
+    private void attachVirtualResources(Activity activity) {
+        if (sourceDir == null || sourceDir.isEmpty()) {
+            return;
+        }
+        try {
+            AssetManager assetManager = AssetManager.class.getDeclaredConstructor().newInstance();
+            Method addAssetPath = AssetManager.class.getDeclaredMethod("addAssetPath",
+                    String.class);
+            addAssetPath.setAccessible(true);
+            addAssetPath.invoke(assetManager, sourceDir);
+            Context rawBase = VirtualStorageContext.unwrap(activity.getBaseContext());
+            Resources baseResources = rawBase.getResources();
+            Resources resources = new Resources(assetManager,
+                    baseResources.getDisplayMetrics(), baseResources.getConfiguration());
+            Field baseResourcesField = findField(rawBase.getClass(), "mResources");
+            if (baseResourcesField != null) {
+                baseResourcesField.setAccessible(true);
+                baseResourcesField.set(rawBase, resources);
+            }
+            try {
+                Field wrapperResources = ContextThemeWrapper.class.getDeclaredField("mResources");
+                wrapperResources.setAccessible(true);
+                wrapperResources.set(activity, resources);
+                Field wrapperTheme = ContextThemeWrapper.class.getDeclaredField("mTheme");
+                wrapperTheme.setAccessible(true);
+                wrapperTheme.set(activity, null);
+            } catch (Throwable t) {
+                Log.e(TAG, "ContextThemeWrapper mResources set failed", t);
+            }
+            Log.i(TAG, "Attached virtual resources for "
+                    + activity.getClass().getSimpleName());
+        } catch (Throwable t) {
+            Log.e(TAG, "attachVirtualResources failed", t);
+        }
+    }
+
+    private void bindVirtualApplication(Activity activity) {
+        try {
+            Field mApplication = Activity.class.getDeclaredField("mApplication");
+            mApplication.setAccessible(true);
+            mApplication.set(activity, virtualApp);
+        } catch (Throwable ignored) {
+        }
+        try {
+            Context baseContext = virtualApp.getBaseContext();
+            if (baseContext == null) {
+                return;
+            }
+            Context rawAppBase = VirtualStorageContext.unwrap(baseContext);
+            Field mBase = ContextWrapper.class.getDeclaredField("mBase");
+            mBase.setAccessible(true);
+            Object base = mBase.get(activity);
+            if (base == null) {
+                return;
+            }
+            if (base instanceof VirtualStorageContext) {
+                base = VirtualStorageContext.unwrap((Context) base);
+            }
+            try {
+                Field packageInfoField = findField(base.getClass(), "mPackageInfo");
+                if (packageInfoField != null) {
+                    packageInfoField.setAccessible(true);
+                    Object packageInfo = packageInfoField.get(rawAppBase);
+                    if (packageInfo != null) {
+                        packageInfoField.set(base, packageInfo);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            setStringField(base, "mBasePackageName", targetPkg);
+            setStringField(base, "mOpPackageName", hostPkg);
+            if (base instanceof android.content.Context) {
+                BinderHooks.applyHostIdentity((android.content.Context) base);
+            }
+            try {
+                Field classLoaderField = findField(base.getClass(), "mClassLoader");
+                if (classLoaderField != null) {
+                    classLoaderField.setAccessible(true);
+                    classLoaderField.set(base, virtualLoader);
+                }
+            } catch (Throwable ignored) {
+            }
+            String[] dirFields = {"mDatabasesDir", "mFilesDir", "mCacheDir",
+                    "mPreferencesDir", "mNoBackupFilesDir", "mCodeCacheDir"};
+            for (String dirField : dirFields) {
+                try {
+                    Field field = findField(base.getClass(), dirField);
+                    if (field != null) {
+                        field.setAccessible(true);
+                        field.set(base, null);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            if (base instanceof Context) {
+                mBase.set(activity, new VirtualStorageContext((Context) base));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void restoreRealIntent(Activity activity) {
+        Intent intent = activity.getIntent();
+        if (intent == null || !intent.hasExtra(EXTRA_REAL_INTENT)) {
+            return;
+        }
+        intent.setExtrasClassLoader(virtualLoader);
+        Intent real = getRealIntent(intent);
+        if (real == null) {
+            return;
+        }
+        real.setExtrasClassLoader(virtualLoader);
+        try {
+            Bundle extras = real.getExtras();
+            if (extras != null) {
+                extras.setClassLoader(virtualLoader);
+                Object config = extras.get("config");
+                if (config instanceof Bundle) {
+                    ((Bundle) config).setClassLoader(virtualLoader);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        activity.setIntent(real);
+        ComponentName component = real.getComponent();
+        if (component != null) {
+            try {
+                Field mComponent = Activity.class.getDeclaredField("mComponent");
+                mComponent.setAccessible(true);
+                mComponent.set(activity, component);
+            } catch (Throwable ignored) {
+            }
+            try {
+                ActivityInfo info = activity.getPackageManager()
+                        .getActivityInfo(component, 128);
+                Field mActivityInfo = Activity.class.getDeclaredField("mActivityInfo");
+                mActivityInfo.setAccessible(true);
+                mActivityInfo.set(activity, info);
+                if (info.screenOrientation != -1) {
+                    activity.setRequestedOrientation(info.screenOrientation);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static boolean isGoogleSignInIntent(Intent intent, String pkg,
+                                                ComponentName component) {
+        if (intent == null) {
+            return false;
+        }
+        if (component == null) {
+            component = intent.getComponent();
+        }
+        String action = intent.getAction();
+        if (action != null && (action.startsWith("com.google.android.gms.auth.")
+                || action.toLowerCase().contains("signin")
+                || "com.google.android.gms.common.account.CHOOSE_ACCOUNT".equals(action))) {
+            return true;
+        }
+        String className = (component == null || component.getClassName() == null)
+                ? "" : component.getClassName();
+        return className.contains("SignInHubActivity")
+                || className.contains("SignInChimeraActivity")
+                || className.contains("GoogleSignIn")
+                || className.contains(".auth.api.signin")
+                || (("com.google.android.gms".equals(pkg)
+                || (pkg != null && pkg.startsWith("com.google.android.gms.auth")))
+                && (className.contains("SignIn") || className.contains("Auth")));
+    }
+
+    private static boolean isOAuthHost(String host) {
+        if (host == null || host.isEmpty()) {
+            return false;
+        }
+        String lower = host.toLowerCase();
+        return lower.contains("facebook.com") || lower.contains("fb.com")
+                || lower.contains("twitter.com") || lower.equals("x.com")
+                || lower.endsWith(".x.com") || lower.contains("globh.com")
+                || lower.contains("krafton.com") || lower.contains("discord.com")
+                || lower.contains("discordapp.com") || lower.contains("appleid.apple.com")
+                || lower.contains("vk.com") || lower.contains("accounts.google.com")
+                || lower.contains("line.me") || lower.contains("kakao.com")
+                || lower.contains("tiktok.com") || lower.contains("whatsapp.com")
+                || lower.contains("wa.me") || lower.contains("api.whatsapp.com")
+                || lower.contains("web.whatsapp.com") || lower.contains("otpless.com");
+    }
+
+    private static Intent getRealIntent(Intent intent) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                return intent.getParcelableExtra(EXTRA_REAL_INTENT, Intent.class);
+            }
+            return (Intent) intent.getParcelableExtra(EXTRA_REAL_INTENT);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static void setStringField(Object target, String name, String value) {
+        try {
+            Field field = findField(target.getClass(), name);
+            if (field != null) {
+                field.setAccessible(true);
+                field.set(target, value);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static Field findField(Class<?> type, String name) {
+        for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                return c.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        return null;
+    }
+}
+// reverse by :- ZervexTeam Baap Of Featurestic xhut

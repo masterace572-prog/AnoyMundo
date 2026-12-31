@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device info (secondary sheet). Model and Android version are read-only
+     device information. The Game Android ID row manages the identity the
+     in-container game presents: it shows the ID the game will use, lets the
+     user change it (10-second confirmation, then a restart applies it), or
+     restore the device's original ID. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/deviceSheetRoot"
+    style="@style/Sheet.Draggable">
+
+    <View style="@style/SheetHandle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.TitleM"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_device_title" />
+
+        <!-- Approved: every sheet carries a close control in its header. -->
+        <ImageButton
+            android:id="@+id/sheetClose"
+            style="@style/IconButton.Sheet"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/ah_close" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:background="@drawable/bg_well"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_4"
+        android:paddingEnd="@dimen/space_4"
+        android:paddingTop="@dimen/space_4"
+        android:paddingBottom="@dimen/space_4">
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_model" />
+            <TextView
+                android:id="@+id/modelValue"
+                style="@style/Text.Dashboard.RowValue.SingleLine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+        <View style="@style/RowDivider" />
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_android" />
+            <TextView
+                android:id="@+id/androidValue"
+                style="@style/Text.Dashboard.RowValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+        <View style="@style/RowDivider" />
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_game_android_id" />
+            <TextView
+                android:id="@+id/deviceIdValue"
+                style="@style/Text.Mono.Key"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/deviceIdStatus"
+            style="@style/Text.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:layout_marginTop="@dimen/space_4"
+            android:layout_marginEnd="@dimen/space_12"
+            android:layout_marginBottom="@dimen/space_8" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/changeDeviceId"
+            style="@style/Widget.Anoy.Button.Control"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:layout_marginEnd="@dimen/space_12"
+            android:layout_marginBottom="@dimen/space_4"
+            android:text="@string/change_device_id" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/restoreDeviceId"
+            style="@style/Widget.Anoy.Button.Control"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:layout_marginTop="@dimen/space_8"
+            android:layout_marginEnd="@dimen/space_12"
+            android:layout_marginBottom="@dimen/space_12"
+            android:text="@string/restore_original_id"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

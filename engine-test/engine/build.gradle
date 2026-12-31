@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'com.featurestic.mundo'
+    compileSdk 34
+    // Pin to the installed NDK (AGP 8.2 default 25.1 is x86_64-only and
+    // cannot run on this aarch64/Termux host).
+    ndkVersion "24.0.8215888"
+
+    defaultConfig {
+        minSdk 21
+        // Virtualization relies on hidden framework internals; keeping the
+        // library target at 28 matches the original engine behaviour.
+        targetSdk 28
+        consumerProguardFiles 'consumer-rules.pro'
+
+        // Prebuilt native libs (libmoot.so + libc++_shared.so) ship from
+        // src/main/jniLibs/<abi>/ — no externalNativeBuild / cpp sources.
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'consumer-rules.pro'
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

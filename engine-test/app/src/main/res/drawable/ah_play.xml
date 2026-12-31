@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/game_action_icon"
+    android:height="@dimen/game_action_icon"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/ah_on_primary"
+        android:strokeWidth="2.15"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5 5.1 C5 3.57 6.65 2.61 7.98 3.37 L20.02 10.27 C21.36 11.03 21.36 12.97 20.02 13.73 L7.98 20.63 C6.65 21.39 5 20.43 5 18.9 Z" />
+</vector>
