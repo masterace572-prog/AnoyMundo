@@ -142,10 +142,8 @@ public class BoxApplication extends Application
 
     @Override
     public void onInitialized() {
-        if (virtualGameProcess) {
-            installGameWebRouting(true);
-            installGameDeviceIdentityFinal();
-        }
+        if (virtualGameProcess) installGameWebRouting(true);
+        if (virtualGameProcess) installGameDeviceIdentityFinal();
     }
 
     private void installGameWebRouting(boolean finalPass) {
