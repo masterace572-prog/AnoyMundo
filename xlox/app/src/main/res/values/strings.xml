@@ -436,6 +436,33 @@
     <string name="settings_section_account">Account</string>
     <string name="settings_model">Model</string>
     <string name="settings_android">Android version</string>
+    <!-- Game Android ID (Settings > Device info): the identity the
+         in-container game presents. Changing it needs a restart to apply. -->
+    <string name="settings_game_android_id">Game Android ID</string>
+    <string name="device_id_unavailable">Unavailable</string>
+    <string name="device_id_original">Original device ID</string>
+    <string name="device_id_active">Custom ID · active in the game</string>
+    <string name="device_id_pending">Custom ID · restart, then open the game to apply</string>
+    <string name="device_id_description">Game Android ID %1$s</string>
+    <string name="change_device_id">Change ID</string>
+    <string name="restore_original_id">Restore original</string>
+    <string name="restore_device_id_title">Restore original ID?</string>
+    <string name="restore_device_id_message">The game will go back to using this device\'s original Android ID after a restart. Your custom ID is discarded.</string>
+    <string name="device_id_confirm_title">Change game Android ID?</string>
+    <string name="device_id_confirm_message">The game inside the app will present the new ID below instead of the current one. The app restarts to apply it.</string>
+    <string name="device_id_old">Current ID</string>
+    <string name="device_id_new">New ID</string>
+    <string name="device_id_countdown">Confirm within %1$d s or it cancels</string>
+    <string name="device_id_expired">ID change cancelled — confirmation time expired</string>
+    <string name="device_id_warning">The game may treat this as a new device. Progress tied to the old ID may not carry over.</string>
+    <string name="device_id_save_failed">Couldn\'t save the new ID. Nothing was changed.</string>
+    <string name="device_id_restart_title">Restart to apply</string>
+    <string name="device_id_restart_message">The app must restart for the new game Android ID to take effect. Restart now?</string>
+    <string name="device_id_restored_restart">Original ID restored. Restart now so the game uses it?</string>
+    <string name="device_id_restarting">Restarting to apply…</string>
+    <string name="device_id_restart_later">New ID saved. Restart the app before opening the game so it applies.</string>
+    <string name="device_id_later">Later</string>
+    <string name="restart_now">Restart now</string>
     <string name="settings_all_files">All files access</string>
     <string name="settings_install">Install unknown apps</string>
     <string name="settings_telegram">Report on Telegram</string>

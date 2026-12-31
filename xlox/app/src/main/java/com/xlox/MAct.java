@@ -45,6 +45,7 @@ import com.xlox.utils.GameSupport;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameRunState;
 import com.xlox.utils.ConcurrentLaunchGuard;
+import com.xlox.utils.DeviceIdentity;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.CrashSignal;
@@ -2710,13 +2711,168 @@ public class MAct extends AppCompatActivity {
         return file.delete();
     }
 
-    /** Device & app info secondary sheet: model, Android, library version. */
+    /**
+     * Device & app info secondary sheet: model, Android version, and the
+     * Android ID the in-container game presents. The ID row shows the ID the
+     * game will use from now on (after a restart the old ID is gone from
+     * here); changing it asks for a 10-second confirmation, restoring the
+     * original asks like sign-out does. Both end in a restart prompt because
+     * only a fresh process picks the identity up.
+     */
     private void openDeviceSheet() {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_device, null, false);
         ((TextView) sheetView.findViewById(R.id.modelValue)).setText(deviceName());
         ((TextView) sheetView.findViewById(R.id.androidValue)).setText(getString(R.string.android_version,
                 Build.VERSION.RELEASE, Build.VERSION.SDK_INT));
+        DeviceIdentity.Snapshot snapshot = DeviceIdentity.snapshot(this);
+        TextView deviceIdValue = sheetView.findViewById(R.id.deviceIdValue);
+        TextView deviceIdStatus = sheetView.findViewById(R.id.deviceIdStatus);
+        View restoreDeviceId = sheetView.findViewById(R.id.restoreDeviceId);
+        String shownId = snapshot.hasCustom()
+                ? snapshot.currentId
+                : (snapshot.originalId != null
+                        ? snapshot.originalId
+                        : getString(R.string.device_id_unavailable));
+        deviceIdValue.setText(shownId);
+        deviceIdValue.setContentDescription(getString(R.string.device_id_description, shownId));
+        if (snapshot.hasCustom()) {
+            deviceIdStatus.setText(snapshot.awaitsApply()
+                    ? R.string.device_id_pending
+                    : R.string.device_id_active);
+            restoreDeviceId.setVisibility(View.VISIBLE);
+        } else {
+            deviceIdStatus.setText(R.string.device_id_original);
+            restoreDeviceId.setVisibility(View.GONE);
+        }
+        sheetView.findViewById(R.id.changeDeviceId).setOnClickListener(v -> {
+            Ui.tap(v);
+            confirmDeviceIdChange(snapshot);
+        });
+        restoreDeviceId.setOnClickListener(v -> {
+            Ui.tap(v);
+            confirmRestoreDeviceId();
+        });
         Ui.sheet(this, sheetView, true).show();
+    }
+
+    /**
+     * 10-second confirmation for a new game Android ID. The sheet shows the
+     * current ID and the proposed one; confirming in time saves the new ID
+     * and asks for the restart that applies it, while letting the countdown
+     * expire (or cancelling) changes nothing at all.
+     */
+    private void confirmDeviceIdChange(DeviceIdentity.Snapshot snapshot) {
+        String oldId = snapshot.hasCustom()
+                ? snapshot.currentId
+                : (snapshot.originalId != null
+                        ? snapshot.originalId
+                        : getString(R.string.device_id_unavailable));
+        String newId = DeviceIdentity.generateId();
+        while (newId.equals(oldId)) {
+            newId = DeviceIdentity.generateId();
+        }
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_device_id_confirm, null, false);
+        ((TextView) sheetView.findViewById(R.id.deviceIdOld)).setText(oldId);
+        ((TextView) sheetView.findViewById(R.id.deviceIdNew)).setText(newId);
+        TextView countdown = sheetView.findViewById(R.id.deviceIdCountdown);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        countdown.setText(getString(R.string.device_id_countdown, 10));
+        final int[] secondsLeft = {10};
+        final boolean[] expired = {false};
+        Runnable tick = new Runnable() {
+            @Override
+            public void run() {
+                if (!Ui.alive(MAct.this)) return;
+                secondsLeft[0]--;
+                if (secondsLeft[0] <= 0) {
+                    expired[0] = true;
+                    countdown.setText(getString(R.string.device_id_countdown, 0));
+                    sheet.dismiss();
+                    return;
+                }
+                countdown.setText(getString(R.string.device_id_countdown, secondsLeft[0]));
+                main.postDelayed(this, 1000L);
+            }
+        };
+        main.postDelayed(tick, 1000L);
+        sheet.setOnDismissListener(dialog -> {
+            main.removeCallbacks(tick);
+            if (expired[0] && Ui.alive(MAct.this)) {
+                Ui.snackbar(MAct.this, getString(R.string.device_id_expired));
+            }
+        });
+        sheetView.findViewById(R.id.deviceIdCancel).setOnClickListener(v -> sheet.dismiss());
+        sheetView.findViewById(R.id.deviceIdConfirm).setOnClickListener(v -> {
+            Ui.confirm(v);
+            main.removeCallbacks(tick);
+            sheet.dismiss();
+            applyDeviceIdChange(newId);
+        });
+        sheet.show();
+    }
+
+    /** Saves the confirmed ID, then asks for the restart that applies it. */
+    private void applyDeviceIdChange(String newId) {
+        if (!DeviceIdentity.beginChange(this, newId)) {
+            Ui.snackbar(this, getString(R.string.device_id_save_failed));
+            return;
+        }
+        Log.d(TAG, "Device ID: custom ID saved, restart to apply");
+        promptRestartForDeviceId(false);
+    }
+
+    /** Restoring the original ID confirms first, like sign-out does. */
+    private void confirmRestoreDeviceId(BottomSheetDialog deviceSheet) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.restore_device_id_title)
+                .setMessage(R.string.restore_device_id_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.restore_original_id, (dialog, which) -> {
+                    deviceSheet.dismiss();
+                    if (!DeviceIdentity.restoreOriginal(this)) {
+                        Ui.snackbar(this, getString(R.string.device_id_save_failed));
+                        return;
+                    }
+                    Log.d(TAG, "Device ID: original ID restored, restart to apply");
+                    promptRestartForDeviceId(true);
+                })
+                .show();
+    }
+
+    /**
+     * The new identity only takes effect in a fresh process, so after a
+     * change (or a restore) the app restarts — now, or next time the user
+     * reopens it. "Later" is safe: the saved ID is already stored and the
+     * Device sheet keeps showing it as the ID the game will use.
+     */
+    private void promptRestartForDeviceId(boolean restored) {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_device_id_restart, null, false);
+        ((TextView) sheetView.findViewById(R.id.deviceIdRestartMessage)).setText(restored
+                ? R.string.device_id_restored_restart
+                : R.string.device_id_restart_message);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        sheetView.findViewById(R.id.deviceIdRestartNow).setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+            restartForDeviceId(restored);
+        });
+        sheetView.findViewById(R.id.deviceIdRestartLater).setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+            Ui.snackbar(this, getString(R.string.device_id_restart_later));
+        });
+        sheet.show();
+    }
+
+    /** Same restart path as the game-files restart: fresh task, then exit. */
+    private void restartForDeviceId(boolean restored) {
+        Log.d(TAG, "Device ID: restarting to apply " + (restored ? "original" : "custom") + " ID");
+        showMessage(getString(R.string.device_id_restarting), false);
+        main.postDelayed(() -> {
+            Intent restart = Intent.makeRestartActivityTask(new ComponentName(this, SplashActivity.class));
+            startActivity(restart);
+            Runtime.getRuntime().exit(0);
+        }, RESTART_DELAY_MS);
     }
 
     /**
@@ -3170,6 +3326,10 @@ public class MAct extends AppCompatActivity {
                 getResources().getDimensionPixelSize(R.dimen.ah_crown_box),
                 R.color.accent_tint);
     }
+
+
+
+}
 
 
 

@@ -28,6 +28,11 @@ two Android loader flavors, `com.xlox` and `com.kennypvt` (Java + XML Views, bui
 - Library update: `utils/Downtwo.java` (download + verify), `utils/LibManager.java`
   (install / load `libbgmi.so`), `ui/UpdateGate.java` (UI).
 - Network / errors: `utils/Net.java`, `utils/UpdateException.java`.
+- Game device identity: `utils/DeviceIdentity.java` (persisted custom Android ID,
+  original-ID passthrough default) + `utils/GameDeviceIdentity.java` (fail-open
+  in-container interpreter installed from `BoxApplication`, like web routing);
+  managed from Settings > Device info with a 10-second confirmation and a
+  restart-to-apply prompt. Permanent UI/work rules: `docs/PROJECT_MEMORY.md`.
 - Licensing and `/connect`: native, `jni/main.cpp`; all panel URLs and the
   token salt in `jni/panel_config.h`.
 - Launch / OBB copy / container: `utils/AppManager.java`, `BoxApplication.java`,

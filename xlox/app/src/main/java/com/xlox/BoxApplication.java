@@ -7,6 +7,7 @@ import android.util.Log;
 
 import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
+import com.xlox.utils.GameDeviceIdentity;
 import com.xlox.utils.GameWebRouting;
 
 import java.io.File;
@@ -141,7 +142,10 @@ public class BoxApplication extends Application
 
     @Override
     public void onInitialized() {
-        if (virtualGameProcess) installGameWebRouting(true);
+        if (virtualGameProcess) {
+            installGameWebRouting(true);
+            installGameDeviceIdentityFinal();
+        }
     }
 
     private void installGameWebRouting(boolean finalPass) {
