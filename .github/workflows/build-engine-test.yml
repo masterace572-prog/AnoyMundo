@@ -57,7 +57,8 @@ jobs:
           chmod +x gradlew
           if ! ./gradlew :app:assembleAnoyRelease :app:assembleKennyRelease --no-daemon > /tmp/engine-build.log 2>&1; then
             tail -n 80 /tmp/engine-build.log
-            grep -E "error:|FAILED|What went wrong|Could not|Execution failed|e: file|Caused by" /tmp/engine-build.log | head -n 40 | while IFS= read -r line; do echo "::error::${line}"; done
+            grep -n -i -A 30 "What went wrong" /tmp/engine-build.log | head -n 45 | while IFS= read -r line; do echo "::error::${line}"; done
+            grep -i -E "error:|missing|exception|duplicate|Caused by|FAILED" /tmp/engine-build.log | grep -v "What went wrong" | head -n 30 | while IFS= read -r line; do echo "::error::${line}"; done
             exit 1
           fi
           tail -n 20 /tmp/engine-build.log
