@@ -55,7 +55,12 @@ jobs:
           XLOX_STORE_PASSWORD: ${{ secrets.XLOX_STORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleAnoyRelease :app:assembleKennyRelease --no-daemon
+          if ! ./gradlew :app:assembleAnoyRelease :app:assembleKennyRelease --no-daemon > /tmp/engine-build.log 2>&1; then
+            tail -n 80 /tmp/engine-build.log
+            grep -E "error:|FAILED|What went wrong|Could not|Execution failed|e: file|Caused by" /tmp/engine-build.log | head -n 40 | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          fi
+          tail -n 20 /tmp/engine-build.log
 
       - name: Upload Anoy engine-test APK
         uses: actions/upload-artifact@v7
