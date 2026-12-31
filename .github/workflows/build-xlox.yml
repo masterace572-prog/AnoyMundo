@@ -404,7 +404,7 @@ jobs:
 
       - name: Publish both APKs in ONE GitHub release (no pruning)
         # This review branch produces signed test artifacts only.
-        if: github.ref != 'refs/heads/arena/860ce399-anoymundo' && env.XLOX_SIGNED == 'true' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[verify-2.4.3]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
+        if: github.ref != 'refs/heads/arena/860ce399-anoymundo' && github.ref != 'refs/heads/arena/8caf8b48-anoymundo' && env.XLOX_SIGNED == 'true' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[verify-2.4.3]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
         working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ github.token }}

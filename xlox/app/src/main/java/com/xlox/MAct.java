@@ -2767,10 +2767,11 @@ public class MAct extends AppCompatActivity {
                 : (snapshot.originalId != null
                         ? snapshot.originalId
                         : getString(R.string.device_id_unavailable));
-        String newId = DeviceIdentity.generateId();
-        while (newId.equals(oldId)) {
-            newId = DeviceIdentity.generateId();
+        String generatedId = DeviceIdentity.generateId();
+        while (generatedId.equals(oldId)) {
+            generatedId = DeviceIdentity.generateId();
         }
+        final String newId = generatedId;
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_device_id_confirm, null, false);
         ((TextView) sheetView.findViewById(R.id.deviceIdOld)).setText(oldId);
         ((TextView) sheetView.findViewById(R.id.deviceIdNew)).setText(newId);
