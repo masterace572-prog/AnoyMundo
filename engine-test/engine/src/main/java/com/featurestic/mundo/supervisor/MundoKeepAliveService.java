@@ -63,7 +63,16 @@ public final class MundoKeepAliveService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        startForeground(NOTIFICATION_ID, buildNotification());
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification());
+        } catch (Throwable t) {
+            Log.w(TAG, "startForeground failed, retrying minimal notification", t);
+            try {
+                startForeground(NOTIFICATION_ID, minimalNotification());
+            } catch (Throwable ignored) {
+                // Never let notification setup kill the host process.
+            }
+        }
         acquireWakeLock();
     }
 
@@ -112,6 +121,16 @@ public final class MundoKeepAliveService extends Service {
         wakeLock = null;
     }
 
+    private Notification minimalNotification() {
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHANNEL_ID)
+                : new Notification.Builder(this);
+        return builder.setSmallIcon(android.R.drawable.stat_sys_upload)
+                .setContentTitle("Virtual game")
+                .setOngoing(true)
+                .build();
+    }
+
     private Notification buildNotification() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm =
@@ -129,8 +148,10 @@ public final class MundoKeepAliveService extends Service {
             title = label != null ? label.toString() : null;
         } catch (Throwable ignored) {
         }
-        int smallIcon = getApplicationInfo().icon != 0
-                ? getApplicationInfo().icon : android.R.drawable.ic_dialog_info;
+        // Framework icon only: the host launcher icon can be an
+        // adaptive-icon XML, which is not a valid notification small icon
+        // and can crash startForeground on some builds/OEMs.
+        int smallIcon = android.R.drawable.stat_sys_upload;
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL_ID)
                 : new Notification.Builder(this);

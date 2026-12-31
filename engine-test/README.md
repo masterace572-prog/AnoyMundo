@@ -72,3 +72,24 @@ schemes via `com.featurestic.mundo.FBLoginAbility` →
   instrumentation routing (Google → `MundoGoogleAuthActivity`, OAuth
   browser URLs → contained `MundoOAuthWebActivity`, callbacks relayed
   into the guest through stub activities).
+
+## Background-crash fixes (round 2)
+
+- Keep-alive no longer stops during normal guest activity transitions:
+  `unregisterGuestActivity` only stops it when no virtual session is
+  active (`sActivePackage` empty too). Previously the service could die
+  seconds after launch, leaving the game killable in the background.
+- `killAppByPkg` / `killAllApps` facade paths now stop the keep-alive
+  and release the Wi-Fi lock (killAllApps also force-stops the active
+  guest instead of being a no-op).
+- Keep-alive notification uses a framework small icon only (host
+  adaptive launcher icons are invalid notification icons) and
+  `startForeground` failures fall back to a minimal notification
+  instead of killing the host process.
+- Trim-memory forwarding only runs while a guest activity is alive;
+  streamproof guard never touches destroyed activities.
+- Core crash recorder: last uncaught Java exception (classes + frames
+  only, no messages) is written to
+  `Android/data/<host>/files/mundo_last_crash.txt` for phone-only
+  diagnosis. Native crashes leave no file — that absence is itself the
+  signal the fault is native-side.

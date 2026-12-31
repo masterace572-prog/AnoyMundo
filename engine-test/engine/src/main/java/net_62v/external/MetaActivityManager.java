@@ -6,7 +6,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 
+import com.featurestic.mundo.core.GameNetworkOptimizer;
 import com.featurestic.mundo.core.MundoEngine;
+import com.featurestic.mundo.supervisor.MundoKeepAliveService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +57,12 @@ public final class MetaActivityManager {
     }
 
     public static void killAllApps() {
+        String active = MundoEngine.getActivePackage();
+        if (active != null && !active.isEmpty()) {
+            MundoEngine.forceStopApp(active, 0);
+        }
+        MundoKeepAliveService.stop(MundoEngine.getHostContext());
+        GameNetworkOptimizer.releaseWifiLock();
     }
 
     public static void killAppByPkg(String packageName) {
@@ -70,6 +78,8 @@ public final class MetaActivityManager {
             }
         } catch (Throwable ignored) {
         }
+        MundoKeepAliveService.stop(MundoEngine.getHostContext());
+        GameNetworkOptimizer.releaseWifiLock();
     }
 
     public static void launchApp(String packageName) {

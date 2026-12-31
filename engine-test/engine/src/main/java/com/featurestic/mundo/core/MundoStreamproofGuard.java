@@ -53,7 +53,7 @@ public final class MundoStreamproofGuard {
     }
 
     private static void applyToActivity(Activity activity, boolean secure) {
-        if (activity == null || activity.isFinishing()) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
         Window window = activity.getWindow();

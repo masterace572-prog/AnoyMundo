@@ -16,6 +16,7 @@ import android.os.Looper;
 import android.util.Log;
 
 import com.featurestic.mundo.engine.ActivityManagerProxy;
+import com.featurestic.mundo.engine.PackageState;
 import com.featurestic.mundo.auth.GuestRuntimeState;
 import com.featurestic.mundo.manifest.MundoStubActivity;
 import com.featurestic.mundo.supervisor.MundoKeepAliveService;
@@ -25,6 +26,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.InvocationHandler;
 import java.util.ArrayList;
@@ -127,6 +130,7 @@ public final class MundoEngine {
         sHostContext = context;
         GameNetworkOptimizer.init(context);
         registerTrimCallbacks(context);
+        installCrashRecorder(context);
         SharedPreferences sp = context.getSharedPreferences(PREFS, 0);
         String installed = sp.getString(KEY_INSTALLED, "");
         if (installed.isEmpty()) {
@@ -145,6 +149,7 @@ public final class MundoEngine {
     }
 
     private static volatile boolean sTrimRegistered;
+    private static volatile boolean sCrashRecorderInstalled;
 
     /**
      * Forwards the host process memory-trim signal to the guest Application
@@ -178,11 +183,94 @@ public final class MundoEngine {
 
     private static void forwardTrimMemory(int level) {
         try {
+            boolean guestAlive;
+            synchronized (sGuestActivities) {
+                guestAlive = !sGuestActivities.isEmpty();
+            }
             Application guest = GuestRuntimeState.guestApplication;
-            if (guest != null) {
+            if (guestAlive && guest != null) {
                 guest.onTrimMemory(level);
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Records the last uncaught Java exception (exception classes and stack
+     * frames only — never messages, which can embed intent data) to
+     * {@code mundo_last_crash.txt} in the host external files dir, then
+     * chains to the previous handler. Lets a phone-only fix cycle see what
+     * actually crashed without logcat.
+     */
+    private static void installCrashRecorder(final Context context) {
+        if (context == null || sCrashRecorderInstalled) {
+            return;
+        }
+        sCrashRecorderInstalled = true;
+        final Thread.UncaughtExceptionHandler previous =
+                Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread thread, Throwable error) {
+                try {
+                    writeCrashReport(context, thread, error);
+                } catch (Throwable ignored) {
+                }
+                if (previous != null) {
+                    previous.uncaughtException(thread, error);
+                }
+            }
+        });
+    }
+
+    private static void writeCrashReport(Context context, Thread thread, Throwable error) {
+        StringBuilder out = new StringBuilder();
+        out.append("time=").append(new java.util.Date(System.currentTimeMillis())).append('\n');
+        out.append("thread=").append(thread != null ? thread.getName() : "?").append('\n');
+        out.append("guest=").append(PackageState.guestPackage).append('\n');
+        out.append("active=").append(sActivePackage).append('\n');
+        StringBuilder chain = new StringBuilder();
+        int depth = 0;
+        for (Throwable cause = error; cause != null && depth < 3;
+             cause = cause.getCause(), depth++) {
+            chain.append(cause.getClass().getName());
+            StackTraceElement[] frames = cause.getStackTrace();
+            int shown = 0;
+            for (StackTraceElement frame : frames) {
+                if (shown++ >= 6) {
+                    break;
+                }
+                chain.append(" at ").append(frame.getClassName())
+                        .append('.').append(frame.getMethodName())
+                        .append(':').append(frame.getLineNumber());
+            }
+            chain.append(" <= ");
+        }
+        out.append("error=").append(chain).append('\n');
+        File dir = null;
+        try {
+            dir = context.getExternalFilesDir(null);
+        } catch (Throwable ignored) {
+        }
+        if (dir == null) {
+            dir = context.getFilesDir();
+        }
+        if (dir == null) {
+            return;
+        }
+        File file = new File(dir, "mundo_last_crash.txt");
+        OutputStreamWriter writer = null;
+        try {
+            writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
+            writer.write(out.toString());
+            writer.flush();
+        } finally {
+            if (writer != null) {
+                try {
+                    writer.close();
+                } catch (Throwable ignored) {
+                }
+            }
         }
     }
 
@@ -705,7 +793,12 @@ public final class MundoEngine {
                 }
             }
         }
-        if (sGuestActivities.isEmpty()) {
+        // Only stop the keep-alive when no virtual session is active.
+        // Activity-list emptiness alone races with normal transitions
+        // (splash -> lobby, recreations) and left the game unprotected
+        // in the background, where the system then killed the process.
+        if (sGuestActivities.isEmpty()
+                && (sActivePackage == null || sActivePackage.isEmpty())) {
             MundoKeepAliveService.stop(sHostContext);
             GameNetworkOptimizer.releaseWifiLock();
         }
