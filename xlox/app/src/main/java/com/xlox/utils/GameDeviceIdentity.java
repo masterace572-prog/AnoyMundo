@@ -51,21 +51,31 @@ public final class GameDeviceIdentity {
     };
 
     private static int installedCount;
+    private static boolean earlyTried;
+    private static boolean finalTried;
 
     private GameDeviceIdentity() {
     }
 
     /** Early pass: runs before the loader library is loaded into the game. */
-    public static void installEarly(Context context) {
+    public static synchronized void installEarly(Context context) {
+        if (earlyTried) return;
+        earlyTried = true;
         install(context);
     }
 
-    /** Final pass: repeats the early pass after SDK initialization. */
-    public static void installFinal(Context context) {
+    /**
+     * Final pass: repeats the early pass after SDK initialization, mirroring
+     * web routing — if initializing the SDK replaced an early method table,
+     * the final handlers chain onto whatever is current by then.
+     */
+    public static synchronized void installFinal(Context context) {
+        if (finalTried) return;
+        finalTried = true;
         install(context);
     }
 
-    private static synchronized void install(Context context) {
+    private static void install(Context context) {
         DeviceIdentity.Snapshot snapshot;
         try {
             snapshot = DeviceIdentity.snapshot(context);
@@ -74,11 +84,9 @@ public final class GameDeviceIdentity {
             return;
         }
         if (!snapshot.hasCustom()) {
-            if (tried) DeviceIdentity.markCleared(context);
+            DeviceIdentity.markCleared(context);
             return;
         }
-        if (tried) return;
-        tried = true;
 
         Context appContext = context.getApplicationContext();
         for (String[] candidate : CANDIDATES) {

@@ -86,6 +86,7 @@ public class BoxApplication extends Application
         // Air authentication into com.pubg.imobile when both games are open.
         virtualGameProcess = game == GameTarget.BGMI;
         if (virtualGameProcess) installGameWebRouting(false);
+        if (virtualGameProcess) installGameDeviceIdentityEarly();
         ENABLE_IMGUI = false;
         Context ctx = gApp != null ? gApp : this;
         try {
@@ -144,6 +145,24 @@ public class BoxApplication extends Application
     public void onInitialized() {
         if (virtualGameProcess) installGameWebRouting(true);
         if (virtualGameProcess) installGameDeviceIdentityFinal();
+    }
+
+    private void installGameDeviceIdentityEarly() {
+        try {
+            GameDeviceIdentity.installEarly(this);
+        } catch (Throwable ignored) {
+            // Keep activation/native loading independent; the game simply
+            // keeps its original Android ID when no hook is available.
+            Log.w(TAG, "In-container device identity (early) was unavailable");
+        }
+    }
+
+    private void installGameDeviceIdentityFinal() {
+        try {
+            GameDeviceIdentity.installFinal(this);
+        } catch (Throwable ignored) {
+            Log.w(TAG, "In-container device identity was unavailable");
+        }
     }
 
     private void installGameWebRouting(boolean finalPass) {
