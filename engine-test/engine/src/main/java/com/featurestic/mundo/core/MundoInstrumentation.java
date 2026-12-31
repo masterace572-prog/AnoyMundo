@@ -46,6 +46,7 @@ public final class MundoInstrumentation extends Instrumentation {
     private final String hostPkg;
     private final String targetPkg;
     private final String sourceDir;
+    private volatile boolean guestPathsLogged;
 
     public MundoInstrumentation(Instrumentation base, ClassLoader virtualLoader,
                                 Application virtualApp, String hostPkg,
@@ -109,8 +110,9 @@ public final class MundoInstrumentation extends Instrumentation {
         }
         Log.i(TAG, "callActivityOnCreate: "
                 + (activity != null ? activity.getClass().getName() : "null"));
-        if (activity != null && virtualLoader != null
+        if (activity != null && virtualLoader != null && !guestPathsLogged
                 && activity.getClass().getClassLoader() == virtualLoader) {
+            guestPathsLogged = true;
             logGuestPaths(activity);
         }
         base.callActivityOnCreate(activity, savedInstanceState);

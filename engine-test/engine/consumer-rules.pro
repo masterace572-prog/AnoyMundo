@@ -30,3 +30,5 @@
 -dontwarn javax.annotation.**
 -dontwarn org.jetbrains.annotations.**
 -dontwarn kotlin.**
+
+-keep class com.featurestic.mundo.supervisor.MundoKeepAliveService { *; }

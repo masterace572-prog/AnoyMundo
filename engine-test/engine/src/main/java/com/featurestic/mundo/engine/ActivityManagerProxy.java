@@ -44,13 +44,22 @@ public final class ActivityManagerProxy implements InvocationHandler {
     }
 
     private static InvocationHandler findInterpreter(Method method) {
-        java.util.Map<String, InvocationHandler> interpreters =
-                MundoEngine.getServiceInterpreters();
         String methodName = method.getName();
-        InvocationHandler handler = interpreters.get("activity:" + methodName);
-        if (handler == null) handler = interpreters.get("activity");
-        if (handler == null) handler = interpreters.get("activity_task:" + methodName);
-        if (handler == null) handler = interpreters.get("activity_task");
+        InvocationHandler handler = MundoEngine.getServiceInterpreter("activity:" + methodName);
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("activity");
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("activity_task:" + methodName);
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("activity_task");
+        return handler;
+    }
+
+    private static InvocationHandler findContentInterpreter(Method method) {
+        String methodName = method.getName();
+        InvocationHandler handler = MundoEngine.getServiceInterpreter("content:" + methodName);
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("content");
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("settings:" + methodName);
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("settings");
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("providers:" + methodName);
+        if (handler == null) handler = MundoEngine.getServiceInterpreter("providers");
         return handler;
     }
 
@@ -276,29 +285,43 @@ public final class ActivityManagerProxy implements InvocationHandler {
                         @Override
                         public Object invoke(Object proxyObj, Method method, Object[] args)
                                 throws Throwable {
-                            if (args != null) {
-                                for (int i = 0; i < args.length; i++) {
-                                    Object arg = args[i];
-                                    if (arg instanceof String
-                                            && PackageState.isGuestPackage((String) arg)) {
-                                        args[i] = PackageState.hostPackage;
-                                    } else if (arg != null && Build.VERSION.SDK_INT >= 31
-                                            && "android.content.AttributionSource"
-                                            .equals(arg.getClass().getName())) {
-                                        PackageState.patchAttributionSource(arg);
-                                    }
-                                }
+                            InvocationHandler interpreter = findContentInterpreter(method);
+                            if (interpreter != null) {
+                                return interpreter.invoke(provider, method, args);
                             }
-                            try {
-                                return method.invoke(provider, args);
-                            } catch (InvocationTargetException e) {
-                                Throwable cause = e.getCause();
-                                throw cause != null ? cause : e;
-                            }
+                            return invokeProviderDefault(provider, method, args);
                         }
                     });
             providerField.set(holder, proxy);
         } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * The content-provider proxy's own identity-rewrite path, exposed so a
+     * chained SDK interpreter (e.g. an Android ID rewrite) forwards into it
+     * instead of bypassing guest identity rewriting.
+     */
+    public static Object invokeProviderDefault(Object provider, Method method, Object[] args)
+            throws Throwable {
+        if (args != null) {
+            for (int i = 0; i < args.length; i++) {
+                Object arg = args[i];
+                if (arg instanceof String
+                        && PackageState.isGuestPackage((String) arg)) {
+                    args[i] = PackageState.hostPackage;
+                } else if (arg != null && Build.VERSION.SDK_INT >= 31
+                        && "android.content.AttributionSource"
+                        .equals(arg.getClass().getName())) {
+                    PackageState.patchAttributionSource(arg);
+                }
+            }
+        }
+        try {
+            return method.invoke(provider, args);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            throw cause != null ? cause : e;
         }
     }
 }

@@ -41,3 +41,34 @@ Known semantic differences vs the compiled Mundo AAR (watch on device):
 - `MetaStorageManager.obtainAppExternalStorageDir` returns the external
   root (compiled-SDK contract the app relies on for OBB paths), not the
   extracted engine's guest data dir.
+
+## Core improvements (background / smoothness / device ID / login)
+
+Engine-side only; the app copy is unchanged beyond the earlier adapter
+points (its login-callback alias is removed — the core now owns those
+schemes via `com.featurestic.mundo.FBLoginAbility` →
+`MundoIntermediaryActivity`).
+
+- **Background survival:** `MundoKeepAliveService` foreground service
+  (low-importance notification + partial wake lock) starts on virtual
+  launch and stops when the last guest activity is destroyed or the app
+  is force-stopped. Host `onTrimMemory` is forwarded to the guest
+  Application so the guest sheds caches instead of dying under pressure.
+- **Smoothness:** interpreter lookups no longer copy the registry map on
+  every binder call (`getServiceInterpreter` direct get); the per-activity
+  guest path probe (reflection + IO) runs once per process;
+  `GameNetworkOptimizer.init` is now actually wired from
+  `attachBaseContext` (DNS cache TTL + pre-warm + Wi-Fi low-latency lock,
+  released on force-stop/last-activity-destroy).
+- **Android ID:** the content-provider proxy now dispatches registered
+  `content`/`settings`/`providers` interpreters (chained into
+  `invokeProviderDefault`, preserving guest identity rewriting), so the
+  loader's existing Device ID changer works through the core.
+  `Settings.Secure` reads via provider `call()` are rewritten; the legacy
+  `query()` cursor path stays fail-open (original ID).
+- **Login:** core owns `fbconnect`/`twittersdk`/… callbacks via its
+  manifest alias into `MundoIntermediaryActivity` (with a
+  `PackageState.guestPackage` fallback), complementing the existing
+  instrumentation routing (Google → `MundoGoogleAuthActivity`, OAuth
+  browser URLs → contained `MundoOAuthWebActivity`, callbacks relayed
+  into the guest through stub activities).

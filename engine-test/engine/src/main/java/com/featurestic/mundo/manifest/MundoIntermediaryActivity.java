@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 
 import com.featurestic.mundo.core.MundoEngine;
+import com.featurestic.mundo.engine.PackageState;
 
 import java.util.List;
 
@@ -28,6 +29,9 @@ public class MundoIntermediaryActivity extends Activity {
             Uri data = intent.getData();
             setResult(RESULT_OK, new Intent().setData(data));
             String activePackage = MundoEngine.getActivePackage();
+            if (activePackage == null || activePackage.isEmpty()) {
+                activePackage = PackageState.guestPackage;
+            }
             if (activePackage != null && !activePackage.isEmpty()) {
                 try {
                     PackageManager pm = getPackageManager();

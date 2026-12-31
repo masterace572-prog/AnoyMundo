@@ -2,7 +2,10 @@
 package com.featurestic.mundo.core;
 
 import android.app.Activity;
+import android.app.Application;
+import android.content.ComponentCallbacks2;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -13,7 +16,9 @@ import android.os.Looper;
 import android.util.Log;
 
 import com.featurestic.mundo.engine.ActivityManagerProxy;
+import com.featurestic.mundo.auth.GuestRuntimeState;
 import com.featurestic.mundo.manifest.MundoStubActivity;
+import com.featurestic.mundo.supervisor.MundoKeepAliveService;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -120,6 +125,8 @@ public final class MundoEngine {
             context = context.getApplicationContext();
         }
         sHostContext = context;
+        GameNetworkOptimizer.init(context);
+        registerTrimCallbacks(context);
         SharedPreferences sp = context.getSharedPreferences(PREFS, 0);
         String installed = sp.getString(KEY_INSTALLED, "");
         if (installed.isEmpty()) {
@@ -134,6 +141,48 @@ public final class MundoEngine {
                 cloneOrLinkHostApp(parts[1], Integer.parseInt(parts[0]));
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    private static volatile boolean sTrimRegistered;
+
+    /**
+     * Forwards the host process memory-trim signal to the guest Application
+     * so the in-process guest releases caches like a normal app instead of
+     * being surprise-killed under memory pressure.
+     */
+    private static void registerTrimCallbacks(Context context) {
+        if (context == null || sTrimRegistered) {
+            return;
+        }
+        sTrimRegistered = true;
+        try {
+            context.registerComponentCallbacks(new ComponentCallbacks2() {
+                @Override
+                public void onConfigurationChanged(Configuration newConfig) {
+                }
+
+                @Override
+                public void onLowMemory() {
+                    forwardTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE);
+                }
+
+                @Override
+                public void onTrimMemory(int level) {
+                    forwardTrimMemory(level);
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void forwardTrimMemory(int level) {
+        try {
+            Application guest = GuestRuntimeState.guestApplication;
+            if (guest != null) {
+                guest.onTrimMemory(level);
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -239,6 +288,7 @@ public final class MundoEngine {
             }
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
+            MundoKeepAliveService.start(context);
             return true;
         } catch (Throwable ignored) {
             return false;
@@ -655,6 +705,10 @@ public final class MundoEngine {
                 }
             }
         }
+        if (sGuestActivities.isEmpty()) {
+            MundoKeepAliveService.stop(sHostContext);
+            GameNetworkOptimizer.releaseWifiLock();
+        }
     }
 
     /** Force-stops a virtual app by finishing its tracked guest activities. */
@@ -698,6 +752,8 @@ public final class MundoEngine {
         } else {
             new Handler(Looper.getMainLooper()).post(finish);
         }
+        MundoKeepAliveService.stop(sHostContext);
+        GameNetworkOptimizer.releaseWifiLock();
         Log.i(TAG, "forceStopApp " + pkg + " finishedActivities=" + targets.size());
         return true;
     }
@@ -743,6 +799,10 @@ public final class MundoEngine {
             if (name.startsWith("activity")) {
                 return ActivityManagerProxy.invokeDefault(proxy, method, args);
             }
+            if (name.startsWith("content") || name.startsWith("settings")
+                    || name.startsWith("providers")) {
+                return ActivityManagerProxy.invokeProviderDefault(proxy, method, args);
+            }
             try {
                 return method.invoke(proxy, args);
             } catch (java.lang.reflect.InvocationTargetException e) {
@@ -754,6 +814,11 @@ public final class MundoEngine {
 
     public static Map<String, InvocationHandler> getServiceInterpreters() {
         return new HashMap<>(sServiceInterpreters);
+    }
+
+    /** Direct lookup without copying the registry (hot-path safe). */
+    public static InvocationHandler getServiceInterpreter(String name) {
+        return name != null ? sServiceInterpreters.get(name) : null;
     }
 
     public static Context getHostContext() {
