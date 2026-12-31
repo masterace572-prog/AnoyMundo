@@ -19,6 +19,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,11 +27,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
+import com.airbnb.lottie.LottieAnimationView;
+
 import com.xlox.ui.LicenceKeyVisibility;
+import com.xlox.ui.Motion;
+import com.xlox.ui.Appearance;
 import com.xlox.ui.PermissionSheet;
 import com.xlox.ui.Ui;
 import com.xlox.ui.UpdateGate;
-import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
@@ -96,6 +100,12 @@ public class LogAct extends AppCompatActivity {
     public static final String EXTRA_QA_RESULT = "qa_result";
     /** Debug builds only (screenshot QA): show an update-gate state. */
     public static final String EXTRA_QA_GATE = "qa_gate";
+    /**
+     * Debug builds only (screenshot QA): store the Canvas preference exactly as
+     * the Settings switch would have left it, so a capture can show the artwork
+     * on or off. Never read in a release build.
+     */
+    public static final String EXTRA_QA_CANVAS = "qa_canvas";
     /** Panel reason that signed the user out (e.g. "USER BLOCKED"), shown once. */
     public static final String EXTRA_SIGNED_OUT = "signed_out";
 
@@ -153,6 +163,12 @@ public class LogAct extends AppCompatActivity {
             fieldErrors.add(getString(id));
         }
         setupInsets();
+        // Debug builds only (QA): force the shared Canvas preference before the
+        // login surface is dressed, so the artwork can be captured on and off.
+        if (BuildConfig.DEBUG && getIntent() != null && getIntent().hasExtra(EXTRA_QA_CANVAS)) {
+            Appearance.setCanvas(this, getIntent().getBooleanExtra(EXTRA_QA_CANVAS, false));
+        }
+        applyAppearance();
 
         keyInput.setFilters(new InputFilter[]{new KeyFilter(), new InputFilter.LengthFilter(MAX_KEY_LENGTH)});
         String saved = prefs.getSt(PREF_USER, "");
@@ -195,6 +211,19 @@ public class LogAct extends AppCompatActivity {
             Ui.tap(v);
             attemptSignIn();
         });
+        // Approved maintenance screen: Try again re-runs the real status check.
+        // It must NOT call attemptSignIn() -- that needs a typed key and returns
+        // early when the field is empty, so a retry would silently do nothing.
+        findViewById(R.id.maintenanceRetry).setOnClickListener(v -> {
+            Ui.tap(v);
+            v.setEnabled(false);
+            Log.i(TAG, "Maintenance: retry asked");
+            if (gate != null) {
+                gate.recheck();
+            } else {
+                v.setEnabled(true);
+            }
+        });
         findViewById(R.id.getKey).setOnClickListener(v -> {
             Ui.tap(v);
             Ui.openUrl(this, getString(R.string.telegram_url));
@@ -214,13 +243,46 @@ public class LogAct extends AppCompatActivity {
         gate = UpdateGate.start(this, this::onGatePassed);
     }
 
+
+    /**
+     * Applies both Appearance switches in place. The visibility eye keeps its
+     * 48dp target and centred position in both modes; only the 40dp dark
+     * circular backing is conditional on Rounded controls. The Canvas stays
+     * visible unless the user disables it in Settings.
+     */
+    private void applyAppearance() {
+        boolean rounded = Appearance.rounded(this);
+        Appearance.apply(findViewById(R.id.loginRoot));
+        Appearance.applyEyeBacking(toggleKey, findViewById(R.id.eyeBacking), rounded);
+        Appearance.applyFieldBackground(keyField, rounded);
+        Appearance.applyFieldBackground(pasteKey, rounded);
+        Appearance.showCanvas(findViewById(R.id.canvasOverlay), Appearance.canvas(this));
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (keyField != null && pasteKey != null) applyAppearance();
+    }
+
     /** Status bar on top; navigation bar or keyboard (whichever is taller) below. */
     private void setupInsets() {
         View root = findViewById(R.id.loginRoot);
+        // One width restriction per column. loginActions is a child of
+        // loginContent, so capping both measured the parent twice and squeezed
+        // Continue / Telegram on a tablet.
+        //
+        // The brand row is a sibling of the scroll, not a child of the capped
+        // column, so it needs its own cap: without one it stayed at the 20 dp
+        // gutter on a tablet while the form was centred at 180 dp, leaving the
+        // lockup stranded at the left edge.
         Ui.maxWidth(findViewById(R.id.loginContent), 440);
-        Ui.maxWidth(findViewById(R.id.loginActions), 440);
+        Ui.maxWidth(findViewById(R.id.loginBrandRow), 440);
         Ui.onInsets(root, (bars, bottom, ime) -> {
             root.setPadding(bars.left, bars.top, bars.right, bottom);
+            View maintenance = findViewById(R.id.maintenanceScreen);
+            int gutter = getResources().getDimensionPixelSize(R.dimen.screen_padding);
+            maintenance.setPadding(bars.left + gutter, bars.top, bars.right + gutter, bars.bottom);
             // Keyboard open: the brand row stays, the top space shrinks, the
             // footer hides and Sign in is scrolled into view above the keyboard.
             footer.setVisibility(ime ? View.GONE : View.VISIBLE);
@@ -275,8 +337,11 @@ public class LogAct extends AppCompatActivity {
                 message = getString(R.string.error_server_busy);
                 break;
             case "maintenance":
-                message = "Server under maintenance. We'll be back shortly.";
-                break;
+                // Approved: a confirmed maintenance response gets its own
+                // screen, not an inline notice. The sign-in attempt itself is
+                // not retried, so nothing is submitted twice.
+                showMaintenance();
+                return;
             default:
                 message = null;
                 break;
@@ -284,8 +349,56 @@ public class LogAct extends AppCompatActivity {
         main.postDelayed(() -> onSignInResult(ok, message), 900L);
     }
 
+    /**
+     * Approved maintenance screen. Shown only when the server says so, with
+     * Try again re-running the real status check. A network failure never
+     * reaches this screen -- it keeps its inline notice and its own retry.
+     */
+    private void showMaintenance() {
+        View screen = findViewById(R.id.maintenanceScreen);
+        if (screen == null) return;
+        if (screen.getVisibility() == View.VISIBLE) return;   // already showing
+        View retry = findViewById(R.id.maintenanceRetry);
+        if (retry != null) retry.setEnabled(true);
+        Log.i(TAG, "Maintenance: dedicated screen shown");
+        // Keep one shared Canvas and prevent login controls showing through
+        // the transparent maintenance view, including during its fade.
+        hideKeyboard();
+        findViewById(R.id.loginRoot).setVisibility(View.INVISIBLE);
+        Appearance.showCanvas(findViewById(R.id.canvasOverlay), Appearance.canvas(this));
+        // The approved crane animates; reduced motion shows the finished frame.
+        Motion.maintenanceCrane(findViewById(R.id.maintenanceCrane));
+        screen.setAlpha(0f);
+        screen.setVisibility(View.VISIBLE);
+        // Reduced motion shows the finished screen immediately, with no fade.
+        if (Ui.reducedMotion(this)) {
+            screen.setAlpha(1f);
+        } else {
+            screen.animate().alpha(1f).setDuration(160).start();
+        }
+        screen.announceForAccessibility(getString(R.string.maintenance_a11y));
+    }
+
+    /** Leaves the maintenance screen once the server answers normally again. */
+    private void hideMaintenance() {
+        View screen = findViewById(R.id.maintenanceScreen);
+        if (screen != null && screen.getVisibility() == View.VISIBLE) {
+            screen.animate().cancel();
+            screen.setVisibility(View.GONE);
+            findViewById(R.id.loginRoot).setVisibility(View.VISIBLE);
+            // Stop the crane so it is not drawing behind the login form.
+            View crane = findViewById(R.id.maintenanceCrane);
+            if (crane instanceof LottieAnimationView) Motion.hide((LottieAnimationView) crane);
+            // The saved Appearance choice returns with the login screen.
+            View canvas = findViewById(R.id.canvasOverlay);
+            if (canvas != null) Appearance.showCanvas(canvas, Appearance.canvas(this));
+        }
+    }
+
     private void onGatePassed() {
         gatePassed = true;
+        // The server answered normally, so it is no longer in maintenance.
+        hideMaintenance();
         updateVersionFooter();
         setFormEnabled(true);
         requestPermissionsIfNeeded();
@@ -396,11 +509,11 @@ public class LogAct extends AppCompatActivity {
     }
 
     private void updateVersionFooter() {
-        String lib = LibManager.installedVersion(this);
         TextView footer = findViewById(R.id.versionFooter);
-        // While the library check runs and nothing is installed yet: "…".
-        footer.setText(getString(R.string.version_footer, BuildConfig.VERSION_NAME,
-                lib != null ? lib : gatePassed ? getString(R.string.not_installed_short) : getString(R.string.ellipsis)));
+        // Approved login footer: the app version only ("v2.4.4"). The library
+        // version belongs to the update gate, which reports it where it matters;
+        // the sign-in screen carries one version, not two.
+        footer.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));
     }
 
     // --------------------------------------------------------------- sign in

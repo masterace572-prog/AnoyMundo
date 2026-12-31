@@ -2,6 +2,7 @@ package com.xlox;
 
 import android.app.Application;
 import android.content.Context;
+
 import android.util.Log;
 
 import com.xlox.utils.LibManager;
@@ -44,6 +45,10 @@ public class BoxApplication extends Application
 
     @Override
     protected void attachBaseContext(Context base) {
+        // The Android system font scale is the only text size this app applies:
+        // no preference of ours rewrites the configuration here (reading
+        // SharedPreferences this early would also NPE, the Application object is
+        // not attached yet).
         super.attachBaseContext(base);
         MetaCore.setProcessLifecycleCallback(this);
     }

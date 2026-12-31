@@ -18,25 +18,117 @@ def ids(layout):
 
 
 class NavigationWiring(unittest.TestCase):
-    def test_home_and_settings_are_sibling_pages_above_a_persistent_capsule(self):
+    def test_home_and_settings_are_two_pages_with_gear_and_back(self):
         root = ET.parse(RES / 'layout/activity_main.xml').getroot()
         self.assertEqual(root.tag, 'LinearLayout')
-        self.assertEqual(root[0].tag, 'com.xlox.ui.HomeSettingsPager')
-        self.assertEqual(root[0].get(A + 'layout_height'), '0dp')
-        self.assertEqual(root[0].get(A + 'layout_weight'), '1')
-        self.assertEqual([e.get('layout') for e in root[0]], ['@layout/page_home', '@layout/page_settings'])
-        self.assertEqual(root[1].get(A + 'id'), '@+id/bottomNavigationHost')
-        self.assertEqual(root[1].get(A + 'tag'), 'snackbar_anchor')
-        nav = ids('activity_main.xml')
-        self.assertEqual(nav['@+id/navigationHome'].get(A + 'text'), '@string/navigation_home')
-        self.assertEqual(nav['@+id/navigationSettings'].get(A + 'text'), '@string/settings')
-        # The decoration must not dictate a wrap_content capsule's intrinsic height.
-        self.assertEqual(nav['@+id/navigationIndicator'].get(A + 'layout_height'), '0dp')
+        # The approved Canvas sits behind both pages, so the pager lives inside
+        # a stacking FrameLayout instead of being the root's first child.
+        pager = next(e for e in root.iter() if e.tag == 'com.xlox.ui.HomeSettingsPager')
+        self.assertEqual(pager.get(A + 'layout_height'), 'match_parent')
+        self.assertEqual([e.get('layout') for e in pager],
+                         ['@layout/page_home', '@layout/page_settings'])
+        # The Canvas is behind the pages and activated from the stored preference on bind.
+        canvas = next(e for e in root.iter() if e.get(A + 'id') == '@+id/canvasOverlay')
+        self.assertEqual(canvas.get(A + 'visibility'), 'gone')
+        # V3 has no bottom capsule / tab labels.
+        self.assertNotIn('@+id/bottomNavigationHost', ids('activity_main.xml'))
+        self.assertNotIn('@+id/navigationHome', ids('activity_main.xml'))
+        home = ids('page_home.xml')
+        settings = ids('page_settings.xml')
+        self.assertIn('@+id/settingsButton', home)
+        self.assertIn('@+id/settingsBackButton', settings)
 
-    def test_pages_are_opaque_and_keep_launch_actions_inside_home(self):
+    def test_appearance_switches_default_on(self):
+        """Approved Appearance: two independent local switches, Rounded on,
+        Canvas on, and no Vibration anywhere."""
+        appearance = (JAVA / 'ui' / 'Appearance.java').read_text()
+        self.assertIn('KEY_ROUNDED = "appearance_rounded"', appearance)
+        self.assertIn('KEY_CANVAS = "appearance_canvas"', appearance)
+        # Defaults: rounded controls ON, canvas ON.
+        self.assertIn('getBool(KEY_ROUNDED, true)', appearance)
+        self.assertIn('getBool(KEY_CANVAS, true)', appearance)
+        # Both apply in place, so a switch never restarts the activity.
+        self.assertIn('applyEyeBacking', appearance)
+
+        settings = (RES / 'layout' / 'page_settings.xml').read_text()
+        for switch_id in ('@+id/settingsCanvas', '@+id/settingsRounded'):
+            self.assertIn(switch_id, settings)
+        # Vibration is gone: no row, no string, no haptic call.
+        self.assertNotIn('settingsVibration', settings)
+        strings = (RES / 'values' / 'strings.xml').read_text()
+        self.assertNotIn('settings_vibration', strings)
+        ui = (JAVA / 'ui' / 'Ui.java').read_text()
+        self.assertNotIn('performHapticFeedback', ui)
+        for name in ('tap', 'confirm', 'rejectHaptic'):
+            body = ui.split('public static void ' + name + '(')[1].split('}')[0]
+            self.assertNotIn('performHapticFeedback', body)
+
+    def test_automatic_diagnostics_and_splash_row(self):
+        for name, key in (('sheet_support_info.xml', 'supportInfoText'),
+                          ('sheet_report_problem.xml', 'reportProblemPreview')):
+            view = ids(name)['@+id/' + key]
+            self.assertEqual(view.tag, 'TextView')
+            self.assertEqual(view.get(A + 'focusable'), 'false')
+            self.assertIsNone(view.get(A + 'inputType'))
+        report = ids('sheet_report_problem.xml')['@+id/reportProblemInput']
+        self.assertEqual(report.tag, 'EditText')
+        self.assertEqual(report.get(A + 'background'), '@drawable/bg_report_input')
+        main = (JAVA / 'MAct.java').read_text()
+        self.assertNotIn('b.append("Plan: ', main)
+        self.assertIn('R.id.reportProblemInput, diagnostics)', main)
+        self.assertIn('R.id.supportIssue, info)', main)
+        self.assertIn('SupportDraft.format(issue.getText().toString(), snapshot)', main)
+        self.assertEqual(ids('sheet_support_info.xml')['@+id/supportIssue'].tag, 'EditText')
+        self.assertEqual(ids('sheet_support_info.xml')['@+id/supportInfoReport'].get(A + 'text'),
+                         '@string/report_problem_send')
+        self.assertIn('R.dimen.game_action_icon', main)
+        for glyph in ('ah_play', 'ah_stop'):
+            vector = ET.parse(RES / 'drawable' / (glyph + '.xml')).getroot()
+            self.assertEqual(vector.get(A + 'width'), '@dimen/game_action_icon')
+            self.assertEqual(len(vector.findall('path')), 1)
+            self.assertEqual(vector.find('path').get(A + 'fillColor'), '@android:color/transparent')
+            self.assertEqual(vector.find('path').get(A + 'strokeLineJoin'), 'round')
+        self.assertIn('Appearance.KEY_CANVAS, true', main)
+        self.assertIn('String payload = info;', main)
+        splash = ET.parse(RES / 'layout' / 'activity_splash.xml').getroot()
+        words = splash.find('.//com.xlox.ui.BrandLine')
+        self.assertEqual(words.get(A + 'orientation'), 'horizontal')
+        self.assertEqual([v.get(A + 'id') for v in words], ['@+id/splashAnoy', '@+id/splashHax'])
+        self.assertTrue(all(v.get(A + 'maxLines') == '1' for v in words))
+
+    def test_airdrop_tile_is_shared_by_login_home_and_settings(self):
+        drawable = RES / 'drawable' / 'canvas_airdrop.xml'
+        tile = ET.parse(drawable).getroot()
+        self.assertEqual(tile.get(A + 'width'), '372dp')
+        self.assertEqual(tile.get(A + 'height'), '520dp')
+        self.assertEqual(hashlib.sha256(drawable.read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
+                         "0803ee2130aa555de9a633e830e87e7a5555b283acdb6bc5c15303eaba3ddff5")
+        self.assertIn('<color name="canvas_line">#FFCDD5E2</color>',
+                      (RES / 'values' / 'colors.xml').read_text())
+        layer = (JAVA / 'ui' / 'AirdropCanvas.java').read_text()
+        self.assertIn('R.drawable.canvas_airdrop', layer)
+        self.assertIn('Shader.TileMode.REPEAT, Shader.TileMode.REPEAT', layer)
+        self.assertIn('ink.setAlpha(27)', layer)
+        for kind in ('login', 'main', 'splash', 'app_update'):
+            root = ET.parse(RES / 'layout' / ('activity_' + kind + '.xml')).getroot()
+            found = [v for v in root.iter() if v.get(A + 'id') == '@+id/canvasOverlay']
+            self.assertEqual(len(found), 1)
+            self.assertEqual(found[0].tag, 'com.xlox.ui.AirdropCanvas')
+            self.assertEqual(found[0].get(A + 'alpha'), '0.85')
+            self.assertEqual(found[0].get(A + 'visibility'), 'gone')
+            self.assertEqual(found[0].get(A + 'importantForAccessibility'), 'no')
+        for layout in ('page_home.xml', 'page_settings.xml'):
+            self.assertIsNone(ET.parse(RES / 'layout' / layout).getroot().get(A + 'background'))
+
+    def test_pages_share_the_matte_canvas_and_keep_launch_actions_inside_home(self):
+        main = ET.parse(RES / 'layout/activity_main.xml').getroot()
+        self.assertEqual(main.get(A + 'background'), '@color/background')
+        layers = list(main.find("FrameLayout"))
+        self.assertEqual(layers[0].get(A + 'id'), '@+id/canvasOverlay')
+        self.assertEqual(layers[1].get(A + 'id'), '@+id/homeSettingsPager')
         for layout in ('page_home.xml', 'page_settings.xml'):
             root = ET.parse(RES / 'layout' / layout).getroot()
-            self.assertEqual(root.get(A + 'background'), '@color/black')
+            self.assertIsNone(root.get(A + 'background'), layout + ' hides Canvas')
             self.assertNotIn(root.get(A + 'visibility'), ('gone', 'invisible'))
         home = ids('page_home.xml')
         settings = ids('page_settings.xml')
@@ -46,19 +138,20 @@ class NavigationWiring(unittest.TestCase):
         for key in ('airPrimaryAction', 'airGameCard'):
             self.assertNotIn('@+id/' + key, home)
         self.assertNotIn('@+id/helpButton', home)
-        self.assertNotIn('@+id/settingsButton', home)
+        self.assertIn('@+id/settingsButton', home)
         self.assertIn('@+id/helpButton', settings)
 
-    def test_sign_out_keeps_its_confirmation_handler_and_is_centered_red(self):
-        sign_out = ids('page_settings.xml')['@+id/signOut']
-        self.assertEqual(sign_out.tag, 'com.google.android.material.button.MaterialButton')
-        self.assertEqual(sign_out.get(A + 'gravity'), 'center')
-        self.assertEqual(sign_out.get(A + 'textColor'), '@color/danger_text')
+    def test_sign_out_moves_into_the_account_sheet(self):
+        # Figma V3: no Sign out on the Settings page; the About group opens the account sheet.
+        self.assertNotIn('@+id/signOut', ids('page_settings.xml'))
         main = (JAVA / 'MAct.java').read_text()
-        self.assertIn('findViewById(R.id.signOut).setOnClickListener', main)
+        self.assertIn('findViewById(R.id.settingsAccountRow)', main)
+        self.assertIn('openAccountSheet()', main)
         self.assertIn('confirmSignOut();', main)
         self.assertIn('new Prefs(this).remove(PREF_USER)', main)
         self.assertIn('findViewById(R.id.helpButton).setOnClickListener', main)
+        self.assertIn('findViewById(R.id.settingsBackButton).setOnClickListener', main)
+        self.assertIn('closeSettings()', main)
 
     def test_native_pager_retains_two_pages_without_fade_transformers(self):
         pager = (JAVA / 'ui/HomeSettingsPager.java').read_text()
@@ -70,9 +163,8 @@ class NavigationWiring(unittest.TestCase):
         self.assertNotIn('.setAlpha(', pager)
         nav = (JAVA / 'ui/HomeSettingsNavigation.java').read_text()
         self.assertIn('pager.setCurrentItem(page, animate && !Ui.reducedMotion', nav)
-        self.assertIn('updateProgress(position + offset)', nav)
-        self.assertIn('capsule.setProgress(progress)', nav)
         self.assertIn('View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS', nav)
+        self.assertNotIn('CapsuleNavigation', nav)
 
     def test_back_countdown_and_key_masking_follow_page_state_not_visibility(self):
         main = (JAVA / 'MAct.java').read_text()
@@ -90,7 +182,9 @@ class NavigationWiring(unittest.TestCase):
 
     def test_navigation_insets_are_not_added_twice_to_the_pages(self):
         main = (JAVA / 'MAct.java').read_text()
-        self.assertIn('Ui.padBottom(bottomNavigation, bars.bottom)', main)
+        self.assertNotIn('root.setPadding(bars.left, bars.top, bars.right, bottom)', main)
+        self.assertIn('lp.setMargins(bars.left, bars.top, bars.right, bottom)', main)
+        self.assertIn('pager.setLayoutParams(lp)', main)
         self.assertNotIn('Ui.padBottom(settingsContent, bars.bottom)', main)
         self.assertNotIn('Ui.padBottom(actionPanel, bars.bottom)', main)
         self.assertNotIn('R.id.actionBar', main)
@@ -120,32 +214,35 @@ class NavigationWiring(unittest.TestCase):
                      'game_air_coming_soon_detail', 'coming_soon'):
             self.assertNotIn(gone, strings)
 
-    def test_expiry_and_global_status_are_in_header_and_active_segment_is_blue(self):
+    def test_header_has_one_shield_and_one_safety_value(self):
+        """Approved home header: the gear, the licence time remaining, and one
+        shield with one safety value. The licence "Active" label and the second
+        service status are gone."""
         home = ids('page_home.xml')
         header_ids = {e.get(A + 'id') for e in home['@+id/mainHeader'].iter()}
-        for name in ('licenceSummary', 'timeLeftValue', 'statusValue', 'serverValue'):
+        for name in ('licenceSummary', 'timeLeftValue', 'serverValue'):
             self.assertIn('@+id/' + name, header_ids)
+        self.assertNotIn('@+id/statusValue', header_ids)
         self.assertNotIn('@+id/licenceCard', home)
         self.assertNotIn('@+id/expiresValue', home)
-        self.assertIn('@+id/licenceExpiresValue', ids('page_settings.xml'))
-        indicator = ET.parse(RES / 'drawable/bg_nav_indicator.xml').getroot()
-        self.assertEqual(indicator.find('solid').get(A + 'color'), '@color/accent')
-        self.assertIn('R.color.on_accent', (JAVA / 'ui/HomeSettingsNavigation.java').read_text())
+        # Account expiry moved to the account secondary sheet.
+        self.assertIn('@+id/licenceExpiresValue', ids('sheet_account.xml'))
+        self.assertNotIn('@+id/licenceExpiresValue', ids('page_settings.xml'))
 
-    def test_announcement_matches_card_surface_with_blue_heading_icon_and_white_message(self):
+    def test_home_notice_is_a_wrapping_footer_with_amber_icon_and_rule(self):
         home = ids('page_home.xml')
-        styles = {e.get('name'): e for e in ET.parse(RES / 'values/styles.xml').getroot().findall('style')}
-        card = styles['Widget.Anoy.Card.Announcement']
-        self.assertEqual(card.get('parent'), 'Widget.Anoy.Card')
-        base = {item.get('name'): item.text for item in styles['Widget.Anoy.Card']}
-        overrides = {item.get('name'): item.text for item in card}
-        for name in ('cardBackgroundColor', 'strokeWidth'):
-            self.assertEqual(overrides.get(name, base[name]), base[name])
-        self.assertEqual(home['@+id/panelNote'].get(A + 'textColor'), '@color/white')
-        heading = styles['Text.Dashboard.AnnouncementTitle']
-        self.assertEqual(next(e.text for e in heading if e.get('name') == 'android:textColor'), '@color/accent')
-        icon = home['@+id/panelNoteCard'].find('.//ImageView')
-        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/accent')
+        note = home['@+id/panelNoteCard']
+        self.assertEqual(note.get(A + 'visibility'), 'gone')
+        self.assertEqual(note[0].get(A + 'background'), '@color/ah_rule')
+        self.assertIsNone(note.get(A + 'background'))
+        self.assertEqual(home['@+id/panelNote'].get(A + 'textColor'), '@color/ah_notice')
+        self.assertIsNone(home['@+id/panelNote'].get(A + 'maxLines'))
+        self.assertEqual(home['@+id/panelNoteKicker'].get(A + 'visibility'), 'gone')
+        icon = note.find('.//ImageView')
+        self.assertEqual(icon.get('{http://schemas.android.com/apk/res-auto}tint'), '@color/home_announcement')
+        self.assertEqual(home['@+id/mainContent'][-2], home['@+id/gameCard'])
+        self.assertEqual(note.get(A + 'layout_marginTop'), '@dimen/space_32')
+        self.assertEqual(home['@+id/mainContent'][-1], note)
 
     def test_swipes_arbitrate_actual_events_before_child_scroll_interception(self):
         pager = (JAVA / 'ui/HomeSettingsPager.java').read_text()
@@ -162,20 +259,6 @@ class NavigationWiring(unittest.TestCase):
         self.assertIn('diagonalSwipeFromScrolledSettingsContentReachesHome', host)
         self.assertIn('diagonalSwipeStartingOnLaunchCancelsTheButtonAndTapStillWorks', host)
         self.assertIn('verticalSwipeStartingOnGameButtonKeepsItsScrollAndNeverLaunches', host)
-
-    def test_capsule_drags_use_one_tab_pitch_and_keep_visual_insets_separate(self):
-        capsule = (JAVA / 'ui/CapsuleNavigation.java').read_text()
-        nav = (JAVA / 'ui/HomeSettingsNavigation.java').read_text()
-        self.assertIn('onInterceptTouchEvent(MotionEvent event)', capsule)
-        self.assertIn('MotionEvent.ACTION_CANCEL', capsule)
-        self.assertIn('nav_indicator_inset', capsule)
-        self.assertIn('progress * segmentWidth', capsule)
-        self.assertNotIn('progress * indicator.getWidth()', capsule)
-        for required in ('capsule.setDragListener(', 'pager.beginFakeDrag()',
-                         'pager.fakeDragBy(-dx * pager.getWidth() / capsule.getSegmentWidth())',
-                         'pager.endFakeDrag()', 'select(capsuleStartPage, true)',
-                         'capsule.setDragListener(null)'):
-            self.assertIn(required, nav)
 
     def test_login_icon_controls_and_masking_do_not_reset_the_input_type(self):
         login = ids('activity_login.xml')
@@ -200,23 +283,35 @@ class NavigationWiring(unittest.TestCase):
         frame = splash.split('private void applyTime(long t)', 1)[1].split('private void setTextLayers', 1)[0]
         for forbidden in ('setText(', 'setLayoutParams(', 'requestLayout(', 'new ValueAnimator'):
             self.assertNotIn(forbidden, frame)
-        self.assertIn('loader.setTranslationY(', frame)
-        self.assertIn('hax.setTranslationY(', frame)
+        # Figma V3: the centered group fades in and holds. The old film moved the
+        # hidden splashName/loader/hax layers, which no longer exist visually.
+        self.assertIn('lockup.setAlpha(', frame)
+        self.assertIn('crest.setProgress(', frame)
+        self.assertIn('anoy.seek(t)', frame)
+        self.assertIn('FILM_MS = 1400L', splash)
+        self.assertIn('version.setAlpha(', frame)
+        self.assertNotIn('name.setAlpha(', frame)
+        self.assertNotIn('loader.setTranslationY(', frame)
+        self.assertNotIn('hax.setTranslationY(', frame)
+        # measure() must not depend on the collapsed splashName view.
+        measure = splash.split('private boolean measure()', 1)[1].split('private void applyTime', 1)[0]
+        self.assertNotIn('name.getHeight()', measure)
+        self.assertNotIn('name.getTop()', measure)
         self.assertIn('film.removeAllListeners()', splash)
         self.assertIn('film.removeAllUpdateListeners()', splash)
         self.assertIn('if (!filmDone || hold || handingOff) return false', splash)
         self.assertIn('check = Check.FAILED', splash)
         home = ids('page_home.xml')
-        self.assertEqual(home['@+id/headerStatuses'].tag, 'com.xlox.ui.StatusPairLayout')
+        self.assertIn('@+id/settingsButton', home)
 
     def test_static_dashboard_fonts_are_licensed_pinned_and_not_variable(self):
         fonts = {
-            'regular': (400, '2602c71d1f36c96da0022706f15da7d51102d19d10510b77b5a39bf861122807'),
-            'medium': (500, '729037f5dc28daa949c5ce8e69d945bf14faf2649db737e6eb085c120c778dd0'),
-            'semibold': (600, '2b2ab8c077256d2849465199657f042e36588a7b88d345acd2ab4e5807ebef99'),
+            'regular': (400, '913622a3cceba603ede19f59f227462a2025520c7ed7f362bf66cf0134bfcd87'),
+            'medium': (500, '2d97aaf3baaf885f0897c0bc19c7f477a7ac1161f53d37ec840c61596797c6bd'),
+            'semibold': (600, '6be4b4f246f52fa13471cbb80df1d9c520c269992059abaed894bbe5080aa7a3'),
         }
         for style, (weight, digest) in fonts.items():
-            data = (RES / 'font' / ('manrope_' + style + '.ttf')).read_bytes()
+            data = (RES / 'font' / ('inter_' + style + '.ttf')).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
             self.assertEqual(data[:4], b'\x00\x01\x00\x00')
             count = struct.unpack_from('>H', data, 4)[0]
@@ -229,13 +324,13 @@ class NavigationWiring(unittest.TestCase):
             self.assertEqual(struct.unpack_from('>H', data, tables[b'OS/2'][0] + 4)[0], weight)
             for required in (b'glyf', b'cmap', b'name', b'hmtx'):
                 self.assertIn(required, tables)
-        licence = (ROOT / 'app/src/main/assets/licenses/OFL-Manrope.txt').read_text()
+        licence = (ROOT / 'app/src/main/assets/licenses/OFL-Inter.txt').read_text()
         self.assertIn('SIL OPEN FONT LICENSE Version 1.1', licence)
         styles = (RES / 'values/styles.xml').read_text()
         self.assertIn('<style name="Text.Dashboard" parent="Text">', styles)
-        self.assertIn('@font/manrope_regular', styles)
-        self.assertIn('@font/manrope_medium', styles)
-        self.assertIn('@font/manrope_semibold', styles)
+        self.assertIn('@font/inter_regular', styles)
+        self.assertIn('@font/inter_medium', styles)
+        self.assertIn('@font/inter_semibold', styles)
 
     def test_source_version_and_compatible_runtime_pins(self):
         gradle = (ROOT / 'app/build.gradle').read_text()

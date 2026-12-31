@@ -1,32 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Re-download library (2.3.1, Settings > Updates): the shared sheet with a
-  handle. Kicker LIBRARY, the question, one line on when to use it, then the
-  primary Re-download and a tonal Cancel. Re-download hands over to the
-  existing library sheet (dialog_update) with its determinate progress.
-  The button drops the buttons' tabular figures: Inter's tabular hyphen would
-  read "Re - download".
--->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/redownloadRoot"
     style="@style/Sheet.Draggable">
 
     <View style="@style/SheetHandle" />
 
-    <TextView
-        style="@style/Text.Kicker"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/row_library" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/redownloadTitle"
-        style="@style/Text.TitleM"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/kicker_gap"
-        android:accessibilityHeading="true"
-        android:text="@string/redownload_title" />
+        <TextView
+            android:id="@+id/redownloadTitle"
+            style="@style/Text.TitleM"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/redownload_title" />
+
+        <!-- Approved: every sheet carries a close control in its header. -->
+        <ImageButton
+            android:id="@+id/sheetClose"
+            style="@style/IconButton.Sheet"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/ah_close" />
+    </LinearLayout>
 
     <TextView
         style="@style/Text.BodyS"

@@ -405,6 +405,15 @@ public final class UpdateGate {
 
     // ---------------------------------------------------------------- states
 
+    /**
+     * Re-runs the real status check. The approved maintenance screen's "Try
+     * again" needs this: its answer is the only thing that can clear the
+     * screen, and it must not submit a licence key to get there.
+     */
+    public void recheck() {
+        runCheck();
+    }
+
     private void runCheck() {
         renderChecking();
         final long started = SystemClock.elapsedRealtime();

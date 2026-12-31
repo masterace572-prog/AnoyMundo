@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Approved "App info" sheet (Settings > App > App info):
+    panel [ App version | 2.4.4 ] [ Updates | Up to date ]
+    row "Check for app updates" + "Last checked ..." caption
+    standalone "Open-source licences"
+
+  App info owns the version and the update information, which is why the old
+  "Check for app updates" row left the Settings list and the library
+  re-download moved to App status.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/appInfoSheetRoot"
+    style="@style/Sheet.Draggable">
+
+    <View style="@style/SheetHandle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.TitleM"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_appinfo" />
+
+        <!-- Approved: every sheet carries a close control in its header. -->
+        <ImageButton
+            android:id="@+id/sheetClose"
+            style="@style/IconButton.Sheet"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/ah_close" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:background="@drawable/bg_well"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_4"
+        android:paddingEnd="@dimen/space_4"
+        android:paddingTop="@dimen/space_4"
+        android:paddingBottom="@dimen/space_4">
+
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_info_version" />
+            <TextView
+                android:id="@+id/appInfoVersionValue"
+                style="@style/Text.Dashboard.RowValue.SingleLine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1"
+                android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+
+        <View style="@style/RowDivider" />
+
+        <LinearLayout
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_info_updates" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/checkUpdateSpinner"
+                    style="@style/Widget.Anoy.StatusSpinner"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:indeterminate="true"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/checkUpdateIcon"
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/ic_check"
+                    app:tint="@color/success" />
+
+                <TextView
+                    android:id="@+id/checkUpdateValue"
+                    style="@style/Text.Settings.Value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/checkUpdateGlyph"
+                    android:layout_width="@dimen/icon_small"
+                    android:layout_height="@dimen/icon_small"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ah_navigation"
+                    app:tint="@color/ah_muted" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View style="@style/RowDivider" />
+
+        <LinearLayout
+            android:id="@+id/checkUpdateRow"
+            style="@style/Row.Dashboard"
+            android:background="@null"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                style="@style/Text.Dashboard.RowLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_check_updates" />
+            <TextView
+                android:id="@+id/checkUpdateCaption"
+                style="@style/Text.Dashboard.Meta"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_16"
+                android:layout_weight="1"
+                android:gravity="end" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/appInfoLicences"
+        style="@style/Widget.Anoy.Button.Control"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:text="@string/settings_licences" />
+
+</LinearLayout>

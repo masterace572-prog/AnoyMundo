@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,6 +29,7 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 
 import com.xlox.R;
+import com.xlox.ui.Ui;
 import com.xlox.SplashActivity;
 
 import java.lang.reflect.Method;
@@ -97,8 +99,7 @@ public class LoginSplashUiTest {
     @Test
     public void loginSharesHomeTypographyAndPasteIsAnIconWithAFullTouchTarget() {
         TextView title = activity.findViewById(R.id.loginTitle);
-        assertEquals(ResourcesCompat.getFont(activity, R.font.manrope_semibold), title.getTypeface());
-        assertEquals(28f, title.getTextSize(), .1f);
+        assertEquals(32f, title.getTextSize(), .1f);
         assertTrue(activity.findViewById(R.id.pasteKey) instanceof ImageButton);
         ImageButton paste = activity.findViewById(R.id.pasteKey);
         ImageButton eye = activity.findViewById(R.id.toggleKey);
@@ -110,6 +111,7 @@ public class LoginSplashUiTest {
         }
         EditText key = activity.findViewById(R.id.userkey);
         assertTrue(key.getWidth() > Ui.dp(activity, 150));
+        // Figma order: key, eye inside the field, then the paste square.
         assertTrue(bounds(root, key).right <= bounds(root, eye).left);
         assertTrue(bounds(root, eye).right <= bounds(root, paste).left);
     }
@@ -172,11 +174,15 @@ public class LoginSplashUiTest {
         new LicenceKeyVisibility(key, largeRoot.findViewById(R.id.toggleKey));
         layout(largeRoot, 320, 640);
         Rect field = bounds(largeRoot, largeRoot.findViewById(R.id.keyField));
-        for (int id : new int[] {R.id.userkey, R.id.toggleKey, R.id.pasteKey}) {
+        for (int id : new int[] {R.id.userkey, R.id.toggleKey}) {
             Rect child = bounds(largeRoot, largeRoot.findViewById(id));
             assertTrue(field.contains(child));
             assertTrue(child.height() >= Ui.dp(themed, 48));
         }
+        // Paste is its own square button beside the field (Figma sign-in).
+        Rect paste = bounds(largeRoot, largeRoot.findViewById(R.id.pasteKey));
+        assertTrue(paste.width() >= Ui.dp(themed, 48));
+        assertTrue(paste.height() >= Ui.dp(themed, 48));
         assertEquals(1, key.getMaxLines());
         assertTrue(key.getWidth() > Ui.dp(themed, 120));
         assertTrue(key.getTextSize() <= Ui.dp(themed, 15 * 1.5f) + 1);
@@ -199,21 +205,37 @@ public class LoginSplashUiTest {
     }
 
     @Test
-    public void unchangedStatusRefreshesReuseTextAndTheTintedDot() {
+    public void approvedStatusSurfacesPassNoDotAndRefreshesStayCheap() {
+        // The approved design states safety in words only: no coloured dot on
+        // any status surface. These call sites pass 0 and must get no dot.
         TextView status = new TextView(activity);
-        StatusText.set(status, "Active", R.color.success, R.color.text_secondary);
-        Drawable dot = status.getCompoundDrawablesRelative()[0];
+        StatusText.set(status, "Safe", 0, R.color.text_primary);
         CharSequence text = status.getText();
+        assertNull(status.getCompoundDrawablesRelative()[0]);
+        for (int i = 0; i < 20; i++) {
+            StatusText.set(status, "Safe", 0, R.color.text_primary);
+            assertSame(text, status.getText());
+            assertNull(status.getCompoundDrawablesRelative()[0]);
+        }
+        StatusText.set(status, "Unsafe", 0, R.color.text_primary);
+        assertNotSame(text, status.getText());
+        assertNull(status.getCompoundDrawablesRelative()[0]);
+        StatusText.set(status, "—", 0, R.color.text_tertiary);
+        assertNull(status.getCompoundDrawablesRelative()[0]);
+    }
+
+    @Test
+    public void statusTextStillHonoursAnExplicitDotWhenOneIsAskedFor() {
+        // StatusText keeps the capability for surfaces that still want it; the
+        // approved home simply does not ask for one.
+        TextView status = new TextView(activity);
+        StatusText.set(status, "Expires soon", R.color.warning, R.color.text_secondary);
+        Drawable dot = status.getCompoundDrawablesRelative()[0];
         assertNotNull(dot);
         for (int i = 0; i < 20; i++) {
-            StatusText.set(status, "Active", R.color.success, R.color.text_secondary);
+            StatusText.set(status, "Expires soon", R.color.warning, R.color.text_secondary);
             assertSame(dot, status.getCompoundDrawablesRelative()[0]);
-            assertSame(text, status.getText());
         }
-        StatusText.set(status, "Safe", R.color.success, R.color.text_primary);
-        assertSame(dot, status.getCompoundDrawablesRelative()[0]);
-        StatusText.set(status, "Expires soon", R.color.warning, R.color.text_secondary);
-        assertNotSame(dot, status.getCompoundDrawablesRelative()[0]);
         StatusText.set(status, "—", 0, R.color.text_tertiary);
         assertNull(status.getCompoundDrawablesRelative()[0]);
     }
@@ -230,74 +252,78 @@ public class LoginSplashUiTest {
     }
 
     @Test
-    public void splashWordExchangeDoesNotSuperimposeTwoStrongWordsOrRelayoutEveryFrame() throws Exception {
-        ActivityController<SplashActivity> splashController = splash(true, 1.785f);
-        try {
-            SplashActivity splash = splashController.get();
-            TextView loader = splash.findViewById(R.id.splashLoader);
-            TextView hax = splash.findViewById(R.id.splashHax);
-            View name = splash.findViewById(R.id.splashName);
-            assertTrue(loader.getAlpha() < .25f);
-            assertTrue(hax.getAlpha() < .4f);
-            assertTrue(loader.getTranslationY() < 0f);
-            assertTrue(hax.getTranslationY() > 0f);
-            assertEquals(ContextCompat.getColor(splash, R.color.accent), hax.getCurrentTextColor());
-            assertEquals(ResourcesCompat.getFont(splash, R.font.manrope_semibold), loader.getTypeface());
-            int width = name.getWidth();
-            int height = name.getHeight();
-            // The debug frame uses this same pure function. Exercise a frame
-            // sweep without running the network or calling the navigation gate.
-            Method frame = SplashActivity.class.getDeclaredMethod("applyTime", long.class);
-            frame.setAccessible(true);
-            for (long t = 0; t <= 2850; t += 16) {
-                frame.invoke(splash, t);
-                assertEquals(width, name.getWidth());
-                assertEquals(height, name.getHeight());
-                assertFalse("Only render properties may change per frame", name.isLayoutRequested());
-                assertFalse(loader.getAlpha() > .4f && hax.getAlpha() > .4f);
-            }
-            frame.invoke(splash, 2850L);
-            assertEquals(0f, loader.getAlpha(), 0f);
-            assertEquals(1f, hax.getAlpha(), 0f);
-            assertEquals(0f, hax.getTranslationY(), 0f);
-        } finally {
-            splashController.pause().stop().destroy();
-        }
+    public void splashShowsCenteredBrandGroupAndVersion() {
+        ViewGroup splash = (ViewGroup) LayoutInflater.from(activity).inflate(R.layout.activity_splash, null);
+        layout(splash, 360, 800);
+        Rect lockup = bounds(splash, splash.findViewById(R.id.splashLockup));
+        assertTrue(lockup.left > 0 && lockup.right < 360);
+        // The approved artwork is split into the white mark and the gold swoosh
+        // so the splash can trace the swoosh over the mark, which is why the
+        // mark is a FrameLayout and not an ImageView any more. Both halves must
+        // be present, stacked in the same 112dp box, and the swoosh must start
+        // hidden so it traces in rather than appearing all at once.
+        View mark = splash.findViewById(R.id.splashMark);
+        assertNotNull(mark);
+        assertFalse(mark instanceof ImageView);
+        ImageView markArt = splash.findViewById(R.id.splashMarkA);
+        ImageView swoosh = splash.findViewById(R.id.splashSwoosh);
+        assertNotNull(markArt);
+        assertNotNull(swoosh);
+        assertNotNull(markArt.getDrawable());
+        assertNotNull(swoosh.getDrawable());
+        assertEquals(bounds(splash, markArt).width(), bounds(splash, mark).width());
+        assertEquals(bounds(splash, swoosh).height(), bounds(splash, mark).height());
+        assertEquals(activity.getString(R.string.app_name),
+                splash.<TextView>findViewById(R.id.splashAnoy).getText().toString());
+        assertEquals(activity.getString(R.string.splash_hax),
+                splash.<TextView>findViewById(R.id.splashHax).getText().toString());
+        assertEquals(ContextCompat.getColor(splash.getContext(), R.color.accent),
+                splash.<TextView>findViewById(R.id.splashHax).getCurrentTextColor());
+        TextView leftWord = splash.findViewById(R.id.splashAnoy);
+        TextView rightWord = splash.findViewById(R.id.splashHax);
+        assertSame(leftWord.getParent(), rightWord.getParent());
+        assertEquals(leftWord.getTextSize(), rightWord.getTextSize(), 0.1f);
+        assertEquals(leftWord.getTop() + leftWord.getBaseline(),
+                rightWord.getTop() + rightWord.getBaseline());
+        assertNotNull(splash.findViewById(R.id.splashVersion));
     }
 
     @Test
-    public void splashLockupFitsANarrowPhoneForBothBrandsWithoutClippingTheWordExchange() {
+    public void splashLockupFitsANarrowPhone() {
         ViewGroup splash = (ViewGroup) LayoutInflater.from(activity).inflate(R.layout.activity_splash, null);
         layout(splash, 320, 640);
         Rect lockup = bounds(splash, splash.findViewById(R.id.splashLockup));
-        Rect name = bounds(splash, splash.findViewById(R.id.splashName));
         assertTrue(lockup.left >= 0 && lockup.right <= 320);
-        assertTrue(name.left >= 0 && name.right <= 320);
-        assertFalse(splash.<ViewGroup>findViewById(R.id.splashSlot).getClipChildren());
-        assertFalse(splash.<ViewGroup>findViewById(R.id.splashName).getClipChildren());
     }
 
     @Test
-    public void reducedMotionSplashHoldsThenCutsToTheFinalWordWithoutContinuousMotion() {
+    public void reducedMotionSplashDoesNotMoveTheGroup() {
         Settings.Global.putFloat(activity.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 0f);
         ActivityController<SplashActivity> splashController = splash(false, 0f);
         try {
             SplashActivity splash = splashController.get();
-            TextView loader = splash.findViewById(R.id.splashLoader);
-            TextView hax = splash.findViewById(R.id.splashHax);
-            assertEquals(1f, loader.getAlpha(), 0f);
-            assertEquals(0f, hax.getAlpha(), 0f);
-            assertEquals(0f, splash.findViewById(R.id.splashName).getTranslationY(), 0f);
-            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000));
-            assertEquals(0f, loader.getAlpha(), 0f);
-            assertEquals(1f, hax.getAlpha(), 0f);
             float x = splash.findViewById(R.id.splashName).getTranslationX();
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000));
             assertEquals(x, splash.findViewById(R.id.splashName).getTranslationX(), 0f);
-            assertEquals(1f, splash.findViewById(R.id.splashName).getAlpha(), 0f);
             assertFalse(splash.isFinishing());
         } finally {
             splashController.pause().stop().destroy();
         }
+    }
+
+    @Test
+    public void loginFieldIsFlexibleWithEyeInsideAndPasteOutside() {
+        ViewGroup l = (ViewGroup) LayoutInflater.from(activity).inflate(R.layout.activity_login, null);
+        layout(l, 390, 844);
+        Rect field = bounds(l, l.findViewById(R.id.keyField));
+        Rect eye = bounds(l, l.findViewById(R.id.toggleKey));
+        Rect paste = bounds(l, l.findViewById(R.id.pasteKey));
+        assertTrue(field.contains(eye));
+        assertFalse(field.contains(paste));
+        // The paste button keeps the approved horizontal gutter, which the
+        // layout takes from gutter_wide (22dp) rather than a literal here.
+        int gutter = l.getResources().getDimensionPixelSize(R.dimen.gutter_wide);
+        assertTrue(paste.right <= 390 - gutter);
+        assertTrue(paste.width() >= Ui.dp(l.getContext(), 48));
     }
 }

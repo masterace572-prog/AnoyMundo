@@ -13,7 +13,6 @@ import android.util.Log;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.widget.TextView;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import android.view.animation.Interpolator;
@@ -174,22 +173,24 @@ public final class Ui {
 
     // ------------------------------------------------------------------ haptics
 
+    /**
+     * Press feedback. The approved design removes Vibration and all
+     * app-triggered vibration feedback, so this is deliberately a no-op: it
+     * keeps its signature so the many call sites stay readable, but it never
+     * asks the device to vibrate.
+     */
     public static void tap(View view) {
-        if (view != null) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        // No app-triggered vibration by design.
     }
 
-    /** Success: CONFIRM on API 30+, VIRTUAL_KEY before. */
+    /** Success feedback. Also silent: no app-triggered vibration. */
     public static void confirm(View view) {
-        if (view == null) return;
-        view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
+        // No app-triggered vibration by design.
     }
 
-    /** Error: REJECT on API 30+, LONG_PRESS before. */
+    /** Error haptic. Silent: the approved design removes app-triggered vibration. */
     public static void rejectHaptic(View view) {
-        if (view == null) return;
-        view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS);
+        // No app-triggered vibration by design.
     }
 
     /** Error feedback: REJECT haptic + a short horizontal shake. */
@@ -436,6 +437,12 @@ public final class Ui {
     public static BottomSheetDialog sheet(Activity activity, View content, boolean dismissable) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity, R.style.ThemeOverlay_Anoy_BottomSheet);
         dialog.setContentView(content);
+        // Sheets are inflated on demand, long after the activity's own
+        // Appearance.apply() has run, so the two switches are applied here as
+        // well. Without this a dialog button would keep the shape its XML style
+        // declares and ignore Rounded controls: ON is a pill, OFF is the 14dp
+        // radius, exactly like every other button on screen.
+        Appearance.apply(content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
@@ -451,6 +458,16 @@ public final class Ui {
         behavior.setDraggable(dismissable);
         behavior.setHideable(dismissable);
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+        // Approved: every sheet carries a close control in its header. Sheets
+        // that include @+id/sheetClose get it wired here once, rather than in
+        // each caller.
+        View close = content.findViewById(R.id.sheetClose);
+        if (close != null) {
+            close.setOnClickListener(v -> {
+                tap(v);
+                dialog.dismiss();
+            });
+        }
         return dialog;
     }
 }

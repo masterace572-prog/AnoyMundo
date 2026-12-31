@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The approved "server under maintenance" crane, converted from the
+     design's 220x168 inline SVG. Rectangles are emitted as path data,
+     because a vector drawable has no rect element. Colours use the
+     approved tokens where the artwork matches them. Keep the geometry
+     unchanged; it is the approved artwork, not a redraw. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="168dp"
+    android:viewportWidth="220"
+    android:viewportHeight="168">
+    <path
+        android:pathData="M177 117h13a2 2 0 0 1 2 2v27a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-27a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/surface_1"
+        />
+    <path
+        android:pathData="M27 134h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/surface_2"
+        />
+    <path
+        android:pathData="M36 121h18a2 2 0 0 1 2 2v23a2 2 0 0 1 -2 2h-18a2 2 0 0 1 -2 -2v-23a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/surface_1"
+        />
+    <path
+        android:pathData="M131 130h34a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-34a4 4 0 0 1 -4 -4v-10a4 4 0 0 1 4 -4Z"
+        android:fillColor="@color/surface_2"
+        />
+    <path
+        android:pathData="M157 137h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M147 137h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M137 137h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M131 109h34a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-34a4 4 0 0 1 -4 -4v-10a4 4 0 0 1 4 -4Z"
+        android:fillColor="@color/surface_2"
+        />
+    <path
+        android:pathData="M157 116h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M147 116h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M137 116h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M63 143h32a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-32a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M68 46h23a2 2 0 0 1 2 2v15a2 2 0 0 1 -2 2h-23a2 2 0 0 1 -2 -2v-15a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/accent"
+        />
+    <path
+        android:pathData="M73 50h13a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/surface_1"
+        />
+    <path
+        android:pathData="M39 46h17a2 2 0 0 1 2 2v11a2 2 0 0 1 -2 2h-17a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_tertiary"
+        />
+    <path
+        android:pathData="M32 40h146a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-146a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/accent"
+        />
+    <path
+        android:pathData="M143 40h10a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/text_primary"
+        />
+    <path
+        android:pathData="M147 68h2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/accent"
+        />
+    <path
+        android:pathData="M131 85h34a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-34a4 4 0 0 1 -4 -4v-11a4 4 0 0 1 4 -4Z"
+        android:fillColor="@color/surface_2"
+        />
+    <path
+        android:pathData="M157 92h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/accent"
+        />
+    <path
+        android:pathData="M147 92h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/accent"
+        />
+    <path
+        android:pathData="M137 92h1a2 2 0 0 1 2 2v1a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-1a2 2 0 0 1 2 -2Z"
+        android:fillColor="@color/accent"
+        />
+    <path
+        android:pathData="M19 149L201 149"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M71 126L86 141"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M86 111L71 126"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M71 96L86 111"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M86 81L71 96"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M71 66L86 81"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M86 65L86 142"
+        android:strokeColor="@color/accent"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M71 65L71 142"
+        android:strokeColor="@color/accent"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M78 17L78 39"
+        android:strokeColor="@color/accent"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M78 17L175 39"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M34 39L78 17"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M148 46L148 68"
+        android:strokeColor="@color/text_tertiary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M165 85L148 73"
+        android:strokeColor="@color/text_primary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+    <path
+        android:pathData="M131 85L148 73"
+        android:strokeColor="@color/text_primary"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        />
+</vector>

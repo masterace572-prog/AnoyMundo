@@ -1,0 +1,981 @@
+=== emulator QA started Sun Dec 27 03:25:18 UTC 2026 ===
+direct install failed (Performing Streamed Install
+adb: failed to install app/build/outputs/apk/anoy/debug/app-anoy-debug.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]); stripping native libs
+ABI-neutral install ok: app/build/outputs/apk/anoy/debug/app-anoy-debug.apk
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 1642
+Complete
+startup resumed:       topResumedActivity=ActivityRecord{d80734b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}|
+startup logcat: I/SP      ( 1494): Syncing emoticon_content_description (2022081613) with slices: [7a635888cb828dfa2fc744b7b9b50f04], metadata: false|I/SP      ( 1494): Syncing content_cache (2020101916) with slices: [3514c1e9a5c7d614d5646bd12032bfa6], metadata: true|I/SP      ( 1494): Sync for delight succeeded in 10372 ms: {added: [main_en_us_2022101700_1], metadata: false|
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.SplashActivity
+WaitTime: 1465
+Complete
+focus for splash_reduced_welcome:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured splash_reduced_welcome.png (1284930 bytes)
+focus for splash:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured splash.png (1284520 bytes)
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+WARN: app update screen did not open
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+WARN: mandatory update screen did not open
+Starting: Intent { cmp=com.xlox/.AppUpdateActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.AppUpdateActivity
+WaitTime: 929
+Complete
+focus for app_update_state_installing:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured app_update_state_installing.png (1284338 bytes)
+app update installing texts: text="Wallpaper &amp; style" text="Widgets" text="Home settings" 
+Starting: Intent { cmp=com.xlox/.AppUpdateActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.AppUpdateActivity
+WaitTime: 611
+Complete
+app update downloading texts: text="Wallpaper &amp; style" text="Widgets" text="Home settings" 
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+focus for splash_live_cold:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured splash_live_cold.png (1284749 bytes)
+WARN: no update action shown (already current or check failed)
+focus for live_gate_state:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured live_gate_state.png (1284338 bytes)
+update gate passed
+gate result focus:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+splash live log: 
+WARN: sign-in form missing after the gate
+focus for login:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login.png (1284432 bytes)
+login texts: text="Wallpaper &amp; style" text="Widgets" text="Home settings" 
+login button: missing
+WARN: userkey not on screen
+WARN: keyField not on screen
+keyboard state:   mShowRequested=false mShowExplicitlyRequested=false mShowForced=false mInputShown=false
+focus for login_keyboard:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_keyboard.png (1284338 bytes)
+focus for login_error_empty:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_error_empty.png (1280304 bytes)
+WARN: login not on screen
+focus for login_error_malformed:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_error_malformed.png (1283916 bytes)
+WARN: toggleKey not on screen
+focus for login_key_visible:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_key_visible.png (1283916 bytes)
+airplane mode enable
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+WARN: splash offline did not reach sign in
+splash offline texts: text="Wallpaper &amp; style" text="Widgets" text="Home settings" 
+splash offline focus:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+airplane mode disable
+airplane mode enable
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 750
+Complete
+airplane mode disable
+WARN: gateAction not on screen
+airplane mode enable
+WARN: userkey not on screen
+WARN: login not on screen
+focus for login_offline:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_offline.png (1284065 bytes)
+airplane mode disable
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 862
+Complete
+WARN: sign-in form missing
+focus for login_loading:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_loading.png (1283991 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 749
+Complete
+WARN: sign-in form missing
+focus for login_wrong:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_wrong.png (1283503 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 597
+Complete
+WARN: sign-in form missing
+focus for login_maintenance:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_maintenance.png (1283926 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 676
+Complete
+WARN: sign-in form missing
+focus for login_server:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_server.png (1284061 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 522
+Complete
+WARN: sign-in form missing
+focus for login_vpn:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_vpn.png (1283706 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 599
+Complete
+WARN: sign-in form missing
+focus for login_success:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_success.png (1283690 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 609
+Complete
+WARN: sign-in form missing
+WARN: success did not reach home
+focus for login_ok_home:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_ok_home.png (1283292 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 539
+Complete
+WARN: gate preview checking missing
+focus for gate_checking:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_checking.png (1283292 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 698
+Complete
+WARN: gate preview required missing
+focus for gate_required:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_required.png (1283707 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 474
+Complete
+WARN: gate preview downloading missing
+focus for gate_downloading:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_downloading.png (1283630 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 505
+Complete
+WARN: gate preview downloading_unknown missing
+focus for gate_downloading_unknown:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_downloading_unknown.png (1283515 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 591
+Complete
+WARN: gate preview installing missing
+focus for gate_installing:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_installing.png (1283319 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 602
+Complete
+WARN: gate preview done missing
+focus for gate_done:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_done.png (1283319 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 603
+Complete
+WARN: gate preview check_failed missing
+focus for gate_check_failed:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_check_failed.png (1283821 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 624
+Complete
+WARN: gate preview download_failed missing
+focus for gate_download_failed:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_download_failed.png (1283720 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 572
+Complete
+WARN: home missing
+focus for home:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home.png (1283780 bytes)
+focus for home_scrolled:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_scrolled.png (1358215 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 597
+Complete
+WARN: home missing
+focus for home_note_empty:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_note_empty.png (1357757 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 599
+Complete
+WARN: home missing
+focus for home_note_custom:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_note_custom.png (1357960 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 598
+Complete
+WARN: home missing
+focus for home_expired:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_expired.png (1358330 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 425
+Complete
+WARN: home missing
+focus for home_under_day:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_under_day.png (1358330 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 437
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: settingsAccountRow not on screen
+expiry_ist texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for account_expiry_ist:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured account_expiry_ist.png (1358361 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 534
+Complete
+WARN: home missing
+focus for home_loading:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_loading.png (1358391 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 490
+Complete
+WARN: home missing
+focus for home_server_warning:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_server_warning.png (1357752 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 463
+Complete
+WARN: home missing
+focus for home_preparing:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_preparing.png (1357752 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 456
+Complete
+WARN: home missing
+focus for home_launching:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_launching.png (1358511 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 447
+Complete
+WARN: home missing
+focus for home_error:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_error.png (1358339 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 587
+Complete
+WARN: home missing
+focus for home_snackbar:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_snackbar.png (1358139 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 497
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+focus for home_settings:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_settings.png (1358252 bytes)
+settings texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+settings storage texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+settings vibration texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+settings account row: gone
+WARN: settingsScroll not on screen
+focus for home_settings_bottom:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_settings_bottom.png (1358085 bytes)
+settings bottom texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: settingsAccountRow not on screen
+WARN: accountSignOut not on screen
+focus for home_signout_sheet:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_signout_sheet.png (1358085 bytes)
+signout sheet texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: signOutConfirm not on screen
+WARN: sign out did not reach sign in
+focus for signout_done:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured signout_done.png (1358543 bytes)
+signout focus:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+signout key field: missing
+signout saved key: 0
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 560
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: settingsScroll not on screen
+WARN: settingsAccountRow not on screen
+WARN: accountSignOut not on screen
+WARN: signOutForget not on screen
+WARN: forget this key did not reach sign in
+focus for forget_key_done:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured forget_key_done.png (1357710 bytes)
+forget focus:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+forget key field: missing
+forget saved key: 0
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 486
+Complete
+launch started target focus:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus for home_launch_started_return:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_launch_started_return.png (1357710 bytes)
+launch started texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 442
+Complete
+focus for home_launch_polish_throws_return:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_launch_polish_throws_return.png (1357710 bytes)
+launch started_polish_throws texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 449
+Complete
+focus for home_launch_null_running:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_launch_null_running.png (1357547 bytes)
+launch null_running texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 458
+Complete
+focus for home_launch_failed:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_launch_failed.png (1357366 bytes)
+launch null_dead texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 490
+Complete
+launch throws texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 583
+Complete
+game_closed target focus:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+game_closed running texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for home_game_closed:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_game_closed.png (1357366 bytes)
+game_closed after texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+game_closed log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 537
+Complete
+licence_extend before texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: COLD
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 1236
+WaitTime: 1256
+Complete
+licence_extend: back did not return to Anoy, bringing its task forward
+Starting: Intent { cmp=com.xlox/.MAct }
+focus for home_licence_extended:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_licence_extended.png (1357239 bytes)
+licence_extend after texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+licence_extend log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 468
+Complete
+licence_soon before texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: WARM
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 760
+WaitTime: 765
+Complete
+licence_soon: back did not return to Anoy, bringing its task forward
+Starting: Intent { cmp=com.xlox/.MAct }
+focus for home_licence_soon:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_licence_soon.png (1357893 bytes)
+licence_soon after texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+licence_soon log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 526
+Complete
+licence_fail before texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: WARM
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 507
+WaitTime: 528
+Complete
+licence_fail: back did not return to Anoy, bringing its task forward
+Starting: Intent { cmp=com.xlox/.MAct }
+focus for home_licence_offline:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_licence_offline.png (1357893 bytes)
+licence_fail after texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+licence_fail log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 341
+Complete
+licence_expired before texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { act=android.settings.SETTINGS }
+Status: ok
+LaunchState: WARM
+Activity: com.android.settings/.homepage.SettingsHomepageActivity
+TotalTime: 494
+WaitTime: 504
+Complete
+licence_expired: back did not return to Anoy, bringing its task forward
+Starting: Intent { cmp=com.xlox/.MAct }
+focus for home_licence_expired_by_panel:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_licence_expired_by_panel.png (1358080 bytes)
+licence_expired after texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+licence_expired log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 465
+Complete
+WARN: home missing
+licence summary description: 
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+focus for anim_splash_t05:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_splash_t05.png (1357978 bytes)
+focus for anim_splash_t10:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_splash_t10.png (1357978 bytes)
+focus for anim_splash_t15:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_splash_t15.png (1357978 bytes)
+focus for anim_splash_t20:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_splash_t20.png (1357978 bytes)
+screenrecord ok
+focus for anim_login:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_login.png (1357299 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 568
+Complete
+WARN: gate preview checking missing
+focus for anim_gate_checking:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_gate_checking.png (1357299 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 600
+Complete
+WARN: gate preview done missing
+focus for anim_gate_done:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_gate_done.png (1358072 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 556
+Complete
+WARN: home missing
+focus for anim_home_loading:   mCurrentFocus=Window{a33e994 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured anim_home_loading.png (1357893 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 508
+Complete
+WARN: sign-in form missing
+focus for login_font085:   mCurrentFocus=Window{7f5ac3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_font085.png (1354673 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 447
+Complete
+WARN: home missing
+focus for home_font085:   mCurrentFocus=Window{7f5ac3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_font085.png (1354844 bytes)
+focus for home_font085_scrolled:   mCurrentFocus=Window{7f5ac3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_font085_scrolled.png (298655 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 391
+Complete
+WARN: gate preview required missing
+focus for gate_font085:   mCurrentFocus=Window{7f5ac3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_font085.png (297846 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 571
+Complete
+WARN: sign-in form missing
+focus for login_font20:   mCurrentFocus=Window{7018e3c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_font20.png (326500 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 414
+Complete
+WARN: home missing
+focus for home_font20:   mCurrentFocus=Window{7018e3c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_font20.png (326488 bytes)
+focus for home_font20_scrolled:   mCurrentFocus=Window{7018e3c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_font20_scrolled.png (285775 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 360
+Complete
+WARN: gate preview required missing
+focus for gate_font20:   mCurrentFocus=Window{7018e3c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_font20.png (285514 bytes)
+Starting: Intent { cmp=com.xlox/.SplashActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.SplashActivity
+WaitTime: 530
+Complete
+focus for splash_360:   mCurrentFocus=Window{eccf946 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured splash_360.png (185143 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 444
+Complete
+WARN: sign-in form missing
+focus for login_360:   mCurrentFocus=Window{eccf946 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured login_360.png (184713 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 369
+Complete
+WARN: home missing
+focus for home_360:   mCurrentFocus=Window{eccf946 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_360.png (184759 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 345
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+focus for settings_360:   mCurrentFocus=Window{eccf946 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_360.png (184177 bytes)
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 425
+Complete
+WARN: gate preview required missing
+focus for gate_360:   mCurrentFocus=Window{eccf946 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_360.png (184584 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 525
+Complete
+WARN: home missing
+focus for home_typical:   mCurrentFocus=Window{b3fe06d u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_typical.png (292277 bytes)
+typical phone: gameCard/action bounds missing or offscreen
+typical phone: airGameCard/action bounds missing or offscreen
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.SplashActivity
+WaitTime: 525
+Complete
+captured icon_recents.png
+captured icon_drawer_default.png
+drawer icon default: content-desc="Anoy" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="true" password="false" selected="false" bounds="[58,761][299,1089]"
+Error: Unable to retrieve overlay information for com.android.theme.icon.circle
+icon shape overlay circle unavailable
+Error: Unable to retrieve overlay information for com.android.theme.icon.squircle
+icon shape overlay squircle unavailable
+Error: Unable to retrieve overlay information for com.android.theme.icon.roundedrect
+icon shape overlay roundedrect unavailable
+Error: Unable to retrieve overlay information for com.android.theme.icon.teardrop
+icon shape overlay teardrop unavailable
+obb source listing: total 354320|-rw-rw---- 1 shell ext_obb_rw   2097152 2026-12-27 04:12 main.19.com.pubg.imobile.obb|-rw-rw---- 1 shell ext_obb_rw 335544320 2026-12-27 04:12 main.20.com.pubg.imobile.obb|-rw-rw---- 1 shell ext_obb_rw  25165824 2026-12-27 04:12 patch.20.com.pubg.imobile.obb|
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 977
+Complete
+obb0 focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+obb0 texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+obb0 log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 469
+Complete
+obb1 mid texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+obb1 focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+obb1 log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 503
+Complete
+obb2 mid texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+obb2 focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+obb2 log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 665
+Complete
+obb3 focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus for home_obb3_missing:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_obb3_missing.png (1357605 bytes)
+obb3 texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+obb3 log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 527
+Complete
+perm_allow pid before: 
+perm_explain_all_files focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_explain_all_files texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: permExplainContinue not on screen
+perm_allow step1 focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_allow step2 focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_explain_install focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_explain_install texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: permExplainContinue not on screen
+perm_allow step3 focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_allow final focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_allow pid after: 
+perm_allow log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 555
+Complete
+perm_resume focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_resume log: 
+perm_allow granted: android.permission.ACCESS_FINE_LOCATION:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.BLUETOOTH_CONNECT:granted=true,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.POST_NOTIFICATIONS:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.READ_EXTERNAL_STORAGE:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] android.permission.RECORD_AUDIO:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.WRITE_EXTERNAL_STORAGE:granted=false,flags=[USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 419
+Complete
+perm_files_deny prompt focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_files_deny focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_files_deny texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+perm_files_deny log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 519
+Complete
+perm_install_deny_explain focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_install_deny_explain texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: permExplainContinue not on screen
+perm_install_deny prompt focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_install_deny focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus for home_perm_install_denied:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_perm_install_denied.png (1356752 bytes)
+perm_install_deny texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+perm_install_deny log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 583
+Complete
+perm_all_files_deny_explain focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_all_files_deny_explain texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: permExplainContinue not on screen
+perm_all_files_deny prompt focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_all_files_deny focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+perm_all_files_deny texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+perm_all_files_deny log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 579
+Complete
+perm_not_now sheet focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+WARN: permExplainNotNow not on screen
+perm_not_now focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus for home_perm_not_now:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_perm_not_now.png (1357351 bytes)
+perm_not_now texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+perm_not_now log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 583
+Complete
+focus for home_clock_a:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_clock_a.png (1357351 bytes)
+home_clock_a texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for home_clock_b:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured home_clock_b.png (1357351 bytes)
+home_clock_b texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 430
+Complete
+WARN: home missing
+help_first first: none
+home texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 572
+Complete
+WARN: home missing
+help_first second: none
+help_first log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 561
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: helpButton not on screen
+focus for help_sheet:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured help_sheet.png (1356965 bytes)
+help sheet texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: helpCopySupport not on screen
+focus for help_support_info:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured help_support_info.png (1357140 bytes)
+help support info: missing
+help support texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+WARN: supportInfoCopy not on screen
+help copied texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for help_support_copied:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured help_support_copied.png (1357825 bytes)
+help log: 
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 586
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: settingsAccountRow not on screen
+licence masked: missing
+licence card description: 
+licence settings texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for settings_licence:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_licence.png (1357484 bytes)
+WARN: licenceKeyEye not on screen
+licence revealed: missing
+focus for settings_key_revealed:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_key_revealed.png (1357484 bytes)
+WARN: licenceKeyRow not on screen
+licence copied: missing
+focus for settings_key_copied:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_key_copied.png (1357484 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 554
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: checkUpdateRow not on screen
+app check current: missing
+focus for settings_update_current:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_update_current.png (1358118 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 574
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: checkUpdateRow not on screen
+app check failed: missing
+focus for settings_update_failed:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_update_failed.png (1357369 bytes)
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 487
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: checkUpdateRow not on screen
+WARN: update screen missing
+app check available focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+app check available texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for settings_update_available:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_update_available.png (1357510 bytes)
+WARN: appUpdateLater not on screen
+app check not now focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+app check not now settings: gone
+Starting: Intent { cmp=com.xlox/.MAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.MAct
+WaitTime: 374
+Complete
+WARN: home missing
+WARN: settingsButton not on screen
+WARN: settings page missing
+WARN: redownloadRow not on screen
+redownload sheet texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for settings_redownload_confirm:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured settings_redownload_confirm.png (1358041 bytes)
+WARN: redownloadCancel not on screen
+redownload cancel: closed
+Starting: Intent { cmp=com.xlox/.LogAct (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.LogAct
+WaitTime: 435
+Complete
+WARN: gate preview redownloaded missing
+redownload done texts: text="Sun, Dec 27" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="Gmail" 
+focus for gate_redownloaded:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured gate_redownloaded.png (1357591 bytes)
+direct install failed (Performing Streamed Install
+adb: failed to install app/build/outputs/apk/anoy/release/app-anoy-release.apk: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]); stripping native libs
+ABI-neutral install ok: app/build/outputs/apk/anoy/release/app-anoy-release.apk
+Starting: Intent { cmp=com.xlox/.SplashActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.xlox/.SplashActivity
+WaitTime: 629
+Complete
+release focus:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus for release_login:   mCurrentFocus=Window{743324f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+captured release_login.png (1358826 bytes)
+=== emulator QA finished Sun Dec 27 04:26:18 UTC 2026 ===

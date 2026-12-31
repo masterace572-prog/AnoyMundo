@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,6 +18,8 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -25,10 +28,12 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
 import com.xlox.ui.Ui;
+import com.xlox.ui.Appearance;
 import com.xlox.ui.StatusText;
 import com.xlox.ui.HomeSettingsPager;
 import com.xlox.ui.HomeSettingsNavigation;
@@ -42,6 +47,7 @@ import com.xlox.utils.GameRunState;
 import com.xlox.utils.ConcurrentLaunchGuard;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
+import com.xlox.utils.CrashSignal;
 import com.xlox.utils.Prefs;
 import com.xlox.utils.StorageAccess;
 import com.xlox.utils.UpdateException;
@@ -49,6 +55,7 @@ import com.xlox.utils.UpdateException;
 import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -150,8 +157,14 @@ public class MAct extends AppCompatActivity {
     public static final String EXTRA_QA_REFRESH = "qa_refresh";
     /** Debug builds only: stores this as the saved licence key (sign-out checks). */
     public static final String EXTRA_QA_SAVED_KEY = "qa_saved_key";
+    public static final String EXTRA_QA_CRASH_PROMPT = "qa_crash_prompt";
     /** Debug builds only: open the sample screen with Settings showing. */
     public static final String EXTRA_QA_SETTINGS = "qa_settings";
+    /**
+     * Debug builds only: store the Canvas preference exactly as the Settings
+     * switch would have left it, so a capture can show the artwork on or off.
+     */
+    public static final String EXTRA_QA_CANVAS = "qa_canvas";
     /**
      * Debug builds only (with qa_preview): draw the countdown once and stop the
      * per-second tick, so the UI goes idle for uiautomator dumps in QA.
@@ -177,8 +190,11 @@ public class MAct extends AppCompatActivity {
     private TextView gameUpdateText;
     private View licenceSummary;
     private int statusLook = -1;
-    private TextView statusValue;
     private String formattedExpiry;
+    /** Approved licence card: the same IST expiry without the time ("14 Nov 2026"). */
+    private String formattedExpiryDate;
+    /** Approved licence card: the IST expiry under the account title. */
+    private TextView settingsCardExpiry;
     /** Compact header expiry; the exact IST date remains in Settings and TalkBack. */
     private TextView timeLeftValue;
     private TextView gameVersionText;
@@ -192,6 +208,7 @@ public class MAct extends AppCompatActivity {
     private final ExecutorService ioExecutor =
             Executors.newSingleThreadExecutor(r -> new Thread(r, "anoy-home-io"));
     /** Settings > Licence (2.3.1). */
+    private View licenceKeyRow;
     private TextView licenceKeyValue;
     private android.widget.ImageButton licenceKeyEye;
     private TextView licenceStatusValue;
@@ -199,13 +216,14 @@ public class MAct extends AppCompatActivity {
     private boolean keyRevealed;
     private final Runnable restoreKey = this::renderLicenceKey;
     /** Settings > Updates (2.3.1). */
-    private TextView libraryVersionValue;
     private View checkUpdateSpinner;
     private View checkUpdateIcon;
     private TextView checkUpdateValue;
     private View checkUpdateGlyph;
     /** 2.3.4: "Last checked today, 14:32" (IST) under the row label, or "Not checked yet". */
     private TextView checkUpdateCaption;
+    /** The App info sheet row that runs the check; null when that sheet is closed. */
+    private View checkUpdateRow;
     private final Runnable slowAppCheck = () -> {
         if (this.appCheckRunning && this.checkUpdateValue != null) {
             Ui.swapText(this.checkUpdateValue, getString(R.string.settings_still_checking));
@@ -217,6 +235,10 @@ public class MAct extends AppCompatActivity {
     private ExecutorService appCheckExecutor;
     private UpdateGate redownloadGate;
     private BottomSheetDialog helpSheet;
+    private BottomSheetDialog appStatusSheet;
+    private final Runnable refreshPanelLabel = this::renderPanelLabel;
+    // Monotonic, in memory only. Never use the saved licence time as network evidence.
+    private static volatile long panelReplyAt = -1L;
     private TextView serverValue;
     private MaterialButton primaryAction;
 
@@ -250,6 +272,7 @@ public class MAct extends AppCompatActivity {
 
     private long expiryMillis = -1L;
     private SimpleDateFormat expiryFormat;
+    private SimpleDateFormat expiryDateFormat;
     private TextView licenceChecked;
     /** Licence refresh (see maybeRefreshLicence). */
     private final ExecutorService licenceExecutor =
@@ -344,6 +367,10 @@ public class MAct extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Record an uncaught crash before anything else can fail, so the next
+        // stable start can offer one dismissible prompt. The handler chains to
+        // the platform's own, so crash handling is unchanged.
+        CrashSignal.install(this);
 
         String expiry = readNative(NativeField.EXPIRY);
         preview = BuildConfig.DEBUG && getIntent() != null
@@ -351,6 +378,11 @@ public class MAct extends AppCompatActivity {
         qaLaunch = preview ? getIntent().getStringExtra(EXTRA_QA_LAUNCH) : null;
         qaFreezeClock = preview && getIntent().getBooleanExtra(EXTRA_QA_FREEZE_CLOCK, false);
         qaGameMs = preview ? getIntent().getLongExtra(EXTRA_QA_GAME_MS, 0L) : 0L;
+        // Debug builds only (QA): force the shared Canvas preference before the
+        // switches bind, so a capture can show the artwork on or off.
+        if (preview && getIntent().hasExtra(EXTRA_QA_CANVAS)) {
+            Appearance.setCanvas(this, getIntent().getBooleanExtra(EXTRA_QA_CANVAS, false));
+        }
         if (!preview && (expiry == null || expiry.isEmpty() || "NULL".equalsIgnoreCase(expiry))) {
             // Process was restarted and the native session is gone: sign in again.
             Log.i(TAG, "No active session, returning to sign in");
@@ -371,7 +403,6 @@ public class MAct extends AppCompatActivity {
         gameUpdateCard = findViewById(R.id.gameUpdateCard);
         gameUpdateText = findViewById(R.id.gameUpdateText);
         licenceSummary = findViewById(R.id.licenceSummary);
-        statusValue = findViewById(R.id.statusValue);
         timeLeftValue = findViewById(R.id.timeLeftValue);
         gameVersionText = findViewById(R.id.gameVersion);
         gameStateValue = findViewById(R.id.gameStateValue);
@@ -393,14 +424,8 @@ public class MAct extends AppCompatActivity {
         gameTitle.setText(R.string.game_name);
         setupHeader();
         setupSettings();
-        ((TextView) findViewById(R.id.modelValue)).setText(deviceName());
-        ((TextView) findViewById(R.id.androidValue)).setText(getString(R.string.android_version,
-                Build.VERSION.RELEASE, Build.VERSION.SDK_INT));
 
-        findViewById(R.id.signOut).setOnClickListener(v -> {
-            Ui.tap(v);
-            confirmSignOut();
-        });
+        // Sign out lives in the Account secondary sheet, opened from the licence card.
         // Help opens only from the "?" button - never on its own.
         findViewById(R.id.helpButton).setOnClickListener(v -> {
             Ui.tap(v);
@@ -422,6 +447,7 @@ public class MAct extends AppCompatActivity {
         // zone the phone is set to ("14 Nov 2026, 10:30 PM IST").
         longDate = istFormat("d MMMM yyyy");
         expiryFormat = istFormat(EXPIRY_PATTERN);
+        expiryDateFormat = istFormat(EXPIRY_DATE_PATTERN);
         setExpiry(expiry);
         // Sign in just checked the licence: the first refresh waits its turn.
         lastLicenceAttempt = SystemClock.elapsedRealtime();
@@ -461,16 +487,23 @@ public class MAct extends AppCompatActivity {
             }, HOME_STORAGE_ASK_DELAY_MS);
         }
         setupNavigation(savedInstanceState);
+        findViewById(R.id.settingsBackButton).setOnClickListener(v -> closeSettings());
     }
 
-    /** Status bar above both pages; only navigation owns the bottom inset. */
+    /** Status bar above both pages; the system gesture inset pads the bottom once. */
     private void setupInsets() {
         View root = findViewById(R.id.mainRoot);
         Ui.maxWidth(findViewById(R.id.mainContent), 600);
-        View bottomNavigation = findViewById(R.id.bottomNavigationHost);
         Ui.onInsets(root, (bars, bottom, ime) -> {
-            root.setPadding(bars.left, bars.top, bars.right, 0);
-            Ui.padBottom(bottomNavigation, bars.bottom);
+            // Only the pager avoids system controls. Its sibling draws to every edge.
+            View pager = findViewById(R.id.homeSettingsPager);
+            android.view.ViewGroup.MarginLayoutParams lp =
+                    (android.view.ViewGroup.MarginLayoutParams) pager.getLayoutParams();
+            if (lp.leftMargin != bars.left || lp.topMargin != bars.top
+                    || lp.rightMargin != bars.right || lp.bottomMargin != bottom) {
+                lp.setMargins(bars.left, bars.top, bars.right, bottom);
+                pager.setLayoutParams(lp);
+            }
         });
     }
 
@@ -511,6 +544,41 @@ public class MAct extends AppCompatActivity {
             main.postDelayed(runningCheck, 1000L);
             main.postDelayed(licenceTimer, LICENCE_REFRESH_EVERY_MS);
         }
+        maybeShowCrashPrompt();
+    }
+
+    /**
+     * Approved crash recovery: after a confirmed previous crash, show ONE
+     * dismissible prompt on the next stable start. Non-blocking, shown once per
+     * event, and skipped entirely when there is no reliable signal -- a
+     * force-stop, an eviction or a plain restart never reach the handler.
+     */
+    private void maybeShowCrashPrompt() {
+        // QA only: a debug build can ask for the prompt directly, so the screen
+        // is capturable without actually crashing the emulator.
+        boolean qa = preview && getIntent() != null && getIntent().getBooleanExtra(EXTRA_QA_CRASH_PROMPT, false);
+        if (!qa && !CrashSignal.shouldPrompt(this)) return;
+        // Consume the marker now, so a rotation or a resume cannot show it twice
+        // and a crash during the prompt cannot start a loop.
+        CrashSignal.clear(this);
+        main.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            Log.i(TAG, "Crash: showing the recovery prompt");
+            View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_crash_prompt, null, false);
+            BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+            View review = sheetView.findViewById(R.id.crashPromptReview);
+            if (review != null) review.setOnClickListener(v -> {
+                Ui.tap(v);
+                sheet.dismiss();
+                showReportProblem();
+            });
+            View notNow = sheetView.findViewById(R.id.crashPromptNotNow);
+            if (notNow != null) notNow.setOnClickListener(v -> {
+                Ui.tap(v);
+                sheet.dismiss();
+            });
+            sheet.show();
+        }, 700L);
     }
 
     @Override
@@ -525,12 +593,14 @@ public class MAct extends AppCompatActivity {
         // Leaving the warning cancels it. A background timer can never authorize a launch.
         if (concurrentSheet != null) concurrentSheet.dismiss();
         if (versionSheet != null) versionSheet.dismiss();
+        main.removeCallbacks(refreshPanelLabel);
         super.onStop();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        renderPanelLabel();
         if (primaryAction == null) return;
         refreshGameState();
         // A launch reported as failed, but the game is up after all: drop the stale error.
@@ -724,6 +794,8 @@ public class MAct extends AppCompatActivity {
             permissionSheet = null;
         }
         if (gate != null) gate.dispose();
+        main.removeCallbacks(refreshPanelLabel);
+        if (appStatusSheet != null) appStatusSheet.dismiss();
         if (redownloadGate != null) redownloadGate.dispose();
         if (appCheckExecutor != null) appCheckExecutor.shutdownNow();
         if (navigation != null) navigation.dispose();
@@ -746,6 +818,7 @@ public class MAct extends AppCompatActivity {
 
     /** Called by LogAct.checkLicence right after Check, with CHECK_LOCK held. */
     static void onLicenceChecked(boolean ok, boolean quietRefresh) {
+        panelReplyAt = ok ? SystemClock.elapsedRealtime() : -1L;
         String expiry = ok ? rawNative(NativeField.EXPIRY) : null;
         synchronized (SESSION) {
             if (ok && hasExpiry(expiry)) {
@@ -839,10 +912,13 @@ public class MAct extends AppCompatActivity {
             // Unknown (or still loading): a tertiary dash, no dot.
             setDot(serverValue, getString(R.string.dash), 0, R.color.text_tertiary);
         } else {
-            String lower = status.toLowerCase(Locale.US);
-            boolean safe = lower.contains("safe") && !lower.contains("unsafe") && !lower.contains("not safe");
-            setDot(serverValue, status, safe ? R.color.success : R.color.warning, R.color.text_primary);
+            // Only exact, explicit signals receive colour. Unknown wording is neutral.
+            setDot(serverValue, status, 0, PanelState.homeColour(status));
         }
+        ImageView shield = findViewById(R.id.overviewShield);
+        boolean safe = !loading && "safe".equalsIgnoreCase(status);
+        shield.setImageResource(safe ? R.drawable.ah_shield_checked : R.drawable.ah_shield_outline);
+        shield.setImageTintList(android.content.res.ColorStateList.valueOf(serverValue.getCurrentTextColor()));
         String rawNote = preview ? qaNote() : readNative(NativeField.CREDIT);
         String note = tidyNote(rawNote);
         if (note.isEmpty()) {
@@ -976,7 +1052,11 @@ public class MAct extends AppCompatActivity {
             openLogin(result);
             return;
         } else {
-            Log.d(TAG, "Licence refresh failed, keeping the last known time: " + result);
+            // Info, not debug: the QA harness reads this line as the only proof
+            // that a failed refresh kept the last known time instead of signing
+            // out. A debug-only line disappears from a release build's logcat,
+            // which makes the check silently unverifiable.
+            Log.i(TAG, "Licence refresh failed, keeping the last known time: " + result);
             licenceStale = true;
         }
         renderLicenceChecked();
@@ -988,9 +1068,14 @@ public class MAct extends AppCompatActivity {
     private void setExpiry(String expiry) {
         expiryMillis = parseExpiryMillis(expiry);
         if (expiryMillis > 0) {
-            formattedExpiry = expiryFormat.format(new Date(expiryMillis));
+            Date at = new Date(expiryMillis);
+            formattedExpiry = expiryFormat.format(at);
+            formattedExpiryDate = expiryDateFormat.format(at);
         } else if (hasExpiry(expiry)) {
             formattedExpiry = expiry;
+            formattedExpiryDate = expiry;
+        } else {
+            formattedExpiryDate = null;
         }
         lastA11yMinute = Long.MIN_VALUE;
         if (expired && expiryMillis > System.currentTimeMillis()) {
@@ -1049,6 +1134,18 @@ public class MAct extends AppCompatActivity {
             String settingsExpiry = formattedExpiry != null ? formattedExpiry : getString(R.string.dash);
             if (!settingsExpiry.contentEquals(licenceExpiresValue.getText())) licenceExpiresValue.setText(settingsExpiry);
         }
+        // Approved licence card: "Expires <date>" under the account title. The
+        // card carries the date only; the exact IST time is in Licence info.
+        // When the expiry is unknown the card shows the bare dash rather than a
+        // word that would imply a date.
+        if (settingsCardExpiry != null) {
+            CharSequence cardExpiry = formattedExpiryDate != null
+                    ? getString(R.string.licence_card_expiry, formattedExpiryDate)
+                    : getString(R.string.dash);
+            if (!cardExpiry.toString().contentEquals(settingsCardExpiry.getText())) {
+                settingsCardExpiry.setText(cardExpiry);
+            }
+        }
         if (expiryMillis <= 0 || loading) {
             // Unknown expiry: a tertiary dash, no dot.
             showCountdownText(getString(R.string.dash), R.color.text_tertiary);
@@ -1075,7 +1172,7 @@ public class MAct extends AppCompatActivity {
         long hours = (total % 86400L) / 3600L;
         long minutes = (total % 3600L) / 60L;
         long seconds = total % 60L;
-        showCountdownText(formatCountdown(days, hours, minutes, seconds), R.color.text_primary);
+        showCountdownText(membershipPill(days, hours, minutes), R.color.accent);
         long minute = total / 60L;
         if (minute != lastA11yMinute) {
             StringBuilder left = new StringBuilder();
@@ -1093,11 +1190,21 @@ public class MAct extends AppCompatActivity {
         }
     }
 
-    /** Two useful units fit the header; exact expiry is available in Settings. */
-    static String formatCountdown(long days, long hours, long minutes, long seconds) {
-        if (days > 0) return String.format(Locale.US, "%dd %02dh", days, hours);
-        if (hours > 0) return String.format(Locale.US, "%dh %02dm", hours, minutes);
-        return String.format(Locale.US, "%dm %02ds", minutes, seconds);
+    /**
+     * Figma V3 membership pill: day granularity ("12 days left"), falling back to
+     * hours and then minutes so a short licence still reads honestly.
+     */
+    private String membershipPill(long days, long hours, long minutes) {
+        if (days > 0) {
+            return getResources().getQuantityString(R.plurals.membership_days_left,
+                    (int) days, (int) days);
+        }
+        if (hours > 0) {
+            return getResources().getQuantityString(R.plurals.membership_hours_left,
+                    (int) hours, (int) hours);
+        }
+        return getResources().getQuantityString(R.plurals.membership_minutes_left,
+                (int) minutes, (int) minutes);
     }
 
     private void showCountdownText(String text, int colourRes) {
@@ -1122,18 +1229,24 @@ public class MAct extends AppCompatActivity {
     private void setStatusLook(int look) {
         if (look == statusLook) return;
         statusLook = look;
-        applyLook(statusValue, look);
+        // Home no longer carries the licence "Active" label; only the Settings
+        // licence sheet still shows the licence status.
         if (licenceStatusValue != null) applyLook(licenceStatusValue, look);
     }
 
-    /** Home's status and Settings > Licence > Status show the same dot + word. */
+    /**
+     * Settings > Licence > Status: the real licence status in words, without a
+     * dot. The approved row is a label and a value, and the state colour alone
+     * would be read as a status indicator the panel never sends, so the word is
+     * the only signal. The word still comes from the panel's own status.
+     */
     private void applyLook(TextView view, int look) {
         if (look == LOOK_ACTIVE) {
-            setDot(view, getString(R.string.active), R.color.success, R.color.text_secondary);
+            setDot(view, getString(R.string.active), 0, R.color.text_primary);
         } else if (look == LOOK_SOON) {
-            setDot(view, getString(R.string.expires_soon), R.color.warning, R.color.text_secondary);
+            setDot(view, getString(R.string.expires_soon), 0, R.color.text_secondary);
         } else if (look == LOOK_EXPIRED) {
-            setDot(view, getString(R.string.expired), R.color.danger, R.color.text_secondary);
+            setDot(view, getString(R.string.expired), 0, R.color.text_secondary);
         } else {
             setDot(view, getString(R.string.dash), 0, R.color.text_tertiary);
         }
@@ -1246,6 +1359,8 @@ public class MAct extends AppCompatActivity {
     static final TimeZone IST = TimeZone.getTimeZone("Asia/Kolkata");
     /** Same text as the panel's humanDate(): "14 Nov 2026, 10:30 PM IST". */
     static final String EXPIRY_PATTERN = "d MMM yyyy, h:mm a 'IST'";
+    /** The Settings card carries the date only; the exact time stays in Licence info. */
+    static final String EXPIRY_DATE_PATTERN = "d MMM yyyy";
 
     /** A formatter that shows Indian Standard Time in English, like the panel. */
     static SimpleDateFormat istFormat(String pattern) {
@@ -1297,7 +1412,7 @@ public class MAct extends AppCompatActivity {
     /** One concise package-specific state; no server/library metadata in game cards. */
     private void refreshGameState() {
         for (GameSession game : games) {
-            game.installed = isInstalled(game.target.packageName) || (qaLaunch != null && game == qaLaunchTarget);
+            game.installed = isInstalled(game.target.packageName) || qaInstalled(game);
             if (!game.installed && game.runtime.isRunning()) game.runtime.stopped(SystemClock.elapsedRealtime());
             String version = installedVersionName(game.target.packageName);
             game.title.setText(gameName(game));
@@ -1307,7 +1422,7 @@ public class MAct extends AppCompatActivity {
             if (version != null) game.version.setText(getString(R.string.splash_version, version));
             boolean available = libraryAvailable(game);
             if (game.runtime.isRunning()) {
-                setDot(game.state, getString(R.string.state_running), R.color.success, R.color.text_primary);
+                setDot(game.state, getString(R.string.state_running), 0, R.color.text_primary);
             } else if (!game.installed) {
                 setDot(game.state, getString(R.string.state_not_installed), 0, R.color.text_secondary);
             } else if (!available) {
@@ -1318,7 +1433,8 @@ public class MAct extends AppCompatActivity {
             } else if (game.obbState == AppManager.ObbState.MISSING) {
                 setDot(game.state, getString(R.string.state_obb_missing), R.color.warning, R.color.text_secondary);
             } else if (readyToLaunch(game)) {
-                setDot(game.state, getString(R.string.state_ready), R.color.success, R.color.text_primary);
+                // Redundant with the Launch action: no label, no dot.
+                setDot(game.state, "", 0, R.color.text_secondary);
             } else if (game.checkingObb) {
                 setDot(game.state, getString(R.string.state_checking_files), 0, R.color.text_secondary);
             } else if (game.obbState == AppManager.ObbState.UNKNOWN) {
@@ -1368,9 +1484,18 @@ public class MAct extends AppCompatActivity {
         return getString(R.string.game_name);
     }
 
+    /**
+     * Debug preview only: the package named by qa_game counts as installed and
+     * its library as available, so the installed / ready home state can be
+     * screenshotted. Deliberately separate from qa_launch, which starts the
+     * launch flow and would leave the screen.
+     */
+    private boolean qaInstalled(GameSession game) {
+        return preview && qaLaunchTarget != null && game == qaLaunchTarget;
+    }
+
     private boolean libraryAvailable(GameSession game) {
-        return (preview && qaLaunch != null && game == qaLaunchTarget)
-                || LibManager.isUsableLib(this, game.target);
+        return qaInstalled(game) || LibManager.isUsableLib(this, game.target);
     }
 
     private boolean controlsBlocked() {
@@ -1439,47 +1564,71 @@ public class MAct extends AppCompatActivity {
         sheet.setOnDismissListener(d -> {
             if (helpSheet == sheet) helpSheet = null;
         });
-        sheetView.findViewById(R.id.helpCopySupport).setOnClickListener(v -> {
+        // Approved Help: "Review details" opens the same read-only sheet that
+        // shows exactly what a report carries.
+        sheetView.findViewById(R.id.helpReviewDetails).setOnClickListener(v -> {
             Ui.tap(v);
             sheet.dismiss();
             showSupportInfo();
         });
-        sheetView.findViewById(R.id.helpTelegram).setOnClickListener(v -> {
+        // Approved Help: "Report a problem" is the Telegram action, now a
+        // button instead of a row. Same behaviour, same destination.
+        sheetView.findViewById(R.id.helpReport).setOnClickListener(v -> {
             Ui.tap(v);
             sheet.dismiss();
-            Ui.openUrl(this, getString(R.string.telegram_url));
+            showReportProblem();
         });
-        sheetView.findViewById(R.id.helpGotIt).setOnClickListener(v -> {
-            Ui.tap(v);
-            sheet.dismiss();
-        });
+        // Approved: each FAQ is an expandable item. The question is always
+        // visible; the answer is shown only while that item is open. Expanding
+        // trims the summary's bottom padding by the approved 5px
+        // (details p{margin-top:-5px}).
+        bindHelpFaq(sheetView, R.id.helpQSignin, R.id.helpQSigninSummary, R.id.helpASignin);
+        bindHelpFaq(sheetView, R.id.helpQPhone, R.id.helpQPhoneSummary, R.id.helpAPhone);
+        bindHelpFaq(sheetView, R.id.helpQWrong, R.id.helpQWrongSummary, R.id.helpAWrong);
         Log.d(TAG, "Help: sheet shown");
         sheet.show();
     }
 
-    /** Shows exactly what "Copy support info" copies; nothing leaves the phone unless the user pastes it. */
-    private void showSupportInfo() {
-        String info = supportInfo();
-        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_support_info, null, false);
-        ((TextView) sheetView.findViewById(R.id.supportInfoText)).setText(dimKeys(info));
-        // The block scrolls inside once it passes ~45 % of the screen height.
-        View scroll = sheetView.findViewById(R.id.supportInfoScroll);
-        int maxHeight = Math.round(getResources().getDisplayMetrics().heightPixels * 0.45f);
-        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (v.getHeight() > maxHeight) {
-                v.getLayoutParams().height = maxHeight;
-                v.post(v::requestLayout);
-            }
+    /**
+     * Makes one Help FAQ expand and collapse. The summary keeps a 16px bottom
+     * pad while closed and drops to 11px while open, which is the approved
+     * 5px pull-up of the answer above the next hairline.
+     */
+    private void bindHelpFaq(View root, int itemId, int summaryId, int answerId) {
+        View item = root.findViewById(itemId);
+        View summary = root.findViewById(summaryId);
+        View answer = root.findViewById(answerId);
+        if (item == null || summary == null || answer == null) return;
+        item.setOnClickListener(v -> {
+            Ui.tap(v);
+            boolean open = answer.getVisibility() != View.VISIBLE;
+            answer.setVisibility(open ? View.VISIBLE : View.GONE);
+            int pad = getResources().getDimensionPixelSize(
+                    open ? R.dimen.help_faq_summary_pad_open : R.dimen.help_faq_summary_pad);
+            summary.setPadding(summary.getPaddingLeft(), summary.getPaddingTop(),
+                    summary.getPaddingRight(), pad);
+            item.setContentDescription(getString(R.string.help_faq_state,
+                    ((TextView) summary).getText(), open ? getString(R.string.help_faq_open)
+                            : getString(R.string.help_faq_closed)));
         });
+    }
+
+    /** Display and copy one immutable, allowlisted snapshot. */
+    private void showSupportInfo() {
+        final String info = supportInfo();
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_support_info, null, false);
+        TextView draft = sheetView.findViewById(R.id.supportInfoText);
+        if (draft != null) draft.setText(info);
         BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
         MaterialButton copy = sheetView.findViewById(R.id.supportInfoCopy);
-        copy.setOnClickListener(v -> {
+        if (copy != null) copy.setOnClickListener(v -> {
             Ui.tap(v);
+            String payload = info;
             boolean copied = false;
             try {
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 if (clipboard != null) {
-                    clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.support_info_title), info));
+                    clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.support_info_title), payload));
                     copied = true;
                 }
             } catch (RuntimeException e) {
@@ -1497,31 +1646,13 @@ public class MAct extends AppCompatActivity {
                 if (sheet.isShowing()) sheet.dismiss();
             }, preview && getIntent().getBooleanExtra(EXTRA_QA_FREEZE_CLOCK, false) ? 4000L : 800L);
         });
-        sheetView.findViewById(R.id.supportInfoCancel).setOnClickListener(v -> sheet.dismiss());
+        View cancel = sheetView.findViewById(R.id.supportInfoCancel);
+        if (cancel != null) cancel.setOnClickListener(v -> sheet.dismiss());
+        bindSupportDraft(sheetView, R.id.supportInfoReport, R.id.supportIssue, info);
         sheet.show();
     }
 
-    /** Support block: the "Key:" part of each line in secondary, values in primary. */
-    private CharSequence dimKeys(String info) {
-        android.text.SpannableString text = new android.text.SpannableString(info);
-        int secondary = ContextCompat.getColor(this, R.color.text_secondary);
-        int start = 0;
-        for (String line : info.split("\n", -1)) {
-            int colon = line.indexOf(": ");
-            if (colon > 0) {
-                text.setSpan(new android.text.style.ForegroundColorSpan(secondary), start, start + colon + 1,
-                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-            start += line.length() + 1;
-        }
-        return text;
-    }
-
-    /**
-     * Device and app facts for support. Since 2.3.1 it includes the licence
-     * key, its status and the IST expiry (the sheet says so); never the
-     * username, file paths, secrets or anything else from the panel.
-     */
+    /** Allowlisted support snapshot. Never include keys or a guessed plan. */
     private String supportInfo() {
         StringBuilder b = new StringBuilder();
         b.append(BuildConfig.DISPLAY_BRAND).append(" ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
@@ -1535,8 +1666,10 @@ public class MAct extends AppCompatActivity {
         b.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         b.append("Device: ").append(deviceName()).append('\n');
         for (GameSession game : games) {
-            b.append(game.target.displayName).append(": ").append(game.state.getText())
-                    .append("; ").append(game.target.libraryName).append(" ")
+            String state = game.state.getText().toString().trim();
+            b.append(game.target.displayName).append(": ");
+            if (!state.isEmpty()) b.append(state).append("; ");
+            b.append(game.target.libraryName).append(" ")
                     .append(LibManager.isUsableLib(this, game.target) ? "installed" : "not installed").append('\n');
         }
         StringBuilder missing = new StringBuilder();
@@ -1547,9 +1680,10 @@ public class MAct extends AppCompatActivity {
                     : need == StorageAccess.Need.FILES ? "Files" : "Install unknown apps");
         }
         b.append("Access: ").append(missing.length() == 0 ? "allowed" : "missing " + missing).append('\n');
-        // 2.3.1: the key, its status and expiry are included (support asks for them).
-        String key = licenceKey();
-        b.append("Licence key: ").append(key.isEmpty() ? "none" : key).append('\n');
+        // Approved privacy: an ordinary support report carries diagnostics only.
+        // It must never contain the licence key, an identifier, a token, a path
+        // or a raw log. Only the user-initiated HWID reset carries the full key,
+        // and that is a separate flow with its own preview and private draft.
         b.append("Licence status: ").append(lookWord()).append('\n');
         b.append("Expires (IST): ").append(expiryMillis > 0
                 ? istFormat("d MMM yyyy, h:mm a").format(new Date(expiryMillis)) : "unknown");
@@ -1606,7 +1740,6 @@ public class MAct extends AppCompatActivity {
 
     private void refreshLibrary() {
         // Detailed library metadata belongs in Settings, not the game cards.
-        refreshLibraryVersion();
     }
 
     private boolean isInstalled(String pkg) {
@@ -1627,23 +1760,24 @@ public class MAct extends AppCompatActivity {
             if (game.action == null) continue;
             if (busy && game == launchTarget) continue; // Keep its live copy/launch label and spinner.
             boolean stop = game.runtime.isRunning(); // Stopping is always allowed, including after expiry.
-            CharSequence label = stop ? getString(R.string.game_stop_named, gameName(game))
+            // Figma V3: the card already names the game, so the action reads Launch / Stop.
+            CharSequence label = stop ? getString(R.string.stop)
                     : expired ? getString(R.string.sign_in_again)
                     : !game.installed ? getString(R.string.game_install_named, gameName(game))
-                    : getString(R.string.game_launch_named, gameName(game));
+                    : getString(R.string.launch);
             Ui.setLoading(game.action, false, label);
             game.action.setEnabled(!blocked);
-            game.action.setBackgroundTintList(ContextCompat.getColorStateList(this,
-                    stop ? R.color.tonal_bg_on_black : R.color.button_bg));
-            game.action.setTextColor(ContextCompat.getColorStateList(this,
-                    stop ? R.color.danger_text : R.color.button_text));
+            // Rebind both colours so Stop never leaves a red tint on Launch.
+            int fill = stop ? R.color.game_stop_fill : R.color.action_light;
+            int ink = stop ? R.color.white : R.color.action_light_text;
+            game.action.setBackgroundTintList(ContextCompat.getColorStateList(this, fill));
+            game.action.setTextColor(ContextCompat.getColorStateList(this, ink));
             boolean play = !expired && game.installed;
             if (stop || play) {
-                game.action.setIconResource(stop ? R.drawable.ic_stop : R.drawable.ic_play);
-                game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.icon_inline));
+                game.action.setIconResource(stop ? R.drawable.ah_stop : R.drawable.ah_play);
+                game.action.setIconSize(getResources().getDimensionPixelSize(R.dimen.game_action_icon));
                 game.action.setIconPadding(Ui.dp(this, 8));
-                game.action.setIconTint(ContextCompat.getColorStateList(this,
-                        stop ? R.color.danger_text : R.color.button_text));
+                game.action.setIconTint(ContextCompat.getColorStateList(this, ink));
             } else {
                 game.action.setIcon(null);
             }
@@ -1658,10 +1792,10 @@ public class MAct extends AppCompatActivity {
         } else {
             MaterialButton action = launchTarget.action;
             action.setEnabled(true);
-            action.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.button_bg));
-            action.setTextColor(ContextCompat.getColorStateList(this, R.color.button_text));
+            action.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.action_light));
+            action.setTextColor(ContextCompat.getColorStateList(this, R.color.action_light_text));
             action.setIconSize(getResources().getDimensionPixelSize(R.dimen.button_progress));
-            action.setIconTint(ContextCompat.getColorStateList(this, R.color.button_text));
+            action.setIconTint(ContextCompat.getColorStateList(this, R.color.action_light_text));
             Ui.setLoading(action, true, label);
         }
         refreshPrimary();
@@ -2075,7 +2209,6 @@ public class MAct extends AppCompatActivity {
         if (gate != null) gate.dispose();
         UpdateGate.Listener onReady = () -> {
             refreshLibrary();
-            refreshLibraryVersion();
             refreshGameFiles();
             if (!silent) hideMessage();
         };
@@ -2176,48 +2309,66 @@ public class MAct extends AppCompatActivity {
     // ---------------------------------------------------------------- settings
 
     private void setupSettings() {
-        licenceKeyValue = findViewById(R.id.licenceKeyValue);
-        licenceKeyEye = findViewById(R.id.licenceKeyEye);
-        licenceStatusValue = findViewById(R.id.licenceStatusValue);
-        licenceExpiresValue = findViewById(R.id.licenceExpiresValue);
-        libraryVersionValue = findViewById(R.id.libraryVersionValue);
-        checkUpdateSpinner = findViewById(R.id.checkUpdateSpinner);
-        checkUpdateIcon = findViewById(R.id.checkUpdateIcon);
-        checkUpdateValue = findViewById(R.id.checkUpdateValue);
-        checkUpdateGlyph = findViewById(R.id.checkUpdateGlyph);
-        checkUpdateCaption = findViewById(R.id.checkUpdateCaption);
-        renderAppCheckCaption();
-        if (statusLook >= 0) applyLook(licenceStatusValue, statusLook);
-        licenceKeyEye.setOnClickListener(v -> {
-            Ui.tap(v);
-            keyRevealed = !keyRevealed;
-            main.removeCallbacks(restoreKey);
-            renderLicenceKey();
-        });
-        findViewById(R.id.licenceKeyRow).setOnClickListener(v -> {
-            Ui.tap(v);
-            copyLicenceKey();
-        });
-        findViewById(R.id.checkUpdateRow).setOnClickListener(v -> {
-            Ui.tap(v);
-            checkAppUpdate();
-        });
-        findViewById(R.id.redownloadRow).setOnClickListener(v -> {
-            Ui.tap(v);
-            confirmRedownload();
-        });
+        // The check-updates views now live in the App info sheet, not on the
+        // Settings list, so they are bound when that sheet opens.
         ((TextView) findViewById(R.id.appVersionValue)).setText(getString(R.string.settings_version_value,
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
-        // Insets: mainRoot pads the status bar and sides; setupInsets pads the bottom.
+        TextView storage = findViewById(R.id.settingsStorageValue);
+        if (storage != null) storage.setText(formatBytes(cacheBytes()));
+        settingsCardExpiry = findViewById(R.id.accountExpiryValue);
+        // Insets: setupInsets positions the pager inside the safe area.
         Ui.maxWidth(findViewById(R.id.settingsContent), 600);
-        findViewById(R.id.settingsTelegram).setOnClickListener(v -> {
+        // Approved App group order: App status, Device info, App info, Storage.
+        // App status is the live permission / library / server read-out.
+        View statusRow = findViewById(R.id.settingsStatusRow);
+        if (statusRow != null) statusRow.setOnClickListener(v -> {
             Ui.tap(v);
-            Ui.openUrl(this, getString(R.string.telegram_url));
+            showAppStatusSheet();
         });
-        findViewById(R.id.settingsCopySupport).setOnClickListener(v -> {
+        // Approved Appearance: two independent, local switches. Rounded
+        // controls defaults on, Canvas defaults on. Both persist across a
+        // restart and a sign-out, and both apply in place without a restart.
+        bindAppearanceSwitch(R.id.settingsCanvas, R.id.settingsCanvasRow,
+                Appearance.KEY_CANVAS, true);
+        bindAppearanceSwitch(R.id.settingsRounded, R.id.settingsRoundedRow,
+                Appearance.KEY_ROUNDED, true);
+        // Apply once at startup too, so the page opens in the saved shape
+        // rather than only correcting itself after the first toggle.
+        applyAppearanceInPlace();
+        // App group: Storage and Open-source licences open their own sheets.
+        View storageRow = findViewById(R.id.settingsStorageRow);
+        if (storageRow != null) {
+            storageRow.setOnClickListener(v -> {
+                Ui.tap(v);
+                showStorageSheet();
+            });
+        }
+        View account = findViewById(R.id.settingsAccountRow);
+        if (account != null) account.setOnClickListener(v -> { Ui.tap(v); openAccountSheet(); });
+        View device = findViewById(R.id.settingsDeviceRow);
+        if (device != null) device.setOnClickListener(v -> { Ui.tap(v); openDeviceSheet(); });
+        // App info owns the version and the update information, so the About row
+        // opens the same read-only App info sheet the version row always did.
+        View appInfo = findViewById(R.id.settingsAboutRow);
+        if (appInfo != null) appInfo.setOnClickListener(v -> { Ui.tap(v); openAppInfoSheet(); });
+        // Approved Support order: Help, then Report a problem. The Telegram contact
+        // belongs to the report sheet, not to a second row on this page.
+        View report = findViewById(R.id.reportProblemRow);
+        if (report != null) report.setOnClickListener(v -> {
             Ui.tap(v);
-            showSupportInfo();
+            showReportProblem();
         });
+        // Approved: Settings ends with a standalone Sign out in the danger
+        // colour. It runs the same confirmation as the one in the licence sheet.
+        View signOut = findViewById(R.id.settingsSignOut);
+        if (signOut != null) signOut.setOnClickListener(v -> {
+            Ui.tap(v);
+            confirmSignOut();
+        });
+        // The approved licence card carries the expiry under its title, so the
+        // account is readable without opening the sheet. renderCountdown() owns
+        // that text and refreshes it on every tick and after each check.
+        renderCountdown();
         settingsBack = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
@@ -2225,6 +2376,461 @@ public class MAct extends AppCompatActivity {
             }
         };
         getOnBackPressedDispatcher().addCallback(this, settingsBack);
+    }
+
+    private long cacheBytes() {
+        long total = 0;
+        for (java.io.File dir : new java.io.File[] {getCacheDir(), getExternalCacheDir()}) {
+            if (dir != null) total += dirSize(dir);
+        }
+        return total;
+    }
+
+    private long dirSize(java.io.File dir) {
+        long total = 0;
+        java.io.File[] files = dir.listFiles();
+        if (files != null) {
+            for (java.io.File f : files) total += f.isDirectory() ? dirSize(f) : f.length();
+        }
+        return total;
+    }
+
+    private String formatBytes(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        double mb = bytes / (1024.0 * 1024.0);
+        if (mb < 1024) return String.format(java.util.Locale.US, "%.1f MB", mb);
+        return String.format(java.util.Locale.US, "%.2f GB", mb / 1024.0);
+    }
+
+    /** Account & licence secondary sheet: binds the key/status/expiry rows. */
+    private void openAccountSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_account, null, false);
+        licenceKeyValue = sheetView.findViewById(R.id.licenceKeyValue);
+        licenceKeyEye = sheetView.findViewById(R.id.licenceKeyEye);
+        licenceStatusValue = sheetView.findViewById(R.id.licenceStatusValue);
+        licenceExpiresValue = sheetView.findViewById(R.id.licenceExpiresValue);
+        licenceChecked = sheetView.findViewById(R.id.licenceChecked);
+        licenceKeyRow = sheetView.findViewById(R.id.licenceKeyRow);
+        if (statusLook >= 0) applyLook(licenceStatusValue, statusLook);
+        licenceKeyEye.setOnClickListener(v -> {
+            Ui.tap(v);
+            keyRevealed = !keyRevealed;
+            main.removeCallbacks(restoreKey);
+            renderLicenceKey();
+        });
+        sheetView.findViewById(R.id.licenceKeyRow).setOnClickListener(v -> {
+            Ui.tap(v);
+            copyLicenceKey();
+        });
+        // Approved device-binding group: the one flow that may carry the full
+        // licence key, and only because the user asks for it and reviews the
+        // draft before anything is sent.
+        View reset = sheetView.findViewById(R.id.hwidResetRow);
+        if (reset != null) reset.setOnClickListener(v -> {
+            Ui.tap(v);
+            showHwidResetPreview();
+        });
+        applyPanelStatus();
+        renderLicenceKey();
+        renderCountdown(); // the sheet's own expiry row, not the next home tick
+        // The sheet is inflated fresh every time, so its "Offline - last checked"
+        // line starts at the XML's gone. Without this the line only appeared if a
+        // refresh happened to land while the sheet was already open, which in
+        // practice meant it never showed at all.
+        renderLicenceChecked();
+        BottomSheetDialog accountSheet = Ui.sheet(this, sheetView, true);
+        View signOut = sheetView.findViewById(R.id.accountSignOut);
+        if (signOut != null) {
+            signOut.setOnClickListener(v -> {
+                Ui.tap(v);
+                accountSheet.dismiss();
+                confirmSignOut();
+            });
+        }
+        accountSheet.show();
+    }
+
+    /**
+     * Approved HWID reset. This is the one flow that may carry the full licence
+     * key, so it follows the brief's rules exactly:
+     *
+     *  - the verified private support recipient is shown before anything is sent;
+     *  - a short full-key disclosure says what the message contains;
+     *  - the exact message is shown, so it can be read and checked first;
+     *  - "Copy request" is an explicit user action -- the app never auto-copies
+     *    a key;
+     *  - "Open Telegram" opens the verified DM for a manual paste. The app never
+     *    sends the request itself and never resets device binding from the client;
+     *  - with no signed-in licence value the sheet says so and stays recoverable.
+     *
+     * The key is deliberately NOT put in a share intent. ACTION_SEND would place
+     * a credential in an intent extra, which the brief rules out ("does not put
+     * credentials into links or logs", "never route credentials through a public
+     * share picker"). Copy-then-paste keeps it out of links, logs and pickers.
+     */
+    private void showHwidResetPreview() {
+        String key = new Prefs(this).getSt(PREF_USER, "");
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_hwid_reset, null, false);
+        TextView body = sheetView.findViewById(R.id.hwidResetBody);
+        TextView recipient = sheetView.findViewById(R.id.hwidResetRecipient);
+        TextView disclosure = sheetView.findViewById(R.id.hwidResetDisclosure);
+        TextView previewText = sheetView.findViewById(R.id.hwidResetPreviewText);
+        MaterialButton copy = sheetView.findViewById(R.id.hwidResetCopy);
+        MaterialButton open = sheetView.findViewById(R.id.hwidResetOpen);
+        if (recipient != null) recipient.setText(getString(R.string.hwid_reset_recipient, telegramHandle()));
+        if (disclosure != null) disclosure.setText(getString(R.string.hwid_reset_disclosure));
+        if (body != null) body.setText(getString(R.string.hwid_reset_body));
+
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+
+        if (key.isEmpty()) {
+            // Recoverable: there is no signed-in licence value to send, so the
+            // sheet explains why and offers nothing that would fail.
+            if (body != null) body.setText(getString(R.string.hwid_reset_unavailable));
+            if (previewText != null) previewText.setText("");
+            if (copy != null) copy.setEnabled(false);
+            if (open != null) open.setEnabled(false);
+            Log.w(TAG, "HWID reset: no licence value available");
+        } else {
+            // The exact message per the brief: the request line, then the full key.
+            final String request = getString(R.string.hwid_reset_message, key);
+            if (previewText != null) previewText.setText(request);
+            if (copy != null) copy.setOnClickListener(v -> {
+                Ui.tap(v);
+                // Explicit and user-initiated. Never automatic, never on open.
+                boolean copied = false;
+                try {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(ClipData.newPlainText(
+                                getString(R.string.hwid_reset_title), request));
+                        copied = true;
+                    }
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "HWID reset: clipboard unavailable", e);
+                }
+                if (!copied) return;
+                Log.i(TAG, "HWID reset: request copied by the user");
+                copy.setEnabled(false);
+                copy.setText(getString(R.string.hwid_reset_copied));
+            });
+            if (open != null) open.setOnClickListener(v -> {
+                Ui.tap(v);
+                sheet.dismiss();
+                // Open the verified DM; the user pastes what they copied.
+                Ui.openUrl(this, getString(R.string.telegram_url));
+                Log.i(TAG, "HWID reset: opened the verified support DM for a manual paste");
+            });
+        }
+
+        View cancel = sheetView.findViewById(R.id.hwidResetCancel);
+        if (cancel != null) cancel.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+        });
+        sheet.show();
+    }
+
+    /**
+     * Approved "Report a problem": the user describes the issue, sees exactly
+     * what will be included, and hands it over themselves.
+     *
+     * The diagnostics come from the same allowlisted block the support info
+     * sheet shows -- model, Android version, app and library versions,
+     * expiry, permission and library status, and an error category when one is
+     * known. Keys, identifiers, tokens, paths, raw logs, raw exceptions and
+     * private content are never included. The user's own words stay in the
+     * field until they tap Open Telegram, and the app never sends anything.
+     */
+    private void showReportProblem() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_report_problem, null, false);
+        TextView draft = sheetView.findViewById(R.id.reportProblemPreview);
+        final String diagnostics = supportInfo();
+        if (draft != null) draft.setText(diagnostics);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+
+        bindSupportDraft(sheetView, R.id.reportProblemSend, R.id.reportProblemInput, diagnostics);
+        View cancel = sheetView.findViewById(R.id.reportProblemCancel);
+        if (cancel != null) cancel.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+        });
+        sheet.show();
+    }
+
+    /** Keep the reviewed sheet and its input intact when returning from Telegram. */
+    private void bindSupportDraft(View root, int buttonId, int inputId, String snapshot) {
+        View open = root.findViewById(buttonId);
+        EditText issue = root.findViewById(inputId);
+        TextView error = root.findViewById(R.id.supportDraftError);
+        View alternatives = root.findViewById(R.id.supportDraftAlternatives);
+        View.OnClickListener compose = v -> {
+            Ui.tap(v);
+            error.setVisibility(View.GONE);
+            String text = SupportDraft.format(issue.getText().toString(), snapshot);
+            if (text.length() > SupportDraft.MAX_LENGTH) {
+                issue.setError(getString(R.string.support_draft_long));
+                issue.requestFocus();
+                return;
+            }
+            issue.setError(null);
+            String recipient = telegramHandle().substring(1);
+            if (!recipient.matches("[A-Za-z0-9_]{1,32}")) {
+                error.setText(R.string.support_draft_invalid_recipient);
+                error.setVisibility(View.VISIBLE);
+                return;
+            }
+            // Allow a second route even if an installed client accepts the
+            // intent but ignores the text. Compose again on every tap.
+            alternatives.setVisibility(View.VISIBLE);
+            if (v == open && SupportDraft.openKnown(recipient, text, this::startActivity)) return;
+            chooseSupportRoute(recipient, text, error);
+        };
+        open.setOnClickListener(compose);
+        alternatives.setOnClickListener(compose);
+    }
+
+    private void chooseSupportRoute(String recipient, String text, TextView error) {
+        // Discover with an empty draft. Never forward diagnostics to an
+        // arbitrary tg: handler without the user selecting that client.
+        PackageManager pm = getPackageManager();
+        Intent probe = new Intent(Intent.ACTION_VIEW, SupportDraft.link(recipient, ""));
+        ArrayList<String> packages = new ArrayList<>();
+        ArrayList<String> labels = new ArrayList<>();
+        try {
+            for (ResolveInfo target : pm.queryIntentActivities(probe, PackageManager.MATCH_DEFAULT_ONLY)) {
+                if (target.activityInfo == null || !target.activityInfo.exported) continue;
+                String pkg = target.activityInfo.packageName;
+                if (pkg == null || pkg.isEmpty() || pkg.equals(getPackageName()) || packages.contains(pkg)) continue;
+                String label = target.loadLabel(pm).toString();
+                labels.add(label + "\n" + pkg);
+                packages.add(pkg);
+            }
+        } catch (SecurityException ignored) {
+            // The browser fallback is independent of package discovery.
+        }
+        if (packages.isEmpty()) {
+            confirmSupportLink(recipient, text, error);
+            return;
+        }
+        labels.add(getString(R.string.support_draft_browser));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.support_draft_choose)
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    if (which == packages.size()) {
+                        confirmSupportLink(recipient, text, error);
+                    } else if (!SupportDraft.openClient(recipient, text, packages.get(which), this::startActivity)) {
+                        confirmSupportLink(recipient, text, error);
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void confirmSupportLink(String recipient, String text, TextView error) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.support_draft_web_title)
+                .setMessage(R.string.support_draft_web_notice)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.support_draft_browser, (dialog, which) -> {
+                    if (!SupportDraft.openWeb(recipient, text, this::startActivity)) {
+                        error.setText(R.string.support_draft_unavailable);
+                        error.setVisibility(View.VISIBLE);
+                    }
+                })
+                .show();
+    }
+
+    /**
+     * The verified support handle, taken from the flavor's own telegram_url so
+     * each brand shows its own recipient. Never hardcoded, so the two cannot
+     * drift apart and the KennyPvt build cannot carry the Anoy contact.
+     */
+    private String telegramHandle() {
+        String url = getString(R.string.telegram_url);
+        int slash = url.lastIndexOf('/');
+        String handle = slash >= 0 && slash + 1 < url.length() ? url.substring(slash + 1) : url;
+        return handle.startsWith("@") ? handle : "@" + handle;
+    }
+
+    /** Storage sheet: the real cache size, measured when it opens. */
+    private void showStorageSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_storage, null, false);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        TextView cache = sheetView.findViewById(R.id.storageCacheValue);
+        TextView library = sheetView.findViewById(R.id.storageLibraryValue);
+        MaterialButton clear = sheetView.findViewById(R.id.storageClearCache);
+        if (cache != null) cache.setText(formatBytes(cacheBytes()));
+        if (library != null) library.setText(formatBytes(libraryBytes()));
+        if (clear != null) clear.setOnClickListener(v -> {
+            Ui.tap(v);
+            long freed = clearCache();
+            if (cache != null) cache.setText(formatBytes(cacheBytes()));
+            if (library != null) library.setText(formatBytes(libraryBytes()));
+            Log.i(TAG, "Storage: cleared " + freed + " bytes of cache");
+            // The button confirms in place, like Copy support info does.
+            clear.setEnabled(false);
+            clear.setText(getString(R.string.storage_cleared));
+        });
+        sheet.show();
+    }
+
+    /** The real size of the loader directory, measured rather than assumed. */
+    private long libraryBytes() {
+        java.io.File dir = LibManager.loaderDir(this);
+        return dir == null ? 0L : dirSize(dir);
+    }
+
+    /**
+     * Removes only what Anoy can rebuild: its own cache directories. The
+     * library, the licence and every saved value are left untouched.
+     */
+    private long clearCache() {
+        long freed = 0L;
+        for (java.io.File dir : new java.io.File[] {getCacheDir(), getExternalCacheDir()}) {
+            if (dir == null) continue;
+            java.io.File[] children = dir.listFiles();
+            if (children == null) continue;
+            for (java.io.File child : children) {
+                long size = child.isDirectory() ? dirSize(child) : child.length();
+                if (deleteTree(child)) freed += size;
+            }
+        }
+        return freed;
+    }
+
+    private static boolean deleteTree(java.io.File file) {
+        if (file == null) return false;
+        if (file.isDirectory()) {
+            java.io.File[] children = file.listFiles();
+            if (children != null) {
+                for (java.io.File child : children) deleteTree(child);
+            }
+        }
+        return file.delete();
+    }
+
+    /** Device & app info secondary sheet: model, Android, library version. */
+    private void openDeviceSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_device, null, false);
+        ((TextView) sheetView.findViewById(R.id.modelValue)).setText(deviceName());
+        ((TextView) sheetView.findViewById(R.id.androidValue)).setText(getString(R.string.android_version,
+                Build.VERSION.RELEASE, Build.VERSION.SDK_INT));
+        Ui.sheet(this, sheetView, true).show();
+    }
+
+    /**
+     * App info (Settings > App > App info). Approved: this sheet owns the
+     * version and the update information, so the check-updates controls moved
+     * here from the Settings list and the open-source licences entry point
+     * moved here with them. The views are bound while the sheet is open and
+     * released on dismiss, so a background check never touches a dead view.
+     */
+    private void openAppInfoSheet() {
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_app_info, null, false);
+        ((TextView) sheetView.findViewById(R.id.appInfoVersionValue))
+                .setText(getString(R.string.settings_version_value,
+                        BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
+        checkUpdateRow = sheetView.findViewById(R.id.checkUpdateRow);
+        checkUpdateSpinner = sheetView.findViewById(R.id.checkUpdateSpinner);
+        checkUpdateIcon = sheetView.findViewById(R.id.checkUpdateIcon);
+        checkUpdateValue = sheetView.findViewById(R.id.checkUpdateValue);
+        checkUpdateGlyph = sheetView.findViewById(R.id.checkUpdateGlyph);
+        checkUpdateCaption = sheetView.findViewById(R.id.checkUpdateCaption);
+        renderAppCheckCaption();
+        showAppCheck(APP_CHECK_IDLE, null);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        sheet.setOnDismissListener(d -> {
+            checkUpdateRow = null;
+            checkUpdateSpinner = null;
+            checkUpdateIcon = null;
+            checkUpdateValue = null;
+            checkUpdateGlyph = null;
+            checkUpdateCaption = null;
+        });
+        if (checkUpdateRow != null) checkUpdateRow.setOnClickListener(v -> {
+            Ui.tap(v);
+            checkAppUpdate();
+        });
+        View licences = sheetView.findViewById(R.id.appInfoLicences);
+        if (licences != null) licences.setOnClickListener(v -> {
+            Ui.tap(v);
+            sheet.dismiss();
+            Ui.sheet(this, LayoutInflater.from(this).inflate(R.layout.sheet_licences, null, false), true).show();
+        });
+        sheet.show();
+    }
+
+    /** Read-only status. Opening this sheet never sends a key or starts a request. */
+    private void showAppStatusSheet() {
+        if (appStatusSheet != null && appStatusSheet.isShowing()) return;
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_status, null, false);
+        BottomSheetDialog sheet = Ui.sheet(this, sheetView, true);
+        appStatusSheet = sheet;
+        ((TextView) sheetView.findViewById(R.id.statusPermissions)).setText(permissionStatus());
+        TextView library = sheetView.findViewById(R.id.statusLibrary);
+        long size = libraryBytes();
+        String state = libraryStatus();
+        library.setText(size > 0 ? getString(R.string.status_size_label, state, formatBytes(size)) : state);
+        sheet.setOnDismissListener(d -> {
+            if (appStatusSheet == sheet) {
+                main.removeCallbacks(refreshPanelLabel);
+                appStatusSheet = null;
+            }
+        });
+        View redownload = sheetView.findViewById(R.id.statusRedownloadRow);
+        if (redownload != null) redownload.setOnClickListener(v -> {
+            Ui.tap(v);
+            confirmRedownload();
+        });
+        View report = sheetView.findViewById(R.id.statusReportRow);
+        if (report != null) report.setOnClickListener(v -> {
+            Ui.tap(v);
+            showReportProblem();
+        });
+        sheetView.findViewById(R.id.statusDoneButton).setOnClickListener(v -> sheet.dismiss());
+        sheet.show();
+        renderPanelLabel();
+    }
+
+    /**
+     * The app's real access state, read at the time of asking: the three
+     * permissions Anoy actually uses for the game-files copy and launch, as one
+     * unit (StorageAccess.has). Notifications are never requested by this app,
+     * so they are not part of this read-out.
+     */
+    private String permissionStatus() {
+        return getString(StorageAccess.has(this) ? R.string.status_granted : R.string.status_not_granted);
+    }
+
+    /** Whether a library is on disk. The version is read from the file that is there. */
+    private String libraryStatus() {
+        String version = null;
+        try {
+            version = LibManager.installedVersion(this);
+        } catch (RuntimeException ignored) {
+            // Unknown is reported as unavailable rather than guessed at.
+        }
+        boolean installed = version != null && !version.isEmpty();
+        return getString(installed ? R.string.status_installed : R.string.status_unavailable);
+    }
+
+    /** Only redraw a visible sheet. No network poll or timer while backgrounded. */
+    private void renderPanelLabel() {
+        main.removeCallbacks(refreshPanelLabel);
+        if (!homeStarted || appStatusSheet == null || !appStatusSheet.isShowing()) return;
+        TextView server = appStatusSheet.findViewById(R.id.statusServer);
+        if (server == null) return;
+        String label = serverStatus();
+        if (!label.contentEquals(server.getText())) server.setText(label);
+        main.postDelayed(refreshPanelLabel, 3000L);
+    }
+
+    /** Connectivity alone cannot establish that the panel answered. */
+    private String serverStatus() {
+        long reply = preview ? -1L : panelReplyAt;
+        return getString(PanelState.label(Net.isOnline(this), licenceRefreshing, licenceStale,
+                reply, SystemClock.elapsedRealtime(), LICENCE_REFRESH_EVERY_MS));
     }
 
     // ------------------------------------------------------ settings: licence
@@ -2236,18 +2842,15 @@ public class MAct extends AppCompatActivity {
         return key == null ? "" : key.trim();
     }
 
-    /** "ANOY••••••A7K2": the first and last four characters, a bullet for each one between. */
+    /**
+     * The approved licence row shows a fully masked key with no visible prefix
+     * or suffix, so nothing about the key is readable until the user explicitly
+     * reveals it with the eye. One bullet per character.
+     */
     static String maskKey(String key) {
         if (key == null || key.isEmpty()) return "";
-        int n = key.length();
-        StringBuilder b = new StringBuilder(n);
-        if (n <= 8) {
-            for (int i = 0; i < n; i++) b.append('\u2022');
-            return b.toString();
-        }
-        b.append(key, 0, 4);
-        for (int i = 4; i < n - 4; i++) b.append('\u2022');
-        b.append(key, n - 4, n);
+        StringBuilder b = new StringBuilder(key.length());
+        for (int i = 0; i < key.length(); i++) b.append('\u2022');
         return b.toString();
     }
 
@@ -2258,14 +2861,17 @@ public class MAct extends AppCompatActivity {
         boolean has = !key.isEmpty();
         licenceKeyValue.setText(has ? (keyRevealed ? key : maskKey(key)) : getString(R.string.dash));
         licenceKeyValue.setTextColor(ContextCompat.getColor(this, has ? R.color.text_secondary : R.color.text_tertiary));
-        licenceKeyEye.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
-        licenceKeyEye.setImageResource(keyRevealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
-        licenceKeyEye.setContentDescription(getString(keyRevealed ? R.string.licence_key_hide : R.string.licence_key_show));
-        View row = findViewById(R.id.licenceKeyRow);
-        row.setEnabled(has);
-        row.setContentDescription(!has ? getString(R.string.licence_key)
-                : keyRevealed ? getString(R.string.licence_key_shown_description, key)
-                : getString(R.string.licence_key_hidden_description));
+        if (licenceKeyEye != null) {
+            licenceKeyEye.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
+            licenceKeyEye.setImageResource(keyRevealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
+            licenceKeyEye.setContentDescription(getString(keyRevealed ? R.string.licence_key_hide : R.string.licence_key_show));
+        }
+        if (licenceKeyRow != null) {
+            licenceKeyRow.setEnabled(has);
+            licenceKeyRow.setContentDescription(!has ? getString(R.string.licence_key)
+                    : keyRevealed ? getString(R.string.licence_key_shown_description, key)
+                    : getString(R.string.licence_key_hidden_description));
+        }
     }
 
     /** Tapping the row copies the full key; the value says "Copied" for ~1.2 s. */
@@ -2288,6 +2894,7 @@ public class MAct extends AppCompatActivity {
             return;
         }
         Log.d(TAG, "Settings: licence key copied");
+        if (licenceKeyValue == null) return;
         licenceKeyValue.setText(R.string.licence_key_copied);
         licenceKeyValue.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
         licenceKeyValue.announceForAccessibility(getString(R.string.licence_key_copied));
@@ -2297,19 +2904,6 @@ public class MAct extends AppCompatActivity {
     }
 
     // ------------------------------------------------------ settings: updates
-
-    private void refreshLibraryVersion() {
-        if (libraryVersionValue == null) return;
-        String version = null;
-        try {
-            version = LibManager.installedVersion(this);
-        } catch (RuntimeException ignored) {
-            // Unknown: shown as not installed.
-        }
-        boolean has = version != null && !version.isEmpty();
-        libraryVersionValue.setText(has ? version : getString(R.string.settings_library_none));
-        libraryVersionValue.setTextColor(ContextCompat.getColor(this, has ? R.color.text_secondary : R.color.warning));
-    }
 
     /**
      * Check for app updates: the splash's check (AppUpdater.check). Newer
@@ -2407,7 +3001,7 @@ public class MAct extends AppCompatActivity {
         if (state == APP_CHECK_IDLE) {
             checkUpdateValue.setVisibility(View.GONE);
             checkUpdateValue.setText("");
-            findViewById(R.id.checkUpdateRow).setContentDescription(null);
+            if (checkUpdateRow != null) checkUpdateRow.setContentDescription(null);
             return;
         }
         int text = state == APP_CHECK_CHECKING ? R.string.settings_checking
@@ -2420,7 +3014,7 @@ public class MAct extends AppCompatActivity {
                 getString(text));
         if (checkUpdateCaption != null) spoken += ". " + checkUpdateCaption.getText();
         if (state == APP_CHECK_FAILED && reason != null && !reason.isEmpty()) spoken += ". " + reason;
-        findViewById(R.id.checkUpdateRow).setContentDescription(spoken);
+        if (checkUpdateRow != null) checkUpdateRow.setContentDescription(spoken);
     }
 
     /** "Last checked 12 min ago" from the last successful check (splash or Settings), IST. */
@@ -2462,7 +3056,6 @@ public class MAct extends AppCompatActivity {
         if (redownloadGate != null) redownloadGate.dispose();
         redownloadGate = UpdateGate.redownload(this, () -> {
             // Installed or not (a failure keeps the old library): show what is there now.
-            refreshLibraryVersion();
             refreshLibrary();
             refreshGameFiles();
         });
@@ -2477,7 +3070,6 @@ public class MAct extends AppCompatActivity {
                         maskLicenceKey();
                         settingsBack.setEnabled(settings);
                         if (settings) {
-                            refreshLibraryVersion();
                             renderAppCheckCaption();
                         }
                         resumeHomeCountdown();
@@ -2498,7 +3090,13 @@ public class MAct extends AppCompatActivity {
                 ? HomeSettingsPager.SETTINGS : HomeSettingsPager.HOME, false);
         settingsBack.setEnabled(navigation.currentPage() == HomeSettingsPager.SETTINGS);
         maskLicenceKey();
-        refreshLibraryVersion();
+        View gear = findViewById(R.id.settingsButton);
+        if (gear != null) {
+            gear.setOnClickListener(v -> {
+                Ui.tap(v);
+                if (navigation != null) navigation.select(HomeSettingsPager.SETTINGS, true);
+            });
+        }
     }
 
     private void maskLicenceKey() {
@@ -2515,4 +3113,64 @@ public class MAct extends AppCompatActivity {
     private void closeSettings() {
         if (navigation != null) navigation.select(HomeSettingsPager.HOME, true);
     }
+
+    /**
+     * Binds one Appearance switch. The whole row toggles once, the value is
+     * persisted immediately, and the change is applied in place so nothing
+     * restarts and no input is lost.
+     */
+    private void bindAppearanceSwitch(int switchId, int rowId, String key, boolean fallback) {
+        android.widget.Switch toggle = findViewById(switchId);
+        if (toggle == null) return;
+        Prefs prefs = new Prefs(this);
+        toggle.setChecked(prefs.getBool(key, fallback));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            prefs.setBool(key, checked);
+            if (Appearance.KEY_CANVAS.equals(key)) {
+                Appearance.showCanvas(findViewById(R.id.canvasOverlay), checked);
+            } else {
+                applyAppearanceInPlace();
+            }
+        });
+        View row = findViewById(rowId);
+        if (row != null) {
+            row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host,
+                        android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.Switch.class.getName());
+                    info.setCheckable(true);
+                    info.setChecked(toggle.isChecked());
+                }
+            });
+            row.setOnClickListener(v -> toggle.toggle());
+        }
+    }
+
+    /** Re-applies both switches to what is on screen right now. */
+    private void applyAppearanceInPlace() {
+        // The whole main surface, so the home cards and the settings cards
+        // take the same shape and a toggle is visible on both pages.
+        Appearance.apply(findViewById(R.id.mainRoot));
+        applyCrownShape();
+        findViewById(R.id.gearBacking).setVisibility(Appearance.rounded(this)
+                ? View.VISIBLE : View.GONE);
+        Appearance.showCanvas(findViewById(R.id.canvasOverlay), Appearance.canvas(this));
+    }
+
+    /**
+     * The licence badge is not a MaterialButton or a MaterialCardView, so
+     * {@link Appearance#apply(View)} walks past it. Its backing follows Rounded
+     * controls on its own: a 14dp soft square when it is off, a circle when it
+     * is on, keeping the gold-tinted fill in both.
+     */
+    private void applyCrownShape() {
+        Appearance.applyCircleOrRect(findViewById(R.id.settingsCrown),
+                Appearance.rounded(this),
+                getResources().getDimensionPixelSize(R.dimen.ah_crown_box),
+                R.color.accent_tint);
+    }
+
+
+
 }

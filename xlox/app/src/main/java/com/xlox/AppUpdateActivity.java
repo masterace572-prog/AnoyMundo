@@ -141,6 +141,8 @@ public class AppUpdateActivity extends AppCompatActivity {
         }
         Ui.edgeToEdge(this);
         setContentView(R.layout.activity_app_update);
+        com.xlox.ui.Appearance.showCanvas(findViewById(R.id.canvasOverlay),
+                com.xlox.ui.Appearance.canvas(this));
         kickerText = findViewById(R.id.appUpdateKicker);
         statusText = findViewById(R.id.appUpdateStatus);
         errorText = findViewById(R.id.appUpdateError);

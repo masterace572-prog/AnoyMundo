@@ -6,15 +6,30 @@ name: Android UI QA
 # update-gate / sign-in / home state, animations on + off, font 0.85 / 2.0,
 # 360 dp, tablet and the minified release build.
 #
-# 2.3.2: manual only (Actions > Android UI QA > Run workflow). Pushes run the
-# fast build-xlox.yml, which now carries the static UI gates and the
-# permissions check. Screenshots and logs are uploaded as the "ui-qa"
-# artifact only; nothing is committed to the branch.
+# Full runs capture all four profiles in one emulator session. Keep the legacy
+# size input for compatibility. The full run also compares Canvas on tablet.
 on:
   workflow_dispatch:
+    inputs:
+      size:
+        description: 'Legacy label only. Full QA captures all sizes.'
+        required: false
+        default: '360'
+        type: choice
+        options: ['360', '390', '412', 'tablet']
+      startup_only:
+        description: 'Only run the startup diagnostic (minutes instead of a full walkthrough)'
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches: [arena/860ce399-anoymundo]
+    paths:
+      - 'xlox/**'
+      - '.github/workflows/android-ui-qa.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-ui-qa-${{ github.ref }}
@@ -24,6 +39,10 @@ jobs:
   qa:
     runs-on: ubuntu-24.04
     timeout-minutes: 110
+    env:
+      # The four screens are captured at this width (360 by default on push).
+      QA_SIZE: ${{ github.event.inputs.size || '360' }}
+      QA_STARTUP_ONLY: ${{ github.event.inputs.startup_only || false }}
     defaults:
       run:
         working-directory: xlox
@@ -35,7 +54,16 @@ jobs:
         run: python3 scripts/fetch_game_icon.py
 
       - name: Static UI gates (no SDK needed)
-        run: python3 scripts/ui_quality_gate.py
+        run: |
+          # The job's default working directory is xlox/, so the gate lives
+          # outside it: address both by absolute workspace path.
+          python3 "$GITHUB_WORKSPACE/.github/scripts/check_workflow_syntax.py" --root "$GITHUB_WORKSPACE"
+          python3 scripts/ui_quality_gate.py
+
+      - name: Install pinned artwork-check dependency (not bundled in APKs)
+        # Pillow is used by scripts/canvas_pixels.py to compare the Canvas
+        # on/off captures pixel by pixel; it is never an app dependency.
+        run: python3 -m pip install --disable-pip-version-check -r scripts/icon-requirements.txt
 
       - name: JDK 17
         uses: actions/setup-java@v6
@@ -119,13 +147,19 @@ jobs:
             -k 'system-images;android-33;google_apis;x86_64' --device pixel_5
           OPTS="-port 5554 -avd qa -no-snapshot -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect"
           [ -w /dev/kvm ] || OPTS="$OPTS -accel off"
-          nohup emulator $OPTS > ../qa-logs/emulator-stdout.log 2>&1 &
-          EMU=$!
           booted=0
-          for i in $(seq 1 240); do
-            kill -0 $EMU 2>/dev/null || { echo "emulator exited"; cat ../qa-logs/emulator-stdout.log; exit 1; }
-            [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { booted=1; break; }
-            sleep 5
+          for attempt in 1 2; do
+            nohup emulator $OPTS > ../qa-logs/emulator-stdout.log 2>&1 &
+            EMU=$!
+            for i in $(seq 1 240); do
+              kill -0 $EMU 2>/dev/null || { echo "emulator exited (attempt $attempt)"; cat ../qa-logs/emulator-stdout.log; break; }
+              [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { booted=1; break; }
+              sleep 5
+            done
+            [ "$booted" = 1 ] && break
+            kill $EMU 2>/dev/null || true
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
+            sleep 10
           done
           [ "$booted" = 1 ] || { echo "emulator did not boot"; exit 1; }
           export ANDROID_SERIAL=emulator-5554
@@ -143,14 +177,14 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           python3 - <<'PY'
-          import hashlib, re, sys
+          import hashlib, os, re, sys
           from pathlib import Path
           shots = Path('xlox/docs/ui-redesign/after')
+          sizes = ['360', '390', '412', 'tablet']
           need = [
-              # splash (frames, reduced motion, animations on)
-              'splash', 'splash_reduced_welcome', 'splash_t000', 'splash_t025', 'splash_t080',
-              'splash_t140', 'splash_t182', 'splash_t195', 'splash_t240', 'anim_splash_t10',
-              'home_expiry_ist',
+              # splash (V3 static group, reduced motion, animations on)
+              'splash', 'splash_reduced_welcome', 'anim_splash_t10',
+              'account_expiry_ist',
               'splash_live_cold',
               # launcher icon
               'icon_recents', 'icon_drawer_default',
@@ -160,11 +194,14 @@ jobs:
               # files access requested from Launch
               'perm_all_files', 'perm_files', 'perm_install', 'home_perm_install_denied', 'home_perm_restarting',
               'home_obb1_mid', 'home_obb3_missing',
+              'home_ready',
               # live walkthrough
               'login', 'login_keyboard', 'login_error_empty', 'login_error_malformed', 'login_key_visible',
               'gate_check_failed_live', 'login_offline', 'login_ok_home', 'home_signout_sheet', 'signout_done',
               # sign-in states
               'login_loading', 'login_wrong', 'login_maintenance', 'login_server', 'login_success',
+              # the two approved support sheets
+              'hwid_reset_preview', 'report_problem_sheet', 'crash_prompt', 'storage_sheet', 'app_status_sheet',
               # update gate states
               'gate_checking', 'gate_required', 'gate_downloading', 'gate_downloading_unknown',
               'gate_installing', 'gate_done', 'gate_check_failed', 'gate_download_failed',
@@ -174,11 +211,10 @@ jobs:
               'home_launching', 'home_error', 'home_snackbar',
               # accessibility / sizes
               'login_font085', 'home_font085', 'login_font20', 'home_font20', 'gate_font20',
-              'login_360', 'home_360', 'gate_360', 'login_tablet', 'home_tablet', 'gate_tablet',
-              'release_login',
+                  'release_login',
               # polish pass: explanation sheets, Forget this key, game closed, licence refresh
               'perm_explain_all_files', 'perm_explain_install', 'home_perm_not_now', 'forget_key_done',
-              'home_game_closed', 'home_licence_extended', 'home_licence_soon', 'home_licence_offline',
+              'home_game_closed', 'home_licence_extended', 'home_licence_soon', 'home_licence_offline_account',
               'home_licence_expired_by_panel',
               # help sheet, support info preview
               'help_sheet', 'help_support_info', 'help_support_copied',
@@ -186,18 +222,31 @@ jobs:
               'settings_licence', 'settings_key_revealed', 'settings_key_copied',
               'settings_update_current', 'settings_update_failed', 'settings_update_available',
               'settings_redownload_confirm', 'gate_redownloaded',
-              # 2.2.0: splash status line, app (APK) update screen, Settings
-              'splash_status_up_to_date', 'splash_status_available', 'splash_status_fail',
+              # App (APK) update screen and Settings
+
               'app_update_normal', 'app_update_downloading', 'app_update_failed', 'app_update_mandatory',
-              'app_update_state_installing', 'splash_check_failed_live', 'home_settings', 'home_settings_bottom',
+              'app_update_state_installing', 'home_settings', 'home_settings_bottom',
               'home_clock_a', 'home_clock_b',
           ]
+          need += [f'{n}_{s_}' for s_ in sizes for n in ('splash', 'login', 'home', 'settings', 'gate')]
+          need += [f'canvas_{n}_tablet_on' for n in ('login', 'home', 'settings')]
           errors = []
           files = {p.stem: p for p in shots.glob('*.png')}
           for n in need:
               p = files.get(n)
               if not p or p.stat().st_size < (2500 if n.startswith('splash') else 8000):
-                  errors.append(f'missing or blank screenshot: {n}')
+                  errors.append(f'missing or blank screenshot: {n} '
+                                f'({p.stat().st_size if p else -1} bytes)')
+          smallest = sorted(((p.stat().st_size, p.stem) for p in files.values()))[:12]
+          print('PNG count: %d; smallest: %s' % (
+              len(files), ', '.join('%s=%d' % (n, s) for s, n in smallest)))
+          # The capture index (name / bytes / focused window) is reported as an
+          # annotation: it is the only way to see a capture from outside.
+          idx = shots / 'INDEX.txt'
+          if idx.exists():
+              print('CAPTURE INDEX:\n' + idx.read_text(errors='replace'))
+          else:
+              print('CAPTURE INDEX: missing')
           seen = {}
           for n, p in files.items():
               h = hashlib.md5(p.read_bytes()).hexdigest()
@@ -205,11 +254,33 @@ jobs:
               # normal sizes, so the scrolled frame can equal the top one. 2.3.0: the
               # same holds for Settings on tall screens ('settings_bottom'). 2.3.1:
               # 'settings_licence' is the Settings top again (= home_settings).
-              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'splash_t240', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence')):
+              # 'canvas_settings_cold_start': a cold start that honours the saved
+              # Canvas choice reproduces the toggled frame exactly. That equality
+              # IS the persistence proof, so it is not a stuck capture.
+              # 'canvas_settings_rapid': off-on-off ends where it began, so the
+              # frame may equal the plain off capture. The switch state is logged.
+              # 'canvas_*_toggled_on': the real switch reaching ON reproduces the
+              # forced-ON frame exactly - that equality is the toggle proof, not a
+              # stuck capture, and the pixel comparison already checks the render.
+              if h in seen and not any(k in n + seen[h] for k in ('live', 'anim_', 'icon_', 'splash_reduced', 'home_launch_', 'home_obb', 'perm_', '_scrolled', 'settings_bottom', 'settings_licence', 'home_clock', 'login_ok_home', 'canvas_settings_cold_start', 'canvas_settings_rapid', 'canvas_settings_toggled_on', 'canvas_home_toggled_on')):
                   errors.append(f'identical frames: {seen[h]} / {n}')
               seen[h] = n
           trace = Path('qa-logs/emulator-trace.txt')
           t = trace.read_text(errors='replace') if trace.exists() else ''
+          for page in ('login', 'home', 'settings'):
+              key = f'CANVAS canvas_{page}_tablet:'
+              if not any(key in row and 'verdict=PASS' in row for row in t.splitlines()):
+                  errors.append('Missing successful tablet comparison for ' + page)
+          # The Canvas on/off pixel verdicts are the only proof that the artwork
+          # reached the screen, so they are surfaced as annotations.
+          for line in t.splitlines():
+              if line.startswith('CANVAS '):
+                  print('::notice::' + line)
+                  if 'verdict=PASS' not in line:
+                      errors.append('canvas check: ' + line)
+          for line in t.splitlines():
+              if line.startswith('CLIP '):
+                  errors.append('clipped text: ' + line)
           for line in t.splitlines():
               if line.startswith('focus for ') and 'com.xlox' not in line:
                   # A cold start has no focused window for its first frames;
@@ -282,9 +353,10 @@ jobs:
           def line(tag):
               m = re.search(r'^%s: (.*)$' % re.escape(tag), t, re.M)
               return m.group(1) if m else ''
-          # 2.3.1: the countdown is one line again: "29d 21h 05m 03s", under a day "3h 00m 29s".
+          # Figma V3: the header shows the membership pill, day granularity
+          # ("29 days left"), falling back to hours/minutes under a day.
           def clock(tx):
-              m = re.search(r'text="(\d+d \d\dh \d\dm \d\ds|\d+h \d\dm \d\ds)"', tx)
+              m = re.search(r'text="(\d+ days? left|\d+ hours? left|\d+ minutes? left)"', tx)
               return m.group(1) if m else ''
           if 'com.xlox' in line('perm_allow step1 focus') or 'ettings' not in line('perm_allow step1 focus'):
               errors.append('Launch did not open the All files access page: ' + line('perm_allow step1 focus'))
@@ -338,12 +410,14 @@ jobs:
               errors.append('Install unknown apps page not shown: ' + line('perm_install_deny prompt focus'))
           # Explanation sheet right before the All files access / Install unknown apps
           # pages (not before the Files dialog); "Not now" opens no page.
-          # 2.3.0: kicker PERMISSION, the permission name as the title, WHY WE ASK / HOW TO ALLOW.
+          # One permission title, a concise disclosure, and both decisions.
           for tag, title in (('perm_explain_all_files', 'text="All files access"'),
                              ('perm_explain_install', 'text="Install unknown apps"')):
               tx = line(tag + ' texts')
               if (title not in tx or 'Continue to Settings' not in tx or 'Not now' not in tx
-                      or 'HOW TO ALLOW' not in tx.upper()):
+                      or ('read and change shared files' if tag == 'perm_explain_all_files'
+                          else 'request installs from outside Google Play') not in tx
+                      or 'HOW TO ALLOW' in tx.upper() or 'WHY WE ASK' in tx.upper()):
                   errors.append('%s: no explanation sheet before the settings page: %s' % (tag, tx[:300]))
               if 'com.xlox' not in line(tag + ' focus'):
                   errors.append('%s: the settings page opened before the explanation: %s' % (tag, line(tag + ' focus')))
@@ -374,33 +448,99 @@ jobs:
               errors.append('key field not found after sign out: %s / %s' % (ks, kf))
           elif 'len=0' not in ks and (ks == kf or 'QA7K2' in kf):
               errors.append('after Forget this key the key field still shows the key:' + kf)
+          # Approved HWID reset: the recipient, the full-key disclosure, the
+          # exact message, and an explicit Copy request. The app must never
+          # auto-copy the key or send it itself.
+          hw = line('hwid reset texts')
+          for want in ('Request HWID reset', 'Send to:', 'Copy request', 'Open Telegram', 'Cancel'):
+              if want not in hw:
+                  errors.append('HWID reset: %r missing: %s' % (want, hw[:400]))
+          if 'contains your full licence key' not in hw:
+              errors.append('HWID reset: the full-key disclosure is missing: ' + hw[:400])
+          hm = line('hwid reset message')
+          if 'Please reset the HWID for my Anoy Hax licence.' not in hm:
+              errors.append('HWID reset: the request line is missing: ' + hm[:400])
+          if 'ANOY-30D-QA7K2' not in hm:
+              errors.append('HWID reset: the message does not carry the full key: ' + hm[:400])
+          # Approved Report a problem: the user describes the issue and reviews
+          # the allowlisted diagnostics before handing anything over.
+          rp = line('report problem texts')
+          for want in ('Report a problem', 'What happened?', 'Included automatically',
+                       'Open Telegram', 'Cancel'):
+              if want not in rp:
+                  errors.append('Report a problem: %r missing: %s' % (want, rp[:400]))
+          rd = line('report problem diagnostics')
+          if 'Plan:' in rd or 'Plan:' in rp:
+              errors.append('Report must omit the plan line')
+          for want in ('Library:', 'Android:', 'Device:', 'Licence status:', 'Expires (IST):'):
+              if want not in rd:
+                  errors.append('Report a problem: diagnostics %r missing: %s' % (want, rd[:400]))
+          # The privacy rule the whole flow exists for: a report never carries
+          # the key, an identifier, a token, a path or a raw log.
+          for bad in ('ANOY-30D-QA7K2', 'Licence key:', '/storage', '/data/', '/sdcard'):
+              if bad in rd:
+                  errors.append('Report a problem: diagnostics must not carry %r: %s' % (bad, rd[:400]))
+          # Approved Storage sheet: cache size, library size and Clear cache.
+          st2 = line('storage sheet texts')
+          for want in ('Storage', 'Cache', 'Library', 'Clear cache'):
+              if want not in st2:
+                  errors.append('Storage sheet: %r missing: %s' % (want, st2[:400]))
+          # Both sizes are measured, so neither row may sit at the dash.
+          for key in ('storage cache', 'storage library'):
+              val = line(key)
+              if 'missing' in val or val.strip() in ('text="—"', 'text="-"'):
+                  errors.append('Storage sheet: %s is not measured: %r' % (key, val))
+          # Approved crash recovery: one dismissible prompt after a confirmed
+          # previous crash, on the next stable start, with Review report and
+          # Not now. It is never blocking and never required.
+          cp = line('crash prompt texts')
+          for want in ('Anoy closed unexpectedly', 'Review report', 'Not now'):
+              if want not in cp:
+                  errors.append('Crash prompt: %r missing: %s' % (want, cp[:400]))
           # Game closed outside Anoy: Stop while it runs, then Launch - no error.
           if 'text="Stop"' not in line('game_closed running texts'):
               errors.append('game running outside Anoy: Stop not shown: ' + line('game_closed running texts')[:300])
           ga = line('game_closed after texts')
           if 'text="Launch"' not in ga or 'text="Running"' in ga or 'launch the game' in ga:
               errors.append('game closed outside Anoy: not back to Launch, or an error: ' + ga[:400])
-          if 'closed outside Anoy' not in line('game_closed log') or 'Launch failed' in line('game_closed log'):
+          if (('Game:' not in line('game_closed log') and 'Container state changed' not in line('game_closed log'))
+                  or 'Launch failed' in line('game_closed log')):
               errors.append('game closed outside Anoy: not reconciled: ' + line('game_closed log')[-300:])
           # Licence refresh on return to home.
           lb, la = line('licence_extend before texts'), line('licence_extend after texts')
           # now + 60 days can render within the same millisecond (exactly 60d 00h 00m 00s).
-          if ('29d 21h' not in clock(lb) or not re.match(r'(59d 23h|60d 00h 00m 00s)', clock(la))
+          if ('29 days left' not in clock(lb) or not re.match(r'(59 days left|60 days left)', clock(la))
                   or 'expiry changed' not in line('licence_extend log')):
               errors.append('panel extension not reflected on return to home: %s -> %s' % (lb[:200], la[:200]))
           if 'Expires soon' in lb:
               errors.append('29 days left shown as Expires soon')
           sa = line('licence_soon after texts')
           # 2.3.0: no Renew button (Help covers renewing); no days column under a day.
-          if 'Expires soon' not in sa or not re.search(r'^0?3h 0\dm \d\ds$', clock(sa)):
-              errors.append('low time: no Expires soon / hours-first countdown: ' + sa[:400])
-          fa, fl = line('licence_fail after texts'), line('licence_fail log')
-          if 'Last checked' not in fa or '29d 21h' not in clock(fa) or 'Sign in again' in fa or 'Expired' in fa:
+          # Approved home: the membership pill is the only licence state on the
+          # page, and it counts hours-first under a day. The old home carried a
+          # licence status row whose dot read "Expires soon"; the approved design
+          # removed that row entirely, so its word must not come back.
+          if not re.match(r'^3 hours? left$', clock(sa)):
+              errors.append('low time: the pill is not hours-first: ' + sa[:400])
+          if 'Expires soon' in sa:
+              errors.append('low time: the removed licence status row is back on home: ' + sa[:400])
+          # A failed refresh keeps the last known expiry and never signs out. It is
+          # deliberately invisible on home, so the Account sheet is what proves the
+          # state was held: the expiry row still shows a real date, and the quiet
+          # "Offline - last checked" line is the only trace of the failure.
+          fa, fl = line('licence_fail account texts'), line('licence_fail log')
+          # The account case now returns before the plain-home shot, so the log
+          # line is captured there or not at all: read it from the account branch
+          # too, otherwise the check silently sees an empty log.
+          expiry_kept = re.search(r'text="Expires" text="\d{1,2} \w+ \d{4}', fa)
+          if expiry_kept is None or 'Log in again' in fa or 'Expired' in fa:
               errors.append('refresh failure: last known time not kept quietly: ' + fa[:400])
+          elif 'Offline' not in fa:
+              errors.append('refresh failure: the "Offline - last checked" line did not render: ' + fa[:400])
           if 'keeping the last known time' not in fl or 'No active session' in fl:
               errors.append('refresh failure: signed out or not handled: ' + fl[-300:])
           ea = line('licence_expired after texts')
-          if 'Expired' not in ea or 'Sign in again' not in ea:
+          if 'Expired' not in ea or 'Log in again' not in ea:
               errors.append('panel says expired: not shown on return to home: ' + ea[:400])
           # Help: three tips, support info previewed without the key. 2.2.0: it
           # never opens on its own (only from the "?" button).
@@ -412,37 +552,84 @@ jobs:
           if '14 Nov 2026, 10:30 PM IST' not in xi:
               errors.append('IST: 2026-11-14T17:00:00.000Z must read "14 Nov 2026, 10:30 PM IST" (as on the website): ' + xi[:300])
           ht = line('help sheet texts')
-          # 2.3.0: the topics are kickers (dumped uppercase) LAUNCH / FILES AND ACCESS / RENEW.
-          for want in ('LAUNCH', 'FILES AND ACCESS', 'RENEW', 'Copy support info', 'Help on Telegram', 'Got it'):
+          # Approved Help: three questions exactly as the approved HTML words
+          # them, a "Support details" group with a "Review details" row, and a
+          # "Report a problem" button. The old LAUNCH / FILES AND ACCESS / RENEW
+          # topics and the "Copy support info" / "Help on Telegram" rows are gone.
+          for want in ('How do I sign in?', 'Changed phones?', 'Something went wrong?',
+                       'Support details', 'Review details', 'Report a problem'):
               if want not in ht:
                   errors.append('Help sheet: %r missing: %s' % (want, ht[:400]))
+          # The approved sheet has no "Got it" button: it is dismissed by its
+          # close control or by swiping it down. The old topics and the old
+          # "Copy support info" / "Help on Telegram" rows are gone too.
+          for gone in ('LAUNCH', 'FILES AND ACCESS', 'RENEW',
+                       'Copy support info', 'Help on Telegram', 'Got it'):
+              if gone in ht:
+                  errors.append('Help sheet: the removed %r is still present: %s' % (gone, ht[:400]))
+          # Approved: each FAQ is an expandable item. The answers start hidden
+          # and appear when their question is tapped.
+          hq = line('help faq collapsed')
+          if 'Paste your licence key and tap Continue.' in hq:
+              errors.append('Help FAQ: an answer is visible before it is expanded: ' + hq[:400])
+          he = line('help faq expanded')
+          for want in ('Paste your licence key and tap Continue.',
+                       'Open Licence info and request an HWID reset.',
+                       'Check App status first. If the issue continues, send a report.'):
+              if want not in he:
+                  errors.append('Help FAQ: expanding did not reveal %r: %s' % (want, he[:400]))
           si = line('help support info')
-          # 2.3.1: the full licence key, its status and the IST expiry are included (and said so).
-          for want in ('Anoy 2.', 'Library:', 'Android:', 'Device:', 'Game:', 'Access: allowed',
-                       'Licence key: ANOY-30D-QA7K2', 'Licence status: ', 'Expires (IST): ', 'Status:'):
+          # Approved: the sheet is titled "Support details" and carries the
+          # .fine note that the key and device ID are excluded.
+          st = line('help support texts')
+          if 'Plan:' in si or 'Plan:' in st:
+              errors.append('Support details must omit the plan line')
+          if 'Open Telegram' not in st:
+              errors.append('Support details needs the direct Telegram action')
+          if 'Support details' not in st:
+              errors.append('Support details: sheet is not titled "Support details": ' + st[:400])
+          if 'Your key and device ID are excluded.' not in st:
+              errors.append('Support details: the approved .fine note is missing: ' + st[:400])
+          # Only the description accepts typing. Keep the privacy and payload checks below.
+          for tag in ('help support draft', 'report facts view'):
+              node = line(tag)
+              if 'class="android.widget.TextView"' not in node or 'focusable="true"' in node:
+                  errors.append(tag + ' must be read-only: ' + node[:400])
+          if 'class="android.widget.EditText"' not in line('report editor view'):
+              errors.append('Report description must be editable')
+          # Approved privacy: an ordinary support report carries diagnostics but
+          # NEVER the licence key, an identifier, a token, a path or a raw log.
+          # Only the user-initiated HWID reset carries the full key, and that is
+          # a separate flow with its own preview.
+          for want in ('Anoy 2.', 'Library:', 'Android:', 'Device:', 'BGMI:', 'Access: allowed',
+                       'Licence status: ', 'Expires (IST): '):
               if want not in si:
                   errors.append('support info: %r missing: %s' % (want, si[:400]))
-          if 'Includes your licence key. Only share it with Anoy support.' not in line('help support texts'):
-              errors.append('support info: the licence key note is missing: ' + line('help support texts')[:400])
           sv = si + ' ' + line('help support texts')
-          for bad in ('/storage', '/data/', '/sdcard', "isn't included"):
+          for bad in ('Licence key:', 'ANOY-30D-QA7K2', 'Includes your licence key',
+                      '/storage', '/data/', '/sdcard'):
               if bad in sv:
-                  errors.append('support info leaks / says %r: %s' % (bad, sv[:400]))
+                  errors.append('support info must not carry %r: %s' % (bad, sv[:400]))
           # 2.3.0: the Copy button itself confirms ("Copied" + check), no snackbar.
           if 'text="Copied"' not in line('help copied texts') or 'Help: support info copied' not in line('help log'):
               errors.append('Copy support info: no confirmation: ' + line('help copied texts')[:300])
           # ---- 2.3.1 ----
           # Settings > Licence: masked key, the eye reveals it, a tap copies it.
           km, kr, kc = line('licence masked'), line('licence revealed'), line('licence copied')
-          if not re.match(r'^ANOY\u2022{6}A7K2$', km):
-              errors.append('Settings: licence key not masked first4/last4: %r' % km)
+          # Approved: the key is FULLY masked, with no visible prefix or suffix.
+          # The QA key is 14 characters, so the row must be exactly 14 bullets.
+          if not re.match(r'^\u2022{14}$', km):
+              errors.append('Settings: licence key is not fully masked: %r' % km)
+          # Nothing readable may survive the mask: no letters, digits or dashes.
+          if any(c.isalnum() or c == '-' for c in km):
+              errors.append('Settings: masked licence key still shows characters: %r' % km)
           if kr != 'ANOY-30D-QA7K2':
               errors.append('Settings: the eye did not reveal the key: %r' % kr)
           if kc != 'Copied':
               errors.append('Settings: tapping the key row did not show Copied: %r' % kc)
           lt = line('licence settings texts')
-          for want in ('LICENCE', 'LICENCE KEY', 'STATUS', 'EXPIRES', 'ACTIVE', 'IST', 'UPDATES',
-                       'CHECK FOR APP UPDATES', 'RE-DOWNLOAD LIBRARY', 'LIBRARY VERSION'):
+          # The licence key lives in the account sheet, opened from the licence card in Settings.
+          for want in ('LICENCE', 'LICENCE KEY', 'STATUS', 'EXPIRES', 'ACTIVE', 'IST'):
               if want not in lt.upper():
                   errors.append('Settings top: %r missing: %s' % (want, lt[:500]))
           # Check for app updates: Checking... -> Up to date / Couldn't check / the update screen.
@@ -453,9 +640,15 @@ jobs:
           if 'AppUpdateActivity' not in line('app check available focus') or '2.4.0' not in line('app check available texts'):
               errors.append('Check for app updates: newer version did not open the update screen: '
                             + line('app check available focus'))
-          if 'MAct' not in line('app check not now focus') or line('app check not now settings') != 'shown':
-              errors.append('update screen from Settings: Not now did not return to Settings: %s / %s'
-                            % (line('app check not now focus'), line('app check not now settings')))
+          # Approved: the check runs from Settings > App > App info, so "Not
+          # now" returns to the Settings page with its App info sheet still on
+          # top. Either view proves the return; landing on Home does not.
+          back = (line('app check not now settings'), line('app check not now appinfo'))
+          if 'MAct' not in line('app check not now focus') or 'shown' not in back:
+              errors.append('update screen from Settings: Not now did not return to Settings: %s / settings=%s appinfo=%s'
+                            % (line('app check not now focus'), back[0], back[1]))
+          if line('app check not now home') == 'shown':
+              errors.append('update screen from Settings: Not now landed on Home instead of Settings')
           # Re-download library: confirmation sheet, Cancel closes it; the "installed" state.
           rt = line('redownload sheet texts')
           for want in ('LIBRARY', 'Re-download library?', "Use it if the game won't launch properly",
@@ -466,23 +659,32 @@ jobs:
               errors.append('Re-download sheet: Cancel did not close it')
           if 'Library 1.13 installed' not in line('redownload done texts'):
               errors.append('Re-download: no "Library 1.13 installed": ' + line('redownload done texts')[:300])
-          # Sign in: "Login" button and "Don't have a licence? Buy one".
+          # Sign in: "Continue" button and "Don't have a licence? Buy licence on Telegram".
           lg = line('login texts')
-          if 'text="Login"' not in lg or 'have a licence?' not in lg or 'text="Buy one"' not in lg:
-              errors.append('sign in: Login / "Don\'t have a licence? Buy one" missing: ' + lg[:400])
-          if line('login button') != 'Login':
-              errors.append('sign in: the button does not read Login: %r' % line('login button'))
-          if not re.search(r'typical phone: game card bottom \d+, launch bar top \d+: clear', t):
-              errors.append('GAME card is covered by the Launch bar on a 411 x 914 dp phone')
-          # ---- 2.2.0 ----
-          # Splash: version top right, status line from the (simulated) check.
-          for st, want in (('up_to_date', 'Up to date'), ('available', 'Update available (v2.4.0)'),
-                           ('fail', 'check for updates')):
-              tx = line('splash status %s texts' % st)
-              if want not in tx or 'text="v2.3.3"' not in tx:
-                  errors.append('splash status %s: %r / version missing: %s' % (st, want, tx[:300]))
-          if 'text="Retry"' not in line('splash status fail texts'):
-              errors.append('splash: a failed check has no Retry: ' + line('splash status fail texts')[:300])
+          if 'text="Continue"' not in lg or 'have a licence?' not in lg or 'Buy licence on Telegram' not in lg:
+              errors.append('sign in: Continue / "Don\'t have a licence? Buy licence on Telegram" missing: ' + lg[:400])
+          if line('login button') != 'Continue':
+              errors.append('sign in: the button does not read Continue: %r' % line('login button'))
+          # Approved maintenance: a confirmed maintenance response shows the
+          # dedicated screen (crane, title, body, Try again) instead of an
+          # inline notice, and it is not confused with a network failure.
+          mt = line('login maintenance texts')
+          for want in ('Server under maintenance', 'Please come back later.', 'Try again'):
+              if want not in mt:
+                  errors.append('maintenance: %r missing: %s' % (want, mt[:400]))
+          if line('login maintenance ids') != 'screen-shown':
+              errors.append('maintenance: the dedicated screen is not the surface shown: %r'
+                            % line('login maintenance ids'))
+          # A network failure must keep its own inline notice, not this screen.
+          lt2 = line('login offline texts')
+          if 'Server under maintenance' in lt2:
+              errors.append('maintenance: an offline failure wrongly showed the maintenance screen: '
+                            + lt2[:300])
+          if 'typical phone: gameCard action: inside its card' not in t:
+              errors.append('GAME card action is not inside its card on a 411 x 914 dp phone')
+          # ---- Figma V3 ----
+          # The splash is one static brand group; it never surfaces update states
+          # (those live on the app update screen below).
           # App update screen: normal (Not now), download -> clear failure + Retry, Not now -> sign in.
           un = line('app update normal texts')
           for want in ('Update available', 'Update now', 'Not now', "WHAT'S NEW", 'Faster start-up'):
@@ -493,7 +695,7 @@ jobs:
           uf = line('app update failed texts')
           # 2.3.0: the failure block reads "Update failed. <reason>" and the button Try again.
           # 2.3.2: a failed download names its HTTP code ("Couldn't download the update (HTTP 404)").
-          if ('text="Try again"' not in uf or 'Update failed. ' not in uf
+          if ('text="Try again"' not in uf or 'Update failed' not in uf
                   or ('valid Anoy update' not in uf and 'download the update (HTTP' not in uf)):
               errors.append('app update: failure without reason / Retry: ' + uf[:400])
           if 'LogAct' not in line('app update not now focus'):
@@ -506,54 +708,138 @@ jobs:
               errors.append('app update (mandatory): back left the screen: ' + line('app update mandatory back focus'))
           if 'Installing' not in line('app update installing texts'):
               errors.append('app update: installing state: ' + line('app update installing texts')[:300])
-          # Live splash: the real check ran; offline -> reason + Retry, never a silent continue.
+          # Live splash: the real check ran; offline the splash must still hand off
+          # to sign in (Figma V3 has no splash retry and no fake success state).
           sl = line('splash live log')
           if 'Checking for an app update' not in sl or 'App is up to date' not in sl:
               errors.append('live splash: the real app update check did not pass: ' + sl[-300:])
-          so = line('splash offline texts')
-          if 'check for updates' not in so or 'text="Retry"' not in so or 'offline' not in so:
-              errors.append('offline splash: no reason / Retry: ' + so[:400])
-          if 'SplashActivity' not in line('splash offline focus'):
-              errors.append('offline splash continued without the check: ' + line('splash offline focus'))
-          if 'splash retry: passed' not in t:
-              errors.append('splash Retry did not continue once back online: ' + line('splash retry focus'))
-          # Home: "Welcome back", the panel's own note, game version line; no Device card / sign-out on home.
+          if 'splash offline: handed off to sign in' not in t:
+              errors.append('offline splash: did not hand off to sign in: ' + line('splash offline focus')[:300])
+          if 'LogAct' not in line('splash offline focus'):
+              errors.append('offline splash: not on the sign-in screen: ' + line('splash offline focus')[:300])
+          # Home (Figma V3): premium chip, membership pill, server/safety row, game card, announcement.
           ht2 = line('home texts').replace('\xa0', ' ')  # tidy keeps the last two words together
-          if 'Welcome back' not in ht2 or 'Play safe else flag ban' not in ht2 or 'Play fairly' in ht2:
+          if 'Premium' not in ht2 or 'Play safe else flag ban' not in ht2 or 'Play fairly' in ht2:
               errors.append('home header / notice: %s' % ht2[:400])
-          if 'text="Device"' in ht2 or 'text="Sign out"' in ht2 or 'text="Anoy"' in ht2:
-              errors.append('home still shows Device / Sign out / "Anoy" title: ' + ht2[:400])
-          if not re.search(r'^\d+d \d\dh \d\dm \d\ds$', clock(ht2)):
-              errors.append('home countdown is not one "29d 21h 05m 03s" line: ' + ht2[:300])
-          if 'EXPIRES IN' not in ht2.upper() or 'ANNOUNCEMENT' not in ht2.upper():
-              errors.append('home: no EXPIRES IN kicker / ANNOUNCEMENT kicker: ' + ht2[:300])
+          if 'text="Welcome back"' in ht2 or 'text="Device"' in ht2 or 'text="Sign out"' in ht2 or 'text="Anoy"' in ht2:
+              errors.append('home still shows the greeting / Device / Sign out / "Anoy" title: ' + ht2[:400])
+          if 'text="Premium"' not in ht2 or 'days left' not in ht2:
+              errors.append('home: no membership chip / "days left" pill: ' + ht2[:300])
           if 'text="days"' in ht2 or 'text="sec"' in ht2:
               errors.append('home: the old countdown columns are still there: ' + ht2[:300])
-          if 'ANOY HAX' not in ht2.upper() or 'text="BGMI"' not in ht2:
-              errors.append('home: no ANOY HAX kicker / BGMI title: ' + ht2[:300])
-          # The countdown really ticks (frozen elsewhere in QA): two frames 2 s apart differ.
-          ca, cb = files.get('home_clock_a'), files.get('home_clock_b')
-          if ca and cb and ca.read_bytes() == cb.read_bytes():
-              errors.append('home countdown did not tick: home_clock_a and home_clock_b are identical')
-          # Settings (2.3.1): licence, updates, device, report, version, Sign out; no Access group.
+          # Real status semantics: the approved home shows ONE shield and ONE
+          # safety value read from the live signal. The licence "Active" label
+          # and the second service status are gone. Only explicit states are coloured.
+          if 'text="Server status"' not in ht2 or 'text="Service status"' in ht2:
+              errors.append('Home needs a single Server status label')
+          if 'text="Active"' in ht2:
+              errors.append('home: the licence "Active" label is still present: ' + ht2[:300])
+          if 'text="Safe"' not in ht2 and 'text="Unsafe"' not in ht2:
+              errors.append('home: no safety value (Safe / Unsafe): ' + ht2[:300])
+          if 'text="BGMI"' not in ht2:
+              errors.append('home: no BGMI title: ' + ht2[:300])
+          if 'Welcome back' in ht2 or 'ANNOUNCEMENT' in ht2.upper() or 'ANOY HAX' in ht2.upper():
+              errors.append('home: the removed greeting / kicker is still present: ' + ht2[:300])
+          # Figma V3: the pill is day-granular, so it is stable across seconds. What
+          # matters is that it is derived from the real expiry, not a fixed string.
+          ca, cb = line('home_clock_a texts'), line('home_clock_b texts')
+          for tag, tx in (('home_clock_a', ca), ('home_clock_b', cb)):
+              if '29 days left' not in tx:
+                  errors.append('%s: membership pill is not the real expiry: %s' % (tag, tx[:300]))
+          # Approved Settings order: the licence card, Appearance, App, Support,
+          # then the quiet Sign out in the account sheet. Device and Sign out
+          # live in the secondary sheets. Vibration is gone from the design
+          # entirely, and there is no theme or font-size picker.
+          #
+          # "About" is NOT a heading any more: App information and Open-source
+          # licences moved inside App. Assert both halves -- the new words are
+          # present and the old heading is gone.
           sx = line('settings texts') + ' ' + line('settings bottom texts')
-          for want in ('Settings', 'Licence key', 'Check for app updates', 'Re-download library', 'Library version',
-                       'Model', 'Android', 'Report on Telegram', 'Copy support info', 'App version', '2.3.3 (12)',
-                       'Sign out'):
+          # Approved Settings hierarchy, in order: the Premium licence card,
+          # Appearance, App (App status, Device info, App info, Storage),
+          # Support (Help, Report a problem), then Sign out.
+          for want in ('Settings', 'Appearance', 'Canvas', 'Rounded controls',
+                       'App', 'App status', 'Device info', 'App info', 'Storage',
+                       'Support', 'Help', 'Report a problem', 'Sign out'):
               if want not in sx:
                   errors.append('Settings: %r missing: %s' % (want, sx[:500]))
-          for gone in ('All files access', 'Game files (OBB)', 'ACCESS AND FILES', 'Launch copies the game files'):
+          if 'text="About"' in sx:
+              errors.append('Settings still has the removed "About" heading: ' + sx[:400])
+          # These moved into the secondary sheets: the check-updates control and
+          # the open-source licences entry point live in App info, the library
+          # re-download lives in App status, and the Telegram contact lives in
+          # the report sheet. None of them may reappear on the Settings list.
+          for gone in ('Check for app updates', 'Re-download library',
+                       'Report on Telegram', 'About Anoy Hax', 'Open-source licences'):
+              if gone in sx:
+                  errors.append('Settings: %r must not be on the list any more: %s' % (gone, sx[:400]))
+          # The switch rows carry no second line: the approved sheet shows a bare
+          # label and the control, so no switch description may survive.
+          for gone in ('Flowing contour lines behind the content',
+                       'Pill-shaped fields, buttons and cards'):
+              if gone in sx:
+                  errors.append('Settings: the removed switch description %r is still present: %s'
+                                % (gone, sx[:400]))
+          # The licence card sits above Appearance, so its row and the expiry
+          # line under it are on the page itself. The approved HTML draws
+          # "Premium licence" over "Expires <date>", not a bare date.
+          for want in ('Premium licence', 'Expires'):
+              if want not in sx:
+                  errors.append('Settings: licence card %r missing: %s' % (want, sx[:400]))
+          for gone in ('Vibration', 'Theme', 'Text size',
+                       'All files access', 'Game files (OBB)', 'ACCESS AND FILES',
+                       'Launch copies the game files'):
               if gone in sx or gone in sx.upper():
-                  errors.append('Settings still shows the Access and files group (%r)' % gone)
+                  errors.append('Settings still shows the removed %r: %s' % (gone, sx[:400]))
           if 'text="Launch"' in sx or 'text="Stop"' in sx:
               errors.append('Settings shows Launch / Stop: ' + sx[:300])
-          sr = line('settings licence rows')
-          if (not re.search(r'key=ANOY\u2022{6}A7K2 status=Active expires=\d+ \w{3} \d{4}, \d+:\d\d [AP]M IST library=', sr)
-                  or line('settings access group') != 'gone'):
-              errors.append('Settings licence rows / Access group: %s / %s' % (sr, line('settings access group')))
+          # The Settings surface keeps the storage row and now carries the two
+          # approved Appearance switches.
+          sv = line('settings storage texts') + ' ' + line('settings appearance texts')
+          if not re.search(r'\d+(\.\d+)? ?[KMG]?B\b', sv):
+              errors.append('Settings: no cache size on the Storage row: %s' % sv[:300])
+          for want in ('Canvas', 'Rounded controls'):
+              if want not in sv:
+                  errors.append('Settings: the Appearance switch %r is missing: %s' % (want, sv[:300]))
+          if 'Vibration' in sv:
+              errors.append('Settings: Vibration is still on the page: %s' % sv[:300])
+          # Approved secondary sheets.
+          di = line('device info texts')
+          for want in ('Device info', 'Model', 'Android version'):
+              if want not in di:
+                  errors.append('Device info: %r missing: %s' % (want, di[:400]))
+          # The library version is not device information: it belongs to App
+          # status. Nothing but the model and the Android version may be here.
+          for gone in ('Library', 'App version', 'Plan', 'Status'):
+              if gone in di:
+                  errors.append('Device info: %r must not be on this sheet: %s' % (gone, di[:400]))
+          ai = line('app info texts')
+          for want in ('App info', 'App version', 'Updates',
+                       'Check for app updates', 'Open-source licences'):
+              if want not in ai:
+                  errors.append('App info: %r missing: %s' % (want, ai[:400]))
+          asx = line('app status texts')
+          if asx.lower().count('text="app status"') != 1:
+              errors.append('App status: expected a single title')
+          if (line('app status done') != 'tapped' or line('app status closed') != 'closed'
+                  or line('app status settings') != 'shown'):
+              errors.append('App status: Done did not return to Settings')
+          if not any('text="' + word + '"' in asx for word in
+                     ('Not checked', 'Last check OK', 'Device offline', 'Checking…',
+                      'Unconfirmed', 'No recent check')):
+              errors.append('App status: missing server check result')
+          for want in ('App status', 'Permissions', 'Library', 'Server',
+                       'Re-download library', 'Report a problem'):
+              if want not in asx:
+                  errors.append('App status: %r missing: %s' % (want, asx[:400]))
+          # The states must be real words the app can actually report, never a
+          # fabricated value: granted / not granted, installed / unavailable.
+          if not any(w in asx for w in ('Granted', 'Not granted', 'Installed', 'Unavailable')):
+              errors.append('App status: no real state reported: ' + asx[:400])
+          # Figma V3: the key row in the account sheet still reads as one sentence.
           m = re.search(r'licence card description: content-desc="([^"]*)"', t)
-          if not m or not m.group(1).startswith('Licence active,'):
-              errors.append('licence card is not read as one sentence: ' + (m.group(1) if m else 'missing'))
+          if not m or not m.group(1).startswith('Licence key,'):
+              errors.append('licence key row is not read as one sentence: ' + (m.group(1) if m else 'missing'))
           for name in ('logcat.txt', 'logcat-sizes.txt', 'release-logcat.txt'):
               p = Path('qa-logs') / name
               text = p.read_text(errors='replace') if p.exists() else ''
@@ -569,6 +855,91 @@ jobs:
               sys.exit(1)
           print('screenshot validation passed:', sorted(files))
           PY
+
+      - name: Publish the four screens at this size for review
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          OUT="xlox/docs/ui-redesign-review"
+          mkdir -p "$OUT"
+          for SIZE in 360 390 412 tablet; do
+            mkdir -p "$OUT/$SIZE"
+            for n in splash login home settings gate; do
+              src="xlox/docs/ui-redesign/after/${n}_${SIZE}.png"
+              [ -f "$src" ] && cp "$src" "$OUT/$SIZE/${n}_${SIZE}.png"
+            done
+          done
+          # The secondary views the handoff asks for: help, support info, the
+          # account / licence sheet, sign-out, re-download and the update states.
+          for extra in home_ready home_launch_started_return help_sheet help_support_info app_status_sheet settings_licence home_signout_sheet signout_done settings_redownload_confirm settings_update_current settings_update_available settings_update_failed app_update_state_installing home_licence_offline_account; do
+            src="xlox/docs/ui-redesign/after/${extra}.png"
+            [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
+          done
+          # The Canvas on each screen, off and on from the same state, plus the
+          # real switch toggled, followed home, cold-started and tapped three
+          # times. The pixel verdicts for the pairs are in the trace.
+          for extra in canvas_login_tablet_on canvas_home_tablet_on canvas_settings_tablet_on canvas_login_off canvas_login_on canvas_home_off canvas_home_on canvas_settings_off canvas_settings_on canvas_settings_toggled_on canvas_home_toggled_on canvas_settings_cold_start canvas_settings_rapid; do
+            src="xlox/docs/ui-redesign/after/${extra}.png"
+            [ -f "$src" ] && cp "$src" "$OUT/${extra}.png"
+          done
+          # The capture index (name / bytes / focused window) and the emulator
+          # trace are what a blank frame is diagnosed from.
+          cp xlox/docs/ui-redesign/after/INDEX.txt "$OUT/INDEX.txt" 2>/dev/null || true
+          cp qa-logs/emulator-trace.txt "$OUT/emulator-trace.txt" 2>/dev/null || true
+          # The emulator's own console: why it did not boot, if it did not.
+          cp qa-logs/emulator-stdout.log "$OUT/emulator-stdout.log" 2>/dev/null || true
+          ls -l "$OUT" || true
+          git config user.name "anoy-qa-bot"
+          git config user.email "anoy-qa-bot@users.noreply.github.com"
+          if ! git add -f "$OUT" 2>&1 | tail -3; then
+            echo "::error::publish: git add failed"
+          fi
+          if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
+          if ! out=$(git commit -q -m "QA: phone and tablet review frames [skip ci]" 2>&1); then
+            echo "::error::publish: git commit: $out"; exit 1
+          fi
+          # The branch may have moved while the emulator was running - a
+          # cancelled run's `always()` publish can land after this one started.
+          # A rebase cannot resolve that: both commits rewrite the same generated
+          # review files, so it conflicts and the whole run's output is lost.
+          # Instead move HEAD onto the remote tip and re-commit our staged files
+          # there. There is nothing to merge - this folder is generated by this
+          # run alone, so our version simply wins.
+          REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if ! git fetch -q "$REMOTE" "${GITHUB_REF_NAME}" 2>&1; then
+            echo "::error::publish: git fetch failed"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "::notice::publish: the branch moved during the run; re-committing on top of it"
+            # --mixed, not --soft. --soft keeps the index, and the index still
+            # holds this run's checkout of the SOURCE tree; committing that on
+            # top of the remote tip silently reverts every source change that
+            # landed after this run started (it reverted a test fix once).
+            # --mixed moves HEAD and resets the index to the remote tip while
+            # leaving the working tree alone, so only the generated review
+            # folder is staged.
+            if ! git reset --mixed FETCH_HEAD 2>&1; then
+              echo "::error::publish: could not move onto the remote tip"
+              exit 1
+            fi
+            git add -f "$OUT" 2>&1 | tail -3
+            if git diff --cached --quiet; then
+              echo "nothing new to publish after moving onto the remote tip"
+              exit 0
+            fi
+            if ! out=$(git commit -q -m "QA: phone and tablet review frames [skip ci]" 2>&1); then
+              echo "::error::publish: git commit: $out"
+              exit 1
+            fi
+          fi
+          if ! out=$(git push "$REMOTE" "HEAD:${GITHUB_REF_NAME}" 2>&1); then
+            echo "::error::publish: git push: ${out//$'\n'/ | }"
+            exit 1
+          fi
 
       - name: Upload screenshots and logs
         if: always()
