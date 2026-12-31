@@ -533,7 +533,7 @@ public final class MundoInstrumentation extends Instrumentation {
                 }
             }
             if (base instanceof Context) {
-                mBase.set(activity, new VirtualStorageContext((Context) base));
+                wrapperBaseField().set(activity, new VirtualStorageContext((Context) base));
             }
         } catch (Throwable ignored) {
         }
