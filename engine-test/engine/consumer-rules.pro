@@ -22,3 +22,11 @@
 # Manifest components referenced by name + auth flows (test copy).
 -keep class com.featurestic.mundo.manifest.** { *; }
 -keep class com.featurestic.mundo.auth.** { *; }
+
+# Optional annotation classes referenced by transitive dependencies (Okio etc.).
+# The compiled Mundo AAR silenced missing-class errors with a blanket
+# -dontwarn * in its proguard.txt; the extracted engine needs the explicit
+# dontwarns for the same referenced-but-optional classes.
+-dontwarn javax.annotation.**
+-dontwarn org.jetbrains.annotations.**
+-dontwarn kotlin.**
