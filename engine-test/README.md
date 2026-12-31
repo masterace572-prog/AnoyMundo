@@ -38,3 +38,6 @@ Known semantic differences vs the compiled Mundo AAR (watch on device):
   by this engine build (device-identity hook stays fail-open/inert).
 - Guest callback is `onCreate(guestPkg, guestPkg)`; `GameTarget.forProcess`
   matches on the package token, so BGMI selection still works.
+- `MetaStorageManager.obtainAppExternalStorageDir` returns the external
+  root (compiled-SDK contract the app relies on for OBB paths), not the
+  extracted engine's guest data dir.
