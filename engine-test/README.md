@@ -93,3 +93,23 @@ schemes via `com.featurestic.mundo.FBLoginAbility` →
   `Android/data/<host>/files/mundo_last_crash.txt` for phone-only
   diagnosis. Native crashes leave no file — that absence is itself the
   signal the fault is native-side.
+
+## Performance round (hot-path optimization + error surfacing)
+
+- `NativeCore.redirectPath` (invoked from native hooks on hooked
+  `UnixFileSystem` operations — i.e. constantly during asset streaming)
+  now caches resolved redirects in a bounded `ConcurrentHashMap`.
+  Previously every OBB/data poll paid string building + `Files.exists`
+  stats, and the first 200 also opened/wrote/closed a debug log file
+  from inside the IO path. The hot-path file logging is removed
+  (`debugLog` remains for one-off diagnostics).
+- `VirtualStorageContext` caches ensured OBB/files/cache dirs per
+  wrapper instance — repeat calls skip `exists()` stats entirely.
+- `MundoInstrumentation`: `execStartActivity` reflective Method cached;
+  native VFS hooks installed once per instrumentation instead of on
+  every activity create/resume; guest `AssetManager` (with its native
+  cookie) cached per source APK instead of rebuilt per activity.
+- `PackageManagerProxy`: removed a per-call `Log.d` in the
+  ApplicationInfo rewrite path.
+- Error surfacing: stub activity shows a toast when virtual bootstrap
+  fails instead of silently finishing to a black screen.

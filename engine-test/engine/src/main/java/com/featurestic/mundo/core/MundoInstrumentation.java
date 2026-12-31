@@ -47,6 +47,10 @@ public final class MundoInstrumentation extends Instrumentation {
     private final String targetPkg;
     private final String sourceDir;
     private volatile boolean guestPathsLogged;
+    private volatile boolean vfsHooksInstalled;
+    private static volatile Method sExecStartActivityMethod;
+    private static volatile AssetManager sCachedAssetManager;
+    private static volatile String sCachedAssetSourceDir;
 
     public MundoInstrumentation(Instrumentation base, ClassLoader virtualLoader,
                                 Application virtualApp, String hostPkg,
@@ -120,12 +124,7 @@ public final class MundoInstrumentation extends Instrumentation {
                 && activity.getClass().getClassLoader() == virtualLoader) {
             MundoEngine.registerGuestActivity(activity, targetPkg);
         }
-        if (MundoNative.isLoaded()) {
-            try {
-                MundoNative.nativeInstallVfsHooks();
-            } catch (Throwable ignored) {
-            }
-        }
+        installVfsHooksOnce();
     }
 
     @Override
@@ -138,12 +137,7 @@ public final class MundoInstrumentation extends Instrumentation {
 
     @Override
     public void callActivityOnResume(Activity activity) {
-        if (MundoNative.isLoaded()) {
-            try {
-                MundoNative.nativeInstallVfsHooks();
-            } catch (Throwable ignored) {
-            }
-        }
+        installVfsHooksOnce();
         base.callActivityOnResume(activity);
         if (MundoStreamproofGuard.isEnabled() && activity != null) {
             MundoStreamproofGuard.applyNow(activity);
@@ -240,12 +234,9 @@ public final class MundoInstrumentation extends Instrumentation {
             }
         }
         try {
-            Method method = Instrumentation.class.getDeclaredMethod("execStartActivity",
-                    Context.class, IBinder.class, IBinder.class,
-                    Activity.class, Intent.class, Integer.TYPE, Bundle.class);
-            method.setAccessible(true);
-            return (Instrumentation.ActivityResult) method.invoke(base, who, contextThread, token, target,
-                    dispatch, Integer.valueOf(requestCode), options);
+            return (Instrumentation.ActivityResult) execStartActivityMethod()
+                    .invoke(base, who, contextThread, token, target,
+                            dispatch, Integer.valueOf(requestCode), options);
         } catch (Throwable t) {
             Log.e(TAG, "execStartActivity invoke failed", t);
             return null;
@@ -306,16 +297,61 @@ public final class MundoInstrumentation extends Instrumentation {
         }
     }
 
+    private static Method execStartActivityMethod() throws Exception {
+        Method method = sExecStartActivityMethod;
+        if (method == null) {
+            synchronized (MundoInstrumentation.class) {
+                method = sExecStartActivityMethod;
+                if (method == null) {
+                    method = Instrumentation.class.getDeclaredMethod("execStartActivity",
+                            Context.class, IBinder.class, IBinder.class,
+                            Activity.class, Intent.class, Integer.TYPE, Bundle.class);
+                    method.setAccessible(true);
+                    sExecStartActivityMethod = method;
+                }
+            }
+        }
+        return method;
+    }
+
+    private void installVfsHooksOnce() {
+        if (vfsHooksInstalled || !MundoNative.isLoaded()) {
+            return;
+        }
+        vfsHooksInstalled = true;
+        try {
+            MundoNative.nativeInstallVfsHooks();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static AssetManager cachedAssetManager(String forSourceDir) throws Exception {
+        AssetManager cached = sCachedAssetManager;
+        if (cached != null && forSourceDir.equals(sCachedAssetSourceDir)) {
+            return cached;
+        }
+        synchronized (MundoInstrumentation.class) {
+            cached = sCachedAssetManager;
+            if (cached != null && forSourceDir.equals(sCachedAssetSourceDir)) {
+                return cached;
+            }
+            AssetManager created = AssetManager.class.getDeclaredConstructor().newInstance();
+            Method addAssetPath = AssetManager.class.getDeclaredMethod("addAssetPath",
+                    String.class);
+            addAssetPath.setAccessible(true);
+            addAssetPath.invoke(created, forSourceDir);
+            sCachedAssetManager = created;
+            sCachedAssetSourceDir = forSourceDir;
+            return created;
+        }
+    }
+
     private void attachVirtualResources(Activity activity) {
         if (sourceDir == null || sourceDir.isEmpty()) {
             return;
         }
         try {
-            AssetManager assetManager = AssetManager.class.getDeclaredConstructor().newInstance();
-            Method addAssetPath = AssetManager.class.getDeclaredMethod("addAssetPath",
-                    String.class);
-            addAssetPath.setAccessible(true);
-            addAssetPath.invoke(assetManager, sourceDir);
+            AssetManager assetManager = cachedAssetManager(sourceDir);
             Context rawBase = VirtualStorageContext.unwrap(activity.getBaseContext());
             Resources baseResources = rawBase.getResources();
             Resources resources = new Resources(assetManager,

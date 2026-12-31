@@ -64,7 +64,17 @@ public class MundoStubActivity extends Activity {
         if (targetPkg == null || targetPkg.isEmpty()
                 || !VirtualProcessBootstrap.bootstrap(this, targetPkg, sourceDir,
                 nativeLibDir, userId, realIntent)) {
+            showStartFailure();
             finish();
+        }
+    }
+
+    private void showStartFailure() {
+        try {
+            android.widget.Toast.makeText(this,
+                    "Virtual engine failed to start the game",
+                    android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable ignored) {
         }
     }
 

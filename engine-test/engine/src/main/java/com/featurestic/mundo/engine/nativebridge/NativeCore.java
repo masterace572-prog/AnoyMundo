@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.concurrent.ConcurrentHashMap;
 
 // reverse by :- ZervexTeam Baap Of Featurestic xhut
 /**
@@ -88,7 +89,13 @@ public final class NativeCore {
      * Callback for the hooked {@code java.io.UnixFileSystem} methods. Redirects
      * the guest's internal/external data paths into the host-side sandbox.
      */
-    private static int sRedirLogCount = 0;
+    // Resolved redirect results, cached because the native hooks call
+    // redirectPath for every hooked UnixFileSystem operation (exists,
+    // length, canonical path, ...). Without the cache, OBB/data paths paid
+    // string building + Files.exists syscalls on every poll — visible as
+    // load stutter. Bounded: cleared wholesale past the cap.
+    private static final ConcurrentHashMap<String, String> sRedirectCache =
+            new ConcurrentHashMap<>();
 
     /** File-based debug log (this device's logd drops the app's logs). */
     public static void debugLog(String msg) {
@@ -111,6 +118,13 @@ public final class NativeCore {
         if (path == null || path.isEmpty() || isBypassRedirect()) {
             return path;
         }
+        // Fast path: identical polls of the same path are the common case
+        // while a game streams assets; serve them without string building
+        // or filesystem stats.
+        String cached = sRedirectCache.get(path);
+        if (cached != null) {
+            return cached;
+        }
         String host = !sHostPackage.isEmpty() ? sHostPackage : PackageState.hostPackage;
         String guest = !sGuestPackage.isEmpty() ? sGuestPackage : PackageState.guestPackage;
         if (guest.isEmpty() || guest.equals(host)) {
@@ -118,17 +132,22 @@ public final class NativeCore {
         }
         String internal = redirectInternalPath(path, guest);
         if (internal != null) {
+            cacheRedirect(path, internal);
             return internal;
         }
         String external = redirectExternalPath(path, guest);
-        if (sRedirLogCount < 200
-                && (path.contains("/Android/obb/" + guest)
-                        || path.contains("/Android/data/" + guest))) {
-            sRedirLogCount++;
-            debugLog("REDIR in=" + path + " out=" + (external != null ? external : "(null)")
-                    + " guest=" + guest + " sObbDir=" + sObbDir);
+        if (external != null) {
+            cacheRedirect(path, external);
+            return external;
         }
-        return external != null ? external : path;
+        return path;
+    }
+
+    private static void cacheRedirect(String path, String mapped) {
+        if (sRedirectCache.size() > 8192) {
+            sRedirectCache.clear();
+        }
+        sRedirectCache.put(path, mapped);
     }
 
     /** Callback for hooked {@code UnixFileSystem} methods that take a File. */

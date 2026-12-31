@@ -176,7 +176,6 @@ public final class PackageManagerProxy implements InvocationHandler {
             info.nativeLibraryDir = record.nativeLibDir;
         }
         applyImsdkMetadata(info);
-        Log.d(TAG, "Rewriting ApplicationInfo for " + pkg + " dataDir=" + info.dataDir);
     }
 
     private static void applyImsdkMetadata(ApplicationInfo info) {

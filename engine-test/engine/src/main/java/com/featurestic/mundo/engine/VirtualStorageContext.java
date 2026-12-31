@@ -24,6 +24,15 @@ import java.io.File;
  */
 public final class VirtualStorageContext extends ContextWrapper {
 
+    // Ensured directories are computed once per wrapper (the guest
+    // Application context is a single process-lifetime instance); repeat
+    // getExternalFilesDir/getObbDir calls skip exists() stats and File
+    // construction entirely.
+    private volatile File cachedObbDir;
+    private volatile File cachedExternalCacheDir;
+    private final java.util.concurrent.ConcurrentHashMap<String, File> cachedExternalFiles =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     public VirtualStorageContext(Context base) {
         super(base);
     }
@@ -65,12 +74,20 @@ public final class VirtualStorageContext extends ContextWrapper {
 
     @Override
     public File getObbDir() {
+        File cached = cachedObbDir;
+        if (cached != null) {
+            return cached;
+        }
         String pkg = guestPackage();
         if (pkg == null) {
             return super.getObbDir();
         }
         File dir = ensure(MundoEngine.obtainAppObbDir(pkg));
-        return dir != null ? dir : super.getObbDir();
+        if (dir == null) {
+            return super.getObbDir();
+        }
+        cachedObbDir = dir;
+        return dir;
     }
 
     @Override
@@ -81,6 +98,11 @@ public final class VirtualStorageContext extends ContextWrapper {
 
     @Override
     public File getExternalFilesDir(String type) {
+        String key = type != null ? type : "";
+        File cached = cachedExternalFiles.get(key);
+        if (cached != null) {
+            return cached;
+        }
         File root = externalDataRoot();
         if (root == null) {
             return super.getExternalFilesDir(type);
@@ -90,7 +112,11 @@ public final class VirtualStorageContext extends ContextWrapper {
             dir = new File(dir, type);
         }
         File ensured = ensure(dir);
-        return ensured != null ? ensured : super.getExternalFilesDir(type);
+        if (ensured == null) {
+            return super.getExternalFilesDir(type);
+        }
+        cachedExternalFiles.put(key, ensured);
+        return ensured;
     }
 
     @Override
@@ -101,12 +127,20 @@ public final class VirtualStorageContext extends ContextWrapper {
 
     @Override
     public File getExternalCacheDir() {
+        File cached = cachedExternalCacheDir;
+        if (cached != null) {
+            return cached;
+        }
         File root = externalDataRoot();
         if (root == null) {
             return super.getExternalCacheDir();
         }
         File ensured = ensure(new File(root, "cache"));
-        return ensured != null ? ensured : super.getExternalCacheDir();
+        if (ensured == null) {
+            return super.getExternalCacheDir();
+        }
+        cachedExternalCacheDir = ensured;
+        return ensured;
     }
 
     @Override
