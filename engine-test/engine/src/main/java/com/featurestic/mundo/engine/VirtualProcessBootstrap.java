@@ -20,6 +20,8 @@ import com.featurestic.mundo.engine.nativebridge.NativeCore;
 import com.featurestic.mundo.auth.GuestRuntimeState;
 import com.featurestic.mundo.manifest.MundoStubActivity;
 
+import com.featurestic.mundo.supervisor.MundoKeepAliveService;
+
 import net_62v.external.IMundoProcessCallback;
 import net_62v.external.MetaCore;
 
@@ -136,11 +138,11 @@ public final class VirtualProcessBootstrap {
         Log.i(TAG, "Guest external dirs obb=" + obbDir.getAbsolutePath()
                 + " obbExists=" + obbDir.exists()
                 + " obbRead=" + obbDir.canRead()
-                + " obbEntries=" + countChildren(obbDir)
+                + " obbEntries=" + (-1)
                 + " data=" + externalDataDir.getAbsolutePath()
                 + " dataExists=" + externalDataDir.exists()
                 + " dataWrite=" + externalDataDir.canWrite()
-                + " dataEntries=" + countChildren(externalDataDir));
+                + " dataEntries=" + (-1));
 
         // Optional native layer (path redirection / hidden API help).
         // Exemption must be applied BEFORE the native hooks look up hidden
@@ -173,6 +175,10 @@ public final class VirtualProcessBootstrap {
                 return false;
             }
         }
+        // Covers the loader's launch path (splash intent -> stub bootstrap),
+        // which never passes through launchVirtualApp: without this the
+        // session ran with no background protection at all.
+        MundoKeepAliveService.start(stub);
         return launchFinalStub(stub, guestPkg, sourceDir, nativeLibDir, userId,
                 realIntent, alreadyBootstrapped);
     }

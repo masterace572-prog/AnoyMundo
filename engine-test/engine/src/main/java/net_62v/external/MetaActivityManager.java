@@ -52,6 +52,14 @@ public final class MetaActivityManager {
     }
 
     public static boolean isAppRunning(String packageName) {
+        // In-process engine: the guest has no OS process entry, so the
+        // compiled SDK's process-list answer is replaced by the virtual
+        // session state (tracked guest activities / guest Application).
+        // Without this, callers polling "did the game start" always saw
+        // "not running" and reported a launch failure.
+        if (MundoEngine.isGuestSessionActive(packageName)) {
+            return true;
+        }
         List<ActivityManager.RunningAppProcessInfo> info = getRunningProcessInfo(packageName);
         return info != null && !info.isEmpty();
     }
@@ -66,8 +74,18 @@ public final class MetaActivityManager {
     }
 
     public static void killAppByPkg(String packageName) {
+        if (packageName == null) {
+            return;
+        }
+        // In-process engine: there is no guest process to kill; stopping
+        // the virtual app means finishing its activities (the same
+        // observable result as the compiled SDK's process kill).
+        if (packageName.equals(MundoEngine.getActivePackage())) {
+            MundoEngine.forceStopApp(packageName, 0);
+            return;
+        }
         Context context = MundoEngine.getHostContext();
-        if (context == null || packageName == null) {
+        if (context == null) {
             return;
         }
         try {

@@ -923,6 +923,29 @@ public final class MundoEngine {
         return sActivePackage;
     }
 
+    /**
+     * True while a virtual session for the package is active in this
+     * process (tracked guest activities, or the guest Application exists
+     * for the active package). The in-process engine has no OS process for
+     * the guest, so this is the session truth that the compiled SDK
+     * exposed through running-process queries.
+     */
+    public static boolean isGuestSessionActive(String packageName) {
+        if (packageName == null || packageName.isEmpty()) {
+            return false;
+        }
+        synchronized (sGuestActivities) {
+            for (GuestActivityRef ref : sGuestActivities) {
+                Activity activity = ref.activity.get();
+                if (activity != null && packageName.equals(ref.packageName)) {
+                    return true;
+                }
+            }
+        }
+        return packageName.equals(sActivePackage)
+                && GuestRuntimeState.guestApplication != null;
+    }
+
     public static void setBoundHostPackage(String packageName) {
         sBoundHostPackage = packageName != null ? packageName.trim() : "";
     }

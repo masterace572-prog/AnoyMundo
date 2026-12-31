@@ -113,3 +113,28 @@ schemes via `com.featurestic.mundo.FBLoginAbility` →
   ApplicationInfo rewrite path.
 - Error surfacing: stub activity shows a toast when virtual bootstrap
   fails instead of silently finishing to a black screen.
+
+## AAR-contract alignment round
+
+Comparing facade behaviour against the compiled Mundo AAR from the
+loader's point of view:
+
+- `isAppRunning` now answers from virtual-session state
+  (`MundoEngine.isGuestSessionActive`: tracked guest activities, or the
+  guest Application exists for the active package) instead of OS
+  process lists, which can never contain the in-process guest. The
+  loader's 4-second launch-confirmation poll now sees the running game
+  immediately instead of reporting a launch failure.
+- Keep-alive service now also starts from `VirtualProcessBootstrap`
+  success — the loader's splash-intent launch path never passed
+  through `launchVirtualApp`, so background protection was inactive
+  for the whole session. `FOREGROUND_SERVICE` is declared by the
+  engine manifest itself.
+- `killAppByPkg` for the active guest now finishes its activities via
+  `forceStopApp` (the observable equivalent of the AAR's guest-process
+  kill) instead of a no-op `killBackgroundProcesses` on a package with
+  no process.
+- Launch path: bootstrap log no longer lists OBB/data directories on
+  the launch thread; instrumentation caches reflective `Field`s
+  (wrapper resources/theme, activity application, base context,
+  package-info, base resources) instead of resolving them per activity.

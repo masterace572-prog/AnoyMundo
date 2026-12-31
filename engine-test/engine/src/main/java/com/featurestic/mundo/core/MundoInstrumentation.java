@@ -51,6 +51,14 @@ public final class MundoInstrumentation extends Instrumentation {
     private static volatile Method sExecStartActivityMethod;
     private static volatile AssetManager sCachedAssetManager;
     private static volatile String sCachedAssetSourceDir;
+    private static volatile Field sWrapperResourcesField;
+    private static volatile Field sWrapperThemeField;
+    private static volatile Field sActivityApplicationField;
+    private static volatile Field sWrapperBaseField;
+    private static volatile Field sBaseResourcesField;
+    private static volatile Class<?> sBaseResourcesFieldClass;
+    private static volatile Field sPkgInfoField;
+    private static volatile Class<?> sPkgInfoFieldClass;
 
     public MundoInstrumentation(Instrumentation base, ClassLoader virtualLoader,
                                 Application virtualApp, String hostPkg,
@@ -346,6 +354,104 @@ public final class MundoInstrumentation extends Instrumentation {
         }
     }
 
+    private static Field wrapperResourcesField() throws Exception {
+        Field field = sWrapperResourcesField;
+        if (field == null) {
+            synchronized (MundoInstrumentation.class) {
+                field = sWrapperResourcesField;
+                if (field == null) {
+                    field = ContextThemeWrapper.class.getDeclaredField("mResources");
+                    field.setAccessible(true);
+                    sWrapperResourcesField = field;
+                }
+            }
+        }
+        return field;
+    }
+
+    private static Field wrapperThemeField() throws Exception {
+        Field field = sWrapperThemeField;
+        if (field == null) {
+            synchronized (MundoInstrumentation.class) {
+                field = sWrapperThemeField;
+                if (field == null) {
+                    field = ContextThemeWrapper.class.getDeclaredField("mTheme");
+                    field.setAccessible(true);
+                    sWrapperThemeField = field;
+                }
+            }
+        }
+        return field;
+    }
+
+    private static Field activityApplicationField() throws Exception {
+        Field field = sActivityApplicationField;
+        if (field == null) {
+            synchronized (MundoInstrumentation.class) {
+                field = sActivityApplicationField;
+                if (field == null) {
+                    field = Activity.class.getDeclaredField("mApplication");
+                    field.setAccessible(true);
+                    sActivityApplicationField = field;
+                }
+            }
+        }
+        return field;
+    }
+
+    private static Field wrapperBaseField() throws Exception {
+        Field field = sWrapperBaseField;
+        if (field == null) {
+            synchronized (MundoInstrumentation.class) {
+                field = sWrapperBaseField;
+                if (field == null) {
+                    field = ContextWrapper.class.getDeclaredField("mBase");
+                    field.setAccessible(true);
+                    sWrapperBaseField = field;
+                }
+            }
+        }
+        return field;
+    }
+
+    private static Field baseResourcesField(Class<?> type) {
+        Field field = sBaseResourcesField;
+        if (field != null && sBaseResourcesFieldClass == type) {
+            return field;
+        }
+        synchronized (MundoInstrumentation.class) {
+            if (sBaseResourcesField != null && sBaseResourcesFieldClass == type) {
+                return sBaseResourcesField;
+            }
+            Field found = findField(type, "mResources");
+            if (found != null) {
+                found.setAccessible(true);
+            }
+            sBaseResourcesField = found;
+            sBaseResourcesFieldClass = type;
+            return found;
+        }
+    }
+
+    private static Field cachedPackageInfoField(Class<?> type) {
+        Field field = sPkgInfoField;
+        if (field != null && sPkgInfoFieldClass == type) {
+            return field;
+        }
+        synchronized (MundoInstrumentation.class) {
+            if (sPkgInfoField != null && sPkgInfoFieldClass == type) {
+                return sPkgInfoField;
+            }
+            Field found = findField(type, "mPackageInfo");
+            if (found != null) {
+                found.setAccessible(true);
+            }
+            sPkgInfoField = found;
+            sPkgInfoFieldClass = type;
+            return found;
+        }
+    }
+
     private void attachVirtualResources(Activity activity) {
         if (sourceDir == null || sourceDir.isEmpty()) {
             return;
@@ -356,18 +462,13 @@ public final class MundoInstrumentation extends Instrumentation {
             Resources baseResources = rawBase.getResources();
             Resources resources = new Resources(assetManager,
                     baseResources.getDisplayMetrics(), baseResources.getConfiguration());
-            Field baseResourcesField = findField(rawBase.getClass(), "mResources");
+            Field baseResourcesField = baseResourcesField(rawBase.getClass());
             if (baseResourcesField != null) {
-                baseResourcesField.setAccessible(true);
                 baseResourcesField.set(rawBase, resources);
             }
             try {
-                Field wrapperResources = ContextThemeWrapper.class.getDeclaredField("mResources");
-                wrapperResources.setAccessible(true);
-                wrapperResources.set(activity, resources);
-                Field wrapperTheme = ContextThemeWrapper.class.getDeclaredField("mTheme");
-                wrapperTheme.setAccessible(true);
-                wrapperTheme.set(activity, null);
+                wrapperResourcesField().set(activity, resources);
+                wrapperThemeField().set(activity, null);
             } catch (Throwable t) {
                 Log.e(TAG, "ContextThemeWrapper mResources set failed", t);
             }
@@ -380,9 +481,7 @@ public final class MundoInstrumentation extends Instrumentation {
 
     private void bindVirtualApplication(Activity activity) {
         try {
-            Field mApplication = Activity.class.getDeclaredField("mApplication");
-            mApplication.setAccessible(true);
-            mApplication.set(activity, virtualApp);
+            activityApplicationField().set(activity, virtualApp);
         } catch (Throwable ignored) {
         }
         try {
@@ -391,9 +490,7 @@ public final class MundoInstrumentation extends Instrumentation {
                 return;
             }
             Context rawAppBase = VirtualStorageContext.unwrap(baseContext);
-            Field mBase = ContextWrapper.class.getDeclaredField("mBase");
-            mBase.setAccessible(true);
-            Object base = mBase.get(activity);
+            Object base = wrapperBaseField().get(activity);
             if (base == null) {
                 return;
             }
@@ -401,9 +498,8 @@ public final class MundoInstrumentation extends Instrumentation {
                 base = VirtualStorageContext.unwrap((Context) base);
             }
             try {
-                Field packageInfoField = findField(base.getClass(), "mPackageInfo");
+                Field packageInfoField = cachedPackageInfoField(base.getClass());
                 if (packageInfoField != null) {
-                    packageInfoField.setAccessible(true);
                     Object packageInfo = packageInfoField.get(rawAppBase);
                     if (packageInfo != null) {
                         packageInfoField.set(base, packageInfo);
