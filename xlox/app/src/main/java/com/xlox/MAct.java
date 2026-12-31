@@ -2744,15 +2744,16 @@ public class MAct extends AppCompatActivity {
             deviceIdStatus.setText(R.string.device_id_original);
             restoreDeviceId.setVisibility(View.GONE);
         }
+        BottomSheetDialog deviceSheet = Ui.sheet(this, sheetView, true);
         sheetView.findViewById(R.id.changeDeviceId).setOnClickListener(v -> {
             Ui.tap(v);
-            confirmDeviceIdChange(snapshot);
+            confirmDeviceIdChange(snapshot, deviceSheet);
         });
         restoreDeviceId.setOnClickListener(v -> {
             Ui.tap(v);
-            confirmRestoreDeviceId();
+            confirmRestoreDeviceId(deviceSheet);
         });
-        Ui.sheet(this, sheetView, true).show();
+        deviceSheet.show();
     }
 
     /**
@@ -2761,7 +2762,10 @@ public class MAct extends AppCompatActivity {
      * and asks for the restart that applies it, while letting the countdown
      * expire (or cancelling) changes nothing at all.
      */
-    private void confirmDeviceIdChange(DeviceIdentity.Snapshot snapshot) {
+    private void confirmDeviceIdChange(DeviceIdentity.Snapshot snapshot, BottomSheetDialog deviceSheet) {
+        // The Device sheet's values are bound already; close it so a later
+        // reopen (after applying) reads the fresh ID instead of the old one.
+        deviceSheet.dismiss();
         String oldId = snapshot.hasCustom()
                 ? snapshot.currentId
                 : (snapshot.originalId != null
@@ -3327,11 +3331,4 @@ public class MAct extends AppCompatActivity {
                 getResources().getDimensionPixelSize(R.dimen.ah_crown_box),
                 R.color.accent_tint);
     }
-
-
-
-}
-
-
-
 }
