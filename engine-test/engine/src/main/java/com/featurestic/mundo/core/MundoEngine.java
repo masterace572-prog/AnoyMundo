@@ -264,6 +264,7 @@ public final class MundoEngine {
             writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
             writer.write(out.toString());
             writer.flush();
+        } catch (Throwable ignored) {
         } finally {
             if (writer != null) {
                 try {
