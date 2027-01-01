@@ -76,9 +76,10 @@ class AndroidWiring(unittest.TestCase):
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
-        self.assertIn('deliverDirectly(candidate, data, component)', browser)
-        self.assertIn('MetaPackageManager.resolveActivityInfo(probes[i])', browser)
-        self.assertLess(browser.index('deliverDirectly(candidate, data, component)'),
+        self.assertIn('resolveCallbackHandler(data, component)', browser)
+        self.assertIn('MetaPackageManager.queryIntentActivities', browser)
+        self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
+        self.assertLess(browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'),
                         browser.index('Intent.EXTRA_INTENT'))
 
     def test_custom_tab_provider_launches_are_intercepted_in_process(self):
@@ -122,8 +123,10 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('Login fix: ', (JAVA / 'MAct.java').read_text())
         self.assertIn('Web login: ', (JAVA / 'MAct.java').read_text())
         self.assertIn('webLoginSummary', (JAVA / 'GameWebLoginActivity.java').read_text())
+        self.assertIn('MetaActivityManager.launchIntent', (JAVA / 'GameWebLoginActivity.java').read_text())
+        self.assertIn('gameWebRetry', (JAVA / 'GameWebLoginActivity.java').read_text())
         self.assertIn('isWebPage', (JAVA / 'utils/GameWebNavigator.java').read_text())
-        self.assertIn('resolveGuestHandler', (JAVA / 'GameWebLoginActivity.java').read_text())
+        self.assertIn('resolveCallbackHandler', (JAVA / 'GameWebLoginActivity.java').read_text())
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installProviderLoginIntercept()'), 4)
 
@@ -212,7 +215,7 @@ class AndroidWiring(unittest.TestCase):
 
     def test_webview_cannot_launch_an_outside_app_or_expose_a_native_js_bridge(self):
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
-        self.assertNotIn('launchIntent(', browser)
+        self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
         self.assertIn('top.bienvenido.mundo.manifest.MundoIntermediary', browser)
         self.assertIn('Intent.EXTRA_INTENT', browser)
         for forbidden in ('addJavascriptInterface(', 'evaluateJavascript(', 'handler.proceed(', 'setUserAgentString(',

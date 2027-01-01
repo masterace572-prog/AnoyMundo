@@ -188,3 +188,24 @@ scheme is itoptwitter1450 (not twittersdk), direct probe missed
 multi-probe guest-handler resolution (BROWSABLE+DEFAULT, DEFAULT
 only, unpackaged) with probe=ok1/ok2/ok3/none diagnostic; direct
 delivery first when a handler resolves, intermediary fallback.
+
+ROUND10: device `cb=itoptwitter1450://twitter-auth probe=none
+direct=0 inter=1`, game still not logged in. Full RE of the
+delivery chain (normal + lv10 AARs): MundoIntermediary dispatcher
+(EXTRA_INTENT inner + java.lang.String user extra, o5.query,
+single-candidate launch helper i6 wrap only when user non-null,
+multi-candidate AlertDialog), o5 core query (component static /
+package map / all-packages via Function4 e5 -> i0 impl y1 ->
+IntentResolver port v0 with scheme/type/action indexes), and
+MetaPackageManager.resolveActivityInfo delegating to the same o5
+query. Implicit query returns none for the SDK callback on device
+despite correct shapes. Round 10 restores the device-verified
+f4e6ec9 mechanism (resolve handler, explicit component,
+NEW_TASK|SINGLE_TOP, MetaActivityManager.launchIntent) with a
+proper resolution sweep: 7 intent-shape query variants with hit
+counts (q=), activity-list name scan fallback (act=/named=),
+probe= records the winning shape; intermediary remains fallback.
+Proper error handling: 7s watchdog after dispatch surfaces the
+existing styled error + new Try again button (same
+Widget.Anoy.Button.Text style) that reloads the initial login URL;
+close button unchanged.

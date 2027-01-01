@@ -41,6 +41,15 @@
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/gameWebRetry"
+            style="@style/Widget.Anoy.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:text="@string/game_web_retry"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/gameWebClose"
             style="@style/Widget.Anoy.Button.Text"
             android:layout_width="wrap_content"
