@@ -337,12 +337,18 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             public void onFailed(GuestApps.Failure failure) {
                 if (isFinishing() || isDestroyed()) return;
                 progress.setVisibility(View.INVISIBLE);
-                setStatus(failure == GuestApps.Failure.NOT_ON_DEVICE
-                        ? R.string.game_login_fb_not_found
-                        : R.string.game_login_fb_clone_failed);
+                setStatus(facebookFailureMessage(failure));
                 retryButton.setVisibility(View.VISIBLE);
             }
         });
+    }
+
+    /** One clear message per Facebook preparation failure; the panel keeps Retry visible. */
+    private int facebookFailureMessage(GuestApps.Failure failure) {
+        if (failure == GuestApps.Failure.NOT_ON_DEVICE) return R.string.game_login_fb_not_found;
+        if (failure == GuestApps.Failure.NO_SPACE) return R.string.game_login_no_space;
+        if (failure == GuestApps.Failure.TIMED_OUT) return R.string.game_login_taking_too_long;
+        return R.string.game_login_fb_clone_failed;
     }
 
     /** Every non-Facebook web login (Discord, Twitter web, generic OAuth, plain links) uses the Via helper. */

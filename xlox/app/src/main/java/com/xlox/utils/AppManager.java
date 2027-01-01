@@ -201,7 +201,9 @@ public final class AppManager {
                 error[0] = ctx.getString(R.string.update_no_space, Ui.bytes(total));
                 return false;
             }
-        } catch (IllegalArgumentException e) {
+        } catch (RuntimeException e) {
+            // The space check is advisory: when stats are unavailable the
+            // copy is attempted and its own write errors are reported.
             Log.w(TAG, "StatFs unavailable for " + destDir, e);
         }
 

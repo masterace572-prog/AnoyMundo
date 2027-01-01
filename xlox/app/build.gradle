@@ -91,8 +91,11 @@ android {
         // login cloned inside the loader, clean source release.
         // 4.5.1: Facebook app auto-cloned at setup (no web variant) and
         // web logins + links served by the cloned Via helper, never Chrome.
-        versionCode 46
-        versionName '4.5.1'
+        // 4.5.2: hardened error handling — stale-clone refresh, clone
+        // watchdog + space checks, Via asset integrity, verified device-ID
+        // saves (fsync + read-back + cross-process lock).
+        versionCode 47
+        versionName '4.5.2'
 
         vectorDrawables {
             useSupportLibrary true

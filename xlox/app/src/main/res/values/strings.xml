@@ -245,9 +245,11 @@
     <string name="game_login_preparing_web">Preparing web login…</string>
     <string name="game_login_opening_link">Opening link…</string>
     <string name="game_login_retry">Try again</string>
-    <string name="game_login_fb_not_found">Facebook app is not installed on this device. Install Facebook first, or continue with web login.</string>
-    <string name="game_login_fb_clone_failed">Facebook couldn\'t be prepared. Try again, or continue with web login.</string>
-    <string name="game_login_fb_launch_failed">Couldn\'t open Facebook login. Try again, or continue with web login.</string>
+    <string name="game_login_fb_not_found">Facebook isn\'t installed on this device. Install the Facebook app first, then tap Try again.</string>
+    <string name="game_login_fb_clone_failed">Facebook couldn\'t be prepared in the virtual space. Tap Try again.</string>
+    <string name="game_login_no_space">Not enough free storage to prepare Facebook. Free up some space, then tap Try again.</string>
+    <string name="game_login_taking_too_long">Facebook is taking too long to prepare. Tap Try again — if it keeps happening, restart the app.</string>
+    <string name="game_login_fb_launch_failed">Couldn\'t open Facebook login. Tap Try again.</string>
     <string name="game_login_helper_fallback">Web helper unavailable — opening the built-in page instead.</string>
 
     <!-- AppManager -->
@@ -464,6 +466,7 @@
     <string name="device_id_expired">ID change cancelled — confirmation time expired</string>
     <string name="device_id_warning">The game may treat this as a new device. Progress tied to the old ID may not carry over.</string>
     <string name="device_id_save_failed">Couldn\'t save the new ID. Nothing was changed.</string>
+    <string name="device_id_restore_failed">Couldn\'t restore the original ID. Nothing was changed.</string>
     <string name="device_id_restart_title">Restart to apply</string>
     <string name="device_id_restart_message">The app must restart for the new game Android ID to take effect. Restart now?</string>
     <string name="device_id_restored_restart">Original ID restored. Restart now so the game uses it?</string>

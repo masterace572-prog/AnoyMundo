@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 46', gradle)
-        self.assertIn("versionName '4.5.1'", gradle)
+        self.assertIn('versionCode 47', gradle)
+        self.assertIn("versionName '4.5.2'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -127,6 +127,21 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('MetaApplicationInstaller.installAppsByPath', guests)
         self.assertIn('MetaActivityManager.launchAppWithSplash', guests)
         self.assertIn('openLinkInVia', guests)
+        # Proper clone error handling: stale clones refresh (inner copy
+        # uninstalled first, never the game), missing space and a hung
+        # clone are reported distinctly instead of spinning forever.
+        self.assertIn('uninstallAppFully', guests)
+        self.assertIn('isStaleClone', guests)
+        self.assertIn('NO_SPACE', guests)
+        self.assertIn('TIMED_OUT', guests)
+        self.assertIn('verifyApk', guests)
+        self.assertIn('R.string.game_login_no_space',
+                      (JAVA / 'GameWebLoginActivity.java').read_text())
+        identity = (JAVA / 'utils/DeviceIdentity.java').read_text()
+        self.assertIn('verifyWrittenState', identity)
+        self.assertIn('acquireStateLock', identity)
+        self.assertIn('device_id_restore_failed',
+                      (JAVA / 'MAct.java').read_text())
         self.assertIn('prepareLoginHelpers', guests)
         self.assertIn('prepareLoginHelpers', (JAVA / 'MAct.java').read_text())
         self.assertTrue((ROOT / 'app/src/main/assets/via.apk').is_file())

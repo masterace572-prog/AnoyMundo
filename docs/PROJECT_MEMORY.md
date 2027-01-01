@@ -280,3 +280,27 @@ GuestApps.prepareLoginHelpers pre-clones FB+Via at setup
 (MAct permissionsGranted + onCreate; guest_login_helpers pref remembers
 success; silent retries, never blocks setup); Via handles all non-FB web
 logins/links; Twitter app flow untouched. Awaiting user device test.
+
+4.5.2 error-handling hardening (code 47): GuestApps now verifies clone
+completeness (base+splits readable/non-empty), refreshes a stale clone
+when the host FB/Via was updated (uninstallAppFully inside the virtual
+space only, never the game) after a free-space check (keeps the old
+clone when refresh has no space; NO_SPACE otherwise), polls after each
+install attempt (engine may finish async), dedupes concurrent
+ensure* calls into one run per helper, and a watchdog (120s FB / 90s
+Via) reports TIMED_OUT + interrupts instead of an endless spinner.
+Via asset extraction is atomic (tmp+sync+ZIP-verify+rename) with a
+delete-and-re-extract retry, and host-Via failure falls through to the
+bundled APK. prepareLoginHelpers always re-verifies on a worker now
+(the guest_login_helpers flags are records, not skip gates), so an
+updated app or a cleared virtual space re-clones automatically at
+setup. DeviceIdentity saves are fsynced (file + directory), verified
+by read-back before reporting success, guarded by a time-bounded
+cross-process file lock, and corrupt state self-heals to "original";
+markApplied/markCleared failures are logged. GameDeviceIdentity fails
+open instead of throwing when invoked pre-chaining. FB failure panel
+messages are now specific (not-installed / no-space / too-long /
+prepare-failed) with Try again; misleading "continue with web login"
+text removed. OBB random folder explained: the engine's virtual
+storage root inside Android/obb/com.xlox/<generated id>/... — stable
+per install, different per device, never delete/rename.

@@ -2779,7 +2779,7 @@ public class MAct extends AppCompatActivity {
                         ? snapshot.originalId
                         : getString(R.string.device_id_unavailable));
         String generatedId = DeviceIdentity.generateId();
-        while (generatedId.equals(oldId)) {
+        while (generatedId.equalsIgnoreCase(oldId)) {
             generatedId = DeviceIdentity.generateId();
         }
         final String newId = generatedId;
@@ -2842,7 +2842,7 @@ public class MAct extends AppCompatActivity {
                 .setPositiveButton(R.string.restore_original_id, (dialog, which) -> {
                     deviceSheet.dismiss();
                     if (!DeviceIdentity.restoreOriginal(this)) {
-                        Ui.snackbar(this, getString(R.string.device_id_save_failed));
+                        Ui.snackbar(this, getString(R.string.device_id_restore_failed));
                         return;
                     }
                     Log.d(TAG, "Device ID: original ID restored, restart to apply");
