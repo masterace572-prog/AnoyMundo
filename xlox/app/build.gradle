@@ -103,6 +103,7 @@ android {
         // startup point + loader error in support reports, for diagnosing
         // launch crashes on new Android releases (e.g. Android 17).
         // (CI retry notes live in the workflow, not in the app version.)
+        // Maven Central rate-limits are infra flakes; rebuilds retry.
         versionCode 50
         versionName '4.5.5'
 
