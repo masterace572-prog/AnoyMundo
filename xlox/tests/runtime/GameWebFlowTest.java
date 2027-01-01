@@ -62,7 +62,7 @@ public final class GameWebFlowTest {
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://www.facebook.com/photo/?fbid=fixture", null));
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://example.com/someuser/status/123", null));
         });
-        test("unrelated actions, non-entries and already-owned targets are left alone", () -> {
+        test("existing game-owned embedded activities and unrelated actions are left alone", () -> {
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://api.example.com/oauth/authenticate", GameLoginRouter.GAME));
             require(!GameWebPolicy.contain("android.intent.action.SEND", "https://example.com", null));
             require(!GameWebPolicy.contain(GameWebPolicy.ACTION, "https://example.com", null));

@@ -663,3 +663,15 @@ copy; runtime test now enforces that identity instead of the old
 gate-patch check). versionCode 69. Old fix-era releases deleted
 per user order; only this clean stable release is kept. Merge to
 main is parked until the user tests and approves.
+
+4.5.0-70 proper revert: user spotted Facebook still opening the
+loader "game web login" screen — correct: the clean-stable build
+kept the merged code-67 routing (embedded-handler preference
+removed), so FB landed in GameWebLoginActivity like everything
+else. The "game web login" screen itself is main's original
+loader activity (our LoginBrowserActivity was already deleted),
+but FB reaching it was the un-reverted 67 change. GameWebRouting
+now restored byte-identical from original main 1220964 (embedded
+handler preferred again, resolved game targets left alone), so
+FB uses Mundo/game's own handler exactly as stock main does.
+versionCode 70; the -69 release is deleted as superseded.
