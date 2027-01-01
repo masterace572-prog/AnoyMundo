@@ -122,6 +122,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('Login fix: ', (JAVA / 'MAct.java').read_text())
         self.assertIn('Web login: ', (JAVA / 'MAct.java').read_text())
         self.assertIn('webLoginSummary', (JAVA / 'GameWebLoginActivity.java').read_text())
+        self.assertIn('isWebPage', (JAVA / 'utils/GameWebNavigator.java').read_text())
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installProviderLoginIntercept()'), 4)
 

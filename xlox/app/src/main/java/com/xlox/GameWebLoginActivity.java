@@ -59,11 +59,29 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static final java.util.concurrent.atomic.AtomicInteger errors =
             new java.util.concurrent.atomic.AtomicInteger();
     private static volatile String lastPageHost = "-";
+    private static final java.util.concurrent.atomic.AtomicInteger directCount =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger intermediaryCount =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static volatile String lastCallback = "-";
 
     public static String webLoginSummary() {
         return "opens=" + opens.get() + " pages=" + pages.get()
                 + " callbacks=" + callbacks.get() + " returned=" + returnedCount.get()
-                + " errors=" + errors.get() + " last=" + lastPageHost;
+                + " errors=" + errors.get() + " last=" + lastPageHost
+                + " direct=" + directCount.get() + " inter=" + intermediaryCount.get()
+                + " cb=" + lastCallback;
+    }
+
+    private static void noteCallback(String value) {
+        try {
+            Uri uri = Uri.parse(value);
+            String scheme = uri.getScheme() == null ? "-" : uri.getScheme();
+            String host = uri.getHost() == null ? "-" : uri.getHost();
+            lastCallback = scheme + "://" + host;
+        } catch (RuntimeException ignored) {
+            // Diagnostics only.
+        }
     }
 
     private static void notePageHost(String value) {
@@ -208,6 +226,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         GameWebNavigator.Decision decision = GameWebNavigator.navigate(url, new GameWebNavigator.Callbacks() {
             @Override
             public boolean forwardToGame(String value) {
+                noteCallback(value);
                 try {
                     Intent candidate = value.startsWith("intent:") ? Intent.parseUri(value, Intent.URI_INTENT_SCHEME)
                             : new Intent(Intent.ACTION_VIEW, Uri.parse(value));
@@ -262,6 +281,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         // the container cannot resolve to a guest handler.
         try {
             if (deliverDirectly(candidate, data, component)) {
+                directCount.incrementAndGet();
                 markReturned();
                 return true;
             }
@@ -285,6 +305,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
+            intermediaryCount.incrementAndGet();
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Core login handoff unavailable");
             return false;

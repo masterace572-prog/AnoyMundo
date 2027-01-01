@@ -170,3 +170,13 @@ Reverse-engineered from the compiled AARs (disassembly of the
   via GameWebLoginActivity.webLoginSummary(), shown as a `Web
   login:` support line, to verify the return dispatch completes
   the sign-in inside the cloned game.
+
+ROUND8: device `Web login: opens=5 pages=6 callbacks=5 returned=5
+errors=0 last=in-comm1.globh.com`, game still not logged in. Pages
+never left the broker host: https broker redirects were consumed
+as callbacks (mayBeCallback allows https) and dispatched returns
+before the provider page loaded. Fix: http/https always LOAD_WEB
+in the loader WebView (isWebPage guard in GameWebNavigator); only
+app-scheme callbacks forward to the game. Summary gains direct=/
+inter= delivery counters and cb=<scheme>://<host> last-callback
+shape. GameWebFlowTest updated accordingly.

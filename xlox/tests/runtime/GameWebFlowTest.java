@@ -86,7 +86,7 @@ public final class GameWebFlowTest {
         test("ordinary provider-page navigation stays within WebView", () -> {
             Page page = new Page();
             require(page.open("https://twitter.com/i/flow/login").action == GameWebNavigator.Action.LOAD_WEB);
-            require(page.calls == 1);
+            require(page.calls == 0);
         });
         test("the actual game callback scheme is resolved dynamically, not guessed from three scheme names", () -> {
             Page page = new Page(); page.ownedByVirtualGame = true;
@@ -94,10 +94,13 @@ public final class GameWebFlowTest {
             require(page.open(original).action == GameWebNavigator.Action.RETURNED_TO_GAME);
             require(original.equals(page.received) && page.calls == 1);
         });
-        test("an HTTPS game App Link also returns to the virtual handler", () -> {
+        test("HTTPS navigation always loads in the WebView, even when a game handler exists", () -> {
+            // Device evidence: broker-to-provider https redirects were
+            // consumed as returns before sign-in could happen.
             Page page = new Page(); page.ownedByVirtualGame = true;
             require(page.open("https://game.example/return?state=fixture&code=fixture").action
-                    == GameWebNavigator.Action.RETURNED_TO_GAME);
+                    == GameWebNavigator.Action.LOAD_WEB);
+            require(page.calls == 0);
         });
         test("intent-style callbacks are consumed by virtual dispatch without an OS/outside-app fallback", () -> {
             Page page = new Page(); page.ownedByVirtualGame = true;

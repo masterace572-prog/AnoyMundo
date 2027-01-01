@@ -44,6 +44,11 @@ public final class GameWebPolicy {
         return targetPackage == null || isBrowserPackage(targetPackage);
     }
 
+    /** Any loadable web page (http/https with a host). */
+    public static boolean isWebPage(String value) {
+        return isHttps(value) || isHttp(value);
+    }
+
     private static boolean isHttp(String value) {
         URI uri = parse(value);
         return uri != null && "http".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null
