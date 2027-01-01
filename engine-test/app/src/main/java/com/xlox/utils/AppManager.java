@@ -344,7 +344,10 @@ public final class AppManager {
             lastContainerError = "";
         } catch (Throwable t) {
             lastContainerRoot = "<throw>";
-            lastContainerError = t.getClass().getSimpleName() + ": " + t.getMessage();
+            Throwable deep = t;
+            for (int i = 0; i < 4 && deep.getCause() != null; i++) deep = deep.getCause();
+            lastContainerError = t.getClass().getSimpleName() + ": " + t.getMessage()
+                    + " <-cause-> " + deep.getClass().getSimpleName() + ": " + deep.getMessage();
             Log.w(TAG, "Container storage unavailable", t);
             return null;
         }
