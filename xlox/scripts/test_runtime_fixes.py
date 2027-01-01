@@ -37,28 +37,23 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn("anoyImplementation files('libs/mundo-release.aar')", gradle)
         self.assertIn("anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')", gradle)
         lv10 = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
-        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '514203800f7007c67484cf842f42afd162453498a0725d0c1d97030f8677d37d')
+        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '444ddceef8473690057a824ee36d967737861bb92d64a7619d44a9ece263f6e4')
         self.assertNotIn('test-inputs', gradle)
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 68', gradle)
+        self.assertIn('versionCode 69', gradle)
         self.assertIn("versionName '4.5.0'", gradle)
 
-    def test_mundo_native_delivery_gates_are_bypassed(self):
-        # The LV10 core gates activity-launch delivery behind a native flag
-        # (gate 15699 via sipush) parsed with Boolean.parseBoolean. Any
-        # answer other than "true" makes the wrap return null and provider
-        # returns (fbconnect) are silently dropped inside the engine.
-        # patch_mundo_gate.py flips those branches to unconditional gotos;
-        # enforce that here so a swapped or regenerated AAR fails loudly
-        # instead of breaking login again.
-        script = ROOT / 'scripts/patch_mundo_gate.py'
-        aar_name = 'mundo-release-lv10_patched.aar'
-        result = subprocess.run(
-            [sys.executable, str(script), '--check', str(ROOT / 'app/libs' / aar_name)],
-            capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, f'{aar_name}: {result.stdout} {result.stderr}')
+    def test_mundo_engine_is_the_unmodified_original(self):
+        # Clean-stable policy: the bundled engine is the original,
+        # unmodified Mundo LV10 AAR from the project root — no gate
+        # patching, no Via/FB-clone/browser layers on top. The
+        # bundled file must stay byte-identical to the root copy.
+        bundled = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
+        original = ROOT.parent / 'mundo-release-lv10_patched.aar'
+        self.assertEqual(hashlib.sha256(bundled.read_bytes()).hexdigest(),
+                         hashlib.sha256(original.read_bytes()).hexdigest())
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
         # Facebook sign-in opens in the loader's contained WebView and the
@@ -78,12 +73,6 @@ class AndroidWiring(unittest.TestCase):
         self.assertLess(browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'),
                         browser.index('Intent.EXTRA_INTENT'))
         self.assertNotIn('gameWebRetry', browser)
-        # Every web login opens in the cloned Via helper; the
-        # contained WebView is only the fallback.
-        self.assertTrue((ROOT / 'app/src/main/assets/via.apk').exists())
-        self.assertTrue((JAVA / 'utils/ViaPatch.java').exists())
-        self.assertIn('GuestApps.ensureVia', browser)
-        self.assertIn('GuestApps.openLinkInVia', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())

@@ -49,4 +49,3 @@ Thumbs.db
 __pycache__/
 *.pyc
 incoming/
-!xlox/app/src/main/assets/via.apk

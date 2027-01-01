@@ -2,14 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Login helpers cloned into the virtual space: their host
-         installs must stay visible to package queries. -->
-    <queries>
-        <package android:name="mark.via.gp" />
-        <package android:name="com.facebook.katana" />
-        <package android:name="com.facebook.lite" />
-    </queries>
-
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />

@@ -651,3 +651,15 @@ routing (no embedded-handler preference). Manifest <queries>
 for mark.via.gp/facebook packages; gitignore negations for the
 asset. FB-clone settings path intentionally not wired: FB uses
 exactly the Twitter path, per user order.
+
+Clean stable (4.5.0-69): user closed the whole browser/login-fix
+chase — no Via, no FB clone, no made browser; Mundo runs fully
+stock so the app stays crash-free. Removed the code-68 Via
+restore (asset, ViaPatch, GuestApps, activity Via flow, manifest
+queries) back to the main baseline, and replaced the gate-patched
+libs AAR with the original unmodified Mundo LV10 AAR from the
+project root (sha256 444ddcee...263f6e4, byte-identical to root
+copy; runtime test now enforces that identity instead of the old
+gate-patch check). versionCode 69. Old fix-era releases deleted
+per user order; only this clean stable release is kept. Merge to
+main is parked until the user tests and approves.
