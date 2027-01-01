@@ -1,7 +1,6 @@
 package com.xlox.utils;
 
 import android.app.Activity;
-import android.app.ActivityThread;
 import android.app.Application;
 import android.app.Instrumentation;
 import android.content.Context;
@@ -50,10 +49,12 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
      */
     public static String installOnce() {
         try {
-            ActivityThread thread = ActivityThread.currentActivityThread();
+            // android.app.ActivityThread is absent from compile stubs on
+            // recent platforms; reach it reflectively instead.
+            Class<?> threadClass = Class.forName("android.app.ActivityThread");
+            Object thread = threadClass.getMethod("currentActivityThread").invoke(null);
             if (thread == null) return "failed";
-            java.lang.reflect.Field field =
-                    ActivityThread.class.getDeclaredField("mInstrumentation");
+            java.lang.reflect.Field field = threadClass.getDeclaredField("mInstrumentation");
             field.setAccessible(true);
             Instrumentation current = (Instrumentation) field.get(thread);
             if (current == null) return "failed";
@@ -113,21 +114,31 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
     @Override
     public Activity newActivity(Class<?> clazz, Context context, IBinder token,
             Application application, Intent intent, ActivityInfo info,
-            CharSequence title, Activity parent, String activityName, Object token2)
-            throws InstantiationException, IllegalAccessException, InvocationTargetException {
-        if (delegate != null) {
-            return delegate.newActivity(clazz, context, token, application, intent, info,
+            CharSequence title, Activity parent, String activityName, Object token2) {
+        try {
+            if (delegate != null) {
+                return delegate.newActivity(clazz, context, token, application, intent, info,
+                        title, parent, activityName, token2);
+            }
+            return super.newActivity(clazz, context, token, application, intent, info,
                     title, parent, activityName, token2);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-        return super.newActivity(clazz, context, token, application, intent, info,
-                title, parent, activityName, token2);
     }
 
     @Override
-    public Application newApplication(Class<? extends Application> clazz, Context context)
-            throws InstantiationException, IllegalAccessException, InvocationTargetException {
-        if (delegate != null) return delegate.newApplication(clazz, context);
-        return super.newApplication(clazz, context);
+    public Application newApplication(Class<?> clazz, Context context) {
+        try {
+            if (delegate != null) return delegate.newApplication(clazz, context);
+            return super.newApplication(clazz, context);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -213,9 +224,9 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
     }
 
     @Override
-    public Bundle callActivityOnSaveInstanceState(Activity activity, Bundle outState) {
-        if (delegate != null) return delegate.callActivityOnSaveInstanceState(activity, outState);
-        return super.callActivityOnSaveInstanceState(activity, outState);
+    public void callActivityOnSaveInstanceState(Activity activity, Bundle outState) {
+        if (delegate != null) delegate.callActivityOnSaveInstanceState(activity, outState);
+        else super.callActivityOnSaveInstanceState(activity, outState);
     }
 
     @Override
