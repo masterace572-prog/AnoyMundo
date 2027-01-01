@@ -25,6 +25,10 @@ public final class GameWebRouting {
     private GameWebRouting() { }
 
     public static synchronized void install() {
+        // Re-assert the binder-level intercept at every (re)install point:
+        // container initialization can replace the activity-manager
+        // singletons after the earliest host-startup attempt.
+        ProviderLoginBinderProxy.installOnce();
         for (String service : SERVICES) {
             for (String method : METHODS) {
                 String key = service + ":" + method;

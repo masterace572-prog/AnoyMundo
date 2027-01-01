@@ -93,8 +93,11 @@ Reverse-engineered from the compiled AARs (disassembly of the
   package-locked intent cannot be preempted by chooser priority or
   manifest filters, and the compiled core's service-interpreter chain
   does not reliably fire for it. `utils/ProviderLoginBinderProxy`
-  therefore wraps the activity-manager singleton (`gDefault`) with a
-  reflective `IActivityManager` proxy (installed from host startup,
+  therefore wraps both activity managers — `IActivityManager`
+  (`gDefault`) and `IActivityTaskManager` (generic static-Singleton
+  scan; modern Android routes starts through `activity_task`) —
+  plus the `ServiceManager` binder cache, with reflective proxies
+  (installed from host startup,
   virtual-process start, and post-init) and rewrites provider-entry
   VIEW intents in `startActivity*` to the contained loader WebView,
   delegating every other call untouched (the container's stub swap
