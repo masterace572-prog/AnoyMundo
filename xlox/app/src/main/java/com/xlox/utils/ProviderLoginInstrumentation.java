@@ -200,12 +200,13 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
     }
 
     @Override
-    public Bundle callActivityOnSaveInstanceState(Activity activity, Bundle outState,
+    public void callActivityOnSaveInstanceState(Activity activity, Bundle outState,
             PersistableBundle outPersistentState) {
         if (delegate != null) {
-            return delegate.callActivityOnSaveInstanceState(activity, outState, outPersistentState);
+            delegate.callActivityOnSaveInstanceState(activity, outState, outPersistentState);
+        } else {
+            super.callActivityOnSaveInstanceState(activity, outState, outPersistentState);
         }
-        return super.callActivityOnSaveInstanceState(activity, outState, outPersistentState);
     }
 
     @Override
