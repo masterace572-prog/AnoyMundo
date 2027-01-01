@@ -2,6 +2,7 @@ package com.xlox.utils;
 
 import android.app.Application;
 import android.content.Context;
+import android.os.Build;
 import android.util.Log;
 
 import java.io.File;
@@ -152,13 +153,15 @@ public final class CrashLog {
     }
 
     private static String processName() {
-        try {
-            String name = Application.getProcessName();
-            return name == null ? "" : name;
-        } catch (Throwable ignored) {
-            // API < 28 has no Application.getProcessName().
-            return "";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                String name = Application.getProcessName();
+                return name == null ? "" : name;
+            } catch (Throwable ignored) {
+                return "";
+            }
         }
+        return "";
     }
 
     private static void deleteQuietly(File file) {
