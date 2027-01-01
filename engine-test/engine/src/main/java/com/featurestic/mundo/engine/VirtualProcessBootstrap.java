@@ -15,6 +15,8 @@ import android.util.Log;
 
 import com.featurestic.mundo.core.MundoEngine;
 import com.featurestic.mundo.core.MundoInstrumentation;
+import com.featurestic.mundo.core.GameNetworkOptimizer;
+import com.featurestic.mundo.core.MundoDisplayProfile;
 import com.featurestic.mundo.core.MundoNative;
 import com.featurestic.mundo.engine.nativebridge.NativeCore;
 import com.featurestic.mundo.auth.GuestRuntimeState;
@@ -159,6 +161,7 @@ public final class VirtualProcessBootstrap {
         }
         HiddenApiExemptions.exempt();
         BinderHooks.install(stub, guestPkg, userId);
+        GameNetworkOptimizer.prewarmAsync();
 
         boolean alreadyBootstrapped = sBootstrapped && guestPkg.equals(sBootstrappedPackage);
         if (!alreadyBootstrapped) {
@@ -166,10 +169,17 @@ public final class VirtualProcessBootstrap {
             final String previousPackage = sBootstrappedPackage;
             sBootstrapped = true;
             try {
+                // Apply the display/device profile before the guest
+                // Application is created so its earliest capability checks
+                // (device model, refresh rate) already see the unlock.
+                MundoDisplayProfile.applyForGuest(stub, guestPkg);
                 bootstrapProcess(stub, guestPkg, sourceDir, nativeLibDir, dataDir);
                 sBootstrappedPackage = guestPkg;
             } catch (Throwable t) {
                 Log.e(TAG, "bootstrapProcess failed for " + guestPkg, t);
+                if (!previousBootstrapped) {
+                    MundoDisplayProfile.restore();
+                }
                 sBootstrapped = previousBootstrapped;
                 sBootstrappedPackage = previousPackage;
                 return false;

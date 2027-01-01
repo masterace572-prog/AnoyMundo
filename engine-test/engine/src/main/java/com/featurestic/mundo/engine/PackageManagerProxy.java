@@ -18,6 +18,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 // reverse by :- ZervexTeam Baap Of Featurestic xhut
 /**
@@ -31,6 +33,16 @@ public final class PackageManagerProxy implements InvocationHandler {
 
     private static final String TAG = "MundoBinder";
     private final Object raw;
+
+    // Hot-path caches: the guest queries package info frequently, and the
+    // sandbox path / credential field are process-constant, so resolve
+    // them once instead of per call.
+    private static final ConcurrentHashMap<String, String> sSandboxPaths =
+            new ConcurrentHashMap<>();
+    private static volatile Field sCredentialField;
+    private static volatile boolean sCredentialFieldResolved;
+    private static volatile Field sBundleMapField;
+    private static volatile boolean sBundleMapResolved;
 
     public PackageManagerProxy(Object raw) {
         this.raw = raw;
@@ -177,14 +189,13 @@ public final class PackageManagerProxy implements InvocationHandler {
         }
         String pkg = PackageState.guestPackage;
         int userId = PackageState.guestUserId;
-        File sandbox = MundoEngine.obtainAppDataDir(pkg, userId);
-        info.dataDir = sandbox.getAbsolutePath();
-        info.deviceProtectedDataDir = sandbox.getAbsolutePath();
+        String sandboxPath = sandboxPath(pkg, userId);
+        info.dataDir = sandboxPath;
+        info.deviceProtectedDataDir = sandboxPath;
         try {
-            Field credential = findField(info.getClass(), "credentialProtectedDataDir");
+            Field credential = credentialField(info.getClass());
             if (credential != null) {
-                credential.setAccessible(true);
-                credential.set(info, sandbox.getAbsolutePath());
+                credential.set(info, sandboxPath);
             }
         } catch (Throwable ignored) {
         }
@@ -199,11 +210,102 @@ public final class PackageManagerProxy implements InvocationHandler {
         applyImsdkMetadata(info);
     }
 
+    private static String sandboxPath(String pkg, int userId) {
+        String key = pkg + '|' + userId;
+        String cached = sSandboxPaths.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        String created = MundoEngine.obtainAppDataDir(pkg, userId).getAbsolutePath();
+        sSandboxPaths.put(key, created);
+        return created;
+    }
+
+    private static Field credentialField(Class<?> type) {
+        Field field = sCredentialField;
+        if (field != null || sCredentialFieldResolved) {
+            return field;
+        }
+        synchronized (PackageManagerProxy.class) {
+            if (sCredentialFieldResolved) {
+                return sCredentialField;
+            }
+            Field found = findField(type, "credentialProtectedDataDir");
+            if (found != null) {
+                try {
+                    found.setAccessible(true);
+                } catch (Throwable ignored) {
+                }
+            }
+            sCredentialField = found;
+            sCredentialFieldResolved = true;
+            return found;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> bundleMap(Bundle bundle) {
+        if (bundle == null) {
+            return null;
+        }
+        Field field = sBundleMapField;
+        if (field == null && !sBundleMapResolved) {
+            synchronized (PackageManagerProxy.class) {
+                if (!sBundleMapResolved) {
+                    try {
+                        Field found = Bundle.class.getDeclaredField("mMap");
+                        found.setAccessible(true);
+                        sBundleMapField = found;
+                    } catch (Throwable ignored) {
+                    }
+                    sBundleMapResolved = true;
+                    field = sBundleMapField;
+                }
+            }
+        }
+        if (field == null) {
+            return null;
+        }
+        try {
+            // Force unparcel so mMap is populated before we touch it.
+            bundle.size();
+            return (Map<String, Object>) field.get(bundle);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     private static void applyImsdkMetadata(ApplicationInfo info) {
         if (info == null) {
             return;
         }
         ApplicationInfo guest = PackageState.guestApplicationInfo;
+        // Fast path: mutate this call's own metadata Bundle in place. The
+        // previous implementation copied both metadata maps into a fresh
+        // Bundle on every PM call; games query package info often, and
+        // that churn shows up as GC pressure on low-end devices. Falls
+        // back to the copy-merge whenever the internal map is unreachable.
+        try {
+            if (info.metaData != null) {
+                Map<String, Object> target = bundleMap(info.metaData);
+                Map<String, Object> guestMap = guest != null
+                        ? bundleMap(guest.metaData) : null;
+                if (target != null && (guestMap != null
+                        || guest == null || guest.metaData == null)) {
+                    if (guestMap != null) {
+                        for (Map.Entry<String, Object> entry : guestMap.entrySet()) {
+                            if (!target.containsKey(entry.getKey())) {
+                                target.put(entry.getKey(), entry.getValue());
+                            }
+                        }
+                    }
+                    target.put("IMSDK_FACEBOOK_LOGIN_USING_WEB", Boolean.TRUE);
+                    target.put("IMSDK_GOOGLE_CREDENTIALS_MANAGER_ENABLED", Boolean.FALSE);
+                    return;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
         Bundle merged = new Bundle();
         if (guest != null && guest.metaData != null) {
             merged.putAll(guest.metaData);

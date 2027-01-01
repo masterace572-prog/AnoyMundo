@@ -127,6 +127,10 @@ public final class MundoInstrumentation extends Instrumentation {
             guestPathsLogged = true;
             logGuestPaths(activity);
         }
+        if (activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader) {
+            MundoDisplayProfile.applyToWindow(activity.getWindow());
+        }
         base.callActivityOnCreate(activity, savedInstanceState);
         if (activity != null && virtualLoader != null
                 && activity.getClass().getClassLoader() == virtualLoader) {
@@ -147,6 +151,12 @@ public final class MundoInstrumentation extends Instrumentation {
     public void callActivityOnResume(Activity activity) {
         installVfsHooksOnce();
         base.callActivityOnResume(activity);
+        if (activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader) {
+            // Re-request on resume: guest screens may reset the window's
+            // preferred mode while navigating.
+            MundoDisplayProfile.applyToWindow(activity.getWindow());
+        }
         if (MundoStreamproofGuard.isEnabled() && activity != null) {
             MundoStreamproofGuard.applyNow(activity);
         }

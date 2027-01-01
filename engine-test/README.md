@@ -165,3 +165,40 @@ loader's point of view:
   the native layer also refuses to install hooks on/after
   2027-01-01 (device-local, per MundoNative javadoc) — after that the
   engine runs on the same Java fallback by design.
+
+## FPS unlock / display profile / low-end round
+
+- **120 FPS unlock (BGMI/PUBG family):** new `MundoDisplayProfile` in
+  the core. Krafton gates BGMI's "Ultra Extreme" (120 FPS) option on a
+  certified device-model whitelist plus a display reporting a 120 Hz
+  mode, so outside the loader non-listed phones are capped at 60 FPS in
+  the game's settings. For `com.pubg.imobile` / `com.tencent.ig` /
+  `com.rekoo.pubgm` the profile, applied before the guest Application
+  starts and restored when the session ends:
+  - presents a certified flagship model profile through `android.os.Build`
+    (Galaxy S24 Ultra: `SM-S928B` / samsung / e3q / e3qx / qcom),
+  - patches the default Display's info so Java refresh-rate queries
+    report up to 120 Hz (synthetic 120 Hz mode added only if the panel
+    exposes none),
+  - requests the best real display mode ≤120 Hz on every guest window
+    (`setPreferredDisplayModeId` + `setPreferredRefreshRate`), so the
+    system actually runs the panel at that rate while gaming.
+  In-game steps are unchanged: Graphics = Smooth, Frame Rate =
+  Ultra Extreme. Actual FPS remains bounded by the physical panel
+  (a 60 Hz-only screen cannot show 120 FPS) and by GPU/thermals; the
+  engine unlocks the option and the display request, it cannot create
+  refresh modes the hardware does not have.
+- **Diagnostics:** each apply writes `mundo_display_profile.txt` next to
+  `mundo_last_crash.txt` (spoofed model, real max refresh, best mode,
+  target FPS); the crash report gains a `display=` line.
+- **Low-end smoothness:** the PackageManager proxy no longer copies two
+  metadata Bundles on every guest package query (in-place merge with
+  copy-merge fallback), resolves the sandbox path and credential field
+  once per process, and the 11-host DNS pre-warm moved from loader
+  start-up to first guest launch. `GameNetworkOptimizer.getTargetFps()`
+  (previously dead code) is now set from the real display modes.
+- **Flagships / latest Android:** mode selection uses only real system
+  modes (60/90/120/144 panels all handled, capped at 120), APIs are
+  version-guarded (23/30), and all framework patching is by-name
+  reflective with full restore on session end, so the loader's own
+  identity (Android ID included) is untouched outside the game.

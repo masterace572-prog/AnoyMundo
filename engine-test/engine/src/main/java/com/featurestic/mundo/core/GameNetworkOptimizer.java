@@ -29,6 +29,7 @@ public final class GameNetworkOptimizer {
     private static volatile int sTargetFps = 120;
     private static WifiManager.WifiLock sWifiLock;
     private static final AtomicBoolean sInitialized = new AtomicBoolean(false);
+    private static final AtomicBoolean sPrewarmed = new AtomicBoolean(false);
 
     private static final String[] PREWARM_HOSTS = {
             "accounts.google.com", "oauth2.googleapis.com", "www.googleapis.com",
@@ -91,6 +92,19 @@ public final class GameNetworkOptimizer {
             System.setProperty("http.keepAliveDuration", "300000");
         } catch (Throwable ignored) {
         }
+        tuneForActiveNetwork(sApp);
+    }
+
+    /**
+     * DNS pre-warm, deferred from {@link #init} to the first guest launch
+     * (called from virtual-process bootstrap): low-end devices no longer
+     * pay eleven DNS lookups during loader start-up, while login hosts are
+     * still warm before the guest reaches its login screens.
+     */
+    public static void prewarmAsync() {
+        if (!sEnabled || !sPrewarmed.compareAndSet(false, true)) {
+            return;
+        }
         for (final String host : PREWARM_HOSTS) {
             DNS_POOL.execute(new Runnable() {
                 @Override
@@ -102,7 +116,6 @@ public final class GameNetworkOptimizer {
                 }
             });
         }
-        tuneForActiveNetwork(sApp);
     }
 
     public static boolean isOnMobileData(Context context) {

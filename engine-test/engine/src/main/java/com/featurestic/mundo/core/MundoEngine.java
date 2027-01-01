@@ -229,6 +229,7 @@ public final class MundoEngine {
         out.append("thread=").append(thread != null ? thread.getName() : "?").append('\n');
         out.append("guest=").append(PackageState.guestPackage).append('\n');
         out.append("active=").append(sActivePackage).append('\n');
+        out.append("display=").append(MundoDisplayProfile.describe()).append('\n');
         StringBuilder chain = new StringBuilder();
         int depth = 0;
         for (Throwable cause = error; cause != null && depth < 3;
@@ -802,6 +803,7 @@ public final class MundoEngine {
                 && (sActivePackage == null || sActivePackage.isEmpty())) {
             MundoKeepAliveService.stop(sHostContext);
             GameNetworkOptimizer.releaseWifiLock();
+            MundoDisplayProfile.restore();
         }
     }
 
@@ -848,6 +850,7 @@ public final class MundoEngine {
         }
         MundoKeepAliveService.stop(sHostContext);
         GameNetworkOptimizer.releaseWifiLock();
+        MundoDisplayProfile.restore();
         Log.i(TAG, "forceStopApp " + pkg + " finishedActivities=" + targets.size());
         return true;
     }
