@@ -92,13 +92,16 @@ Reverse-engineered from the compiled AARs (disassembly of the
   browser package** (`setPackage("com.android.chrome")`): a
   package-locked intent cannot be preempted by chooser priority or
   manifest filters, and the compiled core's service-interpreter chain
-  does not reliably fire for it. `utils/ProviderLoginInstrumentation`
-  therefore wraps the process `Instrumentation` (installed from host
-  startup, virtual-process start, and post-init) and rewrites
-  provider-entry VIEW intents to the contained loader WebView inside
-  `execStartActivity`, delegating every other start and lifecycle
-  call to the container's own instrumentation untouched. Layer order:
-  instrumentation intercept → AMS service-interpreter hook → manifest
+  does not reliably fire for it. `utils/ProviderLoginBinderProxy`
+  therefore wraps the activity-manager singleton (`gDefault`) with a
+  reflective `IActivityManager` proxy (installed from host startup,
+  virtual-process start, and post-init) and rewrites provider-entry
+  VIEW intents in `startActivity*` to the contained loader WebView,
+  delegating every other call untouched (the container's stub swap
+  still runs in the delegate). Fully reflective on purpose: the
+  compileSdk 36 stubs already changed the `Instrumentation` method
+  signatures, so subclassing them is not version-stable. Layer order:
+  binder-proxy intercept → AMS service-interpreter hook → manifest
   catcher (`ProviderLoginCatcherActivity`, provider OAuth paths only)
   → contained loader WebView (the built-in locked browser; no
   external browser app is bundled or used for provider login) →

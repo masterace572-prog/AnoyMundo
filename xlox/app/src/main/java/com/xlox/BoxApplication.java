@@ -9,7 +9,7 @@ import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameDeviceIdentity;
 import com.xlox.utils.GameWebRouting;
-import com.xlox.utils.ProviderLoginInstrumentation;
+import com.xlox.utils.ProviderLoginBinderProxy;
 
 import java.io.File;
 
@@ -187,7 +187,7 @@ public class BoxApplication extends Application
 
     private void installProviderLoginIntercept() {
         try {
-            ProviderLoginInstrumentation.installOnce();
+            ProviderLoginBinderProxy.installOnce();
         } catch (Throwable ignored) {
             // Keep activation/native loading independent; earlier routing
             // layers (service interpreter, manifest catcher) still apply.

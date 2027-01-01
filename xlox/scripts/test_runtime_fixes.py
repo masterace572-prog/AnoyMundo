@@ -85,16 +85,20 @@ class AndroidWiring(unittest.TestCase):
         # FB/X Custom Tabs are locked to the resolved browser package, so
         # neither the AMS interpreter chain nor manifest resolution can
         # keep them inside the loader once they escape the process. The
-        # loader wraps the process Instrumentation: every start funnels
-        # through execStartActivity, provider entries are rewritten to
-        # the contained WebView there, and all other starts/lifecycle
-        # calls delegate to the container's own instrumentation.
-        instrumentation = (JAVA / 'utils/ProviderLoginInstrumentation.java').read_text()
-        self.assertIn('execStartActivity', instrumentation)
-        self.assertIn('GameWebPolicy.isAuthenticationEntry', instrumentation)
-        self.assertIn('GameWebPolicy.ACTION', instrumentation)
-        self.assertIn('mInstrumentation', instrumentation)
-        self.assertIn('delegate.execStartActivity', instrumentation)
+        # loader wraps the activity-manager singleton with a reflective
+        # proxy: every start funnels through startActivity*, provider
+        # entries are rewritten to the contained WebView there, and all
+        # other calls delegate untouched. Reflective interposition keeps
+        # this independent of hidden-API signature changes across
+        # platform versions (the compileSdk 36 stubs already differ).
+        proxy = (JAVA / 'utils/ProviderLoginBinderProxy.java').read_text()
+        self.assertIn('Proxy.newProxyInstance', proxy)
+        self.assertIn('IActivityManager', proxy)
+        self.assertIn('gDefault', proxy)
+        self.assertIn('startsWith("startActivity")', proxy)
+        self.assertIn('GameWebPolicy.isAuthenticationEntry', proxy)
+        self.assertIn('GameWebPolicy.ACTION', proxy)
+        self.assertIn('method.invoke(delegate', proxy)
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installProviderLoginIntercept()'), 4)
 
