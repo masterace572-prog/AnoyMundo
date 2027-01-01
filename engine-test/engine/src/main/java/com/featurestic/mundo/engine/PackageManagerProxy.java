@@ -151,26 +151,43 @@ public final class PackageManagerProxy implements InvocationHandler {
                     setPackageVersionCode(info, GMS_VERSION_FLOOR);
                 }
                 if (info.applicationInfo != null) {
-                    normalizeGmsApplicationVersion(info.applicationInfo, current);
+                    normalizeGmsApplicationVersion(info.applicationInfo);
                 }
             } else if (result instanceof ApplicationInfo) {
                 ApplicationInfo info = (ApplicationInfo) result;
-                normalizeGmsApplicationVersion(info, info.versionCode);
+                normalizeGmsApplicationVersion(info);
             }
         } catch (Throwable ignored) {
         }
     }
 
-    private static void normalizeGmsApplicationVersion(ApplicationInfo info, long currentVersion) {
+    private static void normalizeGmsApplicationVersion(ApplicationInfo info) {
         try {
-            if (currentVersion < GMS_VERSION_FLOOR) {
-                info.versionCode = (int) GMS_VERSION_FLOOR;
+            if (getApplicationVersionCode(info) < GMS_VERSION_FLOOR) {
+                setApplicationVersionCode(info, GMS_VERSION_FLOOR);
             }
             if (info.metaData != null
                     && info.metaData.containsKey("com.google.android.gms.version")) {
                 info.metaData.putInt("com.google.android.gms.version",
                         (int) GMS_VERSION_FLOOR);
             }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ApplicationInfo.versionCode is not exposed in the compile stubs;
+    // the field exists on device, so access it reflectively.
+    private static int getApplicationVersionCode(ApplicationInfo info) {
+        try {
+            return info.getClass().getField("versionCode").getInt(info);
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    private static void setApplicationVersionCode(ApplicationInfo info, long version) {
+        try {
+            info.getClass().getField("versionCode").setInt(info, (int) version);
         } catch (Throwable ignored) {
         }
     }
@@ -188,7 +205,7 @@ public final class PackageManagerProxy implements InvocationHandler {
     private static Object fabricateGmsInfo(String methodName) {
         ApplicationInfo appInfo = new ApplicationInfo();
         appInfo.packageName = GMS_PACKAGE_NAME;
-        appInfo.versionCode = (int) GMS_VERSION_FLOOR;
+        setApplicationVersionCode(appInfo, GMS_VERSION_FLOOR);
         Bundle metaData = new Bundle();
         metaData.putInt("com.google.android.gms.version", (int) GMS_VERSION_FLOOR);
         appInfo.metaData = metaData;

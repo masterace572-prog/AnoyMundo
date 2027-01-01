@@ -166,10 +166,10 @@ public class MundoGoogleAuthActivity extends Activity {
     }
 
     public final void b() {
-        b(null);
+        showEmbeddedSetup(null);
     }
 
-    public final void b(String reAuthEmail) {
+    public final void showEmbeddedSetup(String reAuthEmail) {
         this.d.removeAllViews();
         this.b.setVisibility(0);
         this.c.setVisibility(8);
@@ -328,7 +328,7 @@ public class MundoGoogleAuthActivity extends Activity {
         // microG-style quiet re-auth: keep the saved account and reload
         // EmbeddedSetup with the email prefilled instead of deleting the
         // account and forcing a full from-scratch login.
-        b(dVar.email);
+        showEmbeddedSetup(dVar.email);
     }
 
     public final boolean a(String str) {
