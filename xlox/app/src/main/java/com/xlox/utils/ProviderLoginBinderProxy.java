@@ -486,7 +486,10 @@ public final class ProviderLoginBinderProxy {
         ComponentName component = intent.getComponent();
         if (component != null && GameLoginRouter.GAME.equals(component.getPackageName())) return intent;
         if (GameLoginRouter.GAME.equals(intent.getPackage())) return intent;
-        if (uri == null || !GameWebPolicy.isAuthenticationEntry(uri.toString())) return intent;
+        String targetPackage = component != null ? component.getPackageName() : intent.getPackage();
+        if (uri == null || !(GameWebPolicy.isAuthenticationEntry(uri.toString())
+                || GameWebPolicy.isLockedExternalWeb(intent.getAction(), uri.toString(),
+                        targetPackage))) return intent;
         String host = uri.getHost();
         if (host != null) lastHost = host;
         hits.incrementAndGet();

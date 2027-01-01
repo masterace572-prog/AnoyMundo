@@ -153,3 +153,13 @@ Reverse-engineered from the compiled AARs (disassembly of the
   (ATM/AMS handler count), `execs=` (instrumentation dispatch
   count), `seen=<action>/<scheme>/<host>/<targetPkg>` for the last
   externally-visible start (host/package only, never path/query).
+  Device evidence round 6: guest `seen=VIEW/https/
+  in-comm1.globh.com/com.android.chrome starts=6 execs=3 hits=0` —
+  Chrome-targeted VIEW starts DO traverse both funnels, but the
+  SDK broker host is no provider domain so policy passed it
+  through to Chrome. User directed full lock-in: no external
+  browser for guest web starts. Round 6: GameWebPolicy.
+  isLockedExternalWeb (known browser packages or untargeted
+  http/https VIEW, game-target excluded) applied in both the
+  proxy funnel and the service-interpreter layer; auth-entry
+  handling unchanged. FB/X clone parity via the same funnels.

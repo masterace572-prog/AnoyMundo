@@ -116,6 +116,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('seen=', proxy)
         self.assertIn('starts=', proxy)
         self.assertIn('execCount', instrumentation)
+        self.assertIn('isLockedExternalWeb', proxy)
+        self.assertIn('com.android.chrome', (JAVA / 'utils/GameWebPolicy.java').read_text())
         self.assertIn('loginFix=', (JAVA / 'utils/LibManager.java').read_text())
         self.assertIn('Login fix: ', (JAVA / 'MAct.java').read_text())
         box = (JAVA / 'BoxApplication.java').read_text()
