@@ -166,6 +166,10 @@ public class MundoGoogleAuthActivity extends Activity {
     }
 
     public final void b() {
+        b(null);
+    }
+
+    public final void b(String reAuthEmail) {
         this.d.removeAllViews();
         this.b.setVisibility(0);
         this.c.setVisibility(8);
@@ -205,7 +209,11 @@ public class MundoGoogleAuthActivity extends Activity {
         }
         Uri.Builder builderAppendQueryParameter = Uri.parse("https://accounts.google.com/EmbeddedSetup").buildUpon().appendQueryParameter("source", "android").appendQueryParameter("xoauth_display_name", "Android Device").appendQueryParameter("lang", language);
         Locale locale2 = Locale.US;
-        String string = builderAppendQueryParameter.appendQueryParameter("cc", country.toLowerCase(locale2)).appendQueryParameter("langCountry", (language + "_" + country).toLowerCase(locale2)).appendQueryParameter("hl", language + "-" + country).appendQueryParameter("tmpl", "new_account").build().toString();
+        builderAppendQueryParameter.appendQueryParameter("cc", country.toLowerCase(locale2)).appendQueryParameter("langCountry", (language + "_" + country).toLowerCase(locale2)).appendQueryParameter("hl", language + "-" + country).appendQueryParameter("tmpl", "new_account");
+        if (reAuthEmail != null && reAuthEmail.contains("@")) {
+            builderAppendQueryParameter.appendQueryParameter("Email", reAuthEmail.trim());
+        }
+        String string = builderAppendQueryParameter.build().toString();
         Log.i("MundoGoogleAuth", "Loading Google EmbeddedSetup: " + string);
         this.a.loadUrl(string);
     }
@@ -317,8 +325,10 @@ public class MundoGoogleAuthActivity extends Activity {
         this.b.setVisibility(8);
         this.c.setVisibility(8);
         Toast.makeText(this, "Session expired, please sign in again", 0).show();
-        GoogleAuthHelper.b(this, dVar.email);
-        b();
+        // microG-style quiet re-auth: keep the saved account and reload
+        // EmbeddedSetup with the email prefilled instead of deleting the
+        // account and forcing a full from-scratch login.
+        b(dVar.email);
     }
 
     public final boolean a(String str) {

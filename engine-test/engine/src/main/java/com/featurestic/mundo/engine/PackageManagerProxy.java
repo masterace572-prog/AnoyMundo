@@ -30,6 +30,12 @@ import java.lang.reflect.Method;
 public final class PackageManagerProxy implements InvocationHandler {
 
     private static final String TAG = "MundoBinder";
+
+    // microG-style GMS identity: the container answers Play-services
+    // version queries with a current version so guest availability checks
+    // never raise "out of date / update Play services" dialogs.
+    private static final String GMS_PACKAGE_NAME = "com.google.android.gms";
+    private static final long GMS_VERSION_FLOOR = 240913000L;
     private final Object raw;
 
     public PackageManagerProxy(Object raw) {
@@ -58,6 +64,23 @@ public final class PackageManagerProxy implements InvocationHandler {
             String pkg = ((ComponentName) args[0]).getPackageName();
             if (isHiddenSocialPackage(pkg)) {
                 throw new PackageManager.NameNotFoundException(pkg);
+            }
+        }
+
+        if (("getPackageInfo".equals(name) || "getApplicationInfo".equals(name))
+                && args != null && args.length > 0 && args[0] instanceof String
+                && GMS_PACKAGE_NAME.equals(args[0])) {
+            // microG-style identity normalization for Play services only.
+            // Real package data (including signatures) is preserved; only
+            // the reported version is floored. If Play services is absent
+            // on the device, fabricate minimal current-version info so
+            // availability checks do not raise update dialogs.
+            try {
+                Object result = invokeRaw(method, args);
+                normalizeGmsVersion(result);
+                return result;
+            } catch (PackageManager.NameNotFoundException e) {
+                return fabricateGmsInfo(name);
             }
         }
 
@@ -117,6 +140,66 @@ public final class PackageManagerProxy implements InvocationHandler {
             rewriteApplicationInfo((ApplicationInfo) result);
         }
         return result;
+    }
+
+    private static void normalizeGmsVersion(Object result) {
+        try {
+            if (result instanceof PackageInfo) {
+                PackageInfo info = (PackageInfo) result;
+                long current = info.getLongVersionCode();
+                if (current < GMS_VERSION_FLOOR) {
+                    setPackageVersionCode(info, GMS_VERSION_FLOOR);
+                }
+                if (info.applicationInfo != null) {
+                    normalizeGmsApplicationVersion(info.applicationInfo, current);
+                }
+            } else if (result instanceof ApplicationInfo) {
+                ApplicationInfo info = (ApplicationInfo) result;
+                normalizeGmsApplicationVersion(info, info.versionCode);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void normalizeGmsApplicationVersion(ApplicationInfo info, long currentVersion) {
+        try {
+            if (currentVersion < GMS_VERSION_FLOOR) {
+                info.versionCode = (int) GMS_VERSION_FLOOR;
+            }
+            if (info.metaData != null
+                    && info.metaData.containsKey("com.google.android.gms.version")) {
+                info.metaData.putInt("com.google.android.gms.version",
+                        (int) GMS_VERSION_FLOOR);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void setPackageVersionCode(PackageInfo info, long version) {
+        info.versionCode = (int) version;
+        try {
+            Field major = PackageInfo.class.getDeclaredField("versionCodeMajor");
+            major.setAccessible(true);
+            major.setInt(info, (int) (version >> 16));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static Object fabricateGmsInfo(String methodName) {
+        ApplicationInfo appInfo = new ApplicationInfo();
+        appInfo.packageName = GMS_PACKAGE_NAME;
+        appInfo.versionCode = (int) GMS_VERSION_FLOOR;
+        Bundle metaData = new Bundle();
+        metaData.putInt("com.google.android.gms.version", (int) GMS_VERSION_FLOOR);
+        appInfo.metaData = metaData;
+        if ("getApplicationInfo".equals(methodName)) {
+            return appInfo;
+        }
+        PackageInfo info = new PackageInfo();
+        info.packageName = GMS_PACKAGE_NAME;
+        setPackageVersionCode(info, GMS_VERSION_FLOOR);
+        info.applicationInfo = appInfo;
+        return info;
     }
 
     private Object invokeRaw(Method method, Object[] args) throws Throwable {
@@ -192,6 +275,11 @@ public final class PackageManagerProxy implements InvocationHandler {
         }
         merged.putBoolean("IMSDK_FACEBOOK_LOGIN_USING_WEB", true);
         merged.putBoolean("IMSDK_GOOGLE_CREDENTIALS_MANAGER_ENABLED", false);
+        // Answer the bundled libraries' client-version meta-data with the
+        // same current GMS version the container reports for Play
+        // services itself, so availability comparisons never trip the
+        // "out of date" path.
+        merged.putInt("com.google.android.gms.version", (int) GMS_VERSION_FLOOR);
         info.metaData = merged;
     }
 
