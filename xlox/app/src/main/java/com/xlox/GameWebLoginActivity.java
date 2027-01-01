@@ -225,7 +225,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         returned = true;
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
-        Log.i(TAG, "Web login return sent to the running virtual game");
+        Log.i(TAG, "Web login return sent to the virtual game");
         // Dispatch is not proof of provider authentication: do not fabricate
         // RESULT_OK or finish before the game's callback activity can run.
         // Close only after the virtual game actually takes this screen away.

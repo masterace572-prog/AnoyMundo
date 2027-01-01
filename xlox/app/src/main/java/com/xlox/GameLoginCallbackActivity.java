@@ -84,8 +84,20 @@ public final class GameLoginCallbackActivity extends Activity {
                 // Facebook keeps exactly the original SDK handler. Construct a
                 // fresh explicit intent: do not propagate untrusted extras,
                 // ClipData, component names, or URI permission-grant flags.
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(value))
-                        .setClassName(this, LEGACY_ACTIVITY));
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(value))
+                            .setClassName(this, LEGACY_ACTIVITY));
+                } catch (RuntimeException ignored) {
+                    // Intermediary unavailable: hand the bare fbconnect return
+                    // to the game's own handler inside the container instead
+                    // of dropping the completed web login on the floor.
+                    GameLoginRouter.Target target = container.resolve(value);
+                    if (target != null && GameLoginRouter.GAME.equals(target.packageName)
+                            && target.className != null && !target.className.isEmpty()
+                            && target.enabled && target.exported) {
+                        container.launch(target, value);
+                    }
+                }
             }
             // The result name is the support diagnostic for "logged in but
             // nothing happened in game" reports: FORWARDED/LEGACY mean the
