@@ -73,7 +73,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
         self.assertNotIn('ProviderLogin', box)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
-        self.assertIn('resolveGuestHandler(data, component)', browser)
+        self.assertIn('resolveGuestHandler(uri, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
         # Core intermediary delivery (EXTRA_INTENT handoff) comes first;

@@ -284,7 +284,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         if ((component != null && !GameLoginRouter.GAME.equals(component.getPackageName()))
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri uri = candidate.getData();
-        if (data == null || !GameWebPolicy.mayBeCallback(uri.toString())) return false;
+        if (uri == null || !GameWebPolicy.mayBeCallback(uri.toString())) return false;
         try {
             Intent handoff = new Intent(Intent.ACTION_VIEW, uri)
                     .setClassName(activity, CORE_INTERMEDIARY);
@@ -302,7 +302,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         } catch (Throwable ignored) {
             Log.w(TAG, "Core login handoff unavailable");
         }
-        ComponentName target = resolveGuestHandler(data, component);
+        ComponentName target = resolveGuestHandler(uri, component);
         if (target != null) {
             try {
                 Intent scoped = new Intent(Intent.ACTION_VIEW, uri);
