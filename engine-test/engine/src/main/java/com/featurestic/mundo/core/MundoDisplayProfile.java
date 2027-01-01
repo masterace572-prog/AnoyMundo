@@ -236,6 +236,15 @@ public final class MundoDisplayProfile {
      * IDs only: the system validates them, and real modes are what actually
      * switch the panel. Called for guest activities at create and resume.
      */
+    // Window.setPreferredDisplayModeId / setPreferredRefreshRate are
+    // SystemApi-hidden in the public SDK stub, so they are invoked
+    // reflectively (this process holds hidden-API exemptions during a
+    // guest session). Method objects are resolved once.
+    private static volatile java.lang.reflect.Method sSetModeIdMethod;
+    private static volatile boolean sSetModeIdResolved;
+    private static volatile java.lang.reflect.Method sSetRefreshRateMethod;
+    private static volatile boolean sSetRefreshRateResolved;
+
     public static void applyToWindow(Window window) {
         if (window == null) {
             return;
@@ -247,16 +256,60 @@ public final class MundoDisplayProfile {
         }
         if (Build.VERSION.SDK_INT >= 23 && modeId >= 0) {
             try {
-                window.setPreferredDisplayModeId(modeId);
+                java.lang.reflect.Method method = setModeIdMethod();
+                if (method != null) {
+                    method.invoke(window, Integer.valueOf(modeId));
+                }
             } catch (Throwable ignored) {
             }
         }
         if (Build.VERSION.SDK_INT >= 30 && bestRate > 0) {
             try {
-                window.setPreferredRefreshRate(
-                        Math.min(bestRate, (float) MAX_UNLOCK_FPS));
+                java.lang.reflect.Method method = setRefreshRateMethod();
+                if (method != null) {
+                    method.invoke(window, Float.valueOf(
+                            Math.min(bestRate, (float) MAX_UNLOCK_FPS)));
+                }
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    private static java.lang.reflect.Method setModeIdMethod() {
+        if (sSetModeIdMethod != null || sSetModeIdResolved) {
+            return sSetModeIdMethod;
+        }
+        synchronized (MundoDisplayProfile.class) {
+            if (!sSetModeIdResolved) {
+                try {
+                    java.lang.reflect.Method found = Window.class.getMethod(
+                            "setPreferredDisplayModeId", Integer.TYPE);
+                    found.setAccessible(true);
+                    sSetModeIdMethod = found;
+                } catch (Throwable ignored) {
+                }
+                sSetModeIdResolved = true;
+            }
+            return sSetModeIdMethod;
+        }
+    }
+
+    private static java.lang.reflect.Method setRefreshRateMethod() {
+        if (sSetRefreshRateMethod != null || sSetRefreshRateResolved) {
+            return sSetRefreshRateMethod;
+        }
+        synchronized (MundoDisplayProfile.class) {
+            if (!sSetRefreshRateResolved) {
+                try {
+                    java.lang.reflect.Method found = Window.class.getMethod(
+                            "setPreferredRefreshRate", Float.TYPE);
+                    found.setAccessible(true);
+                    sSetRefreshRateMethod = found;
+                } catch (Throwable ignored) {
+                }
+                sSetRefreshRateResolved = true;
+            }
+            return sSetRefreshRateMethod;
         }
     }
 
