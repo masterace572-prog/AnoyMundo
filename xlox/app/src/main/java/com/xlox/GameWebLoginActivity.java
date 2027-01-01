@@ -28,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.xlox.ui.Ui;
 import com.xlox.utils.GameLoginRouter;
+import com.xlox.utils.GuestApps;
 import com.xlox.utils.GameWebPolicy;
 import com.xlox.utils.GameWebNavigator;
 
@@ -35,7 +36,9 @@ import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaPackageManager;
 
 /**
- * A game-initiated web page stays in this non-exported loader activity. Its
+ * A game-initiated web page opens in the cloned Via helper — the working
+ * Twitter path, now used for Facebook too — with this activity's contained
+ * WebView as fallback. Its
  * callback is delivered to the game's resolved handler inside the virtual
  * game, with the compiled core intermediary as fallback. No JavaScript
  * interface, token parsing, URL logging or SSL bypass.
@@ -50,6 +53,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private LinearProgressIndicator progress;
     private boolean returned;
     private int fallbackLoads;
+    private String url;
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -75,14 +79,47 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             }
         });
         Intent intent = getIntent();
-        String url = intent == null ? null : intent.getDataString();
+        url = intent == null ? null : intent.getDataString();
         if (state != null || intent == null || !GameWebPolicy.ACTION.equals(intent.getAction())
                 || !GameWebPolicy.isHttps(url)) {
             showError(R.string.game_web_interrupted);
             return;
         }
         origin.setText(GameWebPolicy.origin(url));
-        web.loadUrl(url);
+        startWebHelperFlow();
+    }
+
+    /**
+     * Opens the login page in the cloned Via helper inside the
+     * virtual space — the path behind the working Twitter web
+     * login, now used for every authentication entry (Facebook
+     * included). The auto-open patch makes Via confirm the
+     * return straight into the game. When the helper cannot be
+     * prepared or launched, the contained WebView below loads
+     * the page instead (the previous main-baseline behaviour).
+     */
+    private void startWebHelperFlow() {
+        progress.setIndeterminate(true);
+        progress.setVisibility(View.VISIBLE);
+        GuestApps.ensureVia(this, new GuestApps.Callback() {
+            @Override
+            public void onReady() {
+                if (isFinishing() || isDestroyed()) return;
+                progress.setVisibility(View.INVISIBLE);
+                if (GuestApps.openLinkInVia(GameWebLoginActivity.this, url)) {
+                    finish();
+                } else {
+                    web.loadUrl(url);
+                }
+            }
+
+            @Override
+            public void onFailed(GuestApps.Failure failure) {
+                if (isFinishing() || isDestroyed()) return;
+                progress.setVisibility(View.INVISIBLE);
+                web.loadUrl(url);
+            }
+        });
     }
 
     private static synchronized void prepareWebView() {

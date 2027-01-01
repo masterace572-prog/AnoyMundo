@@ -89,10 +89,10 @@ android {
         // panel's game_version now gates Launch on a version mismatch.
         // 4.5.0: LV10 Mundo engine only (normal engine removed), Facebook
         // login cloned inside the loader, clean source release.
-        // 4.5.0 baseline, code 67: Facebook auth entries now use
-        // the same loader web-login path as Twitter/X. The game's
-        // embedded-handler preference in GameWebRouting is removed.
-        versionCode 67
+        // 4.5.0 baseline, code 68: every web login (Facebook
+        // included) opens in the cloned Via helper — the working
+        // Twitter path. The loader WebView remains the fallback.
+        versionCode 68
         versionName '4.5.0'
 
         vectorDrawables {

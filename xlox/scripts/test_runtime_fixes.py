@@ -42,7 +42,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 67', gradle)
+        self.assertIn('versionCode 68', gradle)
         self.assertIn("versionName '4.5.0'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
@@ -78,6 +78,12 @@ class AndroidWiring(unittest.TestCase):
         self.assertLess(browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'),
                         browser.index('Intent.EXTRA_INTENT'))
         self.assertNotIn('gameWebRetry', browser)
+        # Every web login opens in the cloned Via helper; the
+        # contained WebView is only the fallback.
+        self.assertTrue((ROOT / 'app/src/main/assets/via.apk').exists())
+        self.assertTrue((JAVA / 'utils/ViaPatch.java').exists())
+        self.assertIn('GuestApps.ensureVia', browser)
+        self.assertIn('GuestApps.openLinkInVia', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())
