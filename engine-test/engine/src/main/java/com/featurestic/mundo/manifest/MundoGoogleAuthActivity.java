@@ -25,7 +25,6 @@ import com.featurestic.mundo.core.GamePackageResolver;
 import com.featurestic.mundo.auth.SavedGoogleAccount;
 import com.featurestic.mundo.auth.GoogleAuthTokenBundle;
 import com.featurestic.mundo.auth.GoogleAuthHelper;
-import com.featurestic.mundo.auth.GoogleSignInHelper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -132,18 +131,6 @@ public class MundoGoogleAuthActivity extends Activity {
         }
         this.f = intent != null ? intent.getStringExtra("mundo_google_server_client_id") : null;
         this.g = intent != null ? intent.getStringExtra("mundo_google_scopes") : null;
-        if (this.f == null || this.f.isEmpty()) {
-            try {
-                this.f = GoogleSignInHelper.a;
-            } catch (Throwable ignored) {
-            }
-        }
-        if (this.g == null || this.g.isEmpty()) {
-            try {
-                this.g = GoogleSignInHelper.a();
-            } catch (Throwable ignored) {
-            }
-        }
         a();
         ArrayList arrayListA = GoogleAuthHelper.a(this);
         if (arrayListA.isEmpty()) {
@@ -172,7 +159,6 @@ public class MundoGoogleAuthActivity extends Activity {
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
         cookieManager.setCookie("https://accounts.google.com/EmbeddedSetup", "oauth_token=; Max-Age=0; Path=/");
-        cookieManager.setCookie("https://accounts.google.com/", "oauth_token=; Max-Age=0; Path=/");
         cookieManager.flush();
         WebView webView = new WebView(this);
         this.a = webView;
@@ -231,17 +217,6 @@ public class MundoGoogleAuthActivity extends Activity {
     }
 
     public final /* synthetic */ void a(View view) {
-        setResult(0);
-        finish();
-    }
-
-    @Override
-    public final void onBackPressed() {
-        WebView webView = this.a;
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-            return;
-        }
         setResult(0);
         finish();
     }

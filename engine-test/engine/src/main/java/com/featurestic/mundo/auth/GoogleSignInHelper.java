@@ -524,54 +524,6 @@ public abstract class GoogleSignInHelper {
         return sb.toString();
     }
 
-    public static void captureClientIdFromIntent(Intent intent) {
-        if (intent == null || (a != null && !a.isEmpty())) {
-            return;
-        }
-        try {
-            scanForClientId(intent.getExtras(), 0);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static void scanForClientId(Object value, int depth) {
-        if (value == null || depth > 4 || (a != null && !a.isEmpty())) {
-            return;
-        }
-        if (value instanceof String) {
-            String str = (String) value;
-            if (str.contains(".apps.googleusercontent.com")) {
-                a = str.trim();
-                Log.d("FeaturesticGoogleAuth", "Captured serverClientId from intent extras");
-            }
-            return;
-        }
-        if (value instanceof Bundle) {
-            Bundle bundle = (Bundle) value;
-            try {
-                for (String key : bundle.keySet()) {
-                    try {
-                        scanForClientId(bundle.get(key), depth + 1);
-                    } catch (Throwable ignored) {
-                    }
-                }
-            } catch (Throwable ignored) {
-            }
-            return;
-        }
-        if (value instanceof Object[]) {
-            for (Object item : (Object[]) value) {
-                scanForClientId(item, depth + 1);
-            }
-            return;
-        }
-        if (value instanceof List) {
-            for (Object item : (List) value) {
-                scanForClientId(item, depth + 1);
-            }
-        }
-    }
-
     public static void a(Intent intent, String str, String str2) {
         Parcelable parcelable;
         Bundle bundle;

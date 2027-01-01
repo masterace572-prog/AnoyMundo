@@ -15,8 +15,6 @@ import android.util.Log;
 
 import com.featurestic.mundo.core.MundoEngine;
 import com.featurestic.mundo.core.MundoInstrumentation;
-import com.featurestic.mundo.core.GameNetworkOptimizer;
-import com.featurestic.mundo.core.MundoDisplayProfile;
 import com.featurestic.mundo.core.MundoNative;
 import com.featurestic.mundo.engine.nativebridge.NativeCore;
 import com.featurestic.mundo.auth.GuestRuntimeState;
@@ -61,13 +59,6 @@ public final class VirtualProcessBootstrap {
     private static final int GET_PACKAGE_FLAGS = PackageManager.GET_ACTIVITIES
             | PackageManager.GET_META_DATA | PackageManager.MATCH_DISABLED_COMPONENTS;
 
-    /** bootstrap() failed; the stub must report the failure and finish. */
-    public static final int BOOTSTRAP_FAILED = 0;
-    /** bootstrap() spawned the final stub; this stub finishes quietly. */
-    public static final int BOOTSTRAP_SPAWNED_FINAL = 1;
-    /** This stub is the final stub hosting the guest activity; it stays. */
-    public static final int BOOTSTRAP_STAY = 2;
-
     private static volatile boolean sBootstrapped;
     private static volatile String sBootstrappedPackage = "";
     private static volatile Application sVirtualApplication;
@@ -93,16 +84,14 @@ public final class VirtualProcessBootstrap {
     /**
      * Entry point called from {@link MundoStubActivity#onCreate(Bundle)}.
      *
-     * @return {@link #BOOTSTRAP_STAY} if this stub hosts the guest activity
-     * and should stay alive, {@link #BOOTSTRAP_SPAWNED_FINAL} if the final
-     * stub was spawned and this stub should finish quietly, or
-     * {@link #BOOTSTRAP_FAILED} on failure.
+     * @return true if the current stub activity should stay alive, false if it
+     * should finish (it has spawned the final stub or bootstrapping failed).
      */
-    public static synchronized int bootstrap(MundoStubActivity stub, String targetPkg,
+    public static synchronized boolean bootstrap(MundoStubActivity stub, String targetPkg,
                                                  String sourceDir, String nativeLibDir,
                                                  int userId, Intent realIntent) {
         if (stub == null || targetPkg == null || targetPkg.trim().isEmpty()) {
-            return BOOTSTRAP_FAILED;
+            return false;
         }
         final String guestPkg = targetPkg.trim();
         sProcessContext = stub.getApplicationContext() != null
@@ -143,8 +132,17 @@ public final class VirtualProcessBootstrap {
         File obbDir = MundoEngine.obtainAppObbDir(guestPkg);
         File externalDataDir = MundoEngine.obtainAppExternalStorageDir(guestPkg, userId);
         Log.i(TAG, "Shared storage root=" + hostExternalRoot.getAbsolutePath()
-                + " obb=" + obbDir.getAbsolutePath()
-                + " data=" + externalDataDir.getAbsolutePath());
+                + " exists=" + hostExternalRoot.exists()
+                + " canRead=" + hostExternalRoot.canRead()
+                + " canWrite=" + hostExternalRoot.canWrite());
+        Log.i(TAG, "Guest external dirs obb=" + obbDir.getAbsolutePath()
+                + " obbExists=" + obbDir.exists()
+                + " obbRead=" + obbDir.canRead()
+                + " obbEntries=" + (-1)
+                + " data=" + externalDataDir.getAbsolutePath()
+                + " dataExists=" + externalDataDir.exists()
+                + " dataWrite=" + externalDataDir.canWrite()
+                + " dataEntries=" + (-1));
 
         // Optional native layer (path redirection / hidden API help).
         // Exemption must be applied BEFORE the native hooks look up hidden
@@ -154,14 +152,13 @@ public final class VirtualProcessBootstrap {
             try {
                 MundoNative.nativeInit(stub.getPackageName(), guestPkg,
                         dataDir.getAbsolutePath(), obbDir.getAbsolutePath());
-                MundoNative.noteVfsHooksInstalled(MundoNative.nativeInstallVfsHooks());
+                MundoNative.nativeInstallVfsHooks();
             } catch (Throwable t) {
                 Log.w(TAG, "nativeInit failed", t);
             }
         }
         HiddenApiExemptions.exempt();
         BinderHooks.install(stub, guestPkg, userId);
-        GameNetworkOptimizer.prewarmAsync();
 
         boolean alreadyBootstrapped = sBootstrapped && guestPkg.equals(sBootstrappedPackage);
         if (!alreadyBootstrapped) {
@@ -169,27 +166,15 @@ public final class VirtualProcessBootstrap {
             final String previousPackage = sBootstrappedPackage;
             sBootstrapped = true;
             try {
-                // Apply the display/device profile before the guest
-                // Application is created so its earliest capability checks
-                // (device model, refresh rate) already see the unlock.
-                MundoDisplayProfile.applyForGuest(stub, guestPkg);
                 bootstrapProcess(stub, guestPkg, sourceDir, nativeLibDir, dataDir);
                 sBootstrappedPackage = guestPkg;
             } catch (Throwable t) {
                 Log.e(TAG, "bootstrapProcess failed for " + guestPkg, t);
-                if (!previousBootstrapped) {
-                    MundoDisplayProfile.restore();
-                }
                 sBootstrapped = previousBootstrapped;
                 sBootstrappedPackage = previousPackage;
-                return BOOTSTRAP_FAILED;
+                return false;
             }
         }
-        // Re-apply on every bootstrap (idempotent while applied): after a
-        // force-stop the profile was restored, but this process stays
-        // bootstrapped, so a same-process relaunch would otherwise run
-        // the guest without the display/device profile.
-        MundoDisplayProfile.applyForGuest(stub, guestPkg);
         // Covers the loader's launch path (splash intent -> stub bootstrap),
         // which never passes through launchVirtualApp: without this the
         // session ran with no background protection at all.
@@ -451,7 +436,7 @@ public final class VirtualProcessBootstrap {
         }
     }
 
-    private static int launchFinalStub(MundoStubActivity stub, String guestPkg,
+    private static boolean launchFinalStub(MundoStubActivity stub, String guestPkg,
                                            String sourceDir, String nativeLibDir,
                                            int userId, Intent realIntent,
                                            boolean wasBootstrapped) {
@@ -462,7 +447,7 @@ public final class VirtualProcessBootstrap {
             // The final stub reached onCreate() even though the virtual loader was
             // already active. Avoid an endless relaunch loop.
             Log.w(TAG, "Final stub fell back to stub activity; not relaunching");
-            return BOOTSTRAP_STAY;
+            return true;
         }
 
         Intent launch = realIntent;
@@ -474,7 +459,7 @@ public final class VirtualProcessBootstrap {
         }
         if (launch == null) {
             Log.e(TAG, "No launch Intent available for " + guestPkg);
-            return alreadyFinal ? BOOTSTRAP_STAY : BOOTSTRAP_FAILED;
+            return alreadyFinal;
         }
 
         // Use a different proxy slot than the bootstrap stub: stubs share one
@@ -493,10 +478,10 @@ public final class VirtualProcessBootstrap {
         next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             stub.startActivity(next);
-            return BOOTSTRAP_SPAWNED_FINAL;
+            return false;
         } catch (Throwable t) {
             Log.e(TAG, "launchFinalStub failed", t);
-            return BOOTSTRAP_FAILED;
+            return false;
         }
     }
 

@@ -61,21 +61,12 @@ public class MundoStubActivity extends Activity {
         String nativeLibDir = intent.getStringExtra("mundo_native_lib_dir");
         int userId = intent.getIntExtra("mundo_user_id", 0);
         Intent realIntent = getRealIntent(intent);
-        if (targetPkg == null || targetPkg.isEmpty()) {
+        if (targetPkg == null || targetPkg.isEmpty()
+                || !VirtualProcessBootstrap.bootstrap(this, targetPkg, sourceDir,
+                nativeLibDir, userId, realIntent)) {
             showStartFailure();
             finish();
-            return;
         }
-        int bootstrapResult = VirtualProcessBootstrap.bootstrap(this, targetPkg, sourceDir,
-                nativeLibDir, userId, realIntent);
-        if (bootstrapResult == VirtualProcessBootstrap.BOOTSTRAP_FAILED) {
-            showStartFailure();
-            finish();
-        } else if (bootstrapResult == VirtualProcessBootstrap.BOOTSTRAP_SPAWNED_FINAL) {
-            // The final stub was spawned; finish quietly (no failure toast).
-            finish();
-        }
-        // BOOTSTRAP_STAY: this stub hosts the guest activity; stay alive.
     }
 
     private void showStartFailure() {

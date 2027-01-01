@@ -20,12 +20,10 @@ import android.view.ContextThemeWrapper;
 import com.featurestic.mundo.engine.BinderHooks;
 import com.featurestic.mundo.engine.VirtualStorageContext;
 import com.featurestic.mundo.auth.GoogleSignInHelper;
-import com.featurestic.mundo.auth.FacebookWebViewViewportFix;
 
 import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Locale;
 
 // reverse by :- ZervexTeam Baap Of Featurestic xhut
 /**
@@ -112,36 +110,27 @@ public final class MundoInstrumentation extends Instrumentation {
 
     @Override
     public void callActivityOnCreate(Activity activity, Bundle savedInstanceState) {
-        boolean guestActivity = activity != null && virtualLoader != null
-                && activity.getClass().getClassLoader() == virtualLoader;
-        if (guestActivity) {
+        if (activity != null && activity.getClass().getClassLoader() == virtualLoader) {
             attachVirtualResources(activity);
             if (virtualApp != null) {
                 bindVirtualApplication(activity);
             }
             restoreRealIntent(activity);
-            MundoDisplayProfile.onGuestForeground(targetPkg);
-        } else if (activity != null) {
-            MundoDisplayProfile.onHostForeground();
         }
         if (MundoStreamproofGuard.isEnabled() && activity != null) {
             MundoStreamproofGuard.applyNow(activity);
         }
+        Log.i(TAG, "callActivityOnCreate: "
+                + (activity != null ? activity.getClass().getName() : "null"));
         if (activity != null && virtualLoader != null && !guestPathsLogged
                 && activity.getClass().getClassLoader() == virtualLoader) {
             guestPathsLogged = true;
             logGuestPaths(activity);
         }
-        if (guestActivity) {
-            MundoDisplayProfile.applyToActivity(activity);
-        }
         base.callActivityOnCreate(activity, savedInstanceState);
-        if (guestActivity) {
+        if (activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader) {
             MundoEngine.registerGuestActivity(activity, targetPkg);
-            try {
-                FacebookWebViewViewportFix.applyIfNeeded(activity);
-            } catch (Throwable ignored) {
-            }
         }
         installVfsHooksOnce();
     }
@@ -155,43 +144,9 @@ public final class MundoInstrumentation extends Instrumentation {
     }
 
     @Override
-    public void callActivityOnStart(Activity activity) {
-        if (activity != null && virtualLoader != null
-                && activity.getClass().getClassLoader() == virtualLoader) {
-            MundoDisplayProfile.onGuestForeground(targetPkg);
-        } else if (activity != null) {
-            MundoDisplayProfile.onHostForeground();
-        }
-        base.callActivityOnStart(activity);
-    }
-
-    @Override
-    public void callActivityOnPause(Activity activity) {
-        base.callActivityOnPause(activity);
-        if (activity != null && virtualLoader != null
-                && activity.getClass().getClassLoader() == virtualLoader) {
-            // Guest paused: host UI coming forward must see the real
-            // device identity again (loader header, device sheets).
-            MundoDisplayProfile.onHostForeground();
-        }
-    }
-
-    @Override
     public void callActivityOnResume(Activity activity) {
-        boolean guestActivity = activity != null && virtualLoader != null
-                && activity.getClass().getClassLoader() == virtualLoader;
-        if (guestActivity) {
-            MundoDisplayProfile.onGuestForeground(targetPkg);
-        } else if (activity != null) {
-            MundoDisplayProfile.onHostForeground();
-        }
         installVfsHooksOnce();
         base.callActivityOnResume(activity);
-        if (guestActivity) {
-            // Re-request on resume: guest screens may reset the window's
-            // preferred mode while navigating.
-            MundoDisplayProfile.applyToActivity(activity);
-        }
         if (MundoStreamproofGuard.isEnabled() && activity != null) {
             MundoStreamproofGuard.applyNow(activity);
         }
@@ -205,6 +160,7 @@ public final class MundoInstrumentation extends Instrumentation {
             if (real != null && real.getComponent() != null) {
                 String realClass = real.getComponent().getClassName();
                 try {
+                    Log.i(TAG, "newActivity instantiating real class: " + realClass);
                     return (Activity) virtualLoader.loadClass(realClass).newInstance();
                 } catch (Throwable t) {
                     Log.e(TAG, "newActivity failed for " + realClass, t);
@@ -246,7 +202,6 @@ public final class MundoInstrumentation extends Instrumentation {
                         "com.featurestic.mundo.manifest.MundoGoogleAuthActivity");
                 google.putExtra("mundo_google_target_pkg", targetPkg);
                 try {
-                    GoogleSignInHelper.captureClientIdFromIntent(intent);
                     GoogleSignInHelper.a(intent, targetPkg, hostPkg);
                     String clientId = GoogleSignInHelper.a;
                     if (clientId != null && !clientId.isEmpty()) {
@@ -373,7 +328,7 @@ public final class MundoInstrumentation extends Instrumentation {
         }
         vfsHooksInstalled = true;
         try {
-            MundoNative.noteVfsHooksInstalled(MundoNative.nativeInstallVfsHooks());
+            MundoNative.nativeInstallVfsHooks();
         } catch (Throwable ignored) {
         }
     }
@@ -517,6 +472,8 @@ public final class MundoInstrumentation extends Instrumentation {
             } catch (Throwable t) {
                 Log.e(TAG, "ContextThemeWrapper mResources set failed", t);
             }
+            Log.i(TAG, "Attached virtual resources for "
+                    + activity.getClass().getSimpleName());
         } catch (Throwable t) {
             Log.e(TAG, "attachVirtualResources failed", t);
         }
@@ -627,54 +584,29 @@ public final class MundoInstrumentation extends Instrumentation {
         }
     }
 
-    private boolean isGoogleSignInIntent(Intent intent, String pkg,
-                                         ComponentName component) {
+    private static boolean isGoogleSignInIntent(Intent intent, String pkg,
+                                                ComponentName component) {
         if (intent == null) {
             return false;
         }
         if (component == null) {
             component = intent.getComponent();
         }
-        String className = (component == null || component.getClassName() == null)
-                ? "" : component.getClassName();
-        // The guest's own bundled SignInHubActivity must launch inside the
-        // guest process: its onActivityResult saves the signed-in account.
-        // It fires the real GMS intent itself, which we intercept on the
-        // next hop. Only a GMS-package SignInHubActivity is hijacked here.
-        if (className.endsWith("SignInHubActivity")
-                && targetPkg != null && targetPkg.equals(pkg)) {
-            return false;
-        }
         String action = intent.getAction();
-        if (action != null) {
-            String lowerAct = action.toLowerCase(Locale.US);
-            if (lowerAct.contains("google_sign_in")
-                    || lowerAct.contains("gms.auth.api.signin")
-                    || lowerAct.contains("choose_account")
-                    || lowerAct.contains("gms.games.sign_in")
-                    || lowerAct.startsWith("com.google.android.gms.auth.")) {
-                return true;
-            }
-            // Generic sign-in actions are only hijacked when they do not
-            // target a guest-internal activity.
-            boolean guestInternal = component != null && targetPkg != null
-                    && targetPkg.equals(pkg);
-            if (!guestInternal && lowerAct.contains("signin")) {
-                return true;
-            }
-        }
-        String lowerCls = className.toLowerCase(Locale.US);
-        if ("com.google.android.gms".equals(pkg)
-                && (lowerCls.contains("signin") || lowerCls.contains("accountpicker")
-                || lowerCls.contains("chooseaccount"))) {
+        if (action != null && (action.startsWith("com.google.android.gms.auth.")
+                || action.toLowerCase().contains("signin")
+                || "com.google.android.gms.common.account.CHOOSE_ACCOUNT".equals(action))) {
             return true;
         }
-        boolean gmsPkg = "com.google.android.gms".equals(pkg)
-                || (pkg != null && pkg.startsWith("com.google.android.gms.auth"));
-        return gmsPkg && (className.contains("SignIn") || className.contains("Auth")
+        String className = (component == null || component.getClassName() == null)
+                ? "" : component.getClassName();
+        return className.contains("SignInHubActivity")
+                || className.contains("SignInChimeraActivity")
                 || className.contains("GoogleSignIn")
                 || className.contains(".auth.api.signin")
-                || lowerCls.contains("accountpicker"));
+                || (("com.google.android.gms".equals(pkg)
+                || (pkg != null && pkg.startsWith("com.google.android.gms.auth")))
+                && (className.contains("SignIn") || className.contains("Auth")));
     }
 
     private static boolean isOAuthHost(String host) {

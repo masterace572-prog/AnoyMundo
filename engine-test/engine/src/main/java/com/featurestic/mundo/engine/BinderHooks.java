@@ -30,7 +30,6 @@ public final class BinderHooks {
 
     private static final String TAG = "MundoBinder";
     private static volatile boolean sInstalled;
-    private static volatile boolean sPmInstalled;
 
     private BinderHooks() {
     }
@@ -39,20 +38,15 @@ public final class BinderHooks {
                                             int userId) {
         PackageState.begin(stubActivity, targetPackage, userId);
         HiddenApiExemptions.exempt();
-        if (!sInstalled) {
-            installActivityManager();
-            if (Build.VERSION.SDK_INT >= 29) {
-                installActivityTaskManager();
-            }
-            sInstalled = true;
+        if (sInstalled) {
+            return;
         }
-        // PackageManager hooking can fail transiently on some ROMs/Android
-        // versions (holders not ready on first bootstrap); retry on later
-        // bootstraps instead of leaving the guest with the real
-        // PackageManager for the whole process lifetime.
-        if (!sPmInstalled) {
-            sPmInstalled = installPackageManager(stubActivity);
+        installActivityManager();
+        if (Build.VERSION.SDK_INT >= 29) {
+            installActivityTaskManager();
         }
+        installPackageManager(stubActivity);
+        sInstalled = true;
     }
 
     /** Applies host package identity fields to a ContextImpl / AttributionSource. */
@@ -86,83 +80,41 @@ public final class BinderHooks {
         }
     }
 
-    private static boolean installPackageManager(Activity stubActivity) {
+    private static void installPackageManager(Activity stubActivity) {
         try {
             Class<?> activityThread = Class.forName("android.app.ActivityThread");
+            Method getPackageManager = activityThread.getDeclaredMethod("getPackageManager");
+            getPackageManager.setAccessible(true);
             Object raw = null;
             try {
-                Method getPackageManager = activityThread.getDeclaredMethod("getPackageManager");
-                getPackageManager.setAccessible(true);
                 raw = getPackageManager.invoke(null);
             } catch (Throwable ignored) {
             }
-            Field sPackageManager = null;
-            try {
-                sPackageManager = activityThread.getDeclaredField("sPackageManager");
-                sPackageManager.setAccessible(true);
-                if (raw == null) {
-                    raw = sPackageManager.get(null);
-                }
-            } catch (Throwable ignored) {
-            }
-            android.content.pm.PackageManager stubPm = stubActivity != null
-                    ? stubActivity.getPackageManager() : null;
-            if (raw == null && stubPm != null) {
-                // Fallback for ROMs where ActivityThread holders are not
-                // reachable yet: take the live IPackageManager behind the
-                // stub activity's PackageManager instance.
-                try {
-                    Field mPM = stubPm.getClass().getDeclaredField("mPM");
-                    mPM.setAccessible(true);
-                    raw = mPM.get(stubPm);
-                } catch (Throwable ignored) {
-                }
+            Field sPackageManager = activityThread.getDeclaredField("sPackageManager");
+            sPackageManager.setAccessible(true);
+            if (raw == null) {
+                raw = sPackageManager.get(null);
             }
             if (raw == null) {
                 Log.w(TAG, "hookPackageManager: raw PMS is null");
-                return false;
-            }
-            try {
-                if (raw != null && Proxy.isProxyClass(raw.getClass())
-                        && Proxy.getInvocationHandler(raw) instanceof PackageManagerProxy) {
-                    // Already hooked (retry path); avoid double-wrapping.
-                    return true;
-                }
-            } catch (Throwable ignored) {
+                return;
             }
             Class<?> iPm = Class.forName("android.content.pm.IPackageManager");
             Object proxy = Proxy.newProxyInstance(iPm.getClassLoader(),
                     new Class<?>[]{iPm}, new PackageManagerProxy(raw));
-            // The global sPackageManager holder is authoritative: most
-            // PackageManager instances read it at call time. Reporting
-            // success from only the per-activity mPM fallback (a past
-            // regression) leaves every other activity resolving against
-            // the real PackageManager, which cannot see guest packages.
-            boolean installed = false;
-            if (sPackageManager != null) {
-                try {
-                    sPackageManager.set(null, proxy);
-                    installed = true;
-                } catch (Throwable ignored) {
-                }
-            }
-            if (stubPm != null) {
-                try {
-                    Field mPM = stubPm.getClass().getDeclaredField("mPM");
+            sPackageManager.set(null, proxy);
+            try {
+                android.content.pm.PackageManager pm = stubActivity.getPackageManager();
+                if (pm != null) {
+                    Field mPM = pm.getClass().getDeclaredField("mPM");
                     mPM.setAccessible(true);
-                    mPM.set(stubPm, proxy);
-                } catch (Throwable ignored) {
+                    mPM.set(pm, proxy);
                 }
+            } catch (Throwable ignored) {
             }
-            if (installed) {
-                Log.i(TAG, "hookPackageManager: installed");
-            } else {
-                Log.w(TAG, "hookPackageManager: global holder did not accept the proxy");
-            }
-            return installed;
+            Log.i(TAG, "hookPackageManager: installed");
         } catch (Throwable t) {
             Log.e(TAG, "hookPackageManager failed", t);
-            return false;
         }
     }
 

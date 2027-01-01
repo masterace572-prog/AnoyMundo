@@ -303,3 +303,14 @@ End-to-end audit of the core after the FPS-unlock round; fixes:
   Routing is restored to the proven WebView activity and the
   FBLoginAbility alias to the intermediary; the Chrome-first bridge
   stays in-tree dormant until the baseline is re-confirmed on device.
+- From-scratch reset: the entire login path (instrumentation routing,
+  stub bootstrap, BinderHooks, PM/AM proxies, OAuth WebView flow,
+  intermediary, Google auth activity/helper, manifest) is restored
+  byte-for-byte to the last-known-good #12 (`1c8549f`) state. The
+  Chrome-first bridge and callback activity remain in-tree but dormant
+  (undeclared, unreferenced). Consequence: post-#12 login-path features
+  rolled back with it - stub taskAffinity, permission auto-grant in the
+  proxies, PM interpreter/metadata caches, and the display-profile
+  lifecycle hooks in instrumentation/bootstrap (MundoDisplayProfile
+  itself is retained; re-integrating FPS hooks cleanly is the next step
+  once the #12 login baseline is re-confirmed on device).
