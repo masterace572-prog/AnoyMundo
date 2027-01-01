@@ -56,8 +56,8 @@ final class ViaPatch {
     private static final String PATCHED_NAME = "via-ao.apk";
     private static final String DISABLED_NAME = "via-ao.disabled";
     private static final String INSTALLED_NAME = "via-ao.installed";
-    private static final String PATCHED_NAME = "via-ao.patched";
-    private static final String ATTEMPTED_NAME = "via-ao.attempted";
+    private static final String PATCHED_MARKER = "via-ao.patched";
+    private static final String ATTEMPTED_MARKER = "via-ao.attempted";
     private static final String DEX_ENTRY = "classes.dex";
 
     // The navigation handler that shows the confirmation dialog.
@@ -210,8 +210,8 @@ final class ViaPatch {
     static boolean needsPatchRefresh(File dir, long stamp) {
         try {
             if (dir == null || stamp == 0L || isDisabled(dir)) return false;
-            if (readStamp(dir, PATCHED_NAME) == stamp) return false;
-            return readStamp(dir, ATTEMPTED_NAME) != stamp;
+            if (readStamp(dir, PATCHED_MARKER) == stamp) return false;
+            return readStamp(dir, ATTEMPTED_MARKER) != stamp;
         } catch (Throwable t) {
             return false;
         }
@@ -219,12 +219,12 @@ final class ViaPatch {
 
     /** Records that the current clone came from the auto-open patched build. */
     static void markPatched(File dir, long stamp) {
-        writeMarkerText(dir, PATCHED_NAME, stamp);
+        writeMarkerText(dir, PATCHED_MARKER, stamp);
     }
 
     /** Records that a patch install was attempted for this asset fingerprint. */
     static void markAttempted(File dir, long stamp) {
-        writeMarkerText(dir, ATTEMPTED_NAME, stamp);
+        writeMarkerText(dir, ATTEMPTED_MARKER, stamp);
     }
 
     private static long readStamp(File dir, String name) {
