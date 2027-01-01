@@ -32,17 +32,32 @@ class AndroidWiring(unittest.TestCase):
     def test_original_mundo_is_still_the_normal_dependency(self):
         original = ROOT / 'app/libs/mundo-release.aar'
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),
-                         '368293d93076aea5db252d307614ba10a23bae84eb298830e6dab42aa3f90ba0')
+                         'a34888b8a4582ac80fcec2d71c31b5f6fec3b117da3ba8b8063a23a1134a3420')
         gradle = (ROOT / 'app/build.gradle').read_text()
         self.assertIn("implementation fileTree(dir: 'libs', includes: ['recommendpermission-release.aar'])", gradle)
         self.assertIn("anoyImplementation files('libs/mundo-release.aar')", gradle)
         self.assertIn("anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')", gradle)
         lv10 = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
-        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '9441d0d273099572b2bd1de9512da18e11d27116925320abc017958942b677bb')
+        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '0b3ec8796798d7661411cd786674a487b80391e305ff909755f1df056debae1b')
         self.assertNotIn('test-inputs', gradle)
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
+
+    def test_mundo_native_delivery_gates_are_bypassed(self):
+        # Both compiled cores gate the activity-launch wrap behind a native
+        # flag (MNative 34597 on the normal core, 15699 on lv10) parsed via
+        # Boolean.parseBoolean. Any answer other than "true" makes the wrap
+        # return null and provider returns (fbconnect/twitter) are silently
+        # dropped inside the engine. patch_mundo_gate.py flips those
+        # branches to unconditional gotos; enforce that here so a swapped
+        # or regenerated AAR fails loudly instead of breaking login again.
+        script = ROOT / 'scripts/patch_mundo_gate.py'
+        for aar in ('mundo-release.aar', 'mundo-release-lv10_patched.aar'):
+            result = subprocess.run(
+                [sys.executable, str(script), '--check', str(ROOT / 'app/libs' / aar)],
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, f'{aar}: {result.stdout} {result.stderr}')
 
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')

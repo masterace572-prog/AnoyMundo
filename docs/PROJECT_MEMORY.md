@@ -33,7 +33,11 @@ like they were always part of the app:
   leaves the original SDK behaviour untouched. A hook may never block or
   crash the game launch.
 - Prefer the Mundo public API (`MetaCore.addServiceInterpreter` chaining)
-  over reflection into the closed AAR. Never patch or repackage the AAR.
+  over reflection into the closed AAR. The one sanctioned exception is
+  `xlox/scripts/patch_mundo_gate.py` (see "Mundo native delivery gate"
+  below): it flips five asserted bytecode sites in each Mundo AAR. Any
+  other AAR change must update the pinned SHA-256 values in
+  `test_runtime_fixes.py` in the same commit.
 - Log only class/message kinds — never Intent data, keys, or user content.
 
 ## Hard limits (from REPO_MAP.md — never change casually)
@@ -53,3 +57,34 @@ like they were always part of the app:
   while a feature is being device-tested.
 - Cross-process state (host ↔ virtual game process) must be read fresh from
   disk each time — SharedPreferences in-memory copies are per-process.
+
+## Mundo native delivery gate (34597 / 15699) — login returns
+
+Reverse-engineered from the compiled AARs (disassembly of the
+`date_24323` engine classes):
+
+- Every activity-launch wrap (`(Intent,String,IBinder,ActivityInfo)`),
+  the stub-pool allocator `(String,String,String)`, one `(String,I)I`
+  helper, and the `()Z` flag getters are gated on
+  `Boolean.parseBoolean(MNative.get(<gate>, null).toString())`:
+  gate **34597** (normal core, `ldc`) / **15699** (lv10, `sipush`);
+  class resolution uses **34604**/**15706** with hex keys.
+- A null/non-"true" answer makes the wrap return **null**; callers
+  (`i6`-family `(Intent,String)V` helper, `MundoIntermediary` launch
+  helper) silently return without starting anything. This is why
+  FB/Twitter web-login completed in the browser but nothing landed in
+  BGMI, on both flavors, with no crash or log.
+- `xlox/scripts/patch_mundo_gate.py` flips each gate `ifne` to an
+  unconditional `goto` past the null/-11 return and turns the `()Z`
+  getters into `iconst_1; ireturn`. It asserts the exact bytes at every
+  site and aborts on drift; `--check` verifies a patched AAR.
+  `test_runtime_fixes.py` enforces both the pinned AAR hashes and the
+  `--check` verification.
+- Delivery chain after the fix: app WebView return → core-owned
+  `FBLoginAbility` alias → `MundoIntermediary` (fbconnect direct,
+  others via `android.intent.extra.INTENT`) → `i6` wrap → stub
+  `ActivityInfo` + binder transplant (`x0` extras
+  `mundo_base_bundle`/`mundo_base_string`) → guest activity.
+- Open item: the Facebook app's key-hash list must contain the release
+  signer's base64 SHA-1 (CI step "Print Facebook key hash for the
+  release signer") or Facebook itself rejects the login.
