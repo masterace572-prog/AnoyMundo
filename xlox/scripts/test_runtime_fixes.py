@@ -204,7 +204,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('markPatched', guests)
         # Lifecycle diagnostics stay free of URLs/tokens (the
         # token-log guard in the WebView test scans these lines).
-        self.assertIn('guestGamePid', browser)
+        self.assertIn('guestGamePid', (JAVA / 'GameWebLoginActivity.java').read_text())
         self.assertIn('isCallbackScheme',
                       (JAVA / 'utils/GameWebRouting.java').read_text())
         manifest = MANIFEST.read_text()
