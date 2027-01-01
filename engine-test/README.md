@@ -138,3 +138,30 @@ loader's point of view:
   the launch thread; instrumentation caches reflective `Field`s
   (wrapper resources/theme, activity application, base context,
   package-info, base resources) instead of resolving them per activity.
+
+## Tasks / permissions / OEM robustness round
+
+- **Separate recents cards:** all stub activities declare
+  `taskAffinity="${applicationId}.mundo.game"`, so the virtual game
+  lives in its own task — recents shows the loader card and the game
+  card as two instances, like the compiled-SDK build.
+- **No white system permission dialogs:** guest permission queries are
+  auto-granted in both proxies (`checkPermission` by guest package in
+  the PM proxy; all permissions during an active guest session in the
+  AM proxy, previously storage-only). The framework therefore never
+  launches PermissionController into the game.
+- **PackageManager hook robustness (latest Android / Samsung / Vivo /
+  iQOO):** PM installation is retried on later bootstraps until a
+  holder accepts the proxy, with a fallback that takes the live
+  IPackageManager from the stub activity's PackageManager instance
+  when ActivityThread holders are unreachable.
+- **Keep-alive cleanup:** swiping the game task away from recents now
+  ends the virtual session (`onTaskRemoved` -> force-stop) instead of
+  leaving an orphan foreground service.
+- **Native load diagnostics:** `libmoot.so`/`libc++_shared.so` in this
+  extraction are 4 KB-aligned (PT_LOAD p_align 0x1000), so 16 KB-page
+  devices (Android 15+ select hardware) reject them; load failure is
+  now logged and the guarded Java fallback carries the engine. Note
+  the native layer also refuses to install hooks on/after
+  2027-01-01 (device-local, per MundoNative javadoc) — after that the
+  engine runs on the same Java fallback by design.

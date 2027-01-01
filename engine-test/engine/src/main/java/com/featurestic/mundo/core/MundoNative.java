@@ -24,7 +24,12 @@ public final class MundoNative {
         try {
             System.loadLibrary("moot");
             sLoaded = true;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            // 16 KB-page devices (Android 15+ on select hardware) reject
+            // this 4 KB-aligned build; the Java fallback then carries the
+            // engine without native VFS hooks.
+            android.util.Log.w("MundoNative",
+                    "libmoot failed to load; Java fallback active", t);
             sLoaded = false;
         }
     }

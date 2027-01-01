@@ -12,6 +12,8 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import android.util.Log;
 
+import com.featurestic.mundo.core.MundoEngine;
+
 /**
  * Foreground keep-alive for the virtual game session. While a guest app is
  * launched, this service raises the host process importance so Android does
@@ -80,6 +82,21 @@ public final class MundoKeepAliveService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         acquireWakeLock();
         return START_STICKY;
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        // The game task was swiped away from recents: end the session
+        // cleanly instead of lingering as an orphan foreground service.
+        try {
+            String active = MundoEngine.getActivePackage();
+            if (active != null && !active.isEmpty()) {
+                MundoEngine.forceStopApp(active, 0);
+            }
+        } catch (Throwable ignored) {
+        }
+        stopSelf();
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override

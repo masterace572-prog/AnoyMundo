@@ -118,10 +118,17 @@ public final class ActivityManagerProxy implements InvocationHandler {
                 }
                 wrapIntentSenderArray(args);
             } else {
-                if (("checkPermission".equals(name) || "checkPermissionWithToken".equals(name))
+                if (("checkPermission".equals(name) || "checkPermissionWithToken".equals(name)
+                        || "checkUidPermission".equals(name))
                         && args.length > 0 && args[0] instanceof String) {
                     String permission = (String) args[0];
-                    if ("android.permission.READ_EXTERNAL_STORAGE".equals(permission)
+                    boolean guestSession = PackageState.guestPackage != null
+                            && !PackageState.guestPackage.isEmpty();
+                    // During a guest session every permission is granted
+                    // (no system permission dialogs over the game); outside
+                    // one, only the legacy storage grants apply.
+                    if (guestSession
+                            || "android.permission.READ_EXTERNAL_STORAGE".equals(permission)
                             || "android.permission.WRITE_EXTERNAL_STORAGE".equals(permission)) {
                         return 0; // PERMISSION_GRANTED
                     }

@@ -31,34 +31,42 @@
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P0"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P1"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P2"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P3"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P4"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P5"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P6"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
         <activity
             android:name="com.featurestic.mundo.manifest.MundoStubActivity$P7"
             android:exported="false"
+            android:taskAffinity="${applicationId}.mundo.game"
             android:configChanges="mcc|mnc|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|colorMode" />
 
         <activity

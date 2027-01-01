@@ -40,6 +40,27 @@ public final class PackageManagerProxy implements InvocationHandler {
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         String name = method.getName();
 
+        // Virtual-engine norm (and compiled-SDK behaviour): the guest is
+        // granted permissions without system dialogs. Answering GRANTED
+        // here is also what stops the framework from launching the
+        // (white, system-styled) permission-controller UI into the game.
+        if ("checkPermission".equals(name) && args != null && args.length > 1) {
+            if (args[1] instanceof String
+                    && PackageState.isGuestPackage((String) args[1])) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+            if (args[1] instanceof Number
+                    && PackageState.guestPackage != null
+                    && !PackageState.guestPackage.isEmpty()) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+        }
+        if ("checkUidPermission".equals(name)
+                && PackageState.guestPackage != null
+                && !PackageState.guestPackage.isEmpty()) {
+            return PackageManager.PERMISSION_GRANTED;
+        }
+
         if (("getPackageInfo".equals(name) || "getApplicationInfo".equals(name))
                 && args != null && args.length > 0 && args[0] instanceof String) {
             String pkg = (String) args[0];
