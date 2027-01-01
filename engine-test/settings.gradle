@@ -1,2 +1,2 @@
 rootProject.name = "AnoyEngineTest"
-include ':engine', ':app'
+include ':app' // ':engine' module source kept in-tree, unwired while AAR is tested

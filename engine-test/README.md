@@ -325,3 +325,10 @@ End-to-end audit of the core after the FPS-unlock round; fixes:
   navigation in the auth WebView goes back instead of cancelling, and
   the ActivityThread result-callback install flag is only set after a
   successful install (so a transient failure retries next bootstrap).
+
+- AAR test build: the app now consumes `mundo-release-lv10_patched.aar`
+  (top.bienvenido.mundo engine, same net_62v.external facade as the
+  in-tree module) from app/libs instead of the `:engine` module. The
+  module source stays in-tree unwired for easy rollback. If the lv10
+  device test passes, the AAR is promoted to the project root
+  (production xlox/app/libs) by the user.

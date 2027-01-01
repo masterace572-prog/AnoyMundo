@@ -187,7 +187,8 @@ android {
 dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation fileTree(dir: 'libs', includes: ['*.aar'])
-    implementation project(':engine')
+    // Engine now supplied as AAR in libs/ (mundo-release-lv10_patched.aar);
+    // ':engine' module kept in-tree but unwired (see settings.gradle).
     // Material 1.13.0 is the newest release that still supports minSdk 21
     // (1.14 needs 23). It requires appcompat 1.7.0.
     implementation 'androidx.appcompat:appcompat:1.7.0'
