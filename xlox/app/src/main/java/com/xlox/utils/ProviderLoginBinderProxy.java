@@ -23,6 +23,8 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -43,9 +45,15 @@ import java.util.concurrent.atomic.AtomicInteger;
  * ServiceManager binder cache for uncached lookups.
  * ProviderLoginInstrumentation adds the same rewrite one funnel
  * earlier (execStartActivity) for paths where the container core
- * captured the real service before this wrap. All other calls
- * delegate untouched, preserving the container core's own handling
- * (its stub swap for guest activities still runs in the delegate).
+ * captured the real service before this wrap.
+ *
+ * On-device evidence (Android 17) showed all layers installed in
+ * the guest process yet zero provider intents reaching them: the
+ * container core captures the real service objects when it installs
+ * its own proxies, bypassing singletons wrapped earlier. The wrap
+ * therefore also splices our handler into the delegate field of
+ * whatever proxy the core installed (surgery), which intercepts
+ * regardless of install order. All other calls delegate untouched.
  * The swaps are fully reflective, so they do not depend on
  * hidden-API signatures staying stable across platform versions.
  * Installs are idempotent and silent on failure; the
@@ -54,9 +62,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * Install outcomes, intercept hits and last-seen HTTPS hosts are
  * summarized by statusSummary() for the loader support diagnostics
- * (host names only, never paths, queries or tokens) and persisted
- * to a small status file so the host process support sheet can show
- * the guest process state as well.
+ * (host and class simple names only, never paths, queries or
+ * tokens) and persisted to a small status file so the host process
+ * support sheet can show the guest process state as well.
  */
 public final class ProviderLoginBinderProxy {
     private static final String TAG = "ProviderLogin";
@@ -66,6 +74,8 @@ public final class ProviderLoginBinderProxy {
     private static volatile String instrStatus = "none";
     private static volatile String lastHost = "-";
     private static volatile String lastViewHost = "-";
+    private static volatile String instrChain = "-";
+    private static volatile String atmChain = "-";
     private static volatile Context appContext;
     private static final AtomicInteger hits = new AtomicInteger();
 
@@ -89,6 +99,7 @@ public final class ProviderLoginBinderProxy {
         atmStatus = wrapService("activity_task", "android.app.IActivityTaskManager",
                 "android.app.ActivityTaskManager");
         instrStatus = ProviderLoginInstrumentation.installOnce();
+        captureChainNames();
     }
 
     /**
@@ -106,7 +117,38 @@ public final class ProviderLoginBinderProxy {
 
     private static String inMemorySummary() {
         return "ams=" + amsStatus + " atm=" + atmStatus + " instr=" + instrStatus
-                + " hits=" + hits.get() + " last=" + lastHost + " view=" + lastViewHost;
+                + " hits=" + hits.get() + " last=" + lastHost + " view=" + lastViewHost
+                + " ichain=" + instrChain + " achain=" + atmChain;
+    }
+
+    private static void captureChainNames() {
+        try {
+            Class<?> threadClass = Class.forName("android.app.ActivityThread");
+            Field field = threadClass.getDeclaredField("mInstrumentation");
+            field.setAccessible(true);
+            Object thread = threadClass.getMethod("currentActivityThread").invoke(null);
+            Object inst = thread == null ? null : field.get(thread);
+            if (inst != null) instrChain = inst.getClass().getSimpleName();
+        } catch (Throwable ignored) {
+            // Diagnostics only.
+        }
+        try {
+            Class<?> holder = Class.forName("android.app.ActivityTaskManager");
+            for (Field field : holder.getDeclaredFields()) {
+                if (!Modifier.isStatic(field.getModifiers())
+                        || !"android.util.Singleton".equals(field.getType().getName())) continue;
+                field.setAccessible(true);
+                Object singleton = field.get(null);
+                if (singleton == null) continue;
+                Object current = singleton.getClass().getMethod("get").invoke(singleton);
+                if (current != null) {
+                    atmChain = current.getClass().getSimpleName();
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {
+            // Diagnostics only.
+        }
     }
 
     private static String readPersisted(Context context) {
@@ -167,7 +209,9 @@ public final class ProviderLoginBinderProxy {
             int singleton = wrapSingletons(holderName, iface);
             int cache = swapBinderCache(service, ifaceName, iface);
             boolean wrapped = (singleton & 1) != 0;
+            boolean surgery = (singleton & 4) != 0;
             boolean swapped = (cache & 1) != 0;
+            if (surgery) return swapped ? "surgery+cache" : "surgery";
             if (wrapped && swapped) return "both";
             if (wrapped) return "singleton";
             if (swapped) return "cache";
@@ -203,6 +247,18 @@ public final class ProviderLoginBinderProxy {
                     flags |= 2;
                     continue;
                 }
+                // Prefer splicing into the installed proxy's delegate
+                // field: the core may replace the singleton again, but
+                // its own delegate chain then still passes through us.
+                int surgery = surgeryInto(current, iface, loader);
+                if ((surgery & 1) != 0) {
+                    flags |= 4;
+                    continue;
+                }
+                if ((surgery & 2) != 0) {
+                    flags |= 2;
+                    continue;
+                }
                 Object proxy = Proxy.newProxyInstance(loader,
                         new Class<?>[] { iface }, new Handler(current));
                 Field instanceField = findField(singleton.getClass(), "mInstance");
@@ -214,6 +270,62 @@ public final class ProviderLoginBinderProxy {
             }
         }
         return flags;
+    }
+
+    /**
+     * Inserts our handler into a delegate holder: replaces the first
+     * field holding another instance of the service interface (or,
+     * one level down, inside an InvocationHandler holding it) with a
+     * proxy delegating to that instance. Returns 1 when spliced,
+     * 2 when ours is already in the chain, 0 when no delegate found.
+     */
+    private static int surgeryInto(Object holder, Class<?> iface, ClassLoader loader) {
+        if (holder == null || isOurs(holder)) return isOurs(holder) ? 2 : 0;
+        int direct = surgeryFields(holder, iface, loader);
+        if (direct != 0) return direct;
+        for (Field field : allInstanceFields(holder.getClass())) {
+            try {
+                field.setAccessible(true);
+                Object value = field.get(holder);
+                if (value instanceof InvocationHandler && !isOurs(value)) {
+                    int nested = surgeryFields(value, iface, loader);
+                    if (nested != 0) return nested;
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // Try the next candidate field.
+            }
+        }
+        return 0;
+    }
+
+    private static int surgeryFields(Object holder, Class<?> iface, ClassLoader loader) {
+        for (Field field : allInstanceFields(holder.getClass())) {
+            try {
+                field.setAccessible(true);
+                Object value = field.get(holder);
+                if (value == null || value == holder || !iface.isInstance(value)) continue;
+                if (isOurs(value)) return 2;
+                Object ours = Proxy.newProxyInstance(loader,
+                        new Class<?>[] { iface }, new Handler(value));
+                field.set(holder, ours);
+                return 1;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // Try the next candidate field.
+            }
+        }
+        return 0;
+    }
+
+    static List<Field> allInstanceFields(Class<?> type) {
+        List<Field> out = new ArrayList<>();
+        Class<?> cursor = type;
+        while (cursor != null && cursor != Object.class) {
+            for (Field field : cursor.getDeclaredFields()) {
+                if (!Modifier.isStatic(field.getModifiers())) out.add(field);
+            }
+            cursor = cursor.getSuperclass();
+        }
+        return out;
     }
 
     /**

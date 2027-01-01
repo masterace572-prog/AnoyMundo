@@ -123,3 +123,9 @@ Reverse-engineered from the compiled AARs (disassembly of the
   `login_fix_status.txt` (process name + pid + counters) so the host
   support sheet can report the guest process state: `seen/view`
   hosts distinguish "never reached the funnel" from policy misses.
+  Device evidence round 2 (same device): guest process
+  `com.pubg.imobile` reported all layers `already` with hits/view
+  still zero — the core captured the real services before the wraps.
+  Both layers therefore also splice into delegate fields of proxies
+  the core already installed (order-independent), and the status
+  line carries outermost chain class names (`ichain`/`achain`).

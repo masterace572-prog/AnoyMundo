@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.PersistableBundle;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -24,8 +25,11 @@ import java.lang.reflect.Modifier;
  * Instrumentation.execStartActivity, so wrapping the installed
  * instrumentation as the outermost layer rewrites provider auth
  * entries to the contained loader WebView no matter who holds the
- * service afterwards. All other starts and lifecycle calls delegate
- * untouched.
+ * service afterwards. When the installed outermost instrumentation
+ * delegates through a field (the usual proxy shape), we splice
+ * ourselves into that field instead of replacing the outermost
+ * instance, so a later core re-wrap still passes through us. All
+ * other starts and lifecycle calls delegate untouched.
  *
  * execStartActivity is not declared here with @Override: recent
  * platform stubs no longer expose it (and older ones differ), so
@@ -43,8 +47,8 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
     }
 
     /**
-     * Wraps the process instrumentation once when the platform
-     * allows it. Returns a short status word for diagnostics.
+     * Installs the intercept once when the platform allows it.
+     * Returns a short status word for diagnostics.
      */
     public static String installOnce() {
         try {
@@ -53,7 +57,7 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
             Class<?> threadClass = Class.forName("android.app.ActivityThread");
             Object thread = threadClass.getMethod("currentActivityThread").invoke(null);
             if (thread == null) return "failed";
-            java.lang.reflect.Field field = threadClass.getDeclaredField("mInstrumentation");
+            Field field = threadClass.getDeclaredField("mInstrumentation");
             field.setAccessible(true);
             Instrumentation current = (Instrumentation) field.get(thread);
             if (current == null) return "failed";
@@ -66,12 +70,38 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
                 return "failed";
             }
             execMethod = exec;
+            // Prefer splicing into the outermost delegate field: the
+            // core may re-wrap later, but its chain then includes us.
+            String spliced = spliceInto(current);
+            if (spliced != null) return spliced;
             field.set(thread, new ProviderLoginInstrumentation(current));
             return "installed";
         } catch (Throwable ignored) {
             // Platform refused the swap; earlier layers still apply.
             return "failed";
         }
+    }
+
+    /**
+     * When the outermost instrumentation delegates through a field
+     * holding the next instrumentation, inserts this proxy between
+     * them. Returns "surgery"/"already", or null when the outermost
+     * delegates via super (no field to splice).
+     */
+    private static String spliceInto(Instrumentation outermost) {
+        for (Field candidate : ProviderLoginBinderProxy.allInstanceFields(outermost.getClass())) {
+            try {
+                candidate.setAccessible(true);
+                Object next = candidate.get(outermost);
+                if (!(next instanceof Instrumentation) || next == outermost) continue;
+                if (next instanceof ProviderLoginInstrumentation) return "already";
+                candidate.set(outermost, new ProviderLoginInstrumentation((Instrumentation) next));
+                return "surgery";
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // Try the next candidate field.
+            }
+        }
+        return null;
     }
 
     private static Method findExecStartActivity(Class<?> type) {
@@ -237,5 +267,4 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
         if (delegate != null) delegate.callActivityOnStop(activity);
         else super.callActivityOnStop(activity);
     }
-
 }
