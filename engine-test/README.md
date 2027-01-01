@@ -325,14 +325,3 @@ End-to-end audit of the core after the FPS-unlock round; fixes:
   navigation in the auth WebView goes back instead of cancelling, and
   the ActivityThread result-callback install flag is only set after a
   successful install (so a transient failure retries next bootstrap).
-
-- microG-style Google identity: the token engine already speaks the
-  microG master-token protocol; the container now also answers
-  Play-services package queries itself (version floored to 240913000
-  with real signatures preserved, minimal fabrication only when Play
-  services is absent) and reports the same version in the guest's
-  `com.google.android.gms.version` client meta-data, so bundled
-  availability checks never raise "out of date / update Play services"
-  dialogs. An expired master token now re-authenticates quietly via
-  EmbeddedSetup with the account email prefilled instead of deleting
-  the saved account.
