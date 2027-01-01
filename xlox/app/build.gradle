@@ -131,8 +131,13 @@ android {
         // Chrome caused the login failure. Facebook web login now
         // uses the cloned Via helper like every other web login;
         // the contained browser is only the fallback.
-        versionCode 58
-        versionName '4.6.4'
+        // 4.6.5: Facebook web login back in the contained browser
+        // (Via return never reaches the game; the h5 https App Link
+        // return is intercepted here and delivered like a scheme
+        // callback). WebView UA WebView-tokens stripped so the FB
+        // dialog loads. Twitter/non-FB stay on the cloned Via.
+        versionCode 59
+        versionName '4.6.5'
 
         vectorDrawables {
             useSupportLibrary true

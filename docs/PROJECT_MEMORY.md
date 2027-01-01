@@ -481,3 +481,21 @@ auto-open confirm may need a manual tap. Added asset fingerprint
 (via-asset.stamp CRC32): existing clones refresh once when the
 bundled asset changes, and extraction never reuses the previous
 asset's file.
+
+4.6.5 (code 59): Twitter via Via 7.7.0 now works on device; FB
+weblogin in Via completes but never reflects in game and the game
+does not auto-open. User checked original BGMI outside the loader:
+Open supported links is enabled with h5.battlegroundsmobileindia.com
+verified. Diagnosis: the FB return lands on that h5 https App Link
+(not only fbconnect://); inside the Via clone the https return is
+just loaded as a page (and any fbconnect return is resolved
+guest-side, bypassing the host MundoIntermediary), so the game
+never receives it. Routing was traced and clears fbconnect/h5
+returns in the game process (contain() is https-auth-entry only).
+Fix: FB web login (clone OFF) returns to the contained browser
+where the return can be intercepted — fbconnect via the navigator,
+h5 https via new GameWebPolicy.isGameWebReturn checked first in
+navigateInternal, both delivered by deliverReturn
+(intermediary-first). WebView UA "; wv"/"Version/4.0" tokens
+stripped so the FB dialog loads (stock WebView UA got the error
+page). Twitter/non-FB unchanged on cloned Via.

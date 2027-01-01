@@ -117,11 +117,16 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         }
         origin.setText(GameWebPolicy.displayUrl(url));
         facebookAuth = GameWebPolicy.isFacebookAuth(url);
-        // Web logins open in the cloned Via helper (Facebook
-        // included): Chrome and the built-in browser both failed to
-        // complete login on device. The cloned Facebook app runs
-        // only when the user enabled it in Settings.
+        // Facebook web login runs in the contained browser: only
+        // there can its return (fbconnect:// scheme or BGMI's h5
+        // https App Link) be intercepted and delivered to the game
+        // with the login transaction intact — in the Via clone the
+        // return is resolved inside the guest space and never
+        // reaches the game. The cloned Facebook app runs only when
+        // the user enabled it in Settings. Every other web login
+        // (Twitter, Discord, generic links) opens in the Via clone.
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else if (facebookAuth) startBrowserFlow();
         else startWebHelperFlow();
     }
 
@@ -149,7 +154,15 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // target=_blank/window.open stays in this same WebView, not Chrome or
-        // a second Android app. Keep the normal System WebView user agent.
+        // a second Android app.
+        // Facebook refuses its login dialog to the stock WebView UA
+        // ("; wv" / "Version/4.0") with an error page before any login;
+        // strip those tokens so the dialog loads like a real browser.
+        String ua = settings.getUserAgentString();
+        if (ua != null && ua.contains("; wv")) {
+            settings.setUserAgentString(ua.replace("; wv)", ")")
+                    .replace("Version/4.0 ", ""));
+        }
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
@@ -221,6 +234,21 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     /** There is deliberately NO ACTION_VIEW/startActivity fallback. */
     private boolean navigateInternal(String url) {
         if (returned || web == null || isDestroyed() || isFinishing()) return true;
+        if (facebookAuth && GameWebPolicy.isGameWebReturn(url)) {
+            // The Facebook return lands on BGMI's verified https App
+            // Link host: loading it here would strand the login in
+            // the browser (the Via clone strands it the same way),
+            // so hand it to the game like any other callback.
+            try {
+                if (returnToVirtualGame(new Intent(Intent.ACTION_VIEW, Uri.parse(url)))) {
+                    return true;
+                }
+            } catch (Throwable ignored) {
+                Log.w(TAG, "Game web return handling failed");
+            }
+            showError(R.string.game_web_return_failed);
+            return true;
+        }
         GameWebNavigator.Decision decision = GameWebNavigator.navigate(url, new GameWebNavigator.Callbacks() {
             @Override
             public boolean forwardToGame(String value) {
@@ -386,9 +414,28 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     /**
-     * Every web login that does not use the cloned Facebook app
-     * (Facebook included: Twitter, Discord, generic OAuth, plain
-     * links) opens in the cloned Via helper inside the virtual
+     * The contained login browser, used for Facebook web login: the
+     * page stays in this activity so its return navigation
+     * (fbconnect:// scheme or BGMI's h5 https App Link) can be
+     * intercepted by {@link #navigate(String)} and delivered to the
+     * game. The address bar is read-only — the user sees where they
+     * are but the login page cannot be swapped by typing.
+     */
+    private void startBrowserFlow() {
+        statusPanel.setVisibility(View.GONE);
+        progress.setIndeterminate(false);
+        if (!ensureWebView()) {
+            showError(R.string.game_web_failed);
+            return;
+        }
+        web.setVisibility(View.VISIBLE);
+        web.loadUrl(url);
+    }
+
+    /**
+     * Every non-Facebook web login (Twitter, Discord, generic
+     * OAuth, plain links) opens in the cloned Via helper inside
+     * the virtual
      * space — the path that demonstrably completed logins on device
      * (the built-in browser finished the provider page but the game
      * session was never established). The contained browser is only
@@ -434,6 +481,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private void retryCurrentFlow() {
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else if (facebookAuth) startBrowserFlow();
         else startWebHelperFlow();
     }
 

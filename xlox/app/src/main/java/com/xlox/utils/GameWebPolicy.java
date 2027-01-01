@@ -109,6 +109,20 @@ public final class GameWebPolicy {
         return sb.toString();
     }
 
+    /**
+     * BGMI's verified App Link host: its Facebook web-login return
+     * lands on an https URL here instead of a fbconnect:// scheme,
+     * so a browser would simply load the page and the game would
+     * never see the login. The login browser intercepts it and
+     * delivers it to the game like any other callback.
+     */
+    public static boolean isGameWebReturn(String value) {
+        if (!isHttps(value)) return false;
+        URI uri = parse(value);
+        return uri != null && uri.getHost() != null
+                && "h5.battlegroundsmobileindia.com".equalsIgnoreCase(uri.getHost());
+    }
+
     public static boolean mayBeCallback(String value) {
         URI uri = parse(value);
         if (uri == null || uri.getScheme() == null || uri.getRawUserInfo() != null) return false;
