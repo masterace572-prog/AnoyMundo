@@ -436,9 +436,12 @@ public final class GuestApps {
     private static Failure installVia(Context context) {
         try {
             File helperDir = new File(context.getFilesDir(), "login-helper");
+            long stamp = viaAssetStamp(context);
             boolean refreshForPatch = false;
             if (isCloned(context, VIA) && !isStaleClone(context, VIA)) {
-                if (!ViaPatch.needsRefresh(helperDir) && !viaAssetChanged(context, helperDir)) {
+                if (!ViaPatch.needsRefresh(helperDir)
+                        && !ViaPatch.needsPatchRefresh(helperDir, stamp)
+                        && !viaAssetChanged(context, helperDir)) {
                     preAgreeVia(context);
                     return null;
                 }
@@ -454,6 +457,7 @@ public final class GuestApps {
                 CloneResult result = cloneFromHost(context, VIA);
                 if (result == CloneResult.OK) {
                     ViaPatch.markInstalled(helperDir);
+                    ViaPatch.markAttempted(helperDir, stamp);
                     markViaAssetStamped(context, helperDir);
                     preAgreeVia(context);
                     return null;
@@ -482,6 +486,8 @@ public final class GuestApps {
             }
             if (installViaApk(context, patched != null ? patched : apk)) {
                 ViaPatch.markInstalled(helperDir);
+                if (patched != null) ViaPatch.markPatched(helperDir, stamp);
+                ViaPatch.markAttempted(helperDir, stamp);
                 markViaAssetStamped(context, helperDir);
                 preAgreeVia(context);
                 return null;
@@ -491,6 +497,7 @@ public final class GuestApps {
                 ViaPatch.disable(apk.getParentFile());
                 deleteQuietly(patched);
                 if (installViaApk(context, apk)) {
+                    ViaPatch.markAttempted(helperDir, stamp);
                     markViaAssetStamped(context, helperDir);
                     preAgreeVia(context);
                     return null;
@@ -503,6 +510,7 @@ public final class GuestApps {
             File fresh = extractViaAsset(context, true);
             if (fresh != null && installViaApk(context, fresh)) {
                 ViaPatch.markInstalled(helperDir);
+                ViaPatch.markAttempted(helperDir, stamp);
                 markViaAssetStamped(context, helperDir);
                 preAgreeVia(context);
                 return null;

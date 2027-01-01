@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 60', gradle)
-        self.assertIn("versionName '4.6.6'", gradle)
+        self.assertIn('versionCode 61', gradle)
+        self.assertIn("versionName '4.6.7'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -200,6 +200,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertTrue((JAVA / 'utils/ViaPatch.java').exists())
         # Auto-open patch covers the bundled Via 7.7.0 prompt site.
         self.assertIn('patchDex77', (JAVA / 'utils/ViaPatch.java').read_text())
+        self.assertIn('needsPatchRefresh', guests)
+        self.assertIn('markPatched', guests)
         manifest = MANIFEST.read_text()
         self.assertIn('<queries>', manifest)
         self.assertIn('com.facebook.katana', manifest)

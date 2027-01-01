@@ -522,3 +522,22 @@ correct. Also fixed site1 invoke word-count encoding (0x0370 ->
 0x3070; count is bits 12-15 per 7.7.0 compiler bytes — site1 may
 never have applied on device, fail-open covered it). FB web login
 back to Via (contained browser + h5 capture remain fallback only).
+
+4.6.7 (code 61): user device report after 4.6.6 — Twitter via Via
+works but the "Allow website to open BGMI?" prompt still appears
+and OK sometimes does not log in / game does not auto-launch; FB
+still not reflecting. Root cause: clones installed by 4.6.4
+(7.7.0, patch not yet existing) carry the settled marker
+(via-ao.installed) and the asset CRC is unchanged in 4.6.6, so
+installVia early-returned forever and the auto-open patch never
+installed. Fix: ViaPatch per-asset patch state (via-ao.patched /
+via-ao.attempted stamped with the bundled-asset CRC):
+needsPatchRefresh triggers exactly one clone refresh per asset
+when the patched marker does not match; markAttempted on every
+successful install path prevents retry loops when patching is
+unavailable/rejected. User screenshots also show original-game
+paths: FB = in-game dialog (native FB login), X = Chrome Custom
+Tab authorize — loader equivalents remain Via clone (web) and FB
+clone (native, toggle ON). Chrome cloning rejected: same VA
+return-delivery problem plus heavy footprint; contained browser
+already exists as fallback.

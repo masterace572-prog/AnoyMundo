@@ -141,8 +141,13 @@ android {
         // open the game without the 'Allow website to open BGMI?'
         // tap. Facebook web login uses Via again like Twitter;
         // contained browser (h5 return capture) is only fallback.
-        versionCode 60
-        versionName '4.6.6'
+        // 4.6.7: auto-open patch refresh fix — clones installed
+        // before the patch existed kept the old settled marker and
+        // never refreshed, so the open-app prompt stayed. Patch
+        // state is now stamped per bundled-asset fingerprint: one
+        // refresh per asset, no retry loop when patching fails.
+        versionCode 61
+        versionName '4.6.7'
 
         vectorDrawables {
             useSupportLibrary true

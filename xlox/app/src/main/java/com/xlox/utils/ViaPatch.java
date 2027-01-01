@@ -4,6 +4,7 @@ import android.util.Log;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -55,6 +56,8 @@ final class ViaPatch {
     private static final String PATCHED_NAME = "via-ao.apk";
     private static final String DISABLED_NAME = "via-ao.disabled";
     private static final String INSTALLED_NAME = "via-ao.installed";
+    private static final String PATCHED_NAME = "via-ao.patched";
+    private static final String ATTEMPTED_NAME = "via-ao.attempted";
     private static final String DEX_ENTRY = "classes.dex";
 
     // The navigation handler that shows the confirmation dialog.
@@ -192,6 +195,70 @@ final class ViaPatch {
      */
     static void markInstalled(File dir) {
         writeMarker(dir, INSTALLED_NAME);
+    }
+
+    /**
+     * True when the cloned Via predates the auto-open build for the
+     * currently bundled asset: the patched-build marker does not
+     * match this asset's fingerprint and no install attempt has
+     * been recorded for it yet. One refresh per asset version —
+     * if the patch cannot apply (layout mismatch or engine
+     * rejection), the attempt marker stops further refreshes until
+     * the bundled asset changes. Fail-open (false) when
+     * unverifiable, so logins keep working with the prompt.
+     */
+    static boolean needsPatchRefresh(File dir, long stamp) {
+        try {
+            if (dir == null || stamp == 0L || isDisabled(dir)) return false;
+            if (readStamp(dir, PATCHED_NAME) == stamp) return false;
+            return readStamp(dir, ATTEMPTED_NAME) != stamp;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Records that the current clone came from the auto-open patched build. */
+    static void markPatched(File dir, long stamp) {
+        writeMarkerText(dir, PATCHED_NAME, stamp);
+    }
+
+    /** Records that a patch install was attempted for this asset fingerprint. */
+    static void markAttempted(File dir, long stamp) {
+        writeMarkerText(dir, ATTEMPTED_NAME, stamp);
+    }
+
+    private static long readStamp(File dir, String name) {
+        try {
+            File f = new File(dir, name);
+            if (!f.isFile()) return 0L;
+            byte[] buf = new byte[32];
+            int n;
+            try (InputStream in = new FileInputStream(f)) {
+                n = in.read(buf);
+            }
+            if (n <= 0) return 0L;
+            return Long.parseLong(new String(buf, 0, n, StandardCharsets.UTF_8).trim());
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    private static void writeMarkerText(File dir, String name, long stamp) {
+        if (dir == null || stamp == 0L) return;
+        try {
+            if (!dir.exists()) dir.mkdirs();
+            File tmp = new File(dir, name + ".tmp");
+            try (OutputStream os = new FileOutputStream(tmp)) {
+                os.write(Long.toString(stamp).getBytes(StandardCharsets.UTF_8));
+            }
+            File target = new File(dir, name);
+            if (!tmp.renameTo(target)) {
+                if (target.exists()) target.delete();
+                if (!tmp.renameTo(target)) tmp.delete();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Could not record Via patch marker " + name, t);
+        }
     }
 
     private static void writeMarker(File dir, String name) {
