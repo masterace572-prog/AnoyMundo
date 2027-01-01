@@ -25,6 +25,8 @@ public final class GameWebPolicy {
                 || "x.com".equals(host) || host.endsWith(".x.com");
         if (twitter && (path.startsWith("/oauth/") || path.startsWith("/i/oauth")
                 || path.startsWith("/i/flow/login") || "/login".equals(path))) return true;
+        boolean facebook = "facebook.com".equals(host) || host.endsWith(".facebook.com");
+        if (facebook && (path.startsWith("/dialog/oauth") || "/login.php".equals(path))) return true;
         if (path.matches(".*/(?:web[-_]?login|web[-_]?auth|oauth|oauth2)(?:/.*)?")) return true;
         java.util.Set<String> keys = new java.util.HashSet<>();
         String query = uri.getRawQuery();

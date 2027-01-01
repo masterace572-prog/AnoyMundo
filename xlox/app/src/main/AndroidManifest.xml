@@ -165,6 +165,31 @@
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Last-resort catch for provider auth pages that escape the
+             in-game routing hook into the host browser chooser. Filters
+             match only OAuth entry paths on provider hosts; the catcher
+             validates again and only forwards into the contained,
+             non-exported loader WebView above. -->
+        <activity
+            android:name=".ProviderLoginCatcherActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="m.facebook.com" android:pathPrefix="/dialog/oauth" />
+                <data android:scheme="https" android:host="www.facebook.com" android:pathPrefix="/dialog/oauth" />
+                <data android:scheme="https" android:host="facebook.com" android:pathPrefix="/dialog/oauth" />
+                <data android:scheme="https" android:host="api.twitter.com" android:pathPrefix="/oauth/" />
+                <data android:scheme="https" android:host="twitter.com" android:pathPrefix="/oauth/" />
+                <data android:scheme="https" android:host="twitter.com" android:pathPrefix="/i/oauth2/" />
+                <data android:scheme="https" android:host="x.com" android:pathPrefix="/oauth/" />
+                <data android:scheme="https" android:host="x.com" android:pathPrefix="/i/oauth2/" />
+            </intent-filter>
+        </activity>
+
         <!-- Provider returns are owned by the compiled core: the AAR's
              FBLoginAbility alias targets MundoIntermediary, which resolves
              the guest handler and delivers the callback with the engine's

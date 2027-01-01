@@ -59,6 +59,28 @@ class AndroidWiring(unittest.TestCase):
                 capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, f'{aar}: {result.stdout} {result.stderr}')
 
+    def test_provider_login_is_cloned_inside_the_loader(self):
+        # Defense in depth so provider auth never depends on a single hook:
+        # routing installs from host startup as well as the virtual-process
+        # callback, an exported catcher matches only provider OAuth entry
+        # paths, and the contained WebView delivers returns directly to the
+        # resolved guest handler first (core intermediary as fallback).
+        app = ET.parse(MANIFEST).getroot().find('application')
+        catcher = next(e for e in app.findall('activity')
+                       if e.get(ANDROID + 'name') == '.ProviderLoginCatcherActivity')
+        self.assertEqual(catcher.get(ANDROID + 'exported'), 'true')
+        hosts = {d.get(ANDROID + 'host') for f in catcher.findall('intent-filter')
+                 for d in f.findall('data')}
+        self.assertTrue({'m.facebook.com', 'www.facebook.com', 'api.twitter.com',
+                         'twitter.com', 'x.com'} <= hosts)
+        box = (JAVA / 'BoxApplication.java').read_text()
+        self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
+        browser = (JAVA / 'GameWebLoginActivity.java').read_text()
+        self.assertIn('deliverDirectly(candidate, data, component)', browser)
+        self.assertIn('MetaPackageManager.resolveActivityInfo(probe)', browser)
+        self.assertLess(browser.index('deliverDirectly(candidate, data, component)'),
+                        browser.index('Intent.EXTRA_INTENT'))
+
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')
         alias = next(e for e in app.findall('activity-alias')

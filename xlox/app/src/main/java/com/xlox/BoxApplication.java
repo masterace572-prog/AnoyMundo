@@ -66,6 +66,12 @@ public class BoxApplication extends Application
             // Exception, and would otherwise kill the process at startup.
             Log.e(TAG, "Activation Error", e);
         }
+        // Also install from host startup: the virtual-process callback below
+        // is not the only path that can precede a game sign-in, and the
+        // routing chain must already exist when the game SDK fires its
+        // first provider auth intent. Registration is idempotent; the
+        // post-initialization refresh re-chains the final handler table.
+        installGameWebRouting(false);
     }
 
     /**

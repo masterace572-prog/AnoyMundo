@@ -50,6 +50,18 @@ public final class GameWebFlowTest {
                         "https://api.twitter.com/oauth/authenticate?oauth_token=fixture", target));
             }
         });
+        test("facebook and X provider entry pages are contained, ordinary provider pages are not", () -> {
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://m.facebook.com/dialog/oauth/?client_id=fixture&redirect_uri=fbconnect%3A%2F%2Fsuccess", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://www.facebook.com/login.php?api_key=fixture&next=dialog%2Foauth", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://x.com/i/oauth2/authorize?client_id=fixture&redirect_uri=fixture%3A%2F%2Freturn&response_type=code&state=fixture", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://api.twitter.com/oauth/authenticate?oauth_token=fixture", null));
+            require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://www.facebook.com/photo/?fbid=fixture", null));
+            require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://x.com/someuser/status/123", null));
+        });
         test("existing game-owned embedded activities and unrelated actions are left alone", () -> {
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://api.twitter.com/oauth/authenticate", GameLoginRouter.GAME));
             require(!GameWebPolicy.contain("android.intent.action.SEND", "https://twitter.com", null));

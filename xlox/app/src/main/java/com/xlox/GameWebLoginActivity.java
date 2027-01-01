@@ -3,6 +3,7 @@ package com.xlox;
 import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.net.http.SslError;
@@ -31,12 +32,13 @@ import com.xlox.utils.GameWebPolicy;
 import com.xlox.utils.GameWebNavigator;
 
 import net_62v.external.MetaActivityManager;
+import net_62v.external.MetaPackageManager;
 
 /**
  * A game-initiated web page stays in this non-exported loader activity. Its
- * callback is handed to the compiled core intermediary, which resolves and
- * delivers it inside the virtual game. No JavaScript interface, token
- * parsing, URL logging or SSL bypass.
+ * callback is delivered to the game's resolved handler inside the virtual
+ * game, with the compiled core intermediary as fallback. No JavaScript
+ * interface, token parsing, URL logging or SSL bypass.
  */
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
@@ -211,12 +213,25 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
+        // Loader-cloned delivery first: resolve the game's own callback
+        // handler and start it explicitly. The container's hooked activity
+        // service stub-wraps explicit guest components, so the return
+        // reaches the game SDK handler inside the virtual process
+        // (cold-starting it when the browser round-trip idle-killed the
+        // guest). The core intermediary remains the fallback for returns
+        // the container cannot resolve to a guest handler.
+        try {
+            if (deliverDirectly(candidate, data, component)) {
+                markReturned();
+                return true;
+            }
+        } catch (RuntimeException ignored) {
+            Log.w(TAG, "Direct guest launch unavailable");
+        }
         // Core-owned delivery: hand the return to the engine intermediary,
         // which resolves the guest handler and wraps it in the engine's
-        // internal stub dispatch (binder token + base bundle). The generic
-        // virtual-launch API only reaches the guest launcher path and drops
-        // the OAuth callback transaction, which surfaces in game as a login
-        // failure. The intermediary also copes with a guest process that was
+        // internal stub dispatch (binder token + base bundle). The
+        // intermediary also copes with a guest process that was
         // idle-killed during web auth: it cold-starts the handler itself.
         try {
             Intent handoff = new Intent(Intent.ACTION_VIEW, data)
@@ -234,14 +249,43 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             Log.w(TAG, "Core login handoff unavailable");
             return false;
         }
+        markReturned();
+        return true;
+    }
+
+    /**
+     * Starts the resolved guest callback handler directly. Returns false
+     * when the container cannot resolve a handler for this return, leaving
+     * the core intermediary path as the remaining delivery option.
+     */
+    private boolean deliverDirectly(Intent candidate, Uri data, ComponentName component) {
+        ComponentName target = component;
+        if (target == null) {
+            Intent probe = new Intent(Intent.ACTION_VIEW, data)
+                    .setPackage(GameLoginRouter.GAME)
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addCategory(Intent.CATEGORY_DEFAULT);
+            ActivityInfo info = MetaPackageManager.resolveActivityInfo(probe);
+            if (info == null || !GameLoginRouter.GAME.equals(info.packageName)
+                    || !info.enabled || info.name == null) return false;
+            target = new ComponentName(info.packageName, info.name);
+        }
+        Intent explicit = new Intent(candidate);
+        explicit.setComponent(target);
+        explicit.setPackage(GameLoginRouter.GAME);
+        explicit.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(explicit);
+        return true;
+    }
+
+    private void markReturned() {
         returned = true;
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
-        Log.i(TAG, "Web login return sent to the core intermediary");
+        Log.i(TAG, "Web login return dispatched to the game");
         // Dispatch is not proof of provider authentication: do not fabricate
         // RESULT_OK or finish before the game's callback activity can run.
         // Close only after the virtual game actually takes this screen away.
-        return true;
     }
 
     /** intent:// callbacks can carry provider data in primitive extras; never copy grant flags or parcelables. */
