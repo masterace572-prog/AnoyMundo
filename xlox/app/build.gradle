@@ -89,78 +89,11 @@ android {
         // panel's game_version now gates Launch on a version mismatch.
         // 4.5.0: LV10 Mundo engine only (normal engine removed), Facebook
         // login cloned inside the loader, clean source release.
-        // 4.5.1: Facebook app auto-cloned at setup (no web variant) and
-        // web logins + links served by the cloned Via helper, never Chrome.
-        // 4.5.2: hardened error handling — stale-clone refresh, clone
-        // watchdog + space checks, Via asset integrity, verified device-ID
-        // saves (fsync + read-back + cross-process lock).
-        // 4.5.3: Via first-run welcome pre-accepted (agreement2=1 seeded
-        // into the clone's settings at setup), so web logins open directly.
-        // 4.5.4: crash-hardening for latest Android — routing never throws
-        // into the game, lazy WebView (FB/Via paths never create one),
-        // engine calls fail open on Throwable, setup verify memoization.
-        // 4.5.5: shareable crash log (crash_last.txt) from the earliest
-        // startup point + loader error in support reports, for diagnosing
-        // launch crashes on new Android releases (e.g. Android 17).
-        // 4.5.6: game-process start fully guarded (nothing escapes the
-        // callback), crash log mirrored to internal storage, and a
-        // Settings > Loader library toggle to bisect game-launch crashes
-        // (library vs engine) and launch without the native library.
-        // 4.6.0: bundled Via removed — web logins (Facebook included,
-        // by default) use the built-in contained browser with a close
-        // button and read-only address bar. The cloned Facebook app
-        // is now optional (Settings toggle with warning on Android
-        // 17+, manual install/remove in Settings), and the Loader
-        // library toggle was removed (library always loads).
-        // 4.6.1: auth callbacks are delivered through the engine core
-        // intermediary first (preserves the game's pending login
-        // transaction; direct launch is only a fallback), and the
-        // Facebook setting collapses to one switch: on = clone
-        // installs, off = clone uninstalls.
-        // 4.6.2: Facebook web login moves to a Chrome Custom Tab
-        // (Facebook rejects OAuth in embedded WebViews); the
-        // fbconnect:// redirect is captured by the core FBLoginAbility
-        // alias (MundoIntermediary) and delivered like any other
-        // callback. Scheme-only callback logs added.
-        // 4.6.3: Via helper restored for non-Facebook web logins
-        // (Twitter login completed only in the built-in browser
-        // and the game session was never established; the cloned
-        // Via path demonstrably logs in). Contained browser stays
-        // as the fallback when the helper is unavailable.
-        // 4.6.4: Chrome Custom Tab removed entirely — on device
-        // Chrome caused the login failure. Facebook web login now
-        // uses the cloned Via helper like every other web login;
-        // the contained browser is only the fallback.
-        // 4.6.5: Facebook web login back in the contained browser
-        // (Via return never reaches the game; the h5 https App Link
-        // return is intercepted here and delivered like a scheme
-        // callback). WebView UA WebView-tokens stripped so the FB
-        // dialog loads. Twitter/non-FB stay on the cloned Via.
-        // 4.6.6: Via auto-open patch gains a 7.7.0 site (d$q.n
-        // prompt block -> direct confirm J call), so login returns
-        // open the game without the 'Allow website to open BGMI?'
-        // tap. Facebook web login uses Via again like Twitter;
-        // contained browser (h5 return capture) is only fallback.
-        // 4.6.7: auto-open patch refresh fix — clones installed
-        // before the patch existed kept the old settled marker and
-        // never refreshed, so the open-app prompt stayed. Patch
-        // state is now stamped per bundled-asset fingerprint: one
-        // refresh per asset, no retry loop when patching fails.
-        // 4.6.8: login lifecycle diagnostics (external review:
-        // Twitter opening BGMI without a session points at
-        // transaction loss when the game process dies/restarts
-        // during the browser round-trip). Scheme/PID/flags only
-        // — never URLs or tokens. No behaviour change.
-        // 4.6.9: bundled patched Via wins over a host clone while
-        // the auto-open patch is pending, plus a one-time forced
-        // refresh for clones poisoned by earlier marker logic.
-        // Support report gains a Via clone patch-state line.
-        // 4.6.11: Via helper removed entirely (asset, patcher and
-        // clone machinery). Every web login — Facebook web,
-        // Twitter/iTOP, generic — now opens in the loader's own
-        // login browser; the cloned Facebook app remains optional.
-        versionCode 65
-        versionName '4.6.11'
+        // Reissue of the main-branch 4.5.0 source (all browser/
+        // login fix rounds removed). Code bumped to 66 so the
+        // build installs over the 4.6.x line without uninstall.
+        versionCode 66
+        versionName '4.5.0'
 
         vectorDrawables {
             useSupportLibrary true

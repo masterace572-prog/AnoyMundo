@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 65', gradle)
-        self.assertIn("versionName '4.6.11'", gradle)
+        self.assertIn('versionCode 66', gradle)
+        self.assertIn("versionName '4.5.0'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -62,10 +62,9 @@ class AndroidWiring(unittest.TestCase):
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
         # Facebook sign-in opens in the loader's contained WebView and the
-        # fbconnect return goes through the engine core intermediary
-        # first (it owns the pending login transaction; direct handler
-        # launch is only the fallback). No exported catcher and no
-        # binder/instrumentation hooks remain.
+        # fbconnect return is handed straight to the game's resolved SDK
+        # handler through the engine (core intermediary as fallback). No
+        # exported catcher and no binder/instrumentation hooks remain.
         app = ET.parse(MANIFEST).getroot().find('application')
         names = [e.get(ANDROID + 'name') for e in app]
         self.assertNotIn('.ProviderLoginCatcherActivity', names)
@@ -73,14 +72,12 @@ class AndroidWiring(unittest.TestCase):
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
         self.assertNotIn('ProviderLogin', box)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
-        self.assertIn('resolveGuestHandler(uri, component)', browser)
+        self.assertIn('resolveGuestHandler(data, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
-        # Core intermediary delivery (EXTRA_INTENT handoff) comes first;
-        # the direct guest launch is reachable only as its fallback.
-        self.assertLess(browser.index('Intent.EXTRA_INTENT'),
-                        browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'))
-        self.assertIn('gameWebRetry', browser)
+        self.assertLess(browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'),
+                        browser.index('Intent.EXTRA_INTENT'))
+        self.assertNotIn('gameWebRetry', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())
@@ -116,133 +113,6 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('watchdog', browser)
         self.assertNotIn('webLoginSummary', browser)
         self.assertIn('MetaActivityManager.launchIntent', browser)
-
-    def test_guest_login_helpers_clone_facebook_and_via(self):
-        # Setup pre-clones the Facebook app helper when enabled;
-        # web logins (Facebook web, Twitter/iTOP, generic) all run in
-        # the loader's own login browser. No bundled guest browser
-        # clone remains, and host Chrome is never involved.
-        guests = (JAVA / 'utils/GuestApps.java').read_text()
-        self.assertIn('com.facebook.katana', guests)
-        self.assertNotIn('mark.via.gp', guests)
-        self.assertIn('MetaApplicationInstaller.cloneApp', guests)
-        self.assertIn('MetaApplicationInstaller.installAppByPath', guests)
-        self.assertIn('MetaApplicationInstaller.installAppsByPath', guests)
-        self.assertIn('MetaActivityManager.launchAppWithSplash', guests)
-        self.assertNotIn('openLinkInVia', guests)
-        # Proper clone error handling: stale clones refresh (inner copy
-        # uninstalled first, never the game), missing space and a hung
-        # clone are reported distinctly instead of spinning forever.
-        self.assertIn('uninstallAppFully', guests)
-        self.assertIn('isStaleClone', guests)
-        self.assertIn('NO_SPACE', guests)
-        self.assertIn('TIMED_OUT', guests)
-        self.assertNotIn('verifyApk', guests)
-        # The removed Via helper's welcome pre-seeding is gone too.
-        self.assertNotIn('preAgreeVia', guests)
-        self.assertNotIn('agreement2', guests)
-        # Facebook app login is optional (default weblogin in the
-        # built-in browser): the clone is gated by a Settings pref
-        # and can be installed/removed manually from Settings.
-        self.assertIn('isFacebookAppEnabled', guests)
-        self.assertIn('KEY_FB_APP_ENABLED', guests)
-        self.assertIn('removeFacebook', guests)
-        self.assertIn('facebookCloneState', guests)
-        # Crash-hardening: routing fails open (never throws into the
-        # game), the fallback WebView is lazy (FB/Via paths never create
-        # one), and setup verification is memoized per process.
-        self.assertIn('redirectInternal',
-                      (JAVA / 'utils/GameWebRouting.java').read_text())
-        self.assertIn('defaultResult',
-                      (JAVA / 'utils/GameWebCallRouter.java').read_text())
-        login_activity = (JAVA / 'GameWebLoginActivity.java').read_text()
-        self.assertIn('ensureWebView', login_activity)
-        self.assertIn('gameWebContainer',
-                      (RES / 'layout/activity_game_web_login.xml').read_text())
-        self.assertNotIn('R.id.gameWebView', login_activity)
-        self.assertIn('PREPARE_MEMO_TTL_MS', guests)
-        # Crash diagnostics: a sanitized, shareable stack log written by
-        # the crash handler installed at Application startup, plus the
-        # loader load error (redacted) in support reports.
-        self.assertTrue((JAVA / 'utils/CrashLog.java').is_file())
-        self.assertIn('crash_last.txt', (JAVA / 'utils/CrashLog.java').read_text())
-        self.assertIn('CrashLog.write', (JAVA / 'utils/CrashSignal.java').read_text())
-        self.assertIn('CrashSignal.install', (JAVA / 'BoxApplication.java').read_text())
-        self.assertIn('Loader error: ', (JAVA / 'MAct.java').read_text())
-        # Game-process start can never throw into the container. The
-        # Loader library always loads (its old Settings toggle was
-        # removed); Facebook clone controls live in Settings instead.
-        box = (JAVA / 'BoxApplication.java').read_text()
-        self.assertIn('onVirtualProcessStartedInternal', box)
-        self.assertNotIn('isLibEnabled', box)
-        self.assertNotIn('KEY_LIB_ENABLED', (JAVA / 'utils/LibManager.java').read_text())
-        settings_layout = (RES / 'layout/page_settings.xml').read_text()
-        self.assertNotIn('settingsLibraryRow', settings_layout)
-        self.assertIn('settingsFbAppRow', settings_layout)
-        self.assertNotIn('settingsFbInstallRow', settings_layout)
-        self.assertNotIn('settingsFbRemoveRow', settings_layout)
-        self.assertIn('R.id.settingsFbApp', (JAVA / 'MAct.java').read_text())
-        self.assertIn('GuestApps.removeFacebook', (JAVA / 'MAct.java').read_text())
-        self.assertIn('CORE_INTERMEDIARY', (JAVA / 'GameWebLoginActivity.java').read_text())
-        self.assertIn('R.string.game_login_no_space',
-                      (JAVA / 'GameWebLoginActivity.java').read_text())
-        identity = (JAVA / 'utils/DeviceIdentity.java').read_text()
-        self.assertIn('verifyWrittenState', identity)
-        self.assertIn('acquireStateLock', identity)
-        self.assertIn('device_id_restore_failed',
-                      (JAVA / 'MAct.java').read_text())
-        self.assertIn('prepareLoginHelpers', guests)
-        self.assertIn('prepareLoginHelpers', (JAVA / 'MAct.java').read_text())
-        # Via helper removed: no bundled browser asset or patcher,
-        # and no Via machinery left in GuestApps.
-        self.assertFalse((ROOT / 'app/src/main/assets/via.apk').exists())
-        self.assertFalse((JAVA / 'utils/ViaPatch.java').exists())
-        self.assertNotIn('ensureVia', guests)
-        self.assertNotIn('openLinkInVia', guests)
-        self.assertNotIn('markPatched', guests)
-        # Lifecycle diagnostics stay free of URLs/tokens (the
-        # token-log guard in the WebView test scans these lines).
-        self.assertIn('guestGamePid', (JAVA / 'GameWebLoginActivity.java').read_text())
-        # Every web login (Facebook web, Twitter/iTOP, generic)
-        # runs in the loader's own browser.
-        login_browser = (JAVA / 'LoginBrowserActivity.java').read_text()
-        self.assertIn('startLoginBrowser', (JAVA / 'GameWebLoginActivity.java').read_text())
-        self.assertIn('isGameWebReturn', login_browser)
-        self.assertIn('deliverReturn', login_browser)
-        self.assertIn('onCreateWindow', login_browser)
-        self.assertNotIn('androidx.browser', login_browser)
-        self.assertIn('isCallbackScheme',
-                      (JAVA / 'utils/GameWebRouting.java').read_text())
-        manifest = MANIFEST.read_text()
-        self.assertIn('<queries>', manifest)
-        self.assertIn('com.facebook.katana', manifest)
-        self.assertIn('com.facebook.lite', manifest)
-        routing = (JAVA / 'utils/GameWebRouting.java').read_text()
-        self.assertIn('isGuestWebLink', routing)
-        self.assertIn('EXTRA_ORIGINAL_INTENT', routing)
-        browser = (JAVA / 'GameWebLoginActivity.java').read_text()
-        self.assertIn('GuestApps.ensureFacebook', browser)
-        self.assertNotIn('GuestApps.ensureVia', browser)
-        self.assertNotIn('GuestApps.openLinkInVia', browser)
-        self.assertNotIn('startWebHelperFlow', browser)
-        self.assertIn('GuestApps.isFacebookAppEnabled', browser)
-        self.assertIn('fallbackToWebView', browser)
-        self.assertNotIn('startBrowserFlow', browser)
-        self.assertIn('isGameWebReturn', browser)
-        self.assertIn('isFacebookAuth', browser)
-        self.assertIn('startFacebookFlow', browser)
-        layout = (RES / 'layout/activity_game_web_login.xml').read_text()
-        self.assertNotIn('gameWebFacebook', layout)
-        self.assertIn('gameWebRetry', layout)
-        self.assertIn('gameWebClose', layout)
-        self.assertIn('gameWebBack', layout)
-        self.assertIn('displayUrl', (JAVA / 'utils/GameWebPolicy.java').read_text())
-        self.assertNotIn('CustomTabsIntent', browser)
-        self.assertNotIn('startCustomTabFlow', browser)
-        self.assertIn('deliverReturn', browser)
-        # No app-side fbconnect catcher: the core alias owns returns.
-        self.assertFalse((JAVA / 'FbReturnActivity.java').exists())
-        self.assertIn('top.bienvenido.mundo.FBLoginAbility', MANIFEST.read_text())
 
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')
@@ -332,13 +202,10 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
         self.assertIn('top.bienvenido.mundo.manifest.MundoIntermediary', browser)
         self.assertIn('Intent.EXTRA_INTENT', browser)
-        for forbidden in ('addJavascriptInterface(', 'evaluateJavascript(', 'handler.proceed(',
+        for forbidden in ('addJavascriptInterface(', 'evaluateJavascript(', 'handler.proceed(', 'setUserAgentString(',
                           'URI_ALLOW_UNSAFE', 'FLAG_GRANT_', 'launchApp(', 'killApp'):
             self.assertNotIn(forbidden, browser)
         self.assertIn('settings.setAllowFileAccess(false)', browser)
-        # The only UA override strips WebView tokens off the stock UA
-        # so Facebook serves its login dialog; never a free-form UA.
-        self.assertIn('settings.setUserAgentString(ua.replace', browser)
         self.assertIn('settings.setAllowContentAccess(false)', browser)
         self.assertIn('WebSettings.MIXED_CONTENT_NEVER_ALLOW', browser)
         self.assertIn('handler.cancel();', browser)

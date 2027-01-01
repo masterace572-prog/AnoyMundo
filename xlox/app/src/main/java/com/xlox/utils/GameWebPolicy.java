@@ -26,33 +26,6 @@ public final class GameWebPolicy {
                 && !GameLoginRouter.GAME.equals(verifiedVirtualPackage) && isAuthenticationEntry(url);
     }
 
-    /**
-     * Any web link the guest game asks to open outside itself (login
-     * pages as well as ordinary links). These must never reach a host
-     * browser such as Chrome: they are opened in the loader's own
-     * contained login browser instead.
-     */
-    public static boolean isGuestWebLink(String action, String url, String targetPackage) {
-        return GameLoginRouter.VIEW.equals(action) && isWebPage(url)
-                && !GameLoginRouter.GAME.equals(targetPackage);
-    }
-
-    /**
-     * A Facebook sign-in entry (dialog/oauth or login.php on a facebook.com
-     * host). Facebook login defaults to the loader's contained browser;
-     * the cloned Facebook app is used only when the user enabled it in
-     * Settings. Every other platform's web login (Discord, Twitter web,
-     * generic OAuth) uses the same contained browser.
-     */
-    public static boolean isFacebookAuth(String url) {
-        if (!isHttps(url)) return false;
-        java.net.URI uri = parse(url);
-        if (uri == null || uri.getHost() == null) return false;
-        String host = uri.getHost().toLowerCase(java.util.Locale.US);
-        boolean facebook = "facebook.com".equals(host) || host.endsWith(".facebook.com");
-        return facebook && isAuthenticationEntry(url);
-    }
-
     /** Only authentication entry URLs, not news/store/ordinary game links. Values of tokens are never read. */
     public static boolean isAuthenticationEntry(String value) {
         if (!isHttps(value)) return false;
@@ -89,38 +62,6 @@ public final class GameWebPolicy {
         URI uri = parse(value);
         if (!isHttps(value)) return "";
         return "https://" + uri.getHost() + (uri.getPort() < 0 || uri.getPort() == 443 ? "" : ":" + uri.getPort());
-    }
-
-    /**
-     * What the login browser bar shows: scheme://host[:port]/path.
-     * Query, fragment and userinfo are stripped because callback
-     * tokens live there; the path stays so the user can see which
-     * login page they are on. The bar is read-only (a TextView).
-     */
-    public static String displayUrl(String value) {
-        URI uri = parse(value);
-        if (uri == null || uri.getHost() == null) return origin(value);
-        StringBuilder sb = new StringBuilder();
-        sb.append(uri.getScheme()).append("://").append(uri.getHost());
-        int port = uri.getPort();
-        if (port >= 0 && port != 443 && port != 80) sb.append(':').append(port);
-        String path = uri.getPath();
-        if (path != null && !path.isEmpty()) sb.append(path);
-        return sb.toString();
-    }
-
-    /**
-     * BGMI's verified App Link host: its Facebook web-login return
-     * lands on an https URL here instead of a fbconnect:// scheme,
-     * so a browser would simply load the page and the game would
-     * never see the login. The login browser intercepts it and
-     * delivers it to the game like any other callback.
-     */
-    public static boolean isGameWebReturn(String value) {
-        if (!isHttps(value)) return false;
-        URI uri = parse(value);
-        return uri != null && uri.getHost() != null
-                && "h5.battlegroundsmobileindia.com".equalsIgnoreCase(uri.getHost());
     }
 
     public static boolean mayBeCallback(String value) {

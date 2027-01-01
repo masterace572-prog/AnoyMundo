@@ -1,8 +1,6 @@
 package com.xlox;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
-import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -13,7 +11,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.SslErrorHandler;
@@ -23,20 +20,16 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.xlox.ui.Ui;
 import com.xlox.utils.GameLoginRouter;
 import com.xlox.utils.GameWebPolicy;
 import com.xlox.utils.GameWebNavigator;
-import com.xlox.utils.GuestApps;
 
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaPackageManager;
@@ -50,23 +43,13 @@ import net_62v.external.MetaPackageManager;
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
-    /** The game's original sign-in start, handed back to the engine for cloned-Facebook login. */
-    public static final String EXTRA_ORIGINAL_INTENT = "com.xlox.extra.ORIGINAL_INTENT";
     private static boolean webViewPrepared;
     private WebView web;
-    private FrameLayout webContainer;
     private TextView origin;
-    private MaterialButton backButton;
-    private boolean facebookAuth;
     private TextView error;
     private LinearProgressIndicator progress;
-    private LinearLayout statusPanel;
-    private TextView statusText;
-    private MaterialButton retryButton;
     private boolean returned;
     private int fallbackLoads;
-    private String url;
-    private Intent originalIntent;
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -79,64 +62,30 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         View root = findViewById(R.id.gameWebRoot);
         Ui.onInsets(root, (bars, bottom, ime) -> root.setPadding(0, bars.top, 0, bottom));
         origin = findViewById(R.id.gameWebOrigin);
-        backButton = findViewById(R.id.gameWebBack);
-        backButton.setOnClickListener(v -> {
-            if (web != null && web.canGoBack()) web.goBack();
-        });
-        backButton.setEnabled(false);
         error = findViewById(R.id.gameWebError);
         progress = findViewById(R.id.gameWebProgress);
-        statusPanel = findViewById(R.id.gameWebStatusPanel);
-        statusText = findViewById(R.id.gameWebStatusText);
-        retryButton = findViewById(R.id.gameWebRetry);
-        retryButton.setOnClickListener(v -> retryCurrentFlow());
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
-        // The login WebView is created lazily (see ensureWebView): the
-        // cloned-Facebook path never touches WebView at all, so a
-        // device with a broken/disabled WebView provider cannot break
-        // that login before it even starts.
-        webContainer = findViewById(R.id.gameWebContainer);
-        progress.setVisibility(View.INVISIBLE);
+        web = findViewById(R.id.gameWebView);
+        configureWebView();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (web != null && web.canGoBack()) web.goBack();
+                if (web.canGoBack()) web.goBack();
                 else closeToGame();
             }
         });
         Intent intent = getIntent();
-        url = intent == null ? null : intent.getDataString();
-        try {
-            originalIntent = intent == null ? null : intent.getParcelableExtra(EXTRA_ORIGINAL_INTENT);
-        } catch (Throwable ignored) {
-            originalIntent = null;
-        }
+        String url = intent == null ? null : intent.getDataString();
         if (state != null || intent == null || !GameWebPolicy.ACTION.equals(intent.getAction())
-                || !GameWebPolicy.isWebPage(url)) {
+                || !GameWebPolicy.isHttps(url)) {
             showError(R.string.game_web_interrupted);
             return;
         }
-        origin.setText(GameWebPolicy.displayUrl(url));
-        facebookAuth = GameWebPolicy.isFacebookAuth(url);
-        // Lifecycle diagnosis (numbers/flags only, never the URL): a
-        // gamePid change across one login means the game process
-        // died mid-login and its in-memory OAuth transaction
-        // (e.g. Twitter request-token secret) was lost with it.
-        Log.i(TAG, "Web login start (fb=" + facebookAuth
-                + ", clone=" + GuestApps.isFacebookAppEnabled(this)
-                + ", user=" + GameLoginRouter.USER
-                + ", gamePid=" + guestGamePid(this) + ")");
-        // Every web login opens in the loader's own browser: it
-        // intercepts the game's https return host and app schemes
-        // and hands them straight to the virtual game. The cloned
-        // Facebook app remains the optional Facebook path when the
-        // user enabled it in Settings. The contained browser is
-        // only the fallback when the loader browser cannot launch.
-        if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
-        else startLoginBrowser();
+        origin.setText(GameWebPolicy.origin(url));
+        web.loadUrl(url);
     }
 
-    static synchronized void prepareWebView() {
+    private static synchronized void prepareWebView() {
         if (webViewPrepared) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try {
@@ -160,15 +109,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // target=_blank/window.open stays in this same WebView, not Chrome or
-        // a second Android app.
-        // Facebook refuses its login dialog to the stock WebView UA
-        // ("; wv" / "Version/4.0") with an error page before any login;
-        // strip those tokens so the dialog loads like a real browser.
-        String ua = settings.getUserAgentString();
-        if (ua != null && ua.contains("; wv")) {
-            settings.setUserAgentString(ua.replace("; wv)", ")")
-                    .replace("Version/4.0 ", ""));
-        }
+        // a second Android app. Keep the normal System WebView user agent.
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
@@ -199,13 +140,8 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
-                origin.setText(GameWebPolicy.displayUrl(url));
+                origin.setText(GameWebPolicy.origin(url));
                 error.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                updateBackButton();
             }
 
             @Override
@@ -226,35 +162,9 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         });
     }
 
-    /** true means consumed here. Never throws into the WebView client. */
+    /** true means consumed here. There is deliberately NO ACTION_VIEW/startActivity fallback. */
     private boolean navigate(String url) {
-        try {
-            return navigateInternal(url);
-        } catch (Throwable t) {
-            Log.w(TAG, "Navigation handling failed (" + t.getClass().getSimpleName() + ")");
-            if (!isDestroyed() && !isFinishing()) showError(R.string.game_web_return_failed);
-            return true;
-        }
-    }
-
-    /** There is deliberately NO ACTION_VIEW/startActivity fallback. */
-    private boolean navigateInternal(String url) {
-        if (returned || web == null || isDestroyed() || isFinishing()) return true;
-        if (facebookAuth && GameWebPolicy.isGameWebReturn(url)) {
-            // The Facebook return lands on BGMI's verified https App
-            // Link host: loading it here would strand the login in
-            // the browser page,
-            // so hand it to the game like any other callback.
-            try {
-                if (returnToVirtualGame(new Intent(Intent.ACTION_VIEW, Uri.parse(url)))) {
-                    return true;
-                }
-            } catch (Throwable ignored) {
-                Log.w(TAG, "Game web return handling failed");
-            }
-            showError(R.string.game_web_return_failed);
-            return true;
-        }
+        if (returned) return true;
         GameWebNavigator.Decision decision = GameWebNavigator.navigate(url, new GameWebNavigator.Callbacks() {
             @Override
             public boolean forwardToGame(String value) {
@@ -262,7 +172,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                     Intent candidate = value.startsWith("intent:") ? Intent.parseUri(value, Intent.URI_INTENT_SCHEME)
                             : new Intent(Intent.ACTION_VIEW, Uri.parse(value));
                     return returnToVirtualGame(candidate);
-                } catch (Throwable ignored) {
+                } catch (Exception ignored) {
                     // Never log URI/exception text: it can contain OAuth tokens.
                     Log.w(TAG, "Virtual callback resolution failed");
                     return false;
@@ -297,66 +207,56 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     private boolean returnToVirtualGame(Intent candidate) {
-        if (!deliverReturn(this, candidate)) return false;
-        markReturned();
-        return true;
-    }
-
-    /**
-     * Delivers an auth callback (fbconnect or another game scheme)
-     * into the virtual game. Core intermediary first (preserves the
-     * pending login transaction), direct guest-handler launch as
-     * fallback. Only the scheme is ever logged.
-     */
-    static boolean deliverReturn(Activity activity, Intent candidate) {
         ComponentName component = candidate.getComponent();
         if ((component != null && !GameLoginRouter.GAME.equals(component.getPackageName()))
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
-        Uri uri = candidate.getData();
-        if (uri == null || !GameWebPolicy.mayBeCallback(uri.toString())) return false;
-        boolean gameRunning = false;
-        try {
-            gameRunning = MetaActivityManager.isAppRunning(
-                    GameLoginRouter.GAME, GameLoginRouter.USER);
-        } catch (Throwable ignored) {
-            // Diagnostics only; delivery below still proceeds.
-        }
-        Log.i(TAG, "Callback delivery (scheme=" + uri.getScheme()
-                + ", gameRunning=" + gameRunning
-                + ", gamePid=" + guestGamePid(activity) + ")");
-        try {
-            Intent handoff = new Intent(Intent.ACTION_VIEW, uri)
-                    .setClassName(activity, CORE_INTERMEDIARY);
-            if ("fbconnect".equals(uri.getScheme())) {
-                copyPrimitiveExtras(candidate, handoff);
-            } else {
-                Intent inner = new Intent(Intent.ACTION_VIEW, uri);
-                if (component != null) inner.setComponent(component);
-                copyPrimitiveExtras(candidate, inner);
-                handoff.putExtra(Intent.EXTRA_INTENT, inner);
-            }
-            activity.startActivity(handoff);
-            Log.i(TAG, "Auth callback via core intermediary (scheme=" + uri.getScheme() + ")");
-            return true;
-        } catch (Throwable ignored) {
-            Log.w(TAG, "Core login handoff unavailable");
-        }
-        ComponentName target = resolveGuestHandler(uri, component);
+        Uri data = candidate.getData();
+        if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
+        // Loader-cloned delivery first: resolve the game's own callback
+        // handler and start it explicitly. The container's hooked activity
+        // service stub-wraps explicit guest components, so the return
+        // reaches the game SDK handler inside the virtual process
+        // (cold-starting it when the browser round-trip idle-killed the
+        // guest). The core intermediary remains the fallback for returns
+        // the container cannot resolve to a guest handler.
+        ComponentName target = resolveGuestHandler(data, component);
         if (target != null) {
             try {
-                Intent scoped = new Intent(Intent.ACTION_VIEW, uri);
+                Intent scoped = new Intent(Intent.ACTION_VIEW, data);
                 scoped.setComponent(target);
                 copyPrimitiveExtras(candidate, scoped);
                 scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                Log.i(TAG, "Auth callback via direct guest launch (scheme=" + uri.getScheme() + ")");
+                markReturned();
                 return true;
-            } catch (Throwable ignored) {
+            } catch (RuntimeException ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
             }
         }
-        return false;
+        // Core-owned delivery: hand the return to the engine intermediary,
+        // which resolves the guest handler and wraps it in the engine's
+        // internal stub dispatch (binder token + base bundle). The
+        // intermediary also copes with a guest process that was
+        // idle-killed during web auth: it cold-starts the handler itself.
+        try {
+            Intent handoff = new Intent(Intent.ACTION_VIEW, data)
+                    .setClassName(this, CORE_INTERMEDIARY);
+            if ("fbconnect".equals(data.getScheme())) {
+                copyPrimitiveExtras(candidate, handoff);
+            } else {
+                Intent inner = new Intent(Intent.ACTION_VIEW, data);
+                if (component != null) inner.setComponent(component);
+                copyPrimitiveExtras(candidate, inner);
+                handoff.putExtra(Intent.EXTRA_INTENT, inner);
+            }
+            startActivity(handoff);
+        } catch (RuntimeException ignored) {
+            Log.w(TAG, "Core login handoff unavailable");
+            return false;
+        }
+        markReturned();
+        return true;
     }
 
     /**
@@ -365,7 +265,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
      * so the probes degrade from strict to loose instead of failing
      * the return outright.
      */
-    private static ComponentName resolveGuestHandler(Uri data, ComponentName component) {
+    private ComponentName resolveGuestHandler(Uri data, ComponentName component) {
         if (component != null) {
             ActivityInfo info = MetaPackageManager.resolveActivityInfo(component);
             return isGuestHandler(info) ? component : null;
@@ -390,153 +290,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static boolean isGuestHandler(ActivityInfo info) {
         return info != null && GameLoginRouter.GAME.equals(info.packageName)
                 && info.enabled && info.exported && info.name != null;
-    }
-
-    /**
-     * Optional cloned-Facebook flow (Settings toggle): make sure the
-     * clone exists (setup pre-clones it while the toggle is on), then
-     * hand the game's original sign-in start back to the engine.
-     */
-    private void startFacebookFlow() {
-        statusPanel.setVisibility(View.VISIBLE);
-        retryButton.setVisibility(View.GONE);
-        hideWebView();
-        setStatus(R.string.game_login_preparing_fb);
-        progress.setIndeterminate(true);
-        progress.setVisibility(View.VISIBLE);
-        GuestApps.ensureFacebook(this, new GuestApps.Callback() {
-            @Override
-            public void onReady() {
-                if (isFinishing() || isDestroyed()) return;
-                redispatchOriginal();
-            }
-
-            @Override
-            public void onFailed(GuestApps.Failure failure) {
-                if (isFinishing() || isDestroyed()) return;
-                progress.setVisibility(View.INVISIBLE);
-                setStatus(facebookFailureMessage(failure));
-                retryButton.setVisibility(View.VISIBLE);
-            }
-        });
-    }
-
-    /** One clear message per Facebook preparation failure; the panel keeps Retry visible. */
-    private int facebookFailureMessage(GuestApps.Failure failure) {
-        if (failure == GuestApps.Failure.NOT_ON_DEVICE) return R.string.game_login_fb_not_found;
-        if (failure == GuestApps.Failure.NO_SPACE) return R.string.game_login_no_space;
-        if (failure == GuestApps.Failure.TIMED_OUT) return R.string.game_login_taking_too_long;
-        return R.string.game_login_fb_clone_failed;
-    }
-
-    /** Last resort when the loader browser cannot launch: the contained browser. */
-    private void fallbackToWebView() {
-        Log.i(TAG, "Using contained browser instead");
-        statusPanel.setVisibility(View.GONE);
-        progress.setIndeterminate(false);
-        showError(R.string.game_login_helper_fallback);
-        if (!ensureWebView()) return;
-        web.setVisibility(View.VISIBLE);
-        web.loadUrl(url);
-    }
-
-    private void retryCurrentFlow() {
-        if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
-        else startLoginBrowser();
-    }
-
-    /** Web login in the loader's own browser (no external browser app involved). */
-    private void startLoginBrowser() {
-        Log.i(TAG, "Opening web login in loader browser");
-        try {
-            Intent browser = new Intent(this, LoginBrowserActivity.class);
-            browser.putExtra(LoginBrowserActivity.EXTRA_URL, url);
-            startActivity(browser);
-            finish();
-        } catch (Throwable t) {
-            Log.w(TAG, "Loader browser unavailable");
-            fallbackToWebView();
-        }
-    }
-
-    /** Hands the game's original sign-in start back to the engine now that Facebook is cloned. */
-    private void redispatchOriginal() {
-        if (originalIntent != null) {
-            try {
-                Intent dispatch = new Intent(originalIntent);
-                dispatch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                MetaActivityManager.launchIntent(dispatch, GameLoginRouter.USER);
-                markReturned();
-                finish();
-                return;
-            } catch (Throwable ignored) {
-                Log.w(TAG, "Facebook redispatch unavailable");
-            }
-        }
-        String facebook = GuestApps.clonedFacebook(this);
-        if (facebook != null && GuestApps.launchGuestApp(this, facebook)) {
-            markReturned();
-            finish();
-            return;
-        }
-        progress.setVisibility(View.INVISIBLE);
-        setStatus(R.string.game_login_fb_launch_failed);
-        retryButton.setVisibility(View.VISIBLE);
-    }
-
-    /**
-     * PID of the guest game process, or -1 when not running/API&lt;22.
-     * Lifecycle diagnosis only: comparing it at login start versus
-     * callback delivery shows whether the process survived the
-     * browser round-trip.
-     */
-    private static int guestGamePid(Activity activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP_MR1) return -1;
-        try {
-            ActivityManager manager =
-                    (ActivityManager) activity.getSystemService(ACTIVITY_SERVICE);
-            if (manager == null) return -1;
-            for (ActivityManager.RunningAppProcessInfo info : manager.getRunningAppProcesses()) {
-                if (GameLoginRouter.GAME.equals(info.processName)) return info.pid;
-            }
-        } catch (Throwable ignored) {
-            // Diagnostics only; never let logging break login.
-        }
-        return -1;
-    }
-
-    private void hideWebView() {
-        if (web != null) web.setVisibility(View.GONE);
-    }
-
-    /**
-     * Creates the login WebView on first actual need. Devices with a
-     * missing/disabled/broken WebView provider throw from the WebView
-     * constructor; that is caught here (the error text stays visible and
-     * Close still works) instead of crashing the login screen.
-     */
-    private boolean ensureWebView() {
-        if (web != null) return true;
-        try {
-            web = new WebView(this);
-            webContainer.addView(web, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        } catch (Throwable t) {
-            Log.w(TAG, "Login WebView unavailable (" + t.getClass().getSimpleName() + ")");
-            web = null;
-            return false;
-        }
-        configureWebView();
-        web.setVisibility(View.GONE);
-        return true;
-    }
-
-    private void updateBackButton() {
-        if (backButton != null) backButton.setEnabled(web != null && web.canGoBack());
-    }
-
-    private void setStatus(int message) {
-        statusText.setText(message);
     }
 
     private void markReturned() {
@@ -574,7 +327,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             if (MetaActivityManager.isAppRunning(GameLoginRouter.GAME, GameLoginRouter.USER)) {
                 MetaActivityManager.launchActivityExistingAppProcess(GameLoginRouter.GAME, GameLoginRouter.USER);
             }
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
             Log.w(TAG, "Could not foreground the existing virtual game");
         }
         finish();

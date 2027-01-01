@@ -110,12 +110,6 @@
     <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" tools:node="remove" />
     <uses-permission android:name="miui.permission.READ_STEPS" tools:node="remove" />
 
-    <!-- Host Facebook presence for the in-loader Facebook clone (utils/GuestApps). -->
-    <queries>
-        <package android:name="com.facebook.katana" />
-        <package android:name="com.facebook.lite" />
-    </queries>
-
     <application
         android:name=".BoxApplication"
         android:allowBackup="false"
@@ -164,22 +158,12 @@
 
         <!-- Opened explicitly by game-process routing only. Not an OS browser
              or a global HTTPS handler; never exported to other apps. -->
-        <!-- The loader's own login browser for Facebook web login.
-             Not exported; opened only by GameWebLoginActivity. -->
-        <activity
-            android:name=".LoginBrowserActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".GameWebLoginActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="false"
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize" />
-
 
         <!-- Provider returns are owned by the compiled core: the AAR's
              FBLoginAbility alias targets MundoIntermediary, which resolves

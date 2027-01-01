@@ -330,24 +330,17 @@ public final class LibManager {
     }
 
     public static String diagnostics(Context context, GameTarget game) {
-        try {
-            File lib = libFile(context, game);
-            String abi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
-                    ? Build.SUPPORTED_ABIS[0] : "unknown";
-            return "sdk=" + Build.VERSION.SDK_INT
-                    + " abi=" + abi
-                    + " page=" + pageSize()
-                    + " lib=" + (lib.isFile() ? lib.length() + "B" : "missing")
-                    + " align=" + minLoadAlignment(lib)
-                    + " writable=" + (lib.isFile() && lib.canWrite())
-                    + " game=" + game.packageName
-                    + " lastError=" + lastLoadError(context, game);
-        } catch (Throwable t) {
-            // Diagnostics run at the very start of the game process;
-            // they must never be able to kill it.
-            Log.w(TAG, "Diagnostics unavailable (" + t.getClass().getSimpleName() + ")");
-            return "diagnostics unavailable";
-        }
+        File lib = libFile(context, game);
+        String abi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
+                ? Build.SUPPORTED_ABIS[0] : "unknown";
+        return "sdk=" + Build.VERSION.SDK_INT
+                + " abi=" + abi
+                + " page=" + pageSize()
+                + " lib=" + (lib.isFile() ? lib.length() + "B" : "missing")
+                + " align=" + minLoadAlignment(lib)
+                + " writable=" + (lib.isFile() && lib.canWrite())
+                + " game=" + game.packageName
+                + " lastError=" + lastLoadError(context, game);
     }
 
     private static File errorFile(Context context, GameTarget game) {

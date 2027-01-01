@@ -276,41 +276,6 @@
                     </LinearLayout>
                     <View style="@style/SettingsDivider" />
                     <LinearLayout
-                        android:id="@+id/settingsFbAppRow"
-                        style="@style/Row.Settings"
-                        android:minHeight="@dimen/ah_switch_row"
-                        android:contentDescription="@string/settings_fb_app"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_shield_checked"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_fb_app" />
-                        <com.xlox.ui.AppearanceSwitch
-                            android:id="@+id/settingsFbApp"
-                            android:layout_width="@dimen/ah_switch_track_w"
-                            android:layout_height="@dimen/ah_switch_track_h"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:background="@null"
-                            android:thumb="@null"
-                            android:track="@null"
-                            android:thumbTint="@null"
-                            android:trackTint="@null"
-                            android:showText="false"
-                            android:importantForAccessibility="no" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
                         android:id="@+id/settingsAboutRow"
                         style="@style/Row.Settings"
                         android:clickable="true"

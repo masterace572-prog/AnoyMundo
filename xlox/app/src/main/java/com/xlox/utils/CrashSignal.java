@@ -38,8 +38,6 @@ public final class CrashSignal {
      */
     private static final int MAX_PROMPT_CRASHES = 1;
 
-    private static boolean installed;
-
     private CrashSignal() {
     }
 
@@ -48,20 +46,7 @@ public final class CrashSignal {
      * and then handed on, exactly as before. Must be called once, early, from
      * the application or the first activity.
      */
-    public static synchronized void install(final Context context) {
-        // Installed from both the Application (earliest, every process)
-        // and the home activity: wrap the platform handler only once.
-        if (installed) return;
-        installed = true;
-        // A clean start clears the loop counter, so a later single crash
-        // prompts again instead of staying muted after an old loop.
-        try {
-            if (!hasPendingCrash(context)) {
-                new Prefs(context).setLong(KEY_COUNT, 0L);
-            }
-        } catch (Throwable ignored) {
-            // Best effort only.
-        }
+    public static void install(final Context context) {
         final UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             try {
@@ -73,13 +58,9 @@ public final class CrashSignal {
                     prefs.setLong(KEY_AT, System.currentTimeMillis());
                     prefs.setLong(KEY_COUNT, count);
                 }
-            } catch (Throwable ignored) {
+            } catch (RuntimeException ignored) {
                 // Recording must never be the reason a crash gets worse.
             }
-            // Shareable diagnostics for support (never sent by the app):
-            // a sanitized stack trace the user can copy from the app's
-            // external files dir after a crash.
-            CrashLog.write(context, thread, throwable);
             // Preserve platform crash handling: whatever was there before still
             // runs, so the system dialog and the log are unchanged.
             if (previous != null) {

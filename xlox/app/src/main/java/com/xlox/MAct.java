@@ -50,7 +50,6 @@ import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.CrashSignal;
 import com.xlox.utils.Prefs;
-import com.xlox.utils.GuestApps;
 import com.xlox.utils.StorageAccess;
 import com.xlox.utils.UpdateException;
 
@@ -490,9 +489,6 @@ public class MAct extends AppCompatActivity {
         }
         setupNavigation(savedInstanceState);
         findViewById(R.id.settingsBackButton).setOnClickListener(v -> closeSettings());
-        // Returning users (permissions granted in an earlier run) also get
-        // their login helpers cloned before the first game login attempt.
-        GuestApps.prepareLoginHelpers(this);
     }
 
     /** Status bar above both pages; the system gesture inset pads the bottom once. */
@@ -711,9 +707,6 @@ public class MAct extends AppCompatActivity {
         launchAfterStorage = false;
         askedThisRound = 0;
         Log.d(TAG, "Permissions granted" + (launch ? ": continuing the launch" : ""));
-        // Setup is complete: pre-clone the Facebook app helper (when
-        // enabled) so the first in-game login works immediately.
-        GuestApps.prepareLoginHelpers(this);
         refreshGameFiles();
         refreshPrimary();
         if (!launch) return;
@@ -1701,18 +1694,6 @@ public class MAct extends AppCompatActivity {
                         .append(redactStatus(game.message.getText().toString()));
             }
         }
-        // The last loader-library load error (Android 17 read-only /
-        // alignment refusals land here), with paths redacted like every
-        // other status line in this report.
-        try {
-            String loadError = LibManager.lastLoadError(this);
-            if (loadError != null && !loadError.isEmpty()) {
-                b.append("\nLoader error: ").append(redactStatus(loadError));
-            }
-
-        } catch (RuntimeException ignored) {
-            // Diagnostics are best effort.
-        }
         return b.toString();
     }
 
@@ -2352,11 +2333,6 @@ public class MAct extends AppCompatActivity {
                 Appearance.KEY_CANVAS, true);
         bindAppearanceSwitch(R.id.settingsRounded, R.id.settingsRoundedRow,
                 Appearance.KEY_ROUNDED, true);
-        // Facebook login helpers (Settings > App): the built-in
-        // browser is the default; the cloned Facebook app is an
-        // option the user turns on (with a warning) and can install
-        // or remove manually here.
-        bindFacebookLoginSettings();
         // Apply once at startup too, so the page opens in the saved shape
         // rather than only correcting itself after the first toggle.
         applyAppearanceInPlace();
@@ -2796,7 +2772,7 @@ public class MAct extends AppCompatActivity {
                         ? snapshot.originalId
                         : getString(R.string.device_id_unavailable));
         String generatedId = DeviceIdentity.generateId();
-        while (generatedId.equalsIgnoreCase(oldId)) {
+        while (generatedId.equals(oldId)) {
             generatedId = DeviceIdentity.generateId();
         }
         final String newId = generatedId;
@@ -2859,7 +2835,7 @@ public class MAct extends AppCompatActivity {
                 .setPositiveButton(R.string.restore_original_id, (dialog, which) -> {
                     deviceSheet.dismiss();
                     if (!DeviceIdentity.restoreOriginal(this)) {
-                        Ui.snackbar(this, getString(R.string.device_id_restore_failed));
+                        Ui.snackbar(this, getString(R.string.device_id_save_failed));
                         return;
                     }
                     Log.d(TAG, "Device ID: original ID restored, restart to apply");
@@ -3304,75 +3280,6 @@ public class MAct extends AppCompatActivity {
      * persisted immediately, and the change is applied in place so nothing
      * restarts and no input is lost.
      */
-    /** Guards programmatic FB switch changes while its warning dialog is up. */
-    private boolean fbLoginSync;
-
-    private void bindFacebookLoginSettings() {
-        android.widget.Switch fbToggle = findViewById(R.id.settingsFbApp);
-        View fbRow = findViewById(R.id.settingsFbAppRow);
-        if (fbToggle != null) {
-            fbToggle.setChecked(GuestApps.isFacebookAppEnabled(this));
-            fbToggle.setOnCheckedChangeListener((button, checked) -> {
-                if (fbLoginSync) return;
-                if (!checked) {
-                    GuestApps.setFacebookAppEnabled(this, false);
-                    Ui.snackbar(this, getString(R.string.settings_fb_app_off));
-                    GuestApps.removeFacebook(this, new GuestApps.Callback() {
-                        @Override public void onReady() {
-                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_removed));
-                        }
-
-                        @Override public void onFailed(GuestApps.Failure failure) {
-                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_remove_failed));
-                        }
-                    });
-                    return;
-                }
-                // Revert until the user confirms the warning; the
-                // listener must not read that programmatic change as
-                // a toggle-off, hence the sync guard.
-                fbLoginSync = true;
-                fbToggle.setChecked(false);
-                fbLoginSync = false;
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.settings_fb_warn_title)
-                        .setMessage(Build.VERSION.SDK_INT >= 37
-                                ? R.string.settings_fb_warn_body_a17
-                                : R.string.settings_fb_warn_body)
-                        .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.settings_fb_warn_confirm, (dialog, which) -> {
-                            GuestApps.setFacebookAppEnabled(this, true);
-                            fbLoginSync = true;
-                            fbToggle.setChecked(true);
-                            fbLoginSync = false;
-                            Ui.snackbar(this, getString(R.string.settings_fb_app_on));
-                            GuestApps.ensureFacebook(this, new GuestApps.Callback() {
-                                @Override public void onReady() {
-                                    Ui.snackbar(MAct.this, getString(R.string.settings_fb_installed_ok));
-                                }
-
-                                @Override public void onFailed(GuestApps.Failure failure) {
-                                    Ui.snackbar(MAct.this, getString(R.string.settings_fb_install_failed));
-                                }
-                            });
-                        })
-                        .show();
-            });
-        }
-        if (fbRow != null && fbToggle != null) {
-            fbRow.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-                @Override public void onInitializeAccessibilityNodeInfo(View host,
-                        android.view.accessibility.AccessibilityNodeInfo info) {
-                    super.onInitializeAccessibilityNodeInfo(host, info);
-                    info.setClassName(android.widget.Switch.class.getName());
-                    info.setCheckable(true);
-                    info.setChecked(fbToggle.isChecked());
-                }
-            });
-            fbRow.setOnClickListener(v -> fbToggle.toggle());
-        }
-    }
-
     private void bindAppearanceSwitch(int switchId, int rowId, String key, boolean fallback) {
         android.widget.Switch toggle = findViewById(switchId);
         if (toggle == null) return;

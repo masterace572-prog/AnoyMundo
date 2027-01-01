@@ -613,3 +613,14 @@ Note for device retest: host-browser Twitter sessions failed in
 the 4.6.0 era; the new browser adds popup hosting the old
 contained one lacked. If TW session drops again, the remaining
 fixes are guest-side delivery or restoring Via — user call.
+
+4.5.0-66 revert: user ordered a return to the main-branch source
+without any browser/login fix rounds. The whole xlox/ tree was
+restored from origin/main (4.5.0, PR #17 merge); arena-only files
+(LoginBrowserActivity, GuestApps, CrashLog) deleted. Only
+deviation: versionCode 45 -> 66 (versionName stays 4.5.0) so the
+build installs over the 4.6.x line instead of being blocked as a
+downgrade; test version asserts updated to match. CI workflow
+and docs/ intentionally kept from the arena branch (release
+pipeline + this history). All 4.5.1-4.6.11 work remains in git
+history on this branch if ever needed again.

@@ -50,6 +50,7 @@ public final class GameDeviceIdentity {
             {"providers", "query"},
     };
 
+    private static int installedCount;
     private static boolean earlyTried;
     private static boolean finalTried;
 
@@ -88,7 +89,6 @@ public final class GameDeviceIdentity {
         }
 
         Context appContext = context.getApplicationContext();
-        int chainedNow = 0;
         for (String[] candidate : CANDIDATES) {
             IdentityInterpreter handler = new IdentityInterpreter(
                     appContext, snapshot.currentId, snapshot.originalId);
@@ -100,14 +100,13 @@ public final class GameDeviceIdentity {
             }
             if (previous != null) {
                 handler.previous = previous;
-                chainedNow++;
+                installedCount++;
             }
         }
-        if (chainedNow > 0) {
-            Log.i(TAG, "Device identity handlers chained in this pass: " + chainedNow);
+        if (installedCount > 0) {
+            Log.i(TAG, "Device identity handlers chained: " + installedCount);
         } else {
-            Log.w(TAG, "No device identity handler was available in the container SDK this pass; "
-                    + "the game keeps the original ID until a later pass chains one");
+            Log.w(TAG, "No device identity handler was available in the container SDK");
         }
     }
 
@@ -131,13 +130,7 @@ public final class GameDeviceIdentity {
         @Override
         public Object invoke(Object base, Method method, Object[] arguments) throws Throwable {
             InvocationHandler delegate = previous;
-            if (delegate == null) {
-                // Registered but not chained yet (the registrar returned
-                // before previous was assigned): fail open with an empty
-                // result instead of throwing into the game's own call.
-                Log.w(TAG, "Device identity handler invoked before chaining completed");
-                return null;
-            }
+            if (delegate == null) throw new IllegalStateException("Device identity handler is not chained");
             Object result;
             try {
                 result = delegate.invoke(base, method, arguments);

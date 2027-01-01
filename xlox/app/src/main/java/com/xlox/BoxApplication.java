@@ -5,8 +5,6 @@ import android.content.Context;
 
 import android.util.Log;
 
-import com.xlox.utils.CrashLog;
-import com.xlox.utils.CrashSignal;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameDeviceIdentity;
@@ -28,12 +26,10 @@ public class BoxApplication extends Application
     static {
         try {
             System.loadLibrary("XloX");
-        } catch (Throwable e) {
+        } catch (UnsatisfiedLinkError e) {
             // Do not swallow this: every JNI call below (Version/Link/Check)
             // depends on libXloX.so. A silent failure used to look like a
-            // "lib not loading" bug with no useful log. Throwable (not just
-            // UnsatisfiedLinkError) so a class-initialization failure on a
-            // new Android release cannot kill the process before any UI.
+            // "lib not loading" bug with no useful log.
             Log.e(TAG, "libXloX.so failed to load", e);
         }
     }
@@ -55,24 +51,13 @@ public class BoxApplication extends Application
         // SharedPreferences this early would also NPE, the Application object is
         // not attached yet).
         super.attachBaseContext(base);
-        try {
-            MetaCore.setProcessLifecycleCallback(this);
-        } catch (Throwable t) {
-            // A container callback failure must not kill the process at
-            // startup on a device/Android version the SDK dislikes.
-            Log.e(TAG, "Process lifecycle callback unavailable", t);
-        }
+        MetaCore.setProcessLifecycleCallback(this);
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
         gApp = this;
-        // Crash diagnostics from the earliest safe point, in every
-        // process (host and virtual game): records the marker and a
-        // shareable sanitized stack trace, then chains to the platform
-        // handler unchanged.
-        CrashSignal.install(this);
         Log.i(TAG, "Loader diagnostics: " + LibManager.diagnostics(this));
         try {
             MetaActivationManager.activateSdk(getSdkKey());
@@ -92,21 +77,9 @@ public class BoxApplication extends Application
     /**
      * Called by the virtual container when the game process starts. This is
      * where the downloaded loader library must be injected into the game.
-     * Nothing in here may escape: a throwable reaching the container's
-     * game-process callback can be treated as a fatal game boot failure,
-     * so the whole start runs inside a guard and records a crash log.
      */
     @Override
     public void onCreate(String processName, String processName2) {
-        try {
-            onVirtualProcessStartedInternal(processName, processName2);
-        } catch (Throwable t) {
-            Log.e(LOAD_TAG, "Virtual process start failed; continuing without loader setup", t);
-            CrashLog.write(this, Thread.currentThread(), t);
-        }
-    }
-
-    private void onVirtualProcessStartedInternal(String processName, String processName2) {
         Log.i(LOAD_TAG, "Virtual process started: " + processName + " / " + processName2
                 + " — " + LibManager.diagnostics(this));
         final GameTarget game = GameTarget.forProcess(processName, processName2);
