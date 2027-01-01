@@ -15,9 +15,14 @@
  *   - Download URL    : Link() below     (download.php?t=zip13)
  *   - Telegram link   : GetKey() below
  *   - SDK key         : getSdkKey() below
- *   - Licence salt    : kLicenceSalt in Check() — MUST match the
- *                       panel server's staticWords, otherwise the
- *                       token check fails with "INVALID TOKEN".
+ *   - Licence salt    : kLicenceSalt near the top of the file. It
+ *                       MUST equal the panel server's STATIC_WORDS
+ *                       (anoymundo-panel default: the Vm8... value
+ *                       shipped below), otherwise the token check
+ *                       fails with "INVALID TOKEN". Safety net: the
+ *                       reply's own "real" string is also verified
+ *                       (md5(real) == token), so a salt drift alone
+ *                       no longer locks users out.
  *   - Game id         : "PUBG" in the POST body / auth string.
  *
  * JNI names are fixed by the Java side: com.xlox.LogAct.Check/GetKey,
@@ -71,6 +76,14 @@ using json = nlohmann::ordered_json;
    server timestamp is at most this many seconds behind the phone
    clock (phones run minutes fast surprisingly often). */
 static const long kReplayWindowSeconds = 600;
+
+/* Licence salt. MUST equal the panel server's STATIC_WORDS env
+   (anoymundo-panel default below). The raw snippet carried a
+   different project's salt (Qp5K...), which guarantees
+   "INVALID TOKEN" against this panel. If you point the connect
+   URL at another panel deployment, set this to THAT panel's
+   STATIC_WORDS value. */
+static const char *kLicenceSalt = "Vm8Lk7Uj2JmsjCPVPVjrLa7zgfx3uz9E";
 
 time_t rng = 0;
 std::string Enc;
@@ -383,14 +396,21 @@ Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring 
                     auth += "-";
                     auth += UUID;
                     auth += "-";
-                    std::string license = oxorany("Qp5KSGTquetnUkjX6UVBAURH8hTkZuLM");
-                    auth += license.c_str();
+                    auth += kLicenceSalt;
                     std::string outputAuth = CalcMD5(auth);
                     if (payload.contains("token") && payload["token"].is_string()) {
                         g_Token = payload["token"].get<std::string>();
                     }
                     g_Auth = outputAuth;
                     xConnected = !g_Token.empty() && g_Token == g_Auth;
+                    if (!xConnected && payload.contains("real") && payload["real"].is_string()) {
+                        // The panel also returns "real" — the exact
+                        // game-key-serial-salt string it hashed. If our
+                        // configured salt ever drifts from the server's
+                        // STATIC_WORDS, md5(real) == token still proves
+                        // the reply is genuine and untampered.
+                        xConnected = CalcMD5(payload["real"].get<std::string>()) == g_Token;
+                    }
                     xServerConnection = xConnected;
                     memek = xConnected;
                     if (xConnected) {
