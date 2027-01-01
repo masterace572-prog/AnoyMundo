@@ -122,9 +122,22 @@ public final class BinderHooks {
                 Log.w(TAG, "hookPackageManager: raw PMS is null");
                 return false;
             }
+            try {
+                if (raw != null && Proxy.isProxyClass(raw.getClass())
+                        && Proxy.getInvocationHandler(raw) instanceof PackageManagerProxy) {
+                    // Already hooked (retry path); avoid double-wrapping.
+                    return true;
+                }
+            } catch (Throwable ignored) {
+            }
             Class<?> iPm = Class.forName("android.content.pm.IPackageManager");
             Object proxy = Proxy.newProxyInstance(iPm.getClassLoader(),
                     new Class<?>[]{iPm}, new PackageManagerProxy(raw));
+            // The global sPackageManager holder is authoritative: most
+            // PackageManager instances read it at call time. Reporting
+            // success from only the per-activity mPM fallback (a past
+            // regression) leaves every other activity resolving against
+            // the real PackageManager, which cannot see guest packages.
             boolean installed = false;
             if (sPackageManager != null) {
                 try {
@@ -138,14 +151,13 @@ public final class BinderHooks {
                     Field mPM = stubPm.getClass().getDeclaredField("mPM");
                     mPM.setAccessible(true);
                     mPM.set(stubPm, proxy);
-                    installed = true;
                 } catch (Throwable ignored) {
                 }
             }
             if (installed) {
                 Log.i(TAG, "hookPackageManager: installed");
             } else {
-                Log.w(TAG, "hookPackageManager: no holder accepted the proxy");
+                Log.w(TAG, "hookPackageManager: global holder did not accept the proxy");
             }
             return installed;
         } catch (Throwable t) {

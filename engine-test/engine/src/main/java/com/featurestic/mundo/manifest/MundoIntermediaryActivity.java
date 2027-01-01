@@ -38,6 +38,7 @@ public class MundoIntermediaryActivity extends Activity {
                     Intent view = new Intent(Intent.ACTION_VIEW, data);
                     view.setPackage(activePackage);
                     List<ResolveInfo> matches = pm.queryIntentActivities(view, 0);
+                    boolean relayed = false;
                     if (matches != null && !matches.isEmpty()
                             && matches.get(0).activityInfo != null) {
                         Intent real = new Intent(Intent.ACTION_VIEW, data);
@@ -54,6 +55,11 @@ public class MundoIntermediaryActivity extends Activity {
                         stub.putExtra("mundo_target_pkg", activePackage);
                         stub.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(stub);
+                        relayed = true;
+                    }
+                    if (!relayed) {
+                        MundoOAuthBridgeActivity.dispatchFacebookCallback(
+                                this, activePackage, data);
                     }
                 } catch (Throwable ignored) {
                 }

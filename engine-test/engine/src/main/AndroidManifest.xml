@@ -105,7 +105,7 @@
             android:label="Facebook Login"
             android:enabled="true"
             android:exported="true"
-            android:targetActivity="com.featurestic.mundo.manifest.MundoFacebookCallbackActivity">
+            android:targetActivity="com.featurestic.mundo.manifest.MundoIntermediaryActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -155,16 +155,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
-            android:noHistory="true">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="fbconnect" />
-                <data android:scheme="itopfacebook" />
-                <data android:scheme="itopfacebook1450" />
-            </intent-filter>
-        </activity>
+            android:noHistory="true" />
 
         <provider
             android:name="com.featurestic.mundo.supervisor.MundoSupervisorProvider"

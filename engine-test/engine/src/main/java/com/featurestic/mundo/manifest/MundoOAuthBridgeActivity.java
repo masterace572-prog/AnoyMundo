@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
@@ -673,9 +674,15 @@ public class MundoOAuthBridgeActivity extends Activity {
 
         if (virtualActivityExists(context, targetPackage, FB_CUSTOM_TAB_MAIN_ACTIVITY)) {
             try {
-                Intent callback = new Intent(FB_CUSTOM_TAB_REDIRECT_ACTION, callbackUri);
+                // Deliver the way the system (and the previously working
+                // PM-relay path) delivered it: ACTION_VIEW with the callback
+                // as data, plus the SDK extra_url for readers that look for
+                // the CustomTabMainActivity protocol extras.
+                Intent callback = new Intent(Intent.ACTION_VIEW, callbackUri);
                 callback.setComponent(new ComponentName(
                         targetPackage, FB_CUSTOM_TAB_MAIN_ACTIVITY));
+                callback.addCategory(Intent.CATEGORY_DEFAULT);
+                callback.addCategory(Intent.CATEGORY_BROWSABLE);
                 callback.putExtra(FB_CUSTOM_TAB_EXTRA_URL, callbackUri.toString());
                 callback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -765,6 +772,23 @@ public class MundoOAuthBridgeActivity extends Activity {
 
     private static boolean virtualActivityExists(
             Context context, String packageName, String className) {
+        // PM-independent check first: the guest registry parsed at bootstrap
+        // lists every declared guest activity. PM resolution for guest
+        // packages depends on the proxy being installed in the global
+        // holder, which silently fails on some ROMs (the #13 regression).
+        try {
+            PackageInfo guestInfo = PackageState.guestPackageInfo;
+            if (guestInfo != null && packageName.equals(guestInfo.packageName)
+                    && guestInfo.activities != null) {
+                for (ActivityInfo activityInfo : guestInfo.activities) {
+                    if (activityInfo != null && className.equals(activityInfo.name)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        } catch (Throwable ignored) {
+        }
         try {
             ActivityInfo info = context.getPackageManager().getActivityInfo(
                     new ComponentName(packageName, className), 0);

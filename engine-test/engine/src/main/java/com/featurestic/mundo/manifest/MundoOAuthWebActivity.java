@@ -131,6 +131,7 @@ public class MundoOAuthWebActivity extends Activity {
         if (stringExtra == null || stringExtra.isEmpty()) {
             stringExtra = MundoEngine.getActivePackage();
         }
+        boolean relayed = false;
         if (stringExtra != null && !stringExtra.isEmpty()) {
             try {
                 PackageManager packageManager = getPackageManager();
@@ -150,11 +151,22 @@ public class MundoOAuthWebActivity extends Activity {
                         intent4.putExtra("mundo_target_pkg", stringExtra);
                         intent4.addFlags(268435456);
                         startActivity(intent4);
+                        relayed = true;
                         Log.i("MundoOAuth", "Relayed OAuth callback to " + resolveInfo.activityInfo.name);
                     }
                 }
             } catch (Throwable th) {
                 Log.e("MundoOAuth", "relayToVirtualCallbackActivity failed", th);
+            }
+            if (!relayed) {
+                // PM-proxy resolution can silently return nothing for guest
+                // packages (the #13 regression); deliver via the guest
+                // registry / known Facebook components instead of dropping
+                // the login callback.
+                try {
+                    MundoOAuthBridgeActivity.dispatchFacebookCallback(this, stringExtra, uri);
+                } catch (Throwable ignored) {
+                }
             }
         }
         finish();

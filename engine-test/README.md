@@ -288,3 +288,18 @@ End-to-end audit of the core after the FPS-unlock round; fixes:
   failure — the WebView path is the known-working baseline, so the
   external browser step can never make login worse. Bridge decisions are
   logged to `mundo_oauth_diag.txt` in the app external files dir.
+
+- Restore follow-up: FB web login worked at `1c8549f` (#12) and broke at
+  `f048566` (#13). That round's PackageManager-hook rewrite could report
+  success via a per-activity `mPM` fallback while the global
+  `sPackageManager` holder still pointed at the real PackageManager, so
+  `queryIntentActivities(setPackage(guest))` silently returned nothing
+  and the login callback relay dropped the result. Fixes: the global
+  holder is authoritative again (plus an already-hooked guard against
+  double-wrapping on retry); callback delivery now checks the guest
+  registry (`PackageState.guestPackageInfo.activities`) before PM and
+  falls back to direct known-component dispatch through the stub
+  pipeline (used by both the WebView relay and the intermediary).
+  Routing is restored to the proven WebView activity and the
+  FBLoginAbility alias to the intermediary; the Chrome-first bridge
+  stays in-tree dormant until the baseline is re-confirmed on device.

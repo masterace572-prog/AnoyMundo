@@ -278,12 +278,11 @@ public final class MundoInstrumentation extends Instrumentation {
                         && isOAuthHost(host)) {
                     Intent oauth = new Intent();
                     oauth.setClassName(hostPkg,
-                            "com.featurestic.mundo.manifest.MundoOAuthBridgeActivity");
+                            "com.featurestic.mundo.manifest.MundoOAuthWebActivity");
                     oauth.putExtra("mundo_oauth_url", intent.getDataString());
                     oauth.putExtra("mundo_target_pkg", targetPkg);
-                    oauth.putExtra("mundo_oauth_request_code", requestCode);
                     dispatch = oauth;
-                    Log.i(TAG, "execStartActivity routed OAuth URL to MundoOAuthBridgeActivity: " + host);
+                    Log.i(TAG, "execStartActivity routed OAuth URL to MundoOAuthWebActivity: " + host);
                 }
             }
         }
