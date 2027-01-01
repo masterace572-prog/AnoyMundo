@@ -243,6 +243,9 @@
     <string name="game_web_return_failed">Couldn\'t return this login to the virtual game. Go back and try again.</string>
     <string name="game_web_interrupted">This login was interrupted. Go back to the game and start login again.</string>
     <string name="game_login_preparing_fb">Preparing Facebook in the virtual space…</string>
+    <string name="game_login_preparing_web">Preparing web login…</string>
+    <string name="game_login_opening_link">Opening link…</string>
+    <string name="game_login_helper_fallback">Web helper unavailable — opening the built-in page instead.</string>
     <string name="game_login_retry">Try again</string>
     <string name="game_login_fb_not_found">Facebook isn\'t installed on this device. Install the Facebook app first, then tap Try again.</string>
     <string name="game_login_fb_clone_failed">Facebook couldn\'t be prepared in the virtual space. Tap Try again.</string>

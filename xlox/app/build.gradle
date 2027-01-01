@@ -122,8 +122,13 @@ android {
         // fbconnect:// redirect is captured by the core FBLoginAbility
         // alias (MundoIntermediary) and delivered like any other
         // callback. Scheme-only callback logs added.
-        versionCode 56
-        versionName '4.6.2'
+        // 4.6.3: Via helper restored for non-Facebook web logins
+        // (Twitter login completed only in the built-in browser
+        // and the game session was never established; the cloned
+        // Via path demonstrably logs in). Contained browser stays
+        // as the fallback when the helper is unavailable.
+        versionCode 57
+        versionName '4.6.3'
 
         vectorDrawables {
             useSupportLibrary true

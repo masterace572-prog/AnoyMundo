@@ -435,3 +435,18 @@ callback logs (intermediary vs direct) added for device diagnosis —
 no tokens/URLs logged. Twitter session fix (4.6.1 intermediary-first)
 awaits user retest; if still lost, next suspects per external review:
 guest process idle-kill during the browser round-trip.
+
+4.6.3 (code 57): Via helper restored for non-Facebook web logins.
+User device report on 4.6.2: Twitter weblogin completes in the
+built-in browser but the game session is never established
+(intermediary-first delivery did not fix it); user: "via wala seen
+hi best tha, kamse kam kar raha tha login wo". Restored from 4.5.8:
+bundled via.apk asset (blob-identical), ViaPatch auto-open build,
+GuestApps Via machinery (ensureVia/openLinkInVia/preAgreeVia/
+verifyApk, parallel Via watchdog so the FB machinery is untouched),
+setup pre-clone of Via in prepareLoginHelpers. GameWebLoginActivity:
+non-FB web logins open in cloned Via; contained browser only as
+fallback (helper unavailable -> game_login_helper_fallback text +
+built-in page). FB paths unchanged (Custom Tab default, clone
+optional via switch) — FB without clone still shows the same red
+warning per user; exact error screenshot still requested.

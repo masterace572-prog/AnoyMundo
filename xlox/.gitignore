@@ -9,6 +9,7 @@
 local.properties
 app/build/
 *.apk
+!app/src/main/assets/via.apk
 *.apk.idsig
 libbgmi.so
 xlox-loader.zip

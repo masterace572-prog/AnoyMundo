@@ -127,7 +127,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         // (Twitter, Discord, generic links) uses the browser too.
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
         else if (facebookAuth) startCustomTabFlow();
-        else startBrowserFlow();
+        else startWebHelperFlow();
     }
 
     private static synchronized void prepareWebView() {
@@ -440,10 +440,56 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         web.loadUrl(url);
     }
 
+    /**
+     * Every non-Facebook web login (Twitter, Discord, generic OAuth,
+     * plain links) opens in the cloned Via helper inside the virtual
+     * space — the path that demonstrably completed logins on device
+     * (the built-in browser finished the provider page but the game
+     * session was never established). The contained browser is only
+     * the fallback when the helper cannot be prepared or launched.
+     */
+    private void startWebHelperFlow() {
+        statusPanel.setVisibility(View.VISIBLE);
+        retryButton.setVisibility(View.GONE);
+        hideWebView();
+        setStatus(GameWebPolicy.isAuthenticationEntry(url)
+                ? R.string.game_login_preparing_web : R.string.game_login_opening_link);
+        progress.setIndeterminate(true);
+        progress.setVisibility(View.VISIBLE);
+        GuestApps.ensureVia(this, new GuestApps.Callback() {
+            @Override
+            public void onReady() {
+                if (isFinishing() || isDestroyed()) return;
+                if (GuestApps.openLinkInVia(GameWebLoginActivity.this, url)) {
+                    markReturned();
+                    finish();
+                } else {
+                    fallbackToWebView();
+                }
+            }
+
+            @Override
+            public void onFailed(GuestApps.Failure failure) {
+                if (isFinishing() || isDestroyed()) return;
+                fallbackToWebView();
+            }
+        });
+    }
+
+    /** Last resort when the Via helper cannot serve the link: the contained browser. */
+    private void fallbackToWebView() {
+        statusPanel.setVisibility(View.GONE);
+        progress.setIndeterminate(false);
+        showError(R.string.game_login_helper_fallback);
+        if (!ensureWebView()) return;
+        web.setVisibility(View.VISIBLE);
+        web.loadUrl(url);
+    }
+
     private void retryCurrentFlow() {
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
         else if (facebookAuth) startCustomTabFlow();
-        else startBrowserFlow();
+        else startWebHelperFlow();
     }
 
     /** Hands the game's original sign-in start back to the engine now that Facebook is cloned. */

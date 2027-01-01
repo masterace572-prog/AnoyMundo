@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 56', gradle)
-        self.assertIn("versionName '4.6.2'", gradle)
+        self.assertIn('versionCode 57', gradle)
+        self.assertIn("versionName '4.6.3'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -124,12 +124,12 @@ class AndroidWiring(unittest.TestCase):
         # cloned the same way. Neither may fall back to host Chrome.
         guests = (JAVA / 'utils/GuestApps.java').read_text()
         self.assertIn('com.facebook.katana', guests)
-        self.assertNotIn('mark.via.gp', guests)
+        self.assertIn('mark.via.gp', guests)
         self.assertIn('MetaApplicationInstaller.cloneApp', guests)
         self.assertIn('MetaApplicationInstaller.installAppByPath', guests)
         self.assertIn('MetaApplicationInstaller.installAppsByPath', guests)
         self.assertIn('MetaActivityManager.launchAppWithSplash', guests)
-        self.assertNotIn('openLinkInVia', guests)
+        self.assertIn('openLinkInVia', guests)
         # Proper clone error handling: stale clones refresh (inner copy
         # uninstalled first, never the game), missing space and a hung
         # clone are reported distinctly instead of spinning forever.
@@ -137,13 +137,13 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('isStaleClone', guests)
         self.assertIn('NO_SPACE', guests)
         self.assertIn('TIMED_OUT', guests)
-        self.assertNotIn('verifyApk', guests)
+        self.assertIn('verifyApk', guests)
         # Via's first-run welcome is pre-accepted (agreement2=1 in the
         # clone's settings.xml) so web logins open without a manual tap.
-        self.assertNotIn('preAgreeVia', guests)
-        self.assertNotIn('obtainAppDataDir', guests)
-        self.assertNotIn('agreement2', guests)
-        self.assertNotIn('settings.xml', guests)
+        self.assertIn('preAgreeVia', guests)
+        self.assertIn('obtainAppDataDir', guests)
+        self.assertIn('agreement2', guests)
+        self.assertIn('settings.xml', guests)
         # Facebook app login is optional (default weblogin in the
         # built-in browser): the clone is gated by a Settings pref
         # and can be installed/removed manually from Settings.
@@ -196,8 +196,8 @@ class AndroidWiring(unittest.TestCase):
                       (JAVA / 'MAct.java').read_text())
         self.assertIn('prepareLoginHelpers', guests)
         self.assertIn('prepareLoginHelpers', (JAVA / 'MAct.java').read_text())
-        self.assertFalse((ROOT / 'app/src/main/assets/via.apk').exists())
-        self.assertFalse((JAVA / 'utils/ViaPatch.java').exists())
+        self.assertTrue((ROOT / 'app/src/main/assets/via.apk').exists())
+        self.assertTrue((JAVA / 'utils/ViaPatch.java').exists())
         manifest = MANIFEST.read_text()
         self.assertIn('<queries>', manifest)
         self.assertIn('com.facebook.katana', manifest)
@@ -207,8 +207,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('EXTRA_ORIGINAL_INTENT', routing)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
         self.assertIn('GuestApps.ensureFacebook', browser)
-        self.assertNotIn('GuestApps.ensureVia', browser)
-        self.assertNotIn('GuestApps.openLinkInVia', browser)
+        self.assertIn('GuestApps.ensureVia', browser)
+        self.assertIn('GuestApps.openLinkInVia', browser)
         self.assertIn('GuestApps.isFacebookAppEnabled', browser)
         self.assertIn('startBrowserFlow', browser)
         self.assertIn('isFacebookAuth', browser)
