@@ -180,22 +180,23 @@ public final class Appearance {
         if (field == null) return;
         Context context = field.getContext();
         int radius = rounded ? Ui.dp(context, 28) : Ui.dp(context, 14);
+        int restStroke = Ui.dp(context, 1f);
         int stroke = Ui.dp(context, 1.5f);
 
         StateListDrawable states = new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_activated},
-                rect(context, radius, stroke, R.color.danger));
+                rect(context, radius, stroke, R.color.danger, R.color.field_inset));
         states.addState(new int[]{android.R.attr.state_focused},
-                rect(context, radius, stroke, R.color.accent));
-        states.addState(new int[]{}, rect(context, radius, 0, 0));
+                rect(context, radius, stroke, R.color.accent, R.color.surface_1));
+        states.addState(new int[]{}, rect(context, radius, restStroke, R.color.hairline, R.color.field_inset));
         field.setBackground(states);
     }
 
-    private static GradientDrawable rect(Context context, int radius, int stroke, int color) {
+    private static GradientDrawable rect(Context context, int radius, int stroke, int color, int fill) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setCornerRadius(radius);
-        drawable.setColor(ContextCompat.getColor(context, R.color.surface_1));
+        drawable.setColor(ContextCompat.getColor(context, fill));
         if (stroke > 0) {
             drawable.setStroke(stroke, ContextCompat.getColor(context, color));
         }

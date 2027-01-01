@@ -42,13 +42,13 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 70', gradle)
-        self.assertIn("versionName '4.5.0'", gradle)
+        self.assertIn('versionCode 71', gradle)
+        self.assertIn("versionName '4.5.1'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,
         # unmodified Mundo LV10 AAR from the project root — no gate
-        # patching, no Via/FB-clone/browser layers on top. The
+        # patching, no Via/FB-clone layers on top. The
         # bundled file must stay byte-identical to the root copy.
         bundled = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
         original = ROOT.parent / 'mundo-release-lv10_patched.aar'
@@ -56,10 +56,10 @@ class AndroidWiring(unittest.TestCase):
                          hashlib.sha256(original.read_bytes()).hexdigest())
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
-        # Facebook sign-in opens in the loader's contained WebView and the
-        # fbconnect return is handed straight to the game's resolved SDK
-        # handler through the engine (core intermediary as fallback). No
-        # exported catcher and no binder/instrumentation hooks remain.
+        # Web sign-in (Facebook, X/Twitter, Discord, iTOP, Google) opens in
+        # the loader's contained WebView and hands callbacks to MundoIntermediary
+        # FIRST so the container attaches its real binder token + stub wrapper,
+        # with MetaActivityManager.launchIntent retained as fallback.
         app = ET.parse(MANIFEST).getroot().find('application')
         names = [e.get(ANDROID + 'name') for e in app]
         self.assertNotIn('.ProviderLoginCatcherActivity', names)
@@ -70,31 +70,31 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('resolveGuestHandler(data, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
-        self.assertLess(browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'),
-                        browser.index('Intent.EXTRA_INTENT'))
-        self.assertNotIn('gameWebRetry', browser)
+        self.assertLess(browser.index('Intent.EXTRA_INTENT'),
+                        browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'))
+        self.assertIn('gameWebRetry', browser)
+        self.assertIn('onCreateWindow(', browser)
+        self.assertIn('CookieManager.getInstance().flush()', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())
         policy = (JAVA / 'utils/GameWebPolicy.java').read_text()
-        self.assertNotIn('twitter.com', policy)
-        self.assertNotIn('.x.com', policy)
-        self.assertNotIn('com.android.chrome', policy)
+        self.assertIn('isBrowserPackage', policy)
+        self.assertIn('twitter.com', policy)
+        self.assertIn('discord.com', policy)
+        self.assertIn('intlgame.com', policy)
 
     def test_no_login_fix_hacks_remain(self):
-        # Clean-source rule (4.5.0): no binder proxy, no instrumentation,
-        # no browser lock, no diagnostics counters. The routing chain is
-        # the plain service-interpreter install and the WebView keeps
-        # its primitive-extras return delivery only.
+        # Clean-source rule: no binder proxy, no instrumentation, no watchdog
+        # hacks. The routing chain is the plain service-interpreter install and
+        # the WebView keeps its primitive-extras return delivery only.
         routing = (JAVA / 'utils/GameWebRouting.java').read_text()
         self.assertNotIn('ProviderLoginBinderProxy', routing)
         self.assertNotIn('reassert', routing)
         self.assertNotIn('isLockedExternalWeb', routing)
         self.assertIn('addServiceInterpreter', routing)
         policy = (JAVA / 'utils/GameWebPolicy.java').read_text()
-        self.assertNotIn('isBrowserPackage', policy)
         self.assertNotIn('isLockedExternalWeb', policy)
-        self.assertNotIn('BROWSERS', policy)
         self.assertIn('isWebPage', (JAVA / 'utils/GameWebNavigator.java').read_text())
         self.assertIn('public static boolean isWebPage', policy)
         self.assertIn('private GameWebPolicy()', policy)
@@ -118,8 +118,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIsNone(alias.get(ANDROID + 'targetActivity'))
         self.assertNotIn('targetActivity', alias.get(TOOLS + 'replace', ''))
         own_schemes = {e.get(ANDROID + 'scheme') for e in alias.findall('.//data')}
-        self.assertTrue({'itopfacebook', 'itopfacebook1450'} <= own_schemes)
-        self.assertTrue({'twittersdk', 'twitterkit', 'twitter'} & own_schemes == set())
+        self.assertTrue({'itopfacebook', 'itopfacebook1450', 'itoptwitter', 'itopx', 'itopdiscord',
+                         'itopgoogle', 'twittersdk', 'twitterkit'} <= own_schemes)
         for aar_name in ('mundo-release-lv10_patched.aar',):
             with ZipFile(ROOT / 'app/libs' / aar_name) as aar:
                 old = ET.fromstring(aar.read('AndroidManifest.xml')).find('application')

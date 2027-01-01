@@ -1,6 +1,7 @@
 package com.xlox;
 
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -9,6 +10,9 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Message;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -20,6 +24,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -28,28 +33,48 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.xlox.ui.Ui;
 import com.xlox.utils.GameLoginRouter;
-import com.xlox.utils.GameWebPolicy;
 import com.xlox.utils.GameWebNavigator;
+import com.xlox.utils.GameWebPolicy;
 
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaPackageManager;
 
 /**
- * A game-initiated web page stays in this non-exported loader activity. Its
- * callback is delivered to the game's resolved handler inside the virtual
- * game, with the compiled core intermediary as fallback. No JavaScript
- * interface, token parsing, URL logging or SSL bypass.
+ * In-app web login browser for game authentication (Facebook, X/Twitter,
+ * Discord, iTOP, Google). Non-exported loader activity with no native JS bridge,
+ * strict HTTPS/SSL checks, popup-window support in the same session, and
+ * cookie persistence.
+ *
+ * <p>OAuth callbacks are handed to {@code MundoIntermediary} FIRST so the
+ * container engine attaches its real binder token and stub wrapper (avoiding
+ * dropped callback transactions), with {@code MetaActivityManager.launchIntent}
+ * retained as a fallback.</p>
  */
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
+    private static final long RETURN_FALLBACK_MS = 2500L;
     private static boolean webViewPrepared;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
     private WebView web;
     private TextView origin;
+    private View errorRow;
     private TextView error;
+    private View returnButton;
+    private ImageButton navBack;
+    private ImageButton navForward;
     private LinearProgressIndicator progress;
+    private String initialUrl;
     private boolean returned;
     private int fallbackLoads;
+
+    private final Runnable showReturnFallback = () -> {
+        if (returned && !isFinishing() && !isDestroyed() && returnButton != null) {
+            returnButton.setVisibility(View.VISIBLE);
+        }
+    };
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -60,20 +85,54 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_game_web_login);
         Ui.edgeToEdge(this);
         View root = findViewById(R.id.gameWebRoot);
-        Ui.onInsets(root, (bars, bottom, ime) -> root.setPadding(0, bars.top, 0, bottom));
+        Ui.onInsets(root, (bars, bottom, ime) -> root.setPadding(0, bars.top, 0, Math.max(bottom, ime)));
+
         origin = findViewById(R.id.gameWebOrigin);
+        errorRow = findViewById(R.id.gameWebErrorRow);
         error = findViewById(R.id.gameWebError);
+        returnButton = findViewById(R.id.gameWebReturnButton);
+        navBack = findViewById(R.id.gameWebBack);
+        navForward = findViewById(R.id.gameWebForward);
         progress = findViewById(R.id.gameWebProgress);
-        findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
         web = findViewById(R.id.gameWebView);
+
+        findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
+        returnButton.setOnClickListener(v -> closeToGame());
+        findViewById(R.id.gameWebReload).setOnClickListener(v -> {
+            if (web != null) {
+                hideError();
+                web.reload();
+            }
+        });
+        findViewById(R.id.gameWebRetry).setOnClickListener(v -> {
+            if (web != null) {
+                hideError();
+                if (web.getUrl() != null && !web.getUrl().isEmpty() && !"about:blank".equals(web.getUrl())) {
+                    web.reload();
+                } else if (GameWebPolicy.isHttps(initialUrl)) {
+                    web.loadUrl(initialUrl);
+                }
+            }
+        });
+        findViewById(R.id.gameWebOpenChrome).setOnClickListener(v -> openExternally());
+        navBack.setOnClickListener(v -> {
+            if (web != null && web.canGoBack()) web.goBack();
+        });
+        navForward.setOnClickListener(v -> {
+            if (web != null && web.canGoForward()) web.goForward();
+        });
+
         configureWebView();
+        updateNavButtons();
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack();
+                if (web != null && web.canGoBack()) web.goBack();
                 else closeToGame();
             }
         });
+
         Intent intent = getIntent();
         String url = intent == null ? null : intent.getDataString();
         if (state != null || intent == null || !GameWebPolicy.ACTION.equals(intent.getAction())
@@ -81,6 +140,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             showError(R.string.game_web_interrupted);
             return;
         }
+        initialUrl = url;
         origin.setText(GameWebPolicy.origin(url));
         web.loadUrl(url);
     }
@@ -91,8 +151,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             try {
                 WebView.setDataDirectorySuffix("loader_game_web");
             } catch (IllegalStateException ignored) {
-                // An already-initialized host WebView has its profile/lock. Do
-                // not clear cookies/data or attempt a second provider setup.
+                // An already-initialized host WebView keeps its profile/lock.
                 Log.i(TAG, "Using the existing host WebView profile");
             }
         }
@@ -100,7 +159,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         webViewPrepared = true;
     }
 
-    @SuppressLint("SetJavaScriptEnabled") // Required by the official provider page; no native JS bridge is exposed.
+    @SuppressLint("SetJavaScriptEnabled") // Required by official OAuth pages; no native JS bridge is exposed.
     private void configureWebView() {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -108,20 +167,62 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        // target=_blank/window.open stays in this same WebView, not Chrome or
-        // a second Android app. Keep the normal System WebView user agent.
-        settings.setSupportMultipleWindows(false);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        // Handle window.open()/target=_blank OAuth popups inside this same WebView
+        // via onCreateWindow rather than dropping them or leaving the loader.
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int value) {
                 progress.setVisibility(value < 100 ? View.VISIBLE : View.INVISIBLE);
                 progress.setProgressCompat(value, false);
             }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                // Redirect OAuth popup windows straight into the main WebView
+                // so Facebook/X/Discord flows never stall on blank popups.
+                WebView temp = new WebView(view.getContext());
+                final boolean[] handled = {false};
+                temp.setWebViewClient(new WebViewClient() {
+                    private void forwardPopup(WebView popup, String target) {
+                        if (handled[0] || target == null || target.isEmpty() || "about:blank".equals(target)) return;
+                        handled[0] = true;
+                        if (!navigate(target) && web != null && GameWebPolicy.isHttps(target)) {
+                            web.loadUrl(target);
+                        }
+                        popup.stopLoading();
+                        popup.post(popup::destroy);
+                    }
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView popup, WebResourceRequest request) {
+                        forwardPopup(popup, request.getUrl().toString());
+                        return true;
+                    }
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView popup, String target) {
+                        forwardPopup(popup, target);
+                        return true;
+                    }
+
+                    @Override
+                    public void onPageStarted(WebView popup, String target, Bitmap favicon) {
+                        forwardPopup(popup, target);
+                    }
+                });
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(temp);
+                resultMsg.sendToTarget();
+                return true;
+            }
         });
+
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -141,7 +242,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
                 origin.setText(GameWebPolicy.origin(url));
-                error.setVisibility(View.GONE);
+                hideError();
+                updateNavButtons();
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                origin.setText(GameWebPolicy.origin(url));
+                updateNavButtons();
             }
 
             @Override
@@ -152,17 +260,45 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onReceivedError(WebView view, int code, String description, String failingUrl) {
-                showError(R.string.game_web_failed);
+                if (!returned) showError(R.string.game_web_failed);
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError failure) {
-                if (request.isForMainFrame()) showError(R.string.game_web_failed);
+                if (request.isForMainFrame() && !returned) showError(R.string.game_web_failed);
             }
         });
     }
 
-    /** true means consumed here. There is deliberately NO ACTION_VIEW/startActivity fallback. */
+    private void updateNavButtons() {
+        boolean back = web != null && web.canGoBack();
+        boolean fwd = web != null && web.canGoForward();
+        if (navBack != null) {
+            navBack.setEnabled(back);
+            navBack.setAlpha(back ? 1f : 0.35f);
+        }
+        if (navForward != null) {
+            navForward.setEnabled(fwd);
+            navForward.setAlpha(fwd ? 1f : 0.35f);
+        }
+    }
+
+    /** Explicit user-initiated fallback for passkeys/2FA; never called automatically. */
+    private void openExternally() {
+        String current = web != null ? web.getUrl() : initialUrl;
+        String target = GameWebPolicy.isHttps(current) ? current : initialUrl;
+        if (!GameWebPolicy.isHttps(target)) return;
+        try {
+            Intent external = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
+            external.addCategory(Intent.CATEGORY_BROWSABLE);
+            external.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(external);
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+            showError(R.string.game_web_failed);
+        }
+    }
+
+    /** true means consumed here. There is deliberately NO automatic ACTION_VIEW fallback. */
     private boolean navigate(String url) {
         if (returned) return true;
         GameWebNavigator.Decision decision = GameWebNavigator.navigate(url, new GameWebNavigator.Callbacks() {
@@ -212,33 +348,11 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
-        // Loader-cloned delivery first: resolve the game's own callback
-        // handler and start it explicitly. The container's hooked activity
-        // service stub-wraps explicit guest components, so the return
-        // reaches the game SDK handler inside the virtual process
-        // (cold-starting it when the browser round-trip idle-killed the
-        // guest). The core intermediary remains the fallback for returns
-        // the container cannot resolve to a guest handler.
-        ComponentName target = resolveGuestHandler(data, component);
-        if (target != null) {
-            try {
-                Intent scoped = new Intent(Intent.ACTION_VIEW, data);
-                scoped.setComponent(target);
-                copyPrimitiveExtras(candidate, scoped);
-                scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                        | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                markReturned();
-                return true;
-            } catch (RuntimeException ignored) {
-                Log.w(TAG, "Direct guest launch unavailable");
-            }
-        }
-        // Core-owned delivery: hand the return to the engine intermediary,
-        // which resolves the guest handler and wraps it in the engine's
-        // internal stub dispatch (binder token + base bundle). The
-        // intermediary also copes with a guest process that was
-        // idle-killed during web auth: it cold-starts the handler itself.
+
+        // Primary path: deliver through the engine's MundoIntermediary FIRST so
+        // it attaches the real binder token and stub wrapper. Direct
+        // MetaActivityManager.launchIntent drops OAuth callback transactions on
+        // several providers (fbconnect / iTOP / X / Discord).
         try {
             Intent handoff = new Intent(Intent.ACTION_VIEW, data)
                     .setClassName(this, CORE_INTERMEDIARY);
@@ -251,20 +365,31 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
+            markReturned();
+            return true;
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Core login handoff unavailable");
-            return false;
         }
-        markReturned();
-        return true;
+
+        // Fallback: resolve the game's callback handler directly inside the container.
+        ComponentName target = resolveGuestHandler(data, component);
+        if (target != null) {
+            try {
+                Intent scoped = new Intent(Intent.ACTION_VIEW, data);
+                scoped.setComponent(target);
+                copyPrimitiveExtras(candidate, scoped);
+                scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
+                markReturned();
+                return true;
+            } catch (RuntimeException ignored) {
+                Log.w(TAG, "Direct guest launch unavailable");
+            }
+        }
+        return false;
     }
 
-    /**
-     * Resolves the game's own callback handler for a return. Guest
-     * SDK activities commonly declare only DEFAULT (not BROWSABLE),
-     * so the probes degrade from strict to loose instead of failing
-     * the return outright.
-     */
+    /** Resolves the game's own callback handler inside the container. */
     private ComponentName resolveGuestHandler(Uri data, ComponentName component) {
         if (component != null) {
             ActivityInfo info = MetaPackageManager.resolveActivityInfo(component);
@@ -294,12 +419,22 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private void markReturned() {
         returned = true;
+        flushCookies();
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
+        main.removeCallbacks(showReturnFallback);
+        main.postDelayed(showReturnFallback, RETURN_FALLBACK_MS);
         Log.i(TAG, "Web login return dispatched to the game");
-        // Dispatch is not proof of provider authentication: do not fabricate
-        // RESULT_OK or finish before the game's callback activity can run.
-        // Close only after the virtual game actually takes this screen away.
+    }
+
+    private static void flushCookies() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                CookieManager.getInstance().flush();
+            }
+        } catch (RuntimeException ignored) {
+            // Best-effort persistence only.
+        }
     }
 
     /** intent:// callbacks can carry provider data in primitive extras; never copy grant flags or parcelables. */
@@ -318,8 +453,12 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private void showError(int message) {
         error.setText(message);
-        error.setVisibility(View.VISIBLE);
+        errorRow.setVisibility(View.VISIBLE);
         progress.setVisibility(View.INVISIBLE);
+    }
+
+    private void hideError() {
+        errorRow.setVisibility(View.GONE);
     }
 
     private void closeToGame() {
@@ -335,6 +474,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        flushCookies();
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -353,6 +493,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        main.removeCallbacks(showReturnFallback);
         if (web != null) {
             web.stopLoading();
             web.setWebChromeClient(null);

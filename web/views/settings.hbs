@@ -1,7 +1,7 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Settings</h1>
-        <p class="page-sub">Your account and login details.</p>
+        <p class="page-sub">Account &amp; security</p>
     </div>
 </div>
 
@@ -26,8 +26,8 @@
 
         <section class="card">
             <div class="card-head">
-                <div class="tile">{{icon "id-card"}}</div>
-                <div><h2 class="card-title">Display name</h2><div class="card-sub">Shown in the panel</div></div>
+                <div class="tile indigo">{{icon "id-card"}}</div>
+                <div><h2 class="card-title">Display name</h2></div>
             </div>
             <form method="post" action="/settings" class="form" novalidate data-busy-form>
                 <input type="hidden" name="fullname_form" value="1">
@@ -37,15 +37,15 @@
                     <input type="text" class="input" name="fullname" id="fullname" value="{{form.fullname}}" required maxlength="155" autocomplete="name"></div>
                     {{#if errors.fullname}}<div class="error">{{icon "circle-alert"}}<span>{{errors.fullname}}</span></div>{{/if}}
                 </div>
-                <div><button type="submit" class="btn btn-primary" data-busy-label="Saving…">{{icon "check"}}Save name</button></div>
+                <div><button type="submit" class="btn btn-primary" data-busy-label="Saving…">{{icon "check"}}Save</button></div>
             </form>
         </section>
     </div>
 
     <section class="card">
         <div class="card-head">
-            <div class="tile">{{icon "lock"}}</div>
-            <div><h2 class="card-title">Password</h2><div class="card-sub">Changing it signs out every other session.</div></div>
+            <div class="tile orange">{{icon "lock"}}</div>
+            <div><h2 class="card-title">Password</h2><div class="card-sub">Signs out other sessions</div></div>
         </div>
         <form method="post" action="/settings" class="form" novalidate data-busy-form>
             <input type="hidden" name="password_form" value="1">

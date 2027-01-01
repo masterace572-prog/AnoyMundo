@@ -142,7 +142,14 @@ public final class RuntimeFixesTest {
         });
 
         test("all supported game callback schemes preserve the complete return URI", () -> {
-            for (String scheme : new String[]{"imobile1450", "tencent1106545419"}) {
+            for (String scheme : new String[]{
+                    "imobile1450", "tencent1106545419",
+                    "itopfacebook", "itopfacebook1450",
+                    "itoptwitter", "itoptwitter1450",
+                    "itopx", "itopx1450",
+                    "itopdiscord", "itopdiscord1450",
+                    "itopgoogle", "itopgoogle1450",
+                    "itop1450", "twittersdk", "twitterkit", "com.pubg.imobile"}) {
                 Game game = new Game();
                 String uri = scheme + "://callback?oauth_token=fixture&oauth_verifier=fixture%2Bvalue#fragment";
                 require(game.route(uri) == GameLoginRouter.Result.FORWARDED);
@@ -179,7 +186,6 @@ public final class RuntimeFixesTest {
         test("unrelated URLs, malformed data and non-VIEW intents are rejected", () -> {
             for (String uri : new String[]{null, "", "not a uri", "https://example.com/oauth/authorize",
                     "file:///data/private", "content://example/file", "intent://callback", "another://callback",
-                    "twittersdk://callback?fixture=1",
                     "imobile1450:opaque", "imobile1450://user@callback", "imobile1450://callback?bad=%zz"}) {
                 Game game = new Game();
                 require(game.route(uri) == GameLoginRouter.Result.IGNORED);

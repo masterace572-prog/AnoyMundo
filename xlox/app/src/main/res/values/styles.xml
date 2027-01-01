@@ -567,7 +567,8 @@
     <!-- Home cards: surface-1, radius 20, fill only (no stroke on black). -->
     <style name="Widget.Anoy.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/surface_1</item>
-        <item name="strokeWidth">0dp</item>
+        <item name="strokeWidth">@dimen/hairline</item>
+        <item name="strokeColor">@color/hairline</item>
         <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="cardElevation">0dp</item>
         <item name="rippleColor">@color/ripple_none</item>

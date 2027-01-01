@@ -22,7 +22,7 @@ public final class AirdropCanvas extends View {
 
     public AirdropCanvas(Context context, AttributeSet attrs) {
         super(context, attrs);
-        ink.setAlpha(27); // Combined with the existing 0.85 layer alpha, about 9%.
+        ink.setAlpha(42); // Calm precision grid (~14% effective with layer alpha 0.85).
     }
 
     @Override protected void onAttachedToWindow() {

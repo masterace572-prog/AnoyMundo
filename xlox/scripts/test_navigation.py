@@ -99,16 +99,16 @@ class NavigationWiring(unittest.TestCase):
     def test_airdrop_tile_is_shared_by_login_home_and_settings(self):
         drawable = RES / 'drawable' / 'canvas_airdrop.xml'
         tile = ET.parse(drawable).getroot()
-        self.assertEqual(tile.get(A + 'width'), '372dp')
-        self.assertEqual(tile.get(A + 'height'), '520dp')
+        self.assertEqual(tile.get(A + 'width'), '96dp')
+        self.assertEqual(tile.get(A + 'height'), '96dp')
         self.assertEqual(hashlib.sha256(drawable.read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
-                         "0803ee2130aa555de9a633e830e87e7a5555b283acdb6bc5c15303eaba3ddff5")
+                         "5874ac96aeb3315eb429605943a9a341ea3600b8a5d64647ea3f8ba9ba5c9459")
         self.assertIn('<color name="canvas_line">#FFCDD5E2</color>',
                       (RES / 'values' / 'colors.xml').read_text())
         layer = (JAVA / 'ui' / 'AirdropCanvas.java').read_text()
         self.assertIn('R.drawable.canvas_airdrop', layer)
         self.assertIn('Shader.TileMode.REPEAT, Shader.TileMode.REPEAT', layer)
-        self.assertIn('ink.setAlpha(27)', layer)
+        self.assertIn('ink.setAlpha(42)', layer)
         for kind in ('login', 'main', 'splash', 'app_update'):
             root = ET.parse(RES / 'layout' / ('activity_' + kind + '.xml')).getroot()
             found = [v for v in root.iter() if v.get(A + 'id') == '@+id/canvasOverlay']
@@ -334,7 +334,7 @@ class NavigationWiring(unittest.TestCase):
 
     def test_source_version_and_compatible_runtime_pins(self):
         gradle = (ROOT / 'app/build.gradle').read_text()
-        for value in ("versionName '4.5.0'", 'versionCode 70', 'minSdk 21', 'targetSdk 28',
+        for value in ("versionName '4.5.1'", 'versionCode 71', 'minSdk 21', 'targetSdk 28',
                       'compileSdk 36', "androidx.viewpager:viewpager:1.0.0", "namespace 'com.xlox'"):
             self.assertIn(value, gradle)
         self.assertIn("testImplementation 'org.robolectric:robolectric:4.14.1'", gradle)

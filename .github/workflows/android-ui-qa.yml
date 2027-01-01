@@ -22,11 +22,6 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    branches: [arena/860ce399-anoymundo]
-    paths:
-      - 'xlox/**'
-      - '.github/workflows/android-ui-qa.yml'
 
 permissions:
   contents: write

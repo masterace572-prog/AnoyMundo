@@ -71,6 +71,18 @@ public final class GameWebFlowTest {
                     "https://example.com/i/oauth2/authorize?client_id=fixture&redirect_uri=fixture%3A%2F%2Freturn&response_type=code&state=fixture", null));
             require(GameWebPolicy.contain(GameLoginRouter.VIEW,
                     "https://api.example.com/oauth/authenticate?oauth_token=fixture", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://m.facebook.com/v19.0/dialog/oauth?client_id=fixture", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://x.com/i/oauth2/authorize?client_id=fixture", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://api.twitter.com/oauth/authenticate", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://discord.com/oauth2/authorize?client_id=fixture", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://auth.intlgame.com/login/v2?game_id=1450&openid=fixture", null));
+            require(GameWebPolicy.isBrowserPackage("com.android.chrome"));
+            require(!GameWebPolicy.isBrowserPackage(GameLoginRouter.GAME));
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://www.facebook.com/photo/?fbid=fixture", null));
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://example.com/someuser/status/123", null));
         });

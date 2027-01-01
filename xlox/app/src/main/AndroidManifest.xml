@@ -180,6 +180,18 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="itopfacebook" />
                 <data android:scheme="itopfacebook1450" />
+                <data android:scheme="itoptwitter" />
+                <data android:scheme="itoptwitter1450" />
+                <data android:scheme="itopx" />
+                <data android:scheme="itopx1450" />
+                <data android:scheme="itopdiscord" />
+                <data android:scheme="itopdiscord1450" />
+                <data android:scheme="itopgoogle" />
+                <data android:scheme="itopgoogle1450" />
+                <data android:scheme="itop1450" />
+                <data android:scheme="twittersdk" />
+                <data android:scheme="twitterkit" />
+                <data android:scheme="com.pubg.imobile" />
             </intent-filter>
         </activity-alias>
 

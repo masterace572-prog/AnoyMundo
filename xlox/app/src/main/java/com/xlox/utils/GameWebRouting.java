@@ -66,8 +66,10 @@ public final class GameWebRouting {
         }
         ComponentName component = web.getComponent();
         String targetPackage = component == null ? web.getPackage() : component.getPackageName();
+        boolean customTab = web.hasExtra("android.support.customtabs.extra.SESSION");
+        boolean browserTarget = customTab || GameWebPolicy.isBrowserPackage(targetPackage);
         if (!GameWebPolicy.contain(web.getAction(), web.getDataString(), null)) return null;
-        if (GameLoginRouter.GAME.equals(targetPackage)) {
+        if (!browserTarget && GameLoginRouter.GAME.equals(targetPackage)) {
             try {
                 ActivityInfo existing = component == null ? MetaPackageManager.resolveActivityInfo(web)
                         : MetaPackageManager.resolveActivityInfo(component);
@@ -77,23 +79,26 @@ public final class GameWebRouting {
             }
         }
 
-        // Prefer the game's actual embedded handler when it has one. Explicitly
-        // replace an outside-browser component/package rather than handing the
-        // unchanged Chrome/real-app target back to the SDK.
-        Intent internal = new Intent(Intent.ACTION_VIEW, web.getData()).setPackage(GameLoginRouter.GAME)
-                .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
-        try {
-            ActivityInfo info = MetaPackageManager.resolveActivityInfo(internal);
-            if (info != null && GameLoginRouter.GAME.equals(info.packageName) && info.enabled) {
-                Intent inGame = new Intent(web);
-                inGame.setSelector(null);
-                inGame.setPackage(GameLoginRouter.GAME);
-                inGame.setComponent(new ComponentName(info.packageName, info.name));
-                inGame.setFlags(inGame.getFlags() & ~Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                return inGame;
+        // For non-browser implicit auth intents, prefer the game's actual
+        // embedded handler if one exists. Browser/Custom Tab requests go
+        // straight into our contained loader browser so the redirect returns
+        // cleanly into the virtual game via MundoIntermediary.
+        if (!browserTarget) {
+            Intent internal = new Intent(Intent.ACTION_VIEW, web.getData()).setPackage(GameLoginRouter.GAME)
+                    .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
+            try {
+                ActivityInfo info = MetaPackageManager.resolveActivityInfo(internal);
+                if (info != null && GameLoginRouter.GAME.equals(info.packageName) && info.enabled) {
+                    Intent inGame = new Intent(web);
+                    inGame.setSelector(null);
+                    inGame.setPackage(GameLoginRouter.GAME);
+                    inGame.setComponent(new ComponentName(info.packageName, info.name));
+                    inGame.setFlags(inGame.getFlags() & ~Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    return inGame;
+                }
+            } catch (RuntimeException ignored) {
+                // The scoped host WebView is still safer than falling out to the OS browser.
             }
-        } catch (RuntimeException ignored) {
-            // The scoped host WebView is still safer than falling out to the OS browser.
         }
         Log.i(TAG, "Keeping a game web request inside the loader");
         return new Intent().setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))

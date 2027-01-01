@@ -26,15 +26,54 @@ public final class GameWebPolicy {
                 && !GameLoginRouter.GAME.equals(verifiedVirtualPackage) && isAuthenticationEntry(url);
     }
 
+    private static final java.util.Set<String> BROWSER_PACKAGES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.android.chrome",
+            "com.chrome.beta",
+            "com.chrome.dev",
+            "com.chrome.canary",
+            "org.mozilla.firefox",
+            "com.microsoft.emmx",
+            "com.brave.browser",
+            "com.sec.android.app.sbrowser",
+            "com.opera.browser"
+    ));
+
+    /** True when the target package is a standalone external web browser. */
+    public static boolean isBrowserPackage(String pkg) {
+        return pkg != null && BROWSER_PACKAGES.contains(pkg.toLowerCase(java.util.Locale.US));
+    }
+
     /** Only authentication entry URLs, not news/store/ordinary game links. Values of tokens are never read. */
     public static boolean isAuthenticationEntry(String value) {
         if (!isHttps(value)) return false;
         URI uri = parse(value);
         String host = uri.getHost().toLowerCase(java.util.Locale.US);
         String path = uri.getPath() == null ? "" : uri.getPath().toLowerCase(java.util.Locale.US);
-        boolean facebook = "facebook.com".equals(host) || host.endsWith(".facebook.com");
-        if (facebook && (path.startsWith("/dialog/oauth") || "/login.php".equals(path))) return true;
-        if (path.matches(".*/(?:web[-_]?login|web[-_]?auth|oauth|oauth2)(?:/.*)?")) return true;
+        if (matchesHost(host, "facebook.com")
+                && (path.matches("(?:/v\\d+\\.\\d+)?/dialog/oauth(?:/.*)?")
+                || "/login.php".equals(path) || path.startsWith("/login/"))) {
+            return true;
+        }
+        if ((matchesHost(host, "twitter.com") || matchesHost(host, "x.com"))
+                && (path.startsWith("/oauth/") || path.startsWith("/i/oauth2/")
+                || path.startsWith("/i/flow/login") || "/login".equals(path))) {
+            return true;
+        }
+        if ((matchesHost(host, "discord.com") || matchesHost(host, "discordapp.com"))
+                && (path.startsWith("/oauth2/") || path.startsWith("/api/oauth2/") || "/login".equals(path))) {
+            return true;
+        }
+        if ((matchesHost(host, "intlgame.com") || matchesHost(host, "proximabeta.com")
+                || matchesHost(host, "levelinfinite.com") || matchesHost(host, "krafton.com")
+                || "msdk.qq.com".equals(host))
+                && (path.contains("login") || path.contains("oauth") || path.contains("auth"))) {
+            return true;
+        }
+        if ("accounts.google.com".equals(host)
+                && (path.startsWith("/o/oauth2/") || path.startsWith("/signin/"))) {
+            return true;
+        }
+        if (path.matches(".*/(?:web[-_]?login|web[-_]?auth|oauth|oauth2|authorize|authenticate)(?:/.*)?")) return true;
         java.util.Set<String> keys = new java.util.HashSet<>();
         String query = uri.getRawQuery();
         if (query != null) {
@@ -47,8 +86,15 @@ public final class GameWebPolicy {
                 }
             }
         }
-        return keys.contains("oauth_token") || (keys.contains("client_id") && keys.contains("redirect_uri")
-                && (keys.contains("response_type") || keys.contains("state")));
+        return keys.contains("oauth_token")
+                || keys.contains("code_challenge")
+                || (keys.contains("client_id") && keys.contains("redirect_uri")
+                && (keys.contains("response_type") || keys.contains("state")))
+                || (keys.contains("game_id") && (keys.contains("openid") || keys.contains("redirect_uri")));
+    }
+
+    private static boolean matchesHost(String host, String domain) {
+        return host.equals(domain) || host.endsWith("." + domain);
     }
 
     public static boolean isHttps(String value) {

@@ -3,6 +3,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <cstdint>
+#include <mutex>
+#include <unistd.h>
 #include <android/log.h>
 #include <curl/curl.h>
 #include <openssl/evp.h>
@@ -19,6 +22,9 @@
 #include "panel_config.h"
 #include <zlib.h>  // For CRC32
 using json = nlohmann::ordered_json;
+
+static constexpr size_t MAX_RESPONSE_BYTES = 1024 * 1024; // 1 MiB safety cap
+static std::mutex g_StateMutex;
 
 time_t rng = 0;
 std::string Enc;
@@ -46,22 +52,26 @@ static std::string CalcFallbackId(const std::string &seed) {
 extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_xlox_MAct_exdate(JNIEnv *env, jclass clazz) {
+    std::lock_guard<std::mutex> lock(g_StateMutex);
     return env->NewStringUTF(exdate.c_str());
 }
 
 extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_xlox_MAct_modStatus(JNIEnv *env, jclass clazz) {
+    std::lock_guard<std::mutex> lock(g_StateMutex);
     return env->NewStringUTF(g_ModStatus.c_str());
 }
 
 extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_xlox_MAct_credit(JNIEnv *env, jclass clazz) {
+    std::lock_guard<std::mutex> lock(g_StateMutex);
     return env->NewStringUTF(g_Credit.c_str());
 }
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_xlox_MAct_ZENINOP(JNIEnv *env, jobject activityObject) {
+    std::lock_guard<std::mutex> lock(g_StateMutex);
     return env->NewStringUTF(ZENINOP);
 }
 extern "C"
@@ -186,13 +196,19 @@ struct MemoryStruct {
 };
 
 static size_t WriteMemoryCallback(void *contents, size_t size, size_t nmemb, void *userp) {
+    if (contents == nullptr || userp == nullptr) return 0;
+    if (nmemb > 0 && size > SIZE_MAX / nmemb) return 0;
     size_t realsize = size * nmemb;
     struct MemoryStruct *mem = (struct MemoryStruct *) userp;
-
-    mem->memory = (char *) realloc(mem->memory, mem->size + realsize + 1);
-    if (mem->memory == NULL) {
+    if (realsize > MAX_RESPONSE_BYTES || mem->size > MAX_RESPONSE_BYTES - realsize) {
         return 0;
     }
+
+    char *resized = (char *) realloc(mem->memory, mem->size + realsize + 1);
+    if (resized == nullptr) {
+        return 0;
+    }
+    mem->memory = resized;
 
     memcpy(&(mem->memory[mem->size]), contents, realsize);
     mem->size += realsize;
@@ -239,14 +255,17 @@ extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring mUserKey) {
     // Never let a previous successful login bleed into a later failed one.
-    xConnected = false;
-    xServerConnection = false;
-    memek = false;
-    g_Token.clear();
-    g_Auth.clear();
-    exdate = oxorany("NULL");
-    g_ModStatus = "Safe";
-    g_Credit.clear();
+    {
+        std::lock_guard<std::mutex> lock(g_StateMutex);
+        xConnected = false;
+        xServerConnection = false;
+        memek = false;
+        g_Token.clear();
+        g_Auth.clear();
+        exdate = oxorany("NULL");
+        g_ModStatus = "Safe";
+        g_Credit.clear();
+    }
 
     std::string user_key = JStringToStd(env, mUserKey);
     if (user_key.empty() || user_key.size() > 64) {
@@ -272,12 +291,19 @@ Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring 
 
     char *keyEsc = curl_easy_escape(curl, user_key.c_str(), (int) user_key.size());
     char *serialEsc = curl_easy_escape(curl, UUID.c_str(), (int) UUID.size());
+    if (keyEsc == nullptr || serialEsc == nullptr) {
+        if (keyEsc) curl_free(keyEsc);
+        if (serialEsc) curl_free(serialEsc);
+        curl_easy_cleanup(curl);
+        free(chunk.memory);
+        return env->NewStringUTF("Request encoding failed");
+    }
     std::string data = oxorany("game=PUBG&user_key=");
-    data += keyEsc ? keyEsc : "";
+    data += keyEsc;
     data += "&serial=";
-    data += serialEsc ? serialEsc : "";
-    if (keyEsc) curl_free(keyEsc);
-    if (serialEsc) curl_free(serialEsc);
+    data += serialEsc;
+    curl_free(keyEsc);
+    curl_free(serialEsc);
 
     struct curl_slist *headers = NULL;
     headers = curl_slist_append(headers, oxorany("Accept: application/json"));
@@ -306,30 +332,46 @@ Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring 
 
     CURLcode res = CURLE_OK;
     long httpCode = 0;
-    // One quiet retry for transient transport failures (DNS hiccup, reset).
+    // One quiet retry with short backoff for transient transport failures.
     for (int attempt = 0; attempt < 2; attempt++) {
         chunk.size = 0;
         chunk.memory[0] = 0;
         res = curl_easy_perform(curl);
         if (res == CURLE_OK) break;
-        if (res != CURLE_COULDNT_RESOLVE_HOST && res != CURLE_COULDNT_CONNECT &&
-            res != CURLE_SEND_ERROR && res != CURLE_RECV_ERROR && res != CURLE_GOT_NOTHING) {
-            break;
+        if (attempt == 0 && (res == CURLE_COULDNT_RESOLVE_HOST || res == CURLE_COULDNT_CONNECT ||
+            res == CURLE_SEND_ERROR || res == CURLE_RECV_ERROR || res == CURLE_GOT_NOTHING ||
+            res == CURLE_OPERATION_TIMEDOUT)) {
+            usleep(350000);
+            continue;
         }
+        break;
     }
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
 
+    bool okConnected = false;
     if (res != CURLE_OK) {
-        errMsg = curl_easy_strerror(res);
+        errMsg = res == CURLE_WRITE_ERROR ? "Response too large" : curl_easy_strerror(res);
+    } else if (chunk.size == 0) {
+        if (httpCode == 429) {
+            errMsg = "Too many attempts. Wait a moment.";
+        } else if (httpCode >= 500) {
+            errMsg = "Server temporarily unavailable.";
+        } else {
+            errMsg = "Empty server response";
+        }
     } else {
         json result = json::parse(chunk.memory ? chunk.memory : "", nullptr, false);
         if (result.is_discarded() || !result.is_object()) {
-            if (httpCode < 200 || httpCode >= 300) {
+            if (httpCode == 429) {
+                errMsg = "Too many attempts. Wait a moment.";
+            } else if (httpCode >= 500) {
+                errMsg = "Server temporarily unavailable.";
+            } else if (httpCode < 200 || httpCode >= 300) {
                 char codeMsg[64];
                 snprintf(codeMsg, sizeof(codeMsg), "Panel returned HTTP %ld", httpCode);
                 errMsg = codeMsg;
             } else {
-                errMsg = "JSON parse_error";
+                errMsg = "Invalid server response";
             }
         } else {
             std::string reason;
@@ -348,9 +390,8 @@ Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring 
                 if (payload.contains("rng") && payload["rng"].is_number()) {
                     serverTime = (time_t) payload["rng"].get<long long>();
                 }
-                // Replay guard: the answer must be fresh. Allow the phone clock
-                // to run up to 10 minutes ahead of the server.
-                if (serverTime + 600 > time(nullptr)) {
+                // Replay guard: server timestamp must be positive and fresh.
+                if (serverTime > 0 && serverTime + 600 > time(nullptr)) {
                     std::string auth = oxorany("PUBG");
                     auth += "-";
                     auth += user_key;
@@ -358,17 +399,21 @@ Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring 
                     auth += UUID;
                     auth += "-";
                     auth += oxorany(ANOY_STATIC_WORDS);
-                    g_Token = payload.contains("token") && payload["token"].is_string()
-                              ? payload["token"].get<std::string>() : std::string();
-                    g_Auth = CalcMD5(auth);
-                    xConnected = !g_Token.empty() && g_Token == g_Auth;
-                    xServerConnection = xConnected;
-                    memek = xConnected;
-                    if (xConnected) {
+                    std::string token = payload.contains("token") && payload["token"].is_string()
+                                        ? payload["token"].get<std::string>() : std::string();
+                    std::string expectedAuth = CalcMD5(auth);
+                    if (!token.empty() && token == expectedAuth) {
                         auto str = [&payload](const char *k, const std::string &fallback) {
                             return payload.contains(k) && payload[k].is_string()
                                    ? payload[k].get<std::string>() : fallback;
                         };
+                        std::lock_guard<std::mutex> lock(g_StateMutex);
+                        g_Token = token;
+                        g_Auth = expectedAuth;
+                        xConnected = true;
+                        xServerConnection = true;
+                        memek = true;
+                        okConnected = true;
                         exdate = str("EXP", str("exdate", "NULL"));
                         g_ModStatus = str("mod_status", "Safe");
                         g_Credit = str("credit", "");
@@ -378,6 +423,10 @@ Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring 
                 } else {
                     errMsg = "SERVER TIME OUT OF SYNC";
                 }
+            } else if (httpCode == 429) {
+                errMsg = "Too many attempts. Wait a moment.";
+            } else if (httpCode >= 500) {
+                errMsg = "Server temporarily unavailable.";
             } else if (httpCode < 200 || httpCode >= 300) {
                 char codeMsg[64];
                 snprintf(codeMsg, sizeof(codeMsg), "Panel returned HTTP %ld", httpCode);
@@ -391,6 +440,6 @@ Java_com_xlox_LogAct_Check(JNIEnv *env, jclass clazz, jobject mContext, jstring 
     curl_slist_free_all(headers);
     curl_easy_cleanup(curl);
     free(chunk.memory);
-    return xConnected ? env->NewStringUTF(StrEnc("8q", "\x77\x3A", 2).c_str())
-                      : env->NewStringUTF(errMsg.c_str());
+    return okConnected ? env->NewStringUTF(StrEnc("8q", "\x77\x3A", 2).c_str())
+                       : env->NewStringUTF(errMsg.c_str());
 }

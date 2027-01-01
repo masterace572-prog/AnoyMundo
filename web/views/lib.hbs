@@ -1,18 +1,18 @@
 <div class="page-head" data-release-channel="{{releaseChannel}}">
     <div>
         <h1 class="page-title">Library</h1>
-        <p class="page-sub">{{releaseBrand}} library. Only this channel is changed when you publish.</p>
+        <p class="page-sub">{{releaseBrand}} channel</p>
     </div>
     <div class="page-actions">
-        <a href="/api/lib/download?channel={{releaseChannel}}" class="btn btn-secondary">{{icon "download"}}Download current</a>
+        <a href="/api/lib/download?channel={{releaseChannel}}" class="btn btn-secondary">{{icon "download"}}Download</a>
     </div>
 </div>
 
 {{> msgStatus}}
 {{> release_channel}}
-{{#if cleanupPending}}<p class="hint" role="status">Old files are queued for automatic cleanup. Current downloads have a short grace period.</p>{{/if}}
+{{#if cleanupPending}}<p class="hint" role="status">Old files queued for cleanup.</p>{{/if}}
 
-<section class="card" style="margin-bottom:16px">
+<section class="card hero-card" style="margin-bottom:16px">
     <div class="hero">
         <div style="flex:1;min-width:180px">
             <div class="hero-label">Current version</div>
@@ -27,24 +27,24 @@
             </div>
             <div class="hero-meta-item">
                 <span class="hero-meta-label">Source</span>
-                <span class="hero-meta-value">{{#if release.external_url}}External link{{else}}{{#if release.sha256}}Stored file{{else}}<span class="status warn">Nothing published yet</span>{{/if}}{{/if}}</span>
+                <span class="hero-meta-value">{{#if release.external_url}}Link{{else}}{{#if release.sha256}}Stored file{{else}}<span class="status warn">Unpublished</span>{{/if}}{{/if}}</span>
             </div>
             <div class="hero-meta-item">
-                <span class="hero-meta-label">Published by</span>
+                <span class="hero-meta-label">By</span>
                 <span class="hero-meta-value">{{#if release.uploaded_by}}{{release.uploaded_by}}{{else}}—{{/if}}</span>
             </div>
         </div>
     </div>
 </section>
 
-<section class="card" style="margin-bottom:20px" id="game-card">
+<section class="card" style="margin-bottom:16px" id="game-card">
     <div class="card-head">
-        <div class="tile">{{icon "gamepad-2"}}</div>
-        <div><h2 class="card-title">Works with BGMI</h2><div class="card-sub">Newer BGMI shows a “wait for update” note. Empty = no note.</div></div>
+        <div class="tile green">{{icon "gamepad-2"}}</div>
+        <div><h2 class="card-title">BGMI version</h2><div class="card-sub">Warns on newer versions.</div></div>
     </div>
     <div id="game-form" class="form">
         <div class="field">
-            <label class="label" for="game-version">BGMI version</label>
+            <label class="label" for="game-version">Version</label>
             <div class="input-wrap">{{icon "tag" "lead"}}
             <input type="text" class="input mono" name="game_version" id="game-version" value="{{release.game_version}}" placeholder="3.9.0" maxlength="32" autocomplete="off" spellcheck="false" inputmode="decimal"></div>
         </div>
@@ -55,8 +55,8 @@
 
 <section class="card publish-card" id="publish-card">
     <div class="card-head">
-        <div class="tile">{{icon "upload"}}</div>
-        <div><h2 class="card-title">Publish a release</h2><div class="card-sub">A .so or .zip, up to {{maxUploadMb}} MB uploaded and {{maxUploadMb}} MB total unpacked, or an HTTPS link. ZIPs can include libbgmi.so and libbgmilite.so together. Old files clear automatically.</div></div>
+        <div class="tile sky">{{icon "upload"}}</div>
+        <div><h2 class="card-title">Publish release</h2><div class="card-sub">.so / .zip, up to {{maxUploadMb}} MB uploaded and {{maxUploadMb}} MB total unpacked, or HTTPS link.</div></div>
     </div>
     <form id="lib-form" class="form" novalidate>
         <div class="field">

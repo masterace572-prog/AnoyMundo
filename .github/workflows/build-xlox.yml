@@ -358,7 +358,7 @@ jobs:
         run: |
           set -eu
           printf '%s\n\n' "Anoy $APP_VERSION_NAME ($APP_VERSION_CODE)" > /tmp/release-notes.md
-          printf '%s\n' '**Update to 4.5.0:** install the Anoy LV10 APK over your existing app. Do not uninstall or clear app/container data. The normal-core build is retired; LV10 is now the only Anoy engine.' >> /tmp/release-notes.md
+          printf '%s\n' "**Update to $APP_VERSION_NAME:** install the Anoy LV10 APK over your existing app. Do not uninstall or clear app/container data. The normal-core build is retired; LV10 is now the only Anoy engine." >> /tmp/release-notes.md
           printf '\n%s\n' \
             'BGMI Air needs its own library from the Owner bundle. Real-device game/provider compatibility still needs testing. No live panel/library/APK selections are changed.' \
             '' '<details>' '<summary>Build verification and SHA-256 checksums</summary>' '' \
