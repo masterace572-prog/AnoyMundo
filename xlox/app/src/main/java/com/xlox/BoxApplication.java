@@ -153,6 +153,20 @@ public class BoxApplication extends Application
         if (virtualGameProcess) installGameDeviceIdentityFinal();
     }
 
+    /**
+     * Engine Facebook knob (decompiled LV10: 段位 response path
+     * into 留存): when this returns true, the engine disables the
+     * Facebook SDK's native-app auth modes (katana, lite,
+     * instagram, get-token) for PUBG-family guests, so FB sign-in
+     * falls back to the browser interpretation that works inside
+     * the container instead of failing on a missing native
+     * Facebook app. The AAR itself stays unmodified.
+     */
+    @Override
+    public boolean shouldInterpretFacebookBrowser() {
+        return true;
+    }
+
     private void installGameDeviceIdentityEarly() {
         try {
             GameDeviceIdentity.installEarly(this);

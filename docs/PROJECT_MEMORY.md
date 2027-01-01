@@ -675,3 +675,16 @@ now restored byte-identical from original main 1220964 (embedded
 handler preferred again, resolved game targets left alone), so
 FB uses Mundo/game's own handler exactly as stock main does.
 versionCode 70; the -69 release is deleted as superseded.
+
+LV10 decompile + FB knob (4.5.0-71): proper CFR decompile now
+runs in CI (.github/workflows/decompile-lv10.yml, JDK21+CFR0.152,
+commits sources back to lv10-explore/decompiled/, 521 files).
+Exploration found the engine's own FB switch: IMundoProcessCallback
+.shouldInterpretFacebookBrowser() (default false, loader never
+overrode). When true, engine init (段位.响应 -> 留存.赋能) disables
+FB SDK LoginBehavior native modes (katana/lite/instagram/gettoken)
+for PUBG-family guests incl com.pubg.imobile, forcing browser
+fallback inside the container. Integrated host-side only:
+BoxApplication returns true; AAR remains unmodified original.
+Full findings in lv10-explore/FEATURE_REPORT.md (gate 15699
+options, MetaCore crash-log APIs as next candidate). versionCode 71.

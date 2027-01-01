@@ -42,7 +42,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 70', gradle)
+        self.assertIn('versionCode 71', gradle)
         self.assertIn("versionName '4.5.0'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
@@ -66,6 +66,9 @@ class AndroidWiring(unittest.TestCase):
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
         self.assertNotIn('ProviderLogin', box)
+        # Engine FB knob enabled host-side (no AAR change).
+        self.assertIn('shouldInterpretFacebookBrowser', box)
+        self.assertIn('return true;', box.split('shouldInterpretFacebookBrowser')[1].split('}')[0])
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
         self.assertIn('resolveGuestHandler(data, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)
