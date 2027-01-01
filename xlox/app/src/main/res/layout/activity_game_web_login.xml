@@ -14,21 +14,50 @@
         android:paddingEnd="@dimen/gutter_wide"
         android:paddingBottom="@dimen/space_12">
 
-        <TextView
-            style="@style/Text.BodyS.Medium"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:text="@string/game_web_title" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/gameWebOrigin"
-            style="@style/Text.Mono.Footer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_4"
-            android:ellipsize="middle"
-            android:singleLine="true" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gameWebBack"
+                style="@style/Widget.Anoy.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/game_web_back" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_8"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.BodyS.Medium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/game_web_title" />
+
+                <TextView
+                    android:id="@+id/gameWebOrigin"
+                    style="@style/Text.Mono.Footer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:ellipsize="middle"
+                    android:singleLine="true" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/gameWebClose"
+                style="@style/Widget.Anoy.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/game_web_close" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/gameWebError"
@@ -39,14 +68,6 @@
             android:accessibilityLiveRegion="polite"
             android:textColor="@color/danger"
             android:visibility="gone" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gameWebClose"
-            style="@style/Widget.Anoy.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_8"
-            android:text="@string/game_web_close" />
     </LinearLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -77,15 +98,15 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/gameWebRetry"
             style="@style/Widget.Anoy.Button.Tonal"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_8"
             android:text="@string/game_login_retry"
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- The fallback WebView is added lazily (see GameWebLoginActivity.ensureWebView):
-         the normal Facebook/Via paths never create a WebView at all. -->
+    <!-- The login WebView is added lazily (see GameWebLoginActivity.ensureWebView):
+         the cloned-Facebook path never creates a WebView at all. -->
     <FrameLayout
         android:id="@+id/gameWebContainer"
         android:layout_width="match_parent"

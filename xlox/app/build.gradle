@@ -106,14 +106,14 @@ android {
         // callback), crash log mirrored to internal storage, and a
         // Settings > Loader library toggle to bisect game-launch crashes
         // (library vs engine) and launch without the native library.
-        // 4.5.7: bundled Via auto-confirms its "open in app?" prompt
-        // after a login authorize (bytecode-patched at clone time,
-        // fail-open) so success lands straight in the game.
-        // 4.5.8: a Via clone made before 4.5.7 is refreshed once so
-        // the auto-open build actually replaces it (marker-guarded,
-        // original APK fallback unchanged).
-        versionCode 53
-        versionName '4.5.8'
+        // 4.6.0: bundled Via removed — web logins (Facebook included,
+        // by default) use the built-in contained browser with a close
+        // button and read-only address bar. The cloned Facebook app
+        // is now optional (Settings toggle with warning on Android
+        // 17+, manual install/remove in Settings), and the Loader
+        // library toggle was removed (library always loads).
+        versionCode 54
+        versionName '4.6.0'
 
         vectorDrawables {
             useSupportLibrary true

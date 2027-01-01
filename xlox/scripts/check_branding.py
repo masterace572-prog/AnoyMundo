@@ -93,8 +93,8 @@ gate(not (APP / 'libs' / 'mundo-release.aar').exists()
      and all((APP / 'libs' / name).is_file() for name in
              ('mundo-release-lv10_patched.aar', 'recommendpermission-release.aar')),
      'only the LV10 engine (plus the permission helper) is bundled in app/libs')
-gate((APP / 'src/main/assets' / 'via.apk').is_file(),
-     'bundled Via login-helper APK is present in assets')
+gate(not (APP / 'src/main/assets' / 'via.apk').exists(),
+     'bundled Via helper removed; web logins use the contained browser')
 gate("anoylv10Implementation platform('org.jetbrains.kotlin:kotlin-bom:2.1.21')" in gradle,
      'lv10 variant aligns kotlin-stdlib 2.1.21 (HexFormat used by lv10 storage classes)')
 gate('-DLOADER_KENNY=1' not in (APP / 'src/main/jni/Android.mk').read_text(),

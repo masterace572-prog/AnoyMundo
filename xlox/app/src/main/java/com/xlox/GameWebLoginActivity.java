@@ -54,6 +54,8 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private WebView web;
     private FrameLayout webContainer;
     private TextView origin;
+    private MaterialButton backButton;
+    private boolean facebookAuth;
     private TextView error;
     private LinearProgressIndicator progress;
     private LinearLayout statusPanel;
@@ -75,17 +77,22 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         View root = findViewById(R.id.gameWebRoot);
         Ui.onInsets(root, (bars, bottom, ime) -> root.setPadding(0, bars.top, 0, bottom));
         origin = findViewById(R.id.gameWebOrigin);
+        backButton = findViewById(R.id.gameWebBack);
+        backButton.setOnClickListener(v -> {
+            if (web != null && web.canGoBack()) web.goBack();
+        });
+        backButton.setEnabled(false);
         error = findViewById(R.id.gameWebError);
         progress = findViewById(R.id.gameWebProgress);
         statusPanel = findViewById(R.id.gameWebStatusPanel);
         statusText = findViewById(R.id.gameWebStatusText);
         retryButton = findViewById(R.id.gameWebRetry);
-        retryButton.setOnClickListener(v -> startFacebookFlow());
+        retryButton.setOnClickListener(v -> retryCurrentFlow());
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
-        // The fallback WebView is created lazily (see ensureWebView): the
-        // common paths (cloned Facebook, cloned Via) never touch WebView
-        // at all, so a device with a broken/disabled WebView provider
-        // cannot break login before it even starts.
+        // The login WebView is created lazily (see ensureWebView): the
+        // cloned-Facebook path never touches WebView at all, so a
+        // device with a broken/disabled WebView provider cannot break
+        // that login before it even starts.
         webContainer = findViewById(R.id.gameWebContainer);
         progress.setVisibility(View.INVISIBLE);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -107,9 +114,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             showError(R.string.game_web_interrupted);
             return;
         }
-        origin.setText(GameWebPolicy.origin(url));
-        if (GameWebPolicy.isFacebookAuth(url)) startFacebookFlow();
-        else startWebHelperFlow(GameWebPolicy.isAuthenticationEntry(url));
+        origin.setText(GameWebPolicy.displayUrl(url));
+        facebookAuth = GameWebPolicy.isFacebookAuth(url);
+        // Facebook login defaults to the built-in browser (no clone,
+        // no crash surface); the cloned Facebook app runs only when
+        // the user enabled it in Settings. Every other web login
+        // (Twitter, Discord, generic links) uses the browser too.
+        if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else startBrowserFlow();
     }
 
     private static synchronized void prepareWebView() {
@@ -167,8 +179,13 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
-                origin.setText(GameWebPolicy.origin(url));
+                origin.setText(GameWebPolicy.displayUrl(url));
                 error.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                updateBackButton();
             }
 
             @Override
@@ -331,9 +348,9 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     /**
-     * Facebook login always runs in the cloned Facebook app: make sure the
-     * clone exists (setup normally pre-clones it), then hand the game's
-     * original sign-in start back to the engine. There is no web variant.
+     * Optional cloned-Facebook flow (Settings toggle): make sure the
+     * clone exists (setup pre-clones it while the toggle is on), then
+     * hand the game's original sign-in start back to the engine.
      */
     private void startFacebookFlow() {
         statusPanel.setVisibility(View.VISIBLE);
@@ -367,32 +384,29 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         return R.string.game_login_fb_clone_failed;
     }
 
-    /** Every non-Facebook web login (Discord, Twitter web, generic OAuth, plain links) uses the Via helper. */
-    private void startWebHelperFlow(boolean authLink) {
-        statusPanel.setVisibility(View.VISIBLE);
-        retryButton.setVisibility(View.GONE);
-        hideWebView();
-        setStatus(authLink ? R.string.game_login_preparing_web : R.string.game_login_opening_link);
-        progress.setIndeterminate(true);
-        progress.setVisibility(View.VISIBLE);
-        GuestApps.ensureVia(this, new GuestApps.Callback() {
-            @Override
-            public void onReady() {
-                if (isFinishing() || isDestroyed()) return;
-                if (GuestApps.openLinkInVia(GameWebLoginActivity.this, url)) {
-                    markReturned();
-                    finish();
-                } else {
-                    fallbackToWebView();
-                }
-            }
+    /**
+     * The built-in login browser: the default for Facebook web login
+     * and for every other platform (Twitter, Discord, generic OAuth,
+     * plain links). The page stays contained in this activity; auth
+     * redirects (fbconnect and other game schemes) are handed back
+     * to the virtual game by {@link #navigate(String)}. The address
+     * bar is read-only text — the user sees where they are but the
+     * login page cannot be swapped by typing.
+     */
+    private void startBrowserFlow() {
+        statusPanel.setVisibility(View.GONE);
+        progress.setIndeterminate(false);
+        if (!ensureWebView()) {
+            showError(R.string.game_web_failed);
+            return;
+        }
+        web.setVisibility(View.VISIBLE);
+        web.loadUrl(url);
+    }
 
-            @Override
-            public void onFailed(GuestApps.Failure failure) {
-                if (isFinishing() || isDestroyed()) return;
-                fallbackToWebView();
-            }
-        });
+    private void retryCurrentFlow() {
+        if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else startBrowserFlow();
     }
 
     /** Hands the game's original sign-in start back to the engine now that Facebook is cloned. */
@@ -420,22 +434,12 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         retryButton.setVisibility(View.VISIBLE);
     }
 
-    /** Last resort when no guest helper can serve the link: the contained WebView. */
-    private void fallbackToWebView() {
-        statusPanel.setVisibility(View.GONE);
-        progress.setIndeterminate(false);
-        showError(R.string.game_login_helper_fallback);
-        if (!ensureWebView()) return;
-        web.setVisibility(View.VISIBLE);
-        web.loadUrl(url);
-    }
-
     private void hideWebView() {
         if (web != null) web.setVisibility(View.GONE);
     }
 
     /**
-     * Creates the fallback WebView on first actual need. Devices with a
+     * Creates the login WebView on first actual need. Devices with a
      * missing/disabled/broken WebView provider throw from the WebView
      * constructor; that is caught here (the error text stays visible and
      * Close still works) instead of crashing the login screen.
@@ -447,13 +451,17 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             webContainer.addView(web, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } catch (Throwable t) {
-            Log.w(TAG, "Fallback WebView unavailable (" + t.getClass().getSimpleName() + ")");
+            Log.w(TAG, "Login WebView unavailable (" + t.getClass().getSimpleName() + ")");
             web = null;
             return false;
         }
         configureWebView();
         web.setVisibility(View.GONE);
         return true;
+    }
+
+    private void updateBackButton() {
+        if (backButton != null) backButton.setEnabled(web != null && web.canGoBack());
     }
 
     private void setStatus(int message) {

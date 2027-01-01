@@ -237,20 +237,18 @@
     <!-- Game-owned web navigation stays in the loader; provider content is unchanged. -->
     <string name="game_web_title">Game web login</string>
     <string name="game_web_close">Back to game</string>
+    <string name="game_web_back">Back</string>
     <string name="game_web_returning">Returning to game…</string>
     <string name="game_web_failed">The login page couldn\'t load. Go back to the game and try again.</string>
     <string name="game_web_return_failed">Couldn\'t return this login to the virtual game. Go back and try again.</string>
     <string name="game_web_interrupted">This login was interrupted. Go back to the game and start login again.</string>
     <string name="game_login_preparing_fb">Preparing Facebook in the virtual space…</string>
-    <string name="game_login_preparing_web">Preparing web login…</string>
-    <string name="game_login_opening_link">Opening link…</string>
     <string name="game_login_retry">Try again</string>
     <string name="game_login_fb_not_found">Facebook isn\'t installed on this device. Install the Facebook app first, then tap Try again.</string>
     <string name="game_login_fb_clone_failed">Facebook couldn\'t be prepared in the virtual space. Tap Try again.</string>
     <string name="game_login_no_space">Not enough free storage to prepare Facebook. Free up some space, then tap Try again.</string>
     <string name="game_login_taking_too_long">Facebook is taking too long to prepare. Tap Try again — if it keeps happening, restart the app.</string>
     <string name="game_login_fb_launch_failed">Couldn\'t open Facebook login. Tap Try again.</string>
-    <string name="game_login_helper_fallback">Web helper unavailable — opening the built-in page instead.</string>
 
     <!-- AppManager -->
     <string name="sandbox_install_failed">Couldn\'t install the game into the container.</string>
@@ -387,9 +385,24 @@
     <string name="licence_card_title">Premium licence</string>
     <string name="licence_card_expiry">Expires %1$s</string>
     <string name="settings_device">Device info</string>
-    <string name="settings_library">Loader library</string>
-    <string name="settings_library_off">Loader library off. The game will launch without the loader menu; turn it back on here anytime.</string>
-    <string name="settings_library_on">Loader library on. It will load the next time the game starts.</string>
+    <string name="settings_fb_app">Facebook app login</string>
+    <string name="settings_fb_app_on">Facebook app login on. FB login will use the cloned Facebook app.</string>
+    <string name="settings_fb_app_off">Facebook app login off. FB login will use the built-in browser.</string>
+    <string name="settings_fb_warn_title">Use cloned Facebook app?</string>
+    <string name="settings_fb_warn_body">Facebook login will open in a cloned copy of the Facebook app inside Anoy. If login misbehaves or the app crashes, turn this off (or remove the Facebook clone below) and FB login will use the built-in browser instead.</string>
+    <string name="settings_fb_warn_body_a17">On Android 17 the cloned Facebook app can crash Anoy or fail to open. Only turn this on if you want to try it — if anything crashes, turn this off or remove the Facebook clone below, and FB login will use the built-in browser instead.</string>
+    <string name="settings_fb_warn_confirm">Turn on</string>
+    <string name="settings_fb_install">Install Facebook clone</string>
+    <string name="settings_fb_installed">Installed</string>
+    <string name="settings_fb_not_installed">Not installed</string>
+    <string name="settings_fb_working">Working…</string>
+    <string name="settings_fb_remove">Remove Facebook clone</string>
+    <string name="settings_fb_remove_title">Remove Facebook clone?</string>
+    <string name="settings_fb_remove_body">The cloned Facebook app and its saved login inside Anoy will be deleted. Your real Facebook app on this device is not affected.</string>
+    <string name="settings_fb_removed">Facebook clone removed</string>
+    <string name="settings_fb_remove_failed">Couldn\'t remove the Facebook clone. Try again.</string>
+    <string name="settings_fb_installed_ok">Facebook clone installed</string>
+    <string name="settings_fb_install_failed">Couldn\'t install the Facebook clone. Make sure the Facebook app is installed on this device, then try again.</string>
     <string name="settings_status">App status</string>
     <string name="settings_appinfo">App info</string>
     <string name="app_info_version">App version</string>

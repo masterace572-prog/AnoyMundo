@@ -329,18 +329,6 @@ public final class LibManager {
         return diagnostics(context, GameTarget.BGMI);
     }
 
-    /** Settings toggle: when off, the game launches without the loader library. */
-    public static final String KEY_LIB_ENABLED = "loader_lib_enabled";
-
-    /** True unless the user turned the loader library off in Settings. Never throws. */
-    public static boolean isLibEnabled(Context context) {
-        try {
-            return new Prefs(context).getBool(KEY_LIB_ENABLED, true);
-        } catch (Throwable ignored) {
-            return true;
-        }
-    }
-
     public static String diagnostics(Context context, GameTarget game) {
         try {
             File lib = libFile(context, game);
@@ -352,7 +340,6 @@ public final class LibManager {
                     + " lib=" + (lib.isFile() ? lib.length() + "B" : "missing")
                     + " align=" + minLoadAlignment(lib)
                     + " writable=" + (lib.isFile() && lib.canWrite())
-                    + " enabled=" + isLibEnabled(context)
                     + " game=" + game.packageName
                     + " lastError=" + lastLoadError(context, game);
         } catch (Throwable t) {

@@ -2351,32 +2351,11 @@ public class MAct extends AppCompatActivity {
                 Appearance.KEY_CANVAS, true);
         bindAppearanceSwitch(R.id.settingsRounded, R.id.settingsRoundedRow,
                 Appearance.KEY_ROUNDED, true);
-        // Loader library toggle (Settings > App): off launches the game
-        // without the native library — the bisect/workaround for a game
-        // that crashes at launch on a new Android release.
-        android.widget.Switch libraryToggle = findViewById(R.id.settingsLibrary);
-        if (libraryToggle != null) {
-            Prefs libraryPrefs = new Prefs(this);
-            libraryToggle.setChecked(libraryPrefs.getBool(LibManager.KEY_LIB_ENABLED, true));
-            libraryToggle.setOnCheckedChangeListener((button, checked) -> {
-                libraryPrefs.setBool(LibManager.KEY_LIB_ENABLED, checked);
-                Ui.snackbar(this, getString(checked
-                        ? R.string.settings_library_on : R.string.settings_library_off));
-            });
-            View libraryRow = findViewById(R.id.settingsLibraryRow);
-            if (libraryRow != null) {
-                libraryRow.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-                    @Override public void onInitializeAccessibilityNodeInfo(View host,
-                            android.view.accessibility.AccessibilityNodeInfo info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        info.setClassName(android.widget.Switch.class.getName());
-                        info.setCheckable(true);
-                        info.setChecked(libraryToggle.isChecked());
-                    }
-                });
-                libraryRow.setOnClickListener(v -> libraryToggle.toggle());
-            }
-        }
+        // Facebook login helpers (Settings > App): the built-in
+        // browser is the default; the cloned Facebook app is an
+        // option the user turns on (with a warning) and can install
+        // or remove manually here.
+        bindFacebookLoginSettings();
         // Apply once at startup too, so the page opens in the saved shape
         // rather than only correcting itself after the first toggle.
         applyAppearanceInPlace();
@@ -3324,6 +3303,139 @@ public class MAct extends AppCompatActivity {
      * persisted immediately, and the change is applied in place so nothing
      * restarts and no input is lost.
      */
+    /** Guards programmatic FB switch changes while its warning dialog is up. */
+    private boolean fbLoginSync;
+
+    private void bindFacebookLoginSettings() {
+        android.widget.Switch fbToggle = findViewById(R.id.settingsFbApp);
+        View fbRow = findViewById(R.id.settingsFbAppRow);
+        TextView fbStatus = findViewById(R.id.settingsFbStatus);
+        View fbInstallRow = findViewById(R.id.settingsFbInstallRow);
+        View fbRemoveRow = findViewById(R.id.settingsFbRemoveRow);
+        refreshFacebookRows(fbStatus, fbInstallRow, fbRemoveRow);
+        if (fbToggle != null) {
+            fbToggle.setChecked(GuestApps.isFacebookAppEnabled(this));
+            fbToggle.setOnCheckedChangeListener((button, checked) -> {
+                if (fbLoginSync) return;
+                if (!checked) {
+                    GuestApps.setFacebookAppEnabled(this, false);
+                    Ui.snackbar(this, getString(R.string.settings_fb_app_off));
+                    return;
+                }
+                // Revert until the user confirms the warning; the
+                // listener must not read that programmatic change as
+                // a toggle-off, hence the sync guard.
+                fbLoginSync = true;
+                fbToggle.setChecked(false);
+                fbLoginSync = false;
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.settings_fb_warn_title)
+                        .setMessage(Build.VERSION.SDK_INT >= 37
+                                ? R.string.settings_fb_warn_body_a17
+                                : R.string.settings_fb_warn_body)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.settings_fb_warn_confirm, (dialog, which) -> {
+                            GuestApps.setFacebookAppEnabled(this, true);
+                            fbLoginSync = true;
+                            fbToggle.setChecked(true);
+                            fbLoginSync = false;
+                            Ui.snackbar(this, getString(R.string.settings_fb_app_on));
+                            installFacebookClone(fbStatus, fbInstallRow, fbRemoveRow);
+                        })
+                        .show();
+            });
+        }
+        if (fbRow != null && fbToggle != null) {
+            fbRow.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host,
+                        android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.Switch.class.getName());
+                    info.setCheckable(true);
+                    info.setChecked(fbToggle.isChecked());
+                }
+            });
+            fbRow.setOnClickListener(v -> fbToggle.toggle());
+        }
+        if (fbInstallRow != null) {
+            fbInstallRow.setOnClickListener(v -> {
+                Ui.tap(v);
+                installFacebookClone(fbStatus, fbInstallRow, fbRemoveRow);
+            });
+        }
+        if (fbRemoveRow != null) {
+            fbRemoveRow.setOnClickListener(v -> {
+                Ui.tap(v);
+                confirmRemoveFacebookClone(fbStatus, fbInstallRow, fbRemoveRow);
+            });
+        }
+    }
+
+    private void refreshFacebookRows(TextView status, View installRow, View removeRow) {
+        GuestApps.facebookCloneState(this, new GuestApps.Callback() {
+            @Override public void onReady() {
+                if (status != null) status.setText(R.string.settings_fb_installed);
+                setFacebookRowEnabled(installRow, false);
+                setFacebookRowEnabled(removeRow, true);
+            }
+
+            @Override public void onFailed(GuestApps.Failure failure) {
+                if (status != null) status.setText(R.string.settings_fb_not_installed);
+                setFacebookRowEnabled(installRow, true);
+                setFacebookRowEnabled(removeRow, false);
+            }
+        });
+    }
+
+    private void setFacebookRowEnabled(View row, boolean enabled) {
+        if (row == null) return;
+        row.setEnabled(enabled);
+        row.setAlpha(enabled ? 1f : 0.55f);
+    }
+
+    private void setFacebookWorking(TextView status, View installRow, View removeRow) {
+        if (status != null) status.setText(R.string.settings_fb_working);
+        setFacebookRowEnabled(installRow, false);
+        setFacebookRowEnabled(removeRow, false);
+    }
+
+    private void installFacebookClone(TextView status, View installRow, View removeRow) {
+        setFacebookWorking(status, installRow, removeRow);
+        GuestApps.ensureFacebook(this, new GuestApps.Callback() {
+            @Override public void onReady() {
+                Ui.snackbar(MAct.this, getString(R.string.settings_fb_installed_ok));
+                refreshFacebookRows(status, installRow, removeRow);
+            }
+
+            @Override public void onFailed(GuestApps.Failure failure) {
+                Ui.snackbar(MAct.this, getString(R.string.settings_fb_install_failed));
+                refreshFacebookRows(status, installRow, removeRow);
+            }
+        });
+    }
+
+    private void confirmRemoveFacebookClone(TextView status, View installRow, View removeRow) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_fb_remove_title)
+                .setMessage(R.string.settings_fb_remove_body)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.settings_fb_remove, (dialog, which) -> {
+                    setFacebookWorking(status, installRow, removeRow);
+                    GuestApps.removeFacebook(this, new GuestApps.Callback() {
+                        @Override public void onReady() {
+                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_removed));
+                            refreshFacebookRows(status, installRow, removeRow);
+                        }
+
+                        @Override public void onFailed(GuestApps.Failure failure) {
+                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_remove_failed));
+                            refreshFacebookRows(status, installRow, removeRow);
+                        }
+                    });
+                })
+                .show();
+    }
+
     private void bindAppearanceSwitch(int switchId, int rowId, String key, boolean fallback) {
         android.widget.Switch toggle = findViewById(switchId);
         if (toggle == null) return;

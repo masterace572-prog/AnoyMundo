@@ -389,3 +389,21 @@ patched build; every successful install path (patched, original
 fallback, host clone, fresh retry) settles the marker, so the
 refresh happens exactly once and never loops. The one-time cost is
 the old clone's session data (agreement re-seeded by preAgreeVia).
+
+4.6.0 (code 54): bundled Via deleted (asset, ViaPatch, all clone/pre-agree
+machinery in GuestApps). Web logins now use the loader's own contained
+browser (GameWebLoginActivity): header bar with Back + read-only URL
+(displayUrl strips query/fragment) + Close ("Back to game"); fbconnect
+and other scheme redirects are handed to the virtual game by the existing
+navigate()/returnToVirtualGame delivery. Facebook login defaults to this
+browser on every Android version; the cloned FB app is optional via
+Settings > App > "Facebook app login" (default off; turning it on shows
+a warning — Android 17-specific crash-risk text on API 37+) with manual
+"Install Facebook clone" / "Remove Facebook clone" rows (status text,
+confirm dialogs, async GuestApps.ensureFacebook/removeFacebook with
+snackbar feedback). Setup pre-clone runs only while the toggle is on.
+Loader library toggle removed per user (library always loads;
+KEY_LIB_ENABLED/isLibEnabled gone, diagnostics no longer reports
+enabled=). User's device test pending: FB weblogin redirect into the
+game + Twitter/Discord authorize in the built-in browser (no OK prompt
+anywhere now — redirects hand off directly).

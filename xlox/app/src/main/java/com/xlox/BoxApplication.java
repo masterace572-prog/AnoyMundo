@@ -153,14 +153,6 @@ public class BoxApplication extends Application
                 Log.e(LOAD_TAG, "ELF alignment: " + alignment);
             }
 
-            // User bisect/workaround (Settings > Loader library): with
-            // the library off the game launches on its own, which tells
-            // a crash apart from this library on new Android releases.
-            if (!LibManager.isLibEnabled(ctx)) {
-                Log.i(LOAD_TAG, "Loader library disabled in Settings; launching the game without it");
-                return;
-            }
-
             // Android 17 (API 37) refuses System.load() on a writable file.
             // The old code deliberately made the library writable here.
             if (!LibManager.makeReadOnly(lib)) {

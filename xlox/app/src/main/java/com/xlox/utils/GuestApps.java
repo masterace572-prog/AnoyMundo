@@ -19,7 +19,6 @@ import androidx.core.content.pm.PackageInfoCompat;
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaApplicationInstaller;
 import net_62v.external.MetaPackageManager;
-import net_62v.external.MetaStorageManager;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -28,7 +27,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -36,9 +34,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.ZipFile;
 
 /**
  * Login helpers cloned into the virtual space, so the game never has
@@ -50,16 +45,19 @@ import java.util.zip.ZipFile;
  *       game's own FB SDK flow then runs against the cloned app and
  *       its {@code fbconnect} return is delivered by the engine,
  *       exactly like on a real device with Facebook installed.</li>
- *   <li><b>Web login</b> — the bundled Via browser APK cloned into
- *       the virtual space and used as a login helper for every web
- *       link the game opens. It is never registered as a host
- *       browser; host Chrome is never involved.</li>
+ *   <li><b>Web login</b> — the loader's own contained browser
+ *       ({@code GameWebLoginActivity}); no guest browser is cloned
+ *       for it and host Chrome is never involved. The cloned
+ *       Facebook app above is optional (Settings toggle, off by
+ *       default) precisely because guest-app helpers are the part
+ *       that can misbehave on new Android releases.</li>
  * </ul>
  *
  * All clone/install work runs on background threads (the engine
  * installer is not safe to call from the main thread) and results
- * are posted back on the main handler. Setup pre-clones both
- * helpers (see {@link #prepareLoginHelpers}); a stale clone whose
+ * are posted back on the main handler. Setup pre-clones Facebook
+ * when app login is enabled (see {@link #prepareLoginHelpers}); a
+ * stale clone whose
  * host app has since been updated is refreshed, missing free space
  * is reported before any uninstall/reinstall, and a watchdog fails
  * a hung clone with {@link Failure#TIMED_OUT} instead of leaving
@@ -71,31 +69,14 @@ public final class GuestApps {
     private static final String TAG = "GuestApps";
     public static final String FACEBOOK = "com.facebook.katana";
     public static final String FACEBOOK_LITE = "com.facebook.lite";
-    public static final String VIA = "mark.via.gp";
-    private static final String VIA_ASSET = "via.apk";
 
     /** How long one clone may take before the watchdog reports TIMED_OUT. */
     private static final long FACEBOOK_TIMEOUT_MS = 120_000L;
-    private static final long VIA_TIMEOUT_MS = 90_000L;
     /** Polling after an install attempt: the engine may finish asynchronously. */
     private static final int WAIT_ATTEMPTS = 10;
     private static final long WAIT_MS = 200L;
     /** Free-space headroom kept free after a clone (stats checks fail open). */
     private static final long SPACE_MARGIN = 32L * 1024L * 1024L;
-    /** Smallest sensible free-space need for the bundled Via install. */
-    private static final long VIA_MIN_BYTES = 8L * 1024L * 1024L;
-    /**
-     * Via's first-run welcome gate: its settings store (SharedPreferences
-     * file "settings") holds int key "agreement2" (default 0); tapping
-     * Agree writes 1. Pre-seeding 1 into the clone's own settings file
-     * makes login links open directly — no manual Agree tap. Verified
-     * against the bundled Via 5.6.1 APK (settings class key agreement2,
-     * Agree handler writes 1); fail-open if anything differs.
-     */
-    private static final Pattern AGREEMENT_ENTRY =
-            Pattern.compile("<([A-Za-z]+)([^>]*name=\"agreement2\"[^>]*)>");
-
-
     public enum Failure { NOT_ON_DEVICE, INSTALL_FAILED, NO_SPACE, TIMED_OUT }
 
     public interface Callback {
@@ -131,20 +112,15 @@ public final class GuestApps {
     // timeout distinguish the run it fired for from a later retry.
     private static final Object PREP_LOCK = new Object();
     private static final List<Callback> FACEBOOK_WAITERS = new ArrayList<>();
-    private static final List<Callback> VIA_WAITERS = new ArrayList<>();
     private static boolean facebookRunning;
-    private static boolean viaRunning;
-    // Setup verification memo (this process only): both helpers were
-    // verified ready at these uptimes. prepareLoginHelpers (called on
+    // Setup verification memo (this process only): Facebook was
+    // verified ready at this uptime. prepareLoginHelpers (called on
     // every home creation, incl. rotations) skips re-verification
     // inside the TTL; login-time ensure* calls always verify for real.
     private static final long PREPARE_MEMO_TTL_MS = 5L * 60L * 1000L;
     private static volatile long facebookReadyAtMs = -PREPARE_MEMO_TTL_MS;
-    private static volatile long viaReadyAtMs = -PREPARE_MEMO_TTL_MS;
     private static Future<?> facebookFuture;
-    private static Future<?> viaFuture;
     private static int facebookRun;
-    private static int viaRun;
 
     private GuestApps() { }
 
@@ -415,304 +391,12 @@ public final class GuestApps {
         }
     }
 
-    // ------------------------------------------------------------ Via helper
-
-    /**
-     * Makes the bundled Via login helper available in the virtual
-     * space: clones a host-installed Via when present, otherwise
-     * installs the APK bundled with the loader; when the host clone
-     * fails the bundled copy is tried as well. Blocking: call from a
-     * background thread only.
-     */
-    public static boolean installBundledVia(Context context) {
-        return installVia(context) == null;
-    }
-
-    /** @return null on success, otherwise the failure to report. */
-    private static Failure installVia(Context context) {
-        try {
-            File helperDir = new File(context.getFilesDir(), "login-helper");
-            boolean refreshForPatch = false;
-            if (isCloned(context, VIA) && !isStaleClone(context, VIA)) {
-                if (!ViaPatch.needsRefresh(helperDir)) {
-                    preAgreeVia(context);
-                    return null;
-                }
-                // An existing clone predates the auto-open build:
-                // replace it once (its data goes with it; the
-                // agreement is re-seeded right after) so the patched
-                // build below is what actually serves logins.
-                Log.i(TAG, "Refreshing the Via clone for the auto-open build");
-                refreshForPatch = true;
-                uninstallQuietly(VIA);
-            }
-            if (!refreshForPatch && isHostInstalled(context, VIA)) {
-                CloneResult result = cloneFromHost(context, VIA);
-                if (result == CloneResult.OK) {
-                    ViaPatch.markInstalled(helperDir);
-                    preAgreeVia(context);
-                    return null;
-                }
-                Log.w(TAG, "Host Via clone unavailable (" + result + "); trying bundled Via");
-                if (result == CloneResult.NO_SPACE) return Failure.NO_SPACE;
-            }
-            if (!hasSpaceFor(context, VIA_MIN_BYTES)) {
-                Log.w(TAG, "Not enough free space for the Via helper");
-                return Failure.NO_SPACE;
-            }
-            File apk = extractViaAsset(context, false);
-            if (apk == null) return Failure.INSTALL_FAILED;
-            // Prefer the auto-open build of the bundled Via: after a
-            // login authorize it used to stop on an "open in app?"
-            // confirmation that only the user's tap would confirm;
-            // the patched build confirms by itself, so a successful
-            // authorize lands straight in the game. If the engine
-            // rejects the rebuilt APK, the patch disables itself for
-            // later installs and the untouched original is retried.
-            File patched = null;
-            try {
-                patched = ViaPatch.tryPatch(apk);
-            } catch (Throwable t) {
-                logAttempt(VIA, "ViaPatch.tryPatch", t);
-            }
-            if (installViaApk(context, patched != null ? patched : apk)) {
-                ViaPatch.markInstalled(helperDir);
-                preAgreeVia(context);
-                return null;
-            }
-            if (patched != null) {
-                Log.w(TAG, "Auto-open Via install failed; disabling the patch and retrying the original");
-                ViaPatch.disable(apk.getParentFile());
-                deleteQuietly(patched);
-                if (installViaApk(context, apk)) {
-                    preAgreeVia(context);
-                    return null;
-                }
-            }
-            // A bad extraction (interrupted first copy, damaged file)
-            // must not fail forever: drop it, extract fresh, retry once.
-            Log.w(TAG, "Bundled Via install failed; re-extracting and retrying once");
-            deleteQuietly(apk);
-            File fresh = extractViaAsset(context, true);
-            if (fresh != null && installViaApk(context, fresh)) {
-                ViaPatch.markInstalled(helperDir);
-                preAgreeVia(context);
-                return null;
-            }
-            return Failure.INSTALL_FAILED;
-        } catch (Throwable t) {
-            logAttempt(VIA, "installVia", t);
-            return Failure.INSTALL_FAILED;
-        }
-    }
-
-    private static boolean installViaApk(Context context, File apk) {
-        try {
-            MetaApplicationInstaller.installAppByPath(apk.getAbsolutePath());
-        } catch (Throwable t) {
-            logAttempt(VIA, "installAppByPath(bundled)", t);
-        }
-        return waitCloned(context, VIA);
-    }
-
-    /**
-     * Pre-accepts Via's first-run welcome inside the clone so the first
-     * web login opens the link directly instead of stopping on the
-     * Agree screen. Writes agreement2=1 into the clone's own
-     * shared_prefs/settings.xml (preserving every other entry, and
-     * writing nothing when the entry is already 1). Best effort: any
-     * failure leaves the manual Agree tap as the fallback. Blocking:
-     * background thread only.
-     */
-    private static void preAgreeVia(Context context) {
-        try {
-            File dataDir = viaDataDir(context);
-            if (dataDir == null) {
-                Log.w(TAG, "Via data dir unavailable; its first-run welcome may still show");
-                return;
-            }
-            File prefsDir = new File(dataDir, "shared_prefs");
-            if (!prefsDir.isDirectory() && !prefsDir.mkdirs() && !prefsDir.isDirectory()) {
-                Log.w(TAG, "Could not open Via shared_prefs dir; its first-run welcome may still show");
-                return;
-            }
-            File settings = new File(prefsDir, "settings.xml");
-            String existing = readText(settings);
-            String updated = withAgreementAccepted(existing);
-            if (updated == null) return; // Already accepted (or nothing to change).
-            File temp = new File(prefsDir, "settings.xml.tmp");
-            deleteQuietly(temp);
-            try (OutputStream os = new FileOutputStream(temp)) {
-                os.write(updated.getBytes(StandardCharsets.UTF_8));
-                os.flush();
-                try {
-                    ((FileOutputStream) os).getFD().sync();
-                } catch (IOException ignored) {
-                    // Best effort durability.
-                }
-            } catch (IOException e) {
-                deleteQuietly(temp);
-                logAttempt(VIA, "preAgreeVia(write)", e);
-                return;
-            }
-            if (!temp.renameTo(settings)) {
-                deleteQuietly(settings);
-                if (!temp.renameTo(settings)) {
-                    Log.w(TAG, "Could not move Via settings into place; its welcome may still show");
-                    deleteQuietly(temp);
-                    return;
-                }
-            }
-            Log.i(TAG, "Via first-run agreement pre-accepted");
-        } catch (Throwable t) {
-            logAttempt(VIA, "preAgreeVia", t);
-        }
-    }
-
-    /** The clone's internal data dir on the host, or null when the engine gives none. */
-    private static File viaDataDir(Context context) {
-        int user = 0;
-        try {
-            user = Integer.parseInt(GameLoginRouter.USER);
-        } catch (Throwable ignored) {
-            user = 0;
-        }
-        try {
-            File dir = MetaStorageManager.obtainAppDataDir(VIA, user);
-            if (dir != null) return dir;
-        } catch (Throwable t) {
-            logAttempt(VIA, "obtainAppDataDir(int)", t);
-        }
-        try {
-            return MetaStorageManager.obtainAppDataDir(VIA, GameLoginRouter.USER);
-        } catch (Throwable t) {
-            logAttempt(VIA, "obtainAppDataDir(String)", t);
-            return null;
-        }
-    }
-
-    private static String readText(File file) {
-        if (file == null || !file.isFile() || !file.canRead()) return "";
-        try (InputStream in = new FileInputStream(file);
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int read;
-            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
-        } catch (Throwable t) {
-            logAttempt(VIA, "readSettings", t);
-            return "";
-        }
-    }
-
-    /**
-     * Settings XML with agreement2 forced to int 1, preserving all other
-     * entries. Returns null when the entry already is int 1 (no write
-     * needed) — important because rewriting a running Via's prefs file
-     * from outside would be ignored by its in-memory cache anyway.
-     */
-    private static String withAgreementAccepted(String existing) {
-        String entry = "<int name=\"agreement2\" value=\"1\" />";
-        if (existing == null || !existing.contains("<map")) {
-            return "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
-                    + "<map>\n    " + entry + "\n</map>\n";
-        }
-        Matcher matcher = AGREEMENT_ENTRY.matcher(existing);
-        if (matcher.find()) {
-            String tag = matcher.group();
-            if (tag.startsWith("<int") && tag.contains("value=\"1\"")) return null;
-            return existing.substring(0, matcher.start()) + entry
-                    + existing.substring(matcher.end());
-        }
-        int close = existing.indexOf("</map>");
-        if (close < 0) return null;
-        return existing.substring(0, close) + "    " + entry + "\n" + existing.substring(close);
-    }
-
-    /**
-     * The bundled Via APK on disk, verified before use: an existing
-     * file is reused only when it is a readable ZIP carrying a
-     * manifest; otherwise it is extracted to a temp file, synced,
-     * verified and only then renamed into place, so an interrupted
-     * copy can never be mistaken for the real helper.
-     */
-    private static File extractViaAsset(Context context, boolean forceFresh) {
-        try {
-            File dir = new File(context.getFilesDir(), "login-helper");
-            if (!dir.exists()) dir.mkdirs();
-            File out = new File(dir, "via.apk");
-            if (!forceFresh && verifyApk(out)) return out;
-            File temp = new File(dir, "via.apk.tmp");
-            deleteQuietly(temp);
-            long copied = 0L;
-            try (InputStream in = context.getAssets().open(VIA_ASSET);
-                 OutputStream os = new FileOutputStream(temp)) {
-                byte[] buffer = new byte[131072];
-                int read;
-                while ((read = in.read(buffer)) != -1) {
-                    if (Thread.currentThread().isInterrupted()) {
-                        throw new IOException("interrupted");
-                    }
-                    os.write(buffer, 0, read);
-                    copied += read;
-                }
-                os.flush();
-                try {
-                    ((FileOutputStream) os).getFD().sync();
-                } catch (IOException ignored) {
-                    // Best effort durability.
-                }
-            } catch (IOException e) {
-                deleteQuietly(temp);
-                logAttempt(VIA, "extractViaAsset", e);
-                return null;
-            }
-            if (copied == 0 || !verifyApk(temp)) {
-                Log.w(TAG, "Extracted Via asset failed verification");
-                deleteQuietly(temp);
-                return null;
-            }
-            deleteQuietly(out);
-            if (!temp.renameTo(out)) {
-                Log.w(TAG, "Could not move the extracted Via asset into place");
-                deleteQuietly(temp);
-                return null;
-            }
-            out.setReadable(true, false);
-            return verifyApk(out) ? out : null;
-        } catch (Throwable t) {
-            logAttempt(VIA, "extractViaAsset", t);
-            return null;
-        }
-    }
-
-    /** True for a non-trivial readable ZIP (APK) with a manifest entry. */
-    private static boolean verifyApk(File apk) {
-        if (apk == null || !apk.isFile() || !apk.canRead() || apk.length() < 4096L) return false;
-        ZipFile zip = null;
-        try {
-            zip = new ZipFile(apk);
-            return zip.getEntry("AndroidManifest.xml") != null;
-        } catch (Throwable ignored) {
-            return false;
-        } finally {
-            if (zip != null) {
-                try { zip.close(); } catch (Throwable ignored) { }
-            }
-        }
-    }
-
-    private static void deleteQuietly(File file) {
-        if (file != null && file.exists() && !file.delete()) {
-            Log.w(TAG, "Could not delete " + file.getName());
-        }
-    }
-
     // ------------------------------------------------------------ ensure*
 
     /**
-     * Setup-time pre-clone: clones Facebook and the Via helper into
-     * the virtual space (refreshing stale copies) so the first
+     * Setup-time pre-clone: when Facebook app login is enabled,
+     * clones Facebook into the virtual space (refreshing stale
+     * copies) so the first
      * in-game login attempt already works — no clone-then-retry
      * inside the game. Runs the real readiness check on a worker
      * every time; the remembered flags are only a record of the
@@ -727,7 +411,7 @@ public final class GuestApps {
         SharedPreferences prefs = app.getSharedPreferences(
                 "guest_login_helpers", Context.MODE_PRIVATE);
         long now = SystemClock.elapsedRealtime();
-        if (now - facebookReadyAtMs >= PREPARE_MEMO_TTL_MS) {
+        if (isFacebookAppEnabled(app) && now - facebookReadyAtMs >= PREPARE_MEMO_TTL_MS) {
             ensureFacebook(app, new Callback() {
                 @Override
                 public void onReady() {
@@ -741,23 +425,6 @@ public final class GuestApps {
                     facebookReadyAtMs = 0L;
                     prefs.edit().putBoolean("facebook_ready", false).apply();
                     Log.w(TAG, "Facebook pre-clone deferred (" + failure + ")");
-                }
-            });
-        }
-        if (now - viaReadyAtMs >= PREPARE_MEMO_TTL_MS) {
-            ensureVia(app, new Callback() {
-                @Override
-                public void onReady() {
-                    viaReadyAtMs = SystemClock.elapsedRealtime();
-                    prefs.edit().putBoolean("via_ready", true).apply();
-                    Log.i(TAG, "Via login helper ready");
-                }
-
-                @Override
-                public void onFailed(Failure failure) {
-                    viaReadyAtMs = 0L;
-                    prefs.edit().putBoolean("via_ready", false).apply();
-                    Log.w(TAG, "Via pre-clone deferred (" + failure + ")");
                 }
             });
         }
@@ -783,48 +450,104 @@ public final class GuestApps {
                     logAttempt(FACEBOOK, "prepareFacebook", t);
                     failure = Failure.INSTALL_FAILED;
                 }
-                complete(FACEBOOK_WAITERS, true, run, failure);
+                complete(run, failure);
             });
         } catch (Throwable t) {
-            complete(FACEBOOK_WAITERS, true, run, Failure.INSTALL_FAILED);
+            complete(run, Failure.INSTALL_FAILED);
             return;
         }
         synchronized (PREP_LOCK) {
             if (facebookRunning && facebookRun == run) facebookFuture = future;
         }
-        scheduleTimeout(true, run);
+        scheduleTimeout(run);
     }
 
-    /** Ensures the Via web login helper is cloned; result arrives on the main thread. */
-    public static void ensureVia(Context context, Callback callback) {
-        Context app = context.getApplicationContext();
-        int run;
-        synchronized (PREP_LOCK) {
-            if (callback != null) VIA_WAITERS.add(callback);
-            if (viaRunning) return;
-            viaRunning = true;
-            run = ++viaRun;
-        }
-        Future<?> future;
+    /** Settings key: the user opted into cloned-Facebook-app login (off by default; FB login uses the built-in browser). */
+    public static final String KEY_FB_APP_ENABLED = "fb_app_login_enabled";
+
+    /** True when FB login should use the cloned Facebook app. Never throws. */
+    public static boolean isFacebookAppEnabled(Context context) {
         try {
-            future = WORKER.submit(() -> {
-                Failure failure;
-                try {
-                    failure = installVia(app);
-                } catch (Throwable t) {
-                    logAttempt(VIA, "prepareVia", t);
-                    failure = Failure.INSTALL_FAILED;
-                }
-                complete(VIA_WAITERS, false, run, failure);
+            return new Prefs(context).getBool(KEY_FB_APP_ENABLED, false);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static void setFacebookAppEnabled(Context context, boolean enabled) {
+        try {
+            new Prefs(context).setBool(KEY_FB_APP_ENABLED, enabled);
+        } catch (Throwable t) {
+            logAttempt(FACEBOOK, "setFacebookAppEnabled", t);
+        }
+    }
+
+    /** True when a usable Facebook clone is present. Never throws. */
+    public static boolean isFacebookCloned(Context context) {
+        try {
+            return clonedFacebook(context) != null;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Reports clone presence on the main thread (onReady = installed). */
+    public static void facebookCloneState(Context context, Callback callback) {
+        Context app = context.getApplicationContext();
+        try {
+            WORKER.submit(() -> {
+                boolean cloned = isFacebookCloned(app);
+                MAIN.post(() -> {
+                    if (callback == null) return;
+                    if (cloned) callback.onReady();
+                    else callback.onFailed(Failure.INSTALL_FAILED);
+                });
             });
         } catch (Throwable t) {
-            complete(VIA_WAITERS, false, run, Failure.INSTALL_FAILED);
-            return;
+            MAIN.post(() -> {
+                if (callback != null) callback.onFailed(Failure.INSTALL_FAILED);
+            });
         }
+    }
+
+    /**
+     * Removes the cloned Facebook app(s) so the environment returns
+     * to normal if the clone misbehaves; result on the main thread.
+     * Refuses while a clone run is in flight instead of racing it.
+     */
+    public static void removeFacebook(Context context, Callback callback) {
+        Context app = context.getApplicationContext();
         synchronized (PREP_LOCK) {
-            if (viaRunning && viaRun == run) viaFuture = future;
+            if (facebookRunning) {
+                MAIN.post(() -> {
+                    if (callback != null) callback.onFailed(Failure.INSTALL_FAILED);
+                });
+                return;
+            }
         }
-        scheduleTimeout(false, run);
+        try {
+            WORKER.submit(() -> {
+                Failure failure = null;
+                try {
+                    uninstallQuietly(FACEBOOK);
+                    uninstallQuietly(FACEBOOK_LITE);
+                    if (isFacebookCloned(app)) failure = Failure.INSTALL_FAILED;
+                } catch (Throwable t) {
+                    logAttempt(FACEBOOK, "removeFacebook", t);
+                    failure = Failure.INSTALL_FAILED;
+                }
+                Failure result = failure;
+                MAIN.post(() -> {
+                    if (callback == null) return;
+                    if (result == null) callback.onReady();
+                    else callback.onFailed(result);
+                });
+            });
+        } catch (Throwable t) {
+            MAIN.post(() -> {
+                if (callback != null) callback.onFailed(Failure.INSTALL_FAILED);
+            });
+        }
     }
 
     /** @return null when a usable Facebook clone is (now) present. */
@@ -856,55 +579,38 @@ public final class GuestApps {
         }
     }
 
-    private static void scheduleTimeout(boolean facebook, int run) {
+    private static void scheduleTimeout(int run) {
         try {
-            WATCHDOG.schedule(() -> timeoutRun(facebook, run),
-                    facebook ? FACEBOOK_TIMEOUT_MS : VIA_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+            WATCHDOG.schedule(() -> timeoutRun(run), FACEBOOK_TIMEOUT_MS, TimeUnit.MILLISECONDS);
         } catch (Throwable ignored) {
             // The worker result still arrives without the watchdog.
         }
     }
 
-    private static void timeoutRun(boolean facebook, int run) {
+    private static void timeoutRun(int run) {
         List<Callback> waiters;
         Future<?> future;
         synchronized (PREP_LOCK) {
-            if (facebook) {
-                if (!facebookRunning || facebookRun != run) return;
-                facebookRunning = false;
-                future = facebookFuture;
-                facebookFuture = null;
-                waiters = new ArrayList<>(FACEBOOK_WAITERS);
-                FACEBOOK_WAITERS.clear();
-                Log.w(TAG, "Facebook clone timed out");
-            } else {
-                if (!viaRunning || viaRun != run) return;
-                viaRunning = false;
-                future = viaFuture;
-                viaFuture = null;
-                waiters = new ArrayList<>(VIA_WAITERS);
-                VIA_WAITERS.clear();
-                Log.w(TAG, "Via clone timed out");
-            }
+            if (!facebookRunning || facebookRun != run) return;
+            facebookRunning = false;
+            future = facebookFuture;
+            facebookFuture = null;
+            waiters = new ArrayList<>(FACEBOOK_WAITERS);
+            FACEBOOK_WAITERS.clear();
+            Log.w(TAG, "Facebook clone timed out");
         }
         if (future != null) future.cancel(true);
         postAll(waiters, Failure.TIMED_OUT);
     }
 
-    private static void complete(List<Callback> waiterList, boolean facebook, int run, Failure failure) {
+    private static void complete(int run, Failure failure) {
         List<Callback> waiters;
         synchronized (PREP_LOCK) {
-            if (facebook) {
-                if (!facebookRunning || facebookRun != run) return;
-                facebookRunning = false;
-                facebookFuture = null;
-            } else {
-                if (!viaRunning || viaRun != run) return;
-                viaRunning = false;
-                viaFuture = null;
-            }
-            waiters = new ArrayList<>(waiterList);
-            waiterList.clear();
+            if (!facebookRunning || facebookRun != run) return;
+            facebookRunning = false;
+            facebookFuture = null;
+            waiters = new ArrayList<>(FACEBOOK_WAITERS);
+            FACEBOOK_WAITERS.clear();
         }
         postAll(waiters, failure);
     }
@@ -937,29 +643,6 @@ public final class GuestApps {
                 logAttempt(packageName, "launchApp", fallback);
                 return false;
             }
-        }
-    }
-
-    /** Opens a web link in the cloned Via helper, inside the virtual space. */
-    public static boolean openLinkInVia(Context context, String url) {
-        try {
-            Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    .setPackage(VIA)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ActivityInfo info = null;
-            try {
-                info = MetaPackageManager.resolveActivityInfo(view);
-            } catch (Throwable t) {
-                logAttempt(VIA, "resolveActivityInfo", t);
-            }
-            if (info != null && VIA.equals(info.packageName) && info.enabled && info.name != null) {
-                view.setComponent(new ComponentName(info.packageName, info.name));
-            }
-            MetaActivityManager.launchIntent(view, GameLoginRouter.USER);
-            return true;
-        } catch (Throwable t) {
-            logAttempt(VIA, "openLinkInVia", t);
-            return false;
         }
     }
 
