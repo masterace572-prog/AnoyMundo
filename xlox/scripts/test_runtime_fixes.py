@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 47', gradle)
-        self.assertIn("versionName '4.5.2'", gradle)
+        self.assertIn('versionCode 48', gradle)
+        self.assertIn("versionName '4.5.3'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -135,6 +135,12 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('NO_SPACE', guests)
         self.assertIn('TIMED_OUT', guests)
         self.assertIn('verifyApk', guests)
+        # Via's first-run welcome is pre-accepted (agreement2=1 in the
+        # clone's settings.xml) so web logins open without a manual tap.
+        self.assertIn('preAgreeVia', guests)
+        self.assertIn('obtainAppDataDir', guests)
+        self.assertIn('agreement2', guests)
+        self.assertIn('settings.xml', guests)
         self.assertIn('R.string.game_login_no_space',
                       (JAVA / 'GameWebLoginActivity.java').read_text())
         identity = (JAVA / 'utils/DeviceIdentity.java').read_text()

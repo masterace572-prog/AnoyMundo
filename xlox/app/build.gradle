@@ -94,8 +94,10 @@ android {
         // 4.5.2: hardened error handling — stale-clone refresh, clone
         // watchdog + space checks, Via asset integrity, verified device-ID
         // saves (fsync + read-back + cross-process lock).
-        versionCode 47
-        versionName '4.5.2'
+        // 4.5.3: Via first-run welcome pre-accepted (agreement2=1 seeded
+        // into the clone's settings at setup), so web logins open directly.
+        versionCode 48
+        versionName '4.5.3'
 
         vectorDrawables {
             useSupportLibrary true

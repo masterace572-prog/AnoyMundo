@@ -18,13 +18,16 @@ import androidx.core.content.pm.PackageInfoCompat;
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaApplicationInstaller;
 import net_62v.external.MetaPackageManager;
+import net_62v.external.MetaStorageManager;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -32,6 +35,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
 
 /**
@@ -78,6 +83,17 @@ public final class GuestApps {
     private static final long SPACE_MARGIN = 32L * 1024L * 1024L;
     /** Smallest sensible free-space need for the bundled Via install. */
     private static final long VIA_MIN_BYTES = 8L * 1024L * 1024L;
+    /**
+     * Via's first-run welcome gate: its settings store (SharedPreferences
+     * file "settings") holds int key "agreement2" (default 0); tapping
+     * Agree writes 1. Pre-seeding 1 into the clone's own settings file
+     * makes login links open directly — no manual Agree tap. Verified
+     * against the bundled Via 5.6.1 APK (settings class key agreement2,
+     * Agree handler writes 1); fail-open if anything differs.
+     */
+    private static final Pattern AGREEMENT_ENTRY =
+            Pattern.compile("<([A-Za-z]+)([^>]*name=\"agreement2\"[^>]*)>");
+
 
     public enum Failure { NOT_ON_DEVICE, INSTALL_FAILED, NO_SPACE, TIMED_OUT }
 
@@ -407,10 +423,16 @@ public final class GuestApps {
     /** @return null on success, otherwise the failure to report. */
     private static Failure installVia(Context context) {
         try {
-            if (isCloned(context, VIA) && !isStaleClone(context, VIA)) return null;
+            if (isCloned(context, VIA) && !isStaleClone(context, VIA)) {
+                preAgreeVia(context);
+                return null;
+            }
             if (isHostInstalled(context, VIA)) {
                 CloneResult result = cloneFromHost(context, VIA);
-                if (result == CloneResult.OK) return null;
+                if (result == CloneResult.OK) {
+                    preAgreeVia(context);
+                    return null;
+                }
                 Log.w(TAG, "Host Via clone unavailable (" + result + "); trying bundled Via");
                 if (result == CloneResult.NO_SPACE) return Failure.NO_SPACE;
             }
@@ -420,13 +442,19 @@ public final class GuestApps {
             }
             File apk = extractViaAsset(context, false);
             if (apk == null) return Failure.INSTALL_FAILED;
-            if (installViaApk(context, apk)) return null;
+            if (installViaApk(context, apk)) {
+                preAgreeVia(context);
+                return null;
+            }
             // A bad extraction (interrupted first copy, damaged file)
             // must not fail forever: drop it, extract fresh, retry once.
             Log.w(TAG, "Bundled Via install failed; re-extracting and retrying once");
             deleteQuietly(apk);
             File fresh = extractViaAsset(context, true);
-            if (fresh != null && installViaApk(context, fresh)) return null;
+            if (fresh != null && installViaApk(context, fresh)) {
+                preAgreeVia(context);
+                return null;
+            }
             return Failure.INSTALL_FAILED;
         } catch (Throwable t) {
             logAttempt(VIA, "installVia", t);
@@ -441,6 +469,120 @@ public final class GuestApps {
             logAttempt(VIA, "installAppByPath(bundled)", t);
         }
         return waitCloned(context, VIA);
+    }
+
+    /**
+     * Pre-accepts Via's first-run welcome inside the clone so the first
+     * web login opens the link directly instead of stopping on the
+     * Agree screen. Writes agreement2=1 into the clone's own
+     * shared_prefs/settings.xml (preserving every other entry, and
+     * writing nothing when the entry is already 1). Best effort: any
+     * failure leaves the manual Agree tap as the fallback. Blocking:
+     * background thread only.
+     */
+    private static void preAgreeVia(Context context) {
+        try {
+            File dataDir = viaDataDir(context);
+            if (dataDir == null) {
+                Log.w(TAG, "Via data dir unavailable; its first-run welcome may still show");
+                return;
+            }
+            File prefsDir = new File(dataDir, "shared_prefs");
+            if (!prefsDir.isDirectory() && !prefsDir.mkdirs() && !prefsDir.isDirectory()) {
+                Log.w(TAG, "Could not open Via shared_prefs dir; its first-run welcome may still show");
+                return;
+            }
+            File settings = new File(prefsDir, "settings.xml");
+            String existing = readText(settings);
+            String updated = withAgreementAccepted(existing);
+            if (updated == null) return; // Already accepted (or nothing to change).
+            File temp = new File(prefsDir, "settings.xml.tmp");
+            deleteQuietly(temp);
+            try (OutputStream os = new FileOutputStream(temp)) {
+                os.write(updated.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                try {
+                    ((FileOutputStream) os).getFD().sync();
+                } catch (IOException ignored) {
+                    // Best effort durability.
+                }
+            } catch (IOException e) {
+                deleteQuietly(temp);
+                logAttempt(VIA, "preAgreeVia(write)", e);
+                return;
+            }
+            if (!temp.renameTo(settings)) {
+                deleteQuietly(settings);
+                if (!temp.renameTo(settings)) {
+                    Log.w(TAG, "Could not move Via settings into place; its welcome may still show");
+                    deleteQuietly(temp);
+                    return;
+                }
+            }
+            Log.i(TAG, "Via first-run agreement pre-accepted");
+        } catch (Throwable t) {
+            logAttempt(VIA, "preAgreeVia", t);
+        }
+    }
+
+    /** The clone's internal data dir on the host, or null when the engine gives none. */
+    private static File viaDataDir(Context context) {
+        int user = 0;
+        try {
+            user = Integer.parseInt(GameLoginRouter.USER);
+        } catch (Throwable ignored) {
+            user = 0;
+        }
+        try {
+            File dir = MetaStorageManager.obtainAppDataDir(VIA, user);
+            if (dir != null) return dir;
+        } catch (Throwable t) {
+            logAttempt(VIA, "obtainAppDataDir(int)", t);
+        }
+        try {
+            return MetaStorageManager.obtainAppDataDir(VIA, GameLoginRouter.USER);
+        } catch (Throwable t) {
+            logAttempt(VIA, "obtainAppDataDir(String)", t);
+            return null;
+        }
+    }
+
+    private static String readText(File file) {
+        if (file == null || !file.isFile() || !file.canRead()) return "";
+        try (InputStream in = new FileInputStream(file);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Throwable t) {
+            logAttempt(VIA, "readSettings", t);
+            return "";
+        }
+    }
+
+    /**
+     * Settings XML with agreement2 forced to int 1, preserving all other
+     * entries. Returns null when the entry already is int 1 (no write
+     * needed) — important because rewriting a running Via's prefs file
+     * from outside would be ignored by its in-memory cache anyway.
+     */
+    private static String withAgreementAccepted(String existing) {
+        String entry = "<int name=\"agreement2\" value=\"1\" />";
+        if (existing == null || !existing.contains("<map")) {
+            return "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
+                    + "<map>\n    " + entry + "\n</map>\n";
+        }
+        Matcher matcher = AGREEMENT_ENTRY.matcher(existing);
+        if (matcher.find()) {
+            String tag = matcher.group();
+            if (tag.startsWith("<int") && tag.contains("value=\"1\"")) return null;
+            return existing.substring(0, matcher.start()) + entry
+                    + existing.substring(matcher.end());
+        }
+        int close = existing.indexOf("</map>");
+        if (close < 0) return null;
+        return existing.substring(0, close) + "    " + entry + "\n" + existing.substring(close);
     }
 
     /**

@@ -310,3 +310,16 @@ per install, different per device, never delete/rename.
 loaders-v4.5.2-47 published (Latest, asset 13,634,501 B). Note: push
 events preserve an existing same-tag release; each version bump creates
 its own tag/release. Awaiting user device test of 4.5.2.
+
+4.5.3: Via first-run welcome no longer needs a manual Agree tap.
+Reverse-engineered bundled Via 5.6.1 (androguard): Shell activity gate
+reads int pref "agreement2" (default 0) from SharedPreferences file
+"settings" (backend class h.a.y.j.e); Agree writes 1 via settings
+D(1)->E2 (dual-write to in-memory cache f + settings file). Resolution
+falls through cache->settings, so seeding settings.xml suffices.
+GuestApps.preAgreeVia writes/merges agreement2=1 (atomic tmp+rename,
+preserving other entries, no-op when already 1) into the clone's
+shared_prefs via MetaStorageManager.obtainAppDataDir(VIA, 0) (+String
+overload fallback), called on every successful installVia path
+including the already-cloned setup pass. Fail-open: any failure keeps
+the manual tap. Version 4.5.3 (48).
