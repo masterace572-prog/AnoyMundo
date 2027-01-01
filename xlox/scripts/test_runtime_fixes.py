@@ -37,23 +37,27 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn("anoyImplementation files('libs/mundo-release.aar')", gradle)
         self.assertIn("anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')", gradle)
         lv10 = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
-        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '444ddceef8473690057a824ee36d967737861bb92d64a7619d44a9ece263f6e4')
+        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), 'ecf1f8dc356869ac73c2cf4cd5dc2281642524f7b70f5dc839ff377daa956c31')
         self.assertNotIn('test-inputs', gradle)
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 72', gradle)
+        self.assertIn('versionCode 73', gradle)
         self.assertIn("versionName '4.5.0'", gradle)
 
-    def test_mundo_engine_is_the_unmodified_original(self):
-        # Clean-stable policy: the bundled engine is the original,
-        # unmodified Mundo LV10 AAR from the project root — no gate
-        # patching, no Via/FB-clone/browser layers on top. The
-        # bundled file must stay byte-identical to the root copy.
-        bundled = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
-        original = ROOT.parent / 'mundo-release-lv10_patched.aar'
-        self.assertEqual(hashlib.sha256(bundled.read_bytes()).hexdigest(),
-                         hashlib.sha256(original.read_bytes()).hexdigest())
+    def test_mundo_native_delivery_gates_are_bypassed(self):
+        # The bundled engine is the project-root original with only
+        # the native delivery gates (15699) bypassed by
+        # patch_mundo_gate.py: the wrap returns null (dropping
+        # fbconnect returns -> blank screen after browser login)
+        # unless the native flag parses to "true". Enforce the
+        # patches so a swapped/regenerated AAR fails loudly.
+        script = ROOT / 'scripts/patch_mundo_gate.py'
+        aar_name = 'mundo-release-lv10_patched.aar'
+        result = subprocess.run(
+            [sys.executable, str(script), '--check', str(ROOT / 'app/libs' / aar_name)],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, f'{aar_name}: {result.stdout} {result.stderr}')
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
         # Facebook sign-in opens in the loader's contained WebView and the

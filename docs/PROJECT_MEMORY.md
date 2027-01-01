@@ -698,3 +698,13 @@ unwired. Gate-15699 AAR patch deliberately NOT re-applied:
 stock activation already delivers returns on device (TW works),
 and the clean-AAR policy stands; revisit only if FB/TW returns
 drop on the FB-knob build.
+
+4.5.0-73: device evidence after the FB knob — FB browser login
+completes, but on redirect the game lands on a blank BGMI-titled
+screen: the return is dropped at delivery gate 15699 (decompiled
+公关 wrap returns null unless MNative flag parses true). Applied
+patch_mundo_gate.py to the root original: patched classes
+verified byte-identical to the proven patched AAR (0 differing
+classes.jar entries; only aar-metadata minCompileSdk 37 vs 36 —
+build metadata gate already disabled). Bundled sha ecf1f8dc...
+versionCode 73. FB knob + crash census unchanged.

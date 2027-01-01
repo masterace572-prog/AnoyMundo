@@ -44,8 +44,14 @@ Device test still needed to confirm FB sign-in completes with it.
 - This is the gate `xlox/scripts/patch_mundo_gate.py` used to
   bypass on the old patched AAR. On the current **unmodified**
   AAR the behaviour is stock/activation-dependent.
-- Options, none applied now:
-  a. Leave stock (current clean-stable policy).
+- Update (4.5.0-73): option (b) applied after device evidence —
+  FB browser login completed but the redirect landed on a blank
+  BGMI screen (return dropped at this gate). Bundled AAR is now
+  the root original with only these gate sites patched
+  (`patch_mundo_gate.py --check` clean; patched classes verified
+  byte-identical to the previously proven patched build).
+- Options considered:
+  a. Leave stock (previous clean-stable policy).
   b. Re-apply the proven bytecode gate patch to a *copy* of the
      AAR (mods the engine file — reverses the clean-AAR decision;
      needs an explicit user call).
