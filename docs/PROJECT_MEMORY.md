@@ -304,3 +304,9 @@ prepare-failed) with Try again; misleading "continue with web login"
 text removed. OBB random folder explained: the engine's virtual
 storage root inside Android/obb/com.xlox/<generated id>/... — stable
 per install, different per device, never delete/rename.
+4.5.2 shipped: CI 53156824766 SUCCESS after two compile-fix rounds
+(SDK36 removed ApplicationInfo.versionCode + PackageInfo.longVersionCode
+-> PackageInfoCompat; Os.open returns FileDescriptor). Release
+loaders-v4.5.2-47 published (Latest, asset 13,634,501 B). Note: push
+events preserve an existing same-tag release; each version bump creates
+its own tag/release. Awaiting user device test of 4.5.2.
