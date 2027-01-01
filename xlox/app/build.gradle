@@ -109,8 +109,11 @@ android {
         // 4.5.7: bundled Via auto-confirms its "open in app?" prompt
         // after a login authorize (bytecode-patched at clone time,
         // fail-open) so success lands straight in the game.
-        versionCode 52
-        versionName '4.5.7'
+        // 4.5.8: a Via clone made before 4.5.7 is refreshed once so
+        // the auto-open build actually replaces it (marker-guarded,
+        // original APK fallback unchanged).
+        versionCode 53
+        versionName '4.5.8'
 
         vectorDrawables {
             useSupportLibrary true

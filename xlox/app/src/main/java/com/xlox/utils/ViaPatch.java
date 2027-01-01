@@ -54,6 +54,7 @@ final class ViaPatch {
     private static final String TAG = "ViaPatch";
     private static final String PATCHED_NAME = "via-ao.apk";
     private static final String DISABLED_NAME = "via-ao.disabled";
+    private static final String INSTALLED_NAME = "via-ao.installed";
     private static final String DEX_ENTRY = "classes.dex";
 
     // The navigation handler that shows the confirmation dialog.
@@ -141,14 +142,43 @@ final class ViaPatch {
 
     /** Records that the engine rejected the patched build; never patched again. */
     static void disable(File dir) {
+        writeMarker(dir, DISABLED_NAME);
+    }
+
+    /**
+     * True when the currently cloned Via predates the auto-open
+     * build (neither settled nor disabled marker on disk yet), so
+     * the caller replaces the clone once instead of early-returning
+     * on it forever.
+     */
+    static boolean needsRefresh(File dir) {
+        try {
+            return dir != null
+                    && !new File(dir, INSTALLED_NAME).isFile()
+                    && !isDisabled(dir);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Records that the current clone is settled (auto-open build,
+     * host clone, or original fallback) and must not be force
+     * refreshed again.
+     */
+    static void markInstalled(File dir) {
+        writeMarker(dir, INSTALLED_NAME);
+    }
+
+    private static void writeMarker(File dir, String name) {
         try {
             if (dir == null) return;
             if (!dir.exists()) dir.mkdirs();
-            try (OutputStream os = new FileOutputStream(new File(dir, DISABLED_NAME))) {
+            try (OutputStream os = new FileOutputStream(new File(dir, name))) {
                 os.write(1);
             }
         } catch (Throwable t) {
-            Log.w(TAG, "Could not record the Via patch disable marker", t);
+            Log.w(TAG, "Could not record Via patch marker " + name, t);
         }
     }
 

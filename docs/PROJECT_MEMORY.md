@@ -379,3 +379,13 @@ Host-cloned Via path unchanged (unpatched). Verified offline by
 mirroring the patch in Python + androguard disassembly of the patched
 method. Android 17 crash bisect (4.5.6 Loader library toggle) remains
 parked pending the user's device result.
+
+4.5.8 (code 53): delivery of the 4.5.7 auto-open patch to devices
+whose Via clone already exists (installVia early-returned on a
+cloned+fresh Via, so the patched build would never install).
+ViaPatch.needsRefresh (no via-ao.installed / via-ao.disabled marker)
+makes installVia uninstall the old clone once and install the
+patched build; every successful install path (patched, original
+fallback, host clone, fresh retry) settles the marker, so the
+refresh happens exactly once and never loops. The one-time cost is
+the old clone's session data (agreement re-seeded by preAgreeVia).

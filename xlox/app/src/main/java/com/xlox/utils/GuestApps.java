@@ -431,13 +431,25 @@ public final class GuestApps {
     /** @return null on success, otherwise the failure to report. */
     private static Failure installVia(Context context) {
         try {
+            File helperDir = new File(context.getFilesDir(), "login-helper");
+            boolean refreshForPatch = false;
             if (isCloned(context, VIA) && !isStaleClone(context, VIA)) {
-                preAgreeVia(context);
-                return null;
+                if (!ViaPatch.needsRefresh(helperDir)) {
+                    preAgreeVia(context);
+                    return null;
+                }
+                // An existing clone predates the auto-open build:
+                // replace it once (its data goes with it; the
+                // agreement is re-seeded right after) so the patched
+                // build below is what actually serves logins.
+                Log.i(TAG, "Refreshing the Via clone for the auto-open build");
+                refreshForPatch = true;
+                uninstallQuietly(VIA);
             }
-            if (isHostInstalled(context, VIA)) {
+            if (!refreshForPatch && isHostInstalled(context, VIA)) {
                 CloneResult result = cloneFromHost(context, VIA);
                 if (result == CloneResult.OK) {
+                    ViaPatch.markInstalled(helperDir);
                     preAgreeVia(context);
                     return null;
                 }
@@ -464,6 +476,7 @@ public final class GuestApps {
                 logAttempt(VIA, "ViaPatch.tryPatch", t);
             }
             if (installViaApk(context, patched != null ? patched : apk)) {
+                ViaPatch.markInstalled(helperDir);
                 preAgreeVia(context);
                 return null;
             }
@@ -482,6 +495,7 @@ public final class GuestApps {
             deleteQuietly(apk);
             File fresh = extractViaAsset(context, true);
             if (fresh != null && installViaApk(context, fresh)) {
+                ViaPatch.markInstalled(helperDir);
                 preAgreeVia(context);
                 return null;
             }
