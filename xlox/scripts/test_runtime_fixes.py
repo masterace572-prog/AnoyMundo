@@ -44,58 +44,42 @@ class AndroidWiring(unittest.TestCase):
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
 
-    def test_alias_preserves_original_filters_but_targets_the_return_bridge(self):
+    def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')
         alias = next(e for e in app.findall('activity-alias')
                      if e.get(ANDROID + 'name') == 'top.bienvenido.mundo.FBLoginAbility')
-        self.assertEqual(alias.get(ANDROID + 'targetActivity'), 'com.xlox.GameLoginCallbackActivity')
-        self.assertEqual(alias.get(TOOLS + 'replace'), 'android:targetActivity')
-        self.assertIsNone(alias.get(TOOLS + 'node'))  # Do not replace/drop the inherited filters.
-        with ZipFile(ROOT / 'app/libs/mundo-release.aar') as aar:
-            old = ET.fromstring(aar.read('AndroidManifest.xml')).find('application')
-        old_alias = next(e for e in old.findall('activity-alias')
-                         if e.get(ANDROID + 'name') == 'top.bienvenido.mundo.FBLoginAbility')
-        schemes = {e.get(ANDROID + 'scheme') for e in old_alias.findall('.//data')}
-        self.assertTrue({'fbconnect', 'imobile1450', 'tencent1106545419'} <= schemes)
-        names = [e.get(ANDROID + 'name') for e in app]
-        self.assertLess(names.index('.GameLoginCallbackActivity'), names.index('top.bienvenido.mundo.FBLoginAbility'))
+        # No retarget: the compiled core (MundoIntermediary) owns delivery,
+        # so the generic virtual-launch path cannot drop OAuth transactions.
+        self.assertIsNone(alias.get(ANDROID + 'targetActivity'))
+        self.assertNotIn('targetActivity', alias.get(TOOLS + 'replace', ''))
+        own_schemes = {e.get(ANDROID + 'scheme') for e in alias.findall('.//data')}
+        self.assertTrue({'twittersdk', 'twitterkit', 'twitter',
+                         'itopfacebook', 'itopfacebook1450'} <= own_schemes)
+        for aar_name in ('mundo-release.aar', 'mundo-release-lv10_patched.aar'):
+            with ZipFile(ROOT / 'app/libs' / aar_name) as aar:
+                old = ET.fromstring(aar.read('AndroidManifest.xml')).find('application')
+            old_alias = next(e for e in old.findall('activity-alias')
+                             if e.get(ANDROID + 'name') == 'top.bienvenido.mundo.FBLoginAbility')
+            self.assertEqual(old_alias.get(ANDROID + 'targetActivity'),
+                             'top.bienvenido.mundo.manifest.MundoIntermediary')
+            schemes = {e.get(ANDROID + 'scheme') for e in old_alias.findall('.//data')}
+            self.assertTrue({'fbconnect', 'imobile1450', 'tencent1106545419'} <= schemes)
 
-    def test_new_callback_filter_is_narrow(self):
+    def test_app_bridge_no_longer_intercepts_provider_returns(self):
         app = ET.parse(MANIFEST).getroot().find('application')
-        activity = next(e for e in app.findall('activity')
-                        if e.get(ANDROID + 'name') == '.GameLoginCallbackActivity')
-        self.assertEqual(activity.get(ANDROID + 'exported'), 'true')
-        self.assertEqual(activity.get(ANDROID + 'noHistory'), 'true')
-        filters = activity.findall('intent-filter')
-        self.assertEqual(len(filters), 1)
-        data = filters[0].findall('data')
-        self.assertEqual(len(data), 1)
-        self.assertEqual(data[0].get(ANDROID + 'scheme'), 'twittersdk')
-        self.assertEqual(data[0].get(ANDROID + 'host'), 'callback')
+        names = [e.get(ANDROID + 'name') for e in app]
+        self.assertNotIn('.GameLoginCallbackActivity', names)
+        self.assertFalse((JAVA / 'GameLoginCallbackActivity.java').exists())
 
-    def test_callback_never_starts_the_outside_game_or_logs_return_data(self):
-        bridge = (JAVA / 'GameLoginCallbackActivity.java').read_text()
-        self.assertIn('MetaActivityManager.launchIntent(intent, GameLoginRouter.USER)', bridge)
-        self.assertIn('.setPackage(GameLoginRouter.GAME)', bridge)
-        self.assertNotIn('launchApp(', bridge)
-        self.assertNotIn('killApp', bridge)
-        self.assertNotIn('getExtras(', bridge)
-        self.assertNotIn('putExtra(', bridge)
-        self.assertNotIn('FLAG_GRANT_', bridge)
-        for line in bridge.splitlines():
-            if 'Log.' in line:
-                self.assertNotRegex(line, r'\b(value|uri|incoming|intent|ignored)\b')
-
-    def test_compiled_manifest_parser_rejects_missing_or_ambiguous_routes(self):
-        activity = '    E: activity (line=10)\n      A: android:name(0x01010003)="com.xlox.GameLoginCallbackActivity"\n      A: android:exported(0x01010010)=(type 0x12)0xffffffff\n      E: intent-filter (line=11)\n        E: data (line=12)\n          A: android:scheme(0x01010027)="twittersdk"\n          A: android:host(0x01010028)="callback"\n'
-        alias = '    E: activity-alias (line=20)\n      A: android:name(0x01010003)="top.bienvenido.mundo.FBLoginAbility"\n      A: android:targetActivity(0x01010202)="com.xlox.GameLoginCallbackActivity"\n      E: intent-filter (line=21)\n        E: data (line=22)\n          A: android:scheme(0x01010027)="fbconnect"\n        E: data (line=23)\n          A: android:scheme(0x01010027)="imobile1450"\n        E: data (line=24)\n          A: android:scheme(0x01010027)="tencent1106545419"\n'
-        verify_compiled_manifest(activity + alias)
-        verify_compiled_manifest((activity + alias).replace('0xffffffff', 'true'))
-        for invalid in (alias + activity, activity + activity + alias,
-                        (activity + alias).replace('"twittersdk"', '"https"'),
-                        (activity + alias).replace('"imobile1450"', '"missing"'),
-                        (activity + alias).replace('0xffffffff', '0x0'),
-                        (activity + alias).replace('android:targetActivity', 'android:wrong')):
+    def test_compiled_manifest_parser_requires_core_owned_routes(self):
+        alias = '    E: activity-alias (line=20)\n      A: android:name(0x01010003)="top.bienvenido.mundo.FBLoginAbility"\n      A: android:targetActivity(0x01010202)="top.bienvenido.mundo.manifest.MundoIntermediary"\n      E: intent-filter (line=21)\n        E: data (line=22)\n          A: android:scheme(0x01010027)="fbconnect"\n        E: data (line=23)\n          A: android:scheme(0x01010027)="imobile1450"\n        E: data (line=24)\n          A: android:scheme(0x01010027)="tencent1106545419"\n        E: data (line=25)\n          A: android:scheme(0x01010027)="twittersdk"\n'
+        verify_compiled_manifest(alias)
+        bridge = '    E: activity (line=10)\n      A: android:name(0x01010003)="com.xlox.GameLoginCallbackActivity"\n'
+        for invalid in (alias + alias, alias + bridge,
+                        alias.replace('top.bienvenido.mundo.manifest.MundoIntermediary', 'com.xlox.GameLoginCallbackActivity'),
+                        alias.replace('"twittersdk"', '"https"'),
+                        alias.replace('"fbconnect"', '"missing"'),
+                        alias.replace('android:targetActivity', 'android:wrong')):
             with self.assertRaises(AssertionError):
                 verify_compiled_manifest(invalid)
 
@@ -145,7 +129,9 @@ class AndroidWiring(unittest.TestCase):
 
     def test_webview_cannot_launch_an_outside_app_or_expose_a_native_js_bridge(self):
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
-        self.assertNotRegex(browser, r'\bstartActivity(?:ForResult)?\s*\(')
+        self.assertNotIn('launchIntent(', browser)
+        self.assertIn('top.bienvenido.mundo.manifest.MundoIntermediary', browser)
+        self.assertIn('Intent.EXTRA_INTENT', browser)
         for forbidden in ('addJavascriptInterface(', 'evaluateJavascript(', 'handler.proceed(', 'setUserAgentString(',
                           'URI_ALLOW_UNSAFE', 'FLAG_GRANT_', 'launchApp(', 'killApp'):
             self.assertNotIn(forbidden, browser)
@@ -154,8 +140,6 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('WebSettings.MIXED_CONTENT_NEVER_ALLOW', browser)
         self.assertIn('handler.cancel();', browser)
         self.assertIn('WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)', browser)
-        self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
-        self.assertIn('!target.exported', browser)
         self.assertIn('GameWebNavigator.navigate', browser)
         self.assertIn('getOnBackPressedDispatcher().addCallback', browser)
         self.assertNotIn('public void onBackPressed()', browser)
@@ -233,20 +217,16 @@ def compiled_components(text: str) -> list:
 
 def verify_compiled_manifest(text: str) -> None:
     components = compiled_components(text)
-    callbacks = [(i, body) for i, (kind, body) in enumerate(components)
-                 if kind == 'activity' and '"com.xlox.GameLoginCallbackActivity"' in body]
-    aliases = [(i, body) for i, (kind, body) in enumerate(components)
+    aliases = [body for kind, body in components
                if kind == 'activity-alias' and '"top.bienvenido.mundo.FBLoginAbility"' in body]
-    assert len(callbacks) == len(aliases) == 1, 'Missing/duplicate compiled login bridge'
-    index, callback = callbacks[0]
-    alias_index, alias = aliases[0]
-    assert index < alias_index, 'Alias must follow its declared target activity'
-    assert re.search(r'android:targetActivity[^\n]*"com.xlox.GameLoginCallbackActivity"', alias)
-    for scheme in ('fbconnect', 'imobile1450', 'tencent1106545419'):
-        assert f'"{scheme}"' in alias, 'Inherited login filter lost: ' + scheme
-    assert '"twittersdk"' in callback and '"callback"' in callback
-    assert '"http"' not in callback and '"https"' not in callback
-    assert re.search(r'android:exported[^\n]*(?:0xffffffff|true)', callback)
+    assert len(aliases) == 1, 'Missing/duplicate core login alias'
+    alias = aliases[0]
+    assert re.search(r'android:targetActivity[^\n]*"top\.bienvenido\.mundo\.manifest\.MundoIntermediary"', alias), \
+        'Provider returns must stay owned by the compiled core intermediary'
+    for scheme in ('fbconnect', 'imobile1450', 'tencent1106545419', 'twittersdk'):
+        assert f'"{scheme}"' in alias, 'Core login alias lost scheme: ' + scheme
+    assert '"com.xlox.GameLoginCallbackActivity"' not in text, \
+        'The app bridge must not intercept provider returns'
 
 
 def verify_contained_browser(text: str) -> None:

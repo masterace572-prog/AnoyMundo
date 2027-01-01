@@ -3,7 +3,6 @@ package com.xlox;
 import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.Intent;
-import android.content.pm.ActivityInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.net.http.SslError;
@@ -32,15 +31,16 @@ import com.xlox.utils.GameWebPolicy;
 import com.xlox.utils.GameWebNavigator;
 
 import net_62v.external.MetaActivityManager;
-import net_62v.external.MetaPackageManager;
 
 /**
  * A game-initiated web page stays in this non-exported loader activity. Its
- * callback is resolved against the virtual game, never Android's outside-app
- * resolver. No JavaScript interface, token parsing, URL logging or SSL bypass.
+ * callback is handed to the compiled core intermediary, which resolves and
+ * delivers it inside the virtual game. No JavaScript interface, token
+ * parsing, URL logging or SSL bypass.
  */
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
+    private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
     private static boolean webViewPrepared;
     private WebView web;
     private TextView origin;
@@ -211,38 +211,33 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
-        // Deliberately no isRunning gate: minutes of web auth can idle-kill
-        // the guest process, and refusing the return then guarantees the
-        // "web login succeeded but the game login fails" outcome. The launch
-        // below cold-starts the guest handler, which completes the login
-        // from its own persisted OAuth state.
-
-        Intent scoped = new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
-                .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
-        // The guest handler may declare fewer categories than the ideal
-        // BROWSABLE+DEFAULT probe (SDK activities commonly declare only
-        // DEFAULT). Degrade gracefully instead of failing the return.
-        ActivityInfo target = component == null ? null : MetaPackageManager.resolveActivityInfo(component);
-        if (target == null || !GameLoginRouter.GAME.equals(target.packageName)) {
-            target = MetaPackageManager.resolveActivityInfo(scoped);
+        // Core-owned delivery: hand the return to the engine intermediary,
+        // which resolves the guest handler and wraps it in the engine's
+        // internal stub dispatch (binder token + base bundle). The generic
+        // virtual-launch API only reaches the guest launcher path and drops
+        // the OAuth callback transaction, which surfaces in game as a login
+        // failure. The intermediary also copes with a guest process that was
+        // idle-killed during web auth: it cold-starts the handler itself.
+        try {
+            Intent handoff = new Intent(Intent.ACTION_VIEW, data)
+                    .setClassName(this, CORE_INTERMEDIARY);
+            if ("fbconnect".equals(data.getScheme())) {
+                copyPrimitiveExtras(candidate, handoff);
+            } else {
+                Intent inner = new Intent(Intent.ACTION_VIEW, data);
+                if (component != null) inner.setComponent(component);
+                copyPrimitiveExtras(candidate, inner);
+                handoff.putExtra(Intent.EXTRA_INTENT, inner);
+            }
+            startActivity(handoff);
+        } catch (RuntimeException ignored) {
+            Log.w(TAG, "Core login handoff unavailable");
+            return false;
         }
-        if (target == null || !GameLoginRouter.GAME.equals(target.packageName)) {
-            target = MetaPackageManager.resolveActivityInfo(new Intent(Intent.ACTION_VIEW, data)
-                    .addCategory(Intent.CATEGORY_DEFAULT).setPackage(GameLoginRouter.GAME));
-        }
-        if (target == null || !GameLoginRouter.GAME.equals(target.packageName)) {
-            target = MetaPackageManager.resolveActivityInfo(new Intent(Intent.ACTION_VIEW, data)
-                    .setPackage(GameLoginRouter.GAME));
-        }
-        if (target == null || !GameLoginRouter.GAME.equals(target.packageName) || !target.enabled || !target.exported) return false;
-        scoped.setComponent(new ComponentName(target.packageName, target.name));
-        copyPrimitiveExtras(candidate, scoped);
-        scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
         returned = true;
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
-        Log.i(TAG, "Web login return sent to the virtual game");
+        Log.i(TAG, "Web login return sent to the core intermediary");
         // Dispatch is not proof of provider authentication: do not fabricate
         // RESULT_OK or finish before the game's callback activity can run.
         // Close only after the virtual game actually takes this screen away.
