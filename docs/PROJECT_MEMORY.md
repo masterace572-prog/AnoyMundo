@@ -361,3 +361,21 @@ default on): off = game launches without System.load of the panel
 library — the bisect that separates library-native crashes from engine
 Android-17 incompatibility, and a workaround either way. Awaiting user
 bisect result + crash_last.txt (search filename in file manager).
+
+4.5.7 (code 52): Via Twitter/Discord authorize no longer stops on the
+"open in app?" confirmation. Reverse-engineered bundled Via 5.6.1: the
+prompt is built in Lh/a/v/s8$j;->I(...) when a cross-domain http(s)
+redirect is not pre-approved (per-site rule, else webflag bit
+0x08000000 in settings.xml; default 96495261 has it off) — OK calls
+J(tabId,url) -> d.a.q(url), which opens the game. No preference
+auto-opens (bit on = load inside Via instead), so utils/ViaPatch now
+bytecode-patches classes.dex at clone time: locates s8$j.I by
+name/descriptor, verifies the exact opcodes around insns+172..280,
+replaces the dialog block with invoke-direct J + return 3 (nop fill),
+fixes dex SHA-1/Adler32, rebuilds the APK with signatures stripped.
+Fail-open: any layout mismatch installs the original; an engine
+rejection writes via-ao.disabled and retries the original once.
+Host-cloned Via path unchanged (unpatched). Verified offline by
+mirroring the patch in Python + androguard disassembly of the patched
+method. Android 17 crash bisect (4.5.6 Loader library toggle) remains
+parked pending the user's device result.

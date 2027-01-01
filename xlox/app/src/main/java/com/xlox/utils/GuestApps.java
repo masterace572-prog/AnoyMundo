@@ -450,9 +450,31 @@ public final class GuestApps {
             }
             File apk = extractViaAsset(context, false);
             if (apk == null) return Failure.INSTALL_FAILED;
-            if (installViaApk(context, apk)) {
+            // Prefer the auto-open build of the bundled Via: after a
+            // login authorize it used to stop on an "open in app?"
+            // confirmation that only the user's tap would confirm;
+            // the patched build confirms by itself, so a successful
+            // authorize lands straight in the game. If the engine
+            // rejects the rebuilt APK, the patch disables itself for
+            // later installs and the untouched original is retried.
+            File patched = null;
+            try {
+                patched = ViaPatch.tryPatch(apk);
+            } catch (Throwable t) {
+                logAttempt(VIA, "ViaPatch.tryPatch", t);
+            }
+            if (installViaApk(context, patched != null ? patched : apk)) {
                 preAgreeVia(context);
                 return null;
+            }
+            if (patched != null) {
+                Log.w(TAG, "Auto-open Via install failed; disabling the patch and retrying the original");
+                ViaPatch.disable(apk.getParentFile());
+                deleteQuietly(patched);
+                if (installViaApk(context, apk)) {
+                    preAgreeVia(context);
+                    return null;
+                }
             }
             // A bad extraction (interrupted first copy, damaged file)
             // must not fail forever: drop it, extract fresh, retry once.

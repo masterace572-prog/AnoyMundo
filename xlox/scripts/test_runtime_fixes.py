@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 51', gradle)
-        self.assertIn("versionName '4.5.6'", gradle)
+        self.assertIn('versionCode 52', gradle)
+        self.assertIn("versionName '4.5.7'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -141,6 +141,19 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('obtainAppDataDir', guests)
         self.assertIn('agreement2', guests)
         self.assertIn('settings.xml', guests)
+        # Via's post-login "open in app?" confirmation is auto-confirmed
+        # by a clone-time bytecode patch (fail-open: any layout mismatch
+        # or engine rejection falls back to the untouched bundled APK).
+        self.assertIn('ViaPatch.tryPatch', guests)
+        self.assertIn('ViaPatch.disable', guests)
+        via_patch = (JAVA / 'utils/ViaPatch.java').read_text()
+        self.assertIn('Lh/a/v/s8$j;', via_patch)
+        self.assertIn('(ILjava/lang/String;)V', via_patch)
+        self.assertIn('PATCH_AT = 172', via_patch)
+        self.assertIn('PATCH_END = 280', via_patch)
+        self.assertIn('0x0370', via_patch)
+        self.assertIn('0x0865', via_patch)
+        self.assertIn('via-ao.disabled', via_patch)
         # Crash-hardening: routing fails open (never throws into the
         # game), the fallback WebView is lazy (FB/Via paths never create
         # one), and setup verification is memoized per process.
