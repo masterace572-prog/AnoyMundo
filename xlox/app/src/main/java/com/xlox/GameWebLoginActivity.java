@@ -283,21 +283,21 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         ComponentName component = candidate.getComponent();
         if ((component != null && !GameLoginRouter.GAME.equals(component.getPackageName()))
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
-        Uri data = candidate.getData();
-        if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
+        Uri uri = candidate.getData();
+        if (data == null || !GameWebPolicy.mayBeCallback(uri.toString())) return false;
         try {
-            Intent handoff = new Intent(Intent.ACTION_VIEW, data)
+            Intent handoff = new Intent(Intent.ACTION_VIEW, uri)
                     .setClassName(activity, CORE_INTERMEDIARY);
-            if ("fbconnect".equals(data.getScheme())) {
+            if ("fbconnect".equals(uri.getScheme())) {
                 copyPrimitiveExtras(candidate, handoff);
             } else {
-                Intent inner = new Intent(Intent.ACTION_VIEW, data);
+                Intent inner = new Intent(Intent.ACTION_VIEW, uri);
                 if (component != null) inner.setComponent(component);
                 copyPrimitiveExtras(candidate, inner);
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             activity.startActivity(handoff);
-            Log.i(TAG, "Auth callback via core intermediary (scheme=" + data.getScheme() + ")");
+            Log.i(TAG, "Auth callback via core intermediary (scheme=" + uri.getScheme() + ")");
             return true;
         } catch (Throwable ignored) {
             Log.w(TAG, "Core login handoff unavailable");
@@ -305,13 +305,13 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         ComponentName target = resolveGuestHandler(data, component);
         if (target != null) {
             try {
-                Intent scoped = new Intent(Intent.ACTION_VIEW, data);
+                Intent scoped = new Intent(Intent.ACTION_VIEW, uri);
                 scoped.setComponent(target);
                 copyPrimitiveExtras(candidate, scoped);
                 scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                Log.i(TAG, "Auth callback via direct guest launch (scheme=" + data.getScheme() + ")");
+                Log.i(TAG, "Auth callback via direct guest launch (scheme=" + uri.getScheme() + ")");
                 return true;
             } catch (Throwable ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
