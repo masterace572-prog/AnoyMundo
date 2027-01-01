@@ -13,7 +13,6 @@ import android.os.PersistableBundle;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 
 /**
  * Instrumentation-level intercept for provider sign-in starts.
@@ -25,16 +24,18 @@ import java.lang.reflect.Modifier;
  * Instrumentation.execStartActivity, so wrapping the installed
  * instrumentation as the outermost layer rewrites provider auth
  * entries to the contained loader WebView no matter who holds the
- * service afterwards. When the installed outermost instrumentation
- * delegates through a field (the usual proxy shape), we splice
- * ourselves into that field instead of replacing the outermost
- * instance, so a later core re-wrap still passes through us. All
+ * service afterwards. We always take the outermost slot: merely
+ * sitting in a delegate field is not enough when the installed
+ * outermost (guest SDK/core) starts activities through its
+ * superclass instead of its field. The guard thread in
+ * ProviderLoginBinderProxy restores the outermost slot within a
+ * second whenever the core/SDK replaces it. All
  * other starts and lifecycle calls delegate untouched.
  *
  * execStartActivity is not declared here with @Override: recent
  * platform stubs no longer expose it (and older ones differ), so
  * the delegate method is located reflectively at install time and
- * probed for accessibility and finality. If the platform refuses,
+ * probed for accessibility. If the platform refuses,
  * this layer simply does not install and the binder-proxy and
  * service-interpreter layers remain.
  */
@@ -63,45 +64,27 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
             if (current == null) return "failed";
             if (current instanceof ProviderLoginInstrumentation) return "already";
             Method exec = findExecStartActivity(current.getClass());
-            if (exec == null || Modifier.isFinal(exec.getModifiers())) return "failed";
+            if (exec == null) return "failed";
             try {
                 exec.setAccessible(true);
             } catch (RuntimeException ignored) {
                 return "failed";
             }
             execMethod = exec;
-            // Prefer splicing into the outermost delegate field: the
-            // core may re-wrap later, but its chain then includes us.
-            String spliced = spliceInto(current);
-            if (spliced != null) return spliced;
+            // Always become the outermost instrumentation. Presence in
+            // a delegate field is not enough: the installed outermost
+            // (guest SDK/core) may start activities through its
+            // superclass instead of its delegate field, bypassing a
+            // spliced layer entirely. Outermost placement guarantees
+            // interception first; the guard thread in
+            // ProviderLoginBinderProxy restores it within a second
+            // whenever the core/SDK replaces it again.
             field.set(thread, new ProviderLoginInstrumentation(current));
             return "installed";
         } catch (Throwable ignored) {
             // Platform refused the swap; earlier layers still apply.
             return "failed";
         }
-    }
-
-    /**
-     * When the outermost instrumentation delegates through a field
-     * holding the next instrumentation, inserts this proxy between
-     * them. Returns "surgery"/"already", or null when the outermost
-     * delegates via super (no field to splice).
-     */
-    private static String spliceInto(Instrumentation outermost) {
-        for (Field candidate : ProviderLoginBinderProxy.allInstanceFields(outermost.getClass())) {
-            try {
-                candidate.setAccessible(true);
-                Object next = candidate.get(outermost);
-                if (!(next instanceof Instrumentation) || next == outermost) continue;
-                if (next instanceof ProviderLoginInstrumentation) return "already";
-                candidate.set(outermost, new ProviderLoginInstrumentation((Instrumentation) next));
-                return "surgery";
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // Try the next candidate field.
-            }
-        }
-        return null;
     }
 
     private static Method findExecStartActivity(Class<?> type) {

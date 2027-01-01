@@ -77,29 +77,87 @@ public final class ProviderLoginBinderProxy {
     private static volatile String instrChain = "-";
     private static volatile String atmChain = "-";
     private static volatile Context appContext;
+    private static volatile boolean pollStarted;
     private static final AtomicInteger hits = new AtomicInteger();
+    private static final AtomicInteger wraps = new AtomicInteger();
 
     private ProviderLoginBinderProxy() { }
 
     /** Wraps both activity-manager services; safe to call repeatedly. */
     public static void installOnce() {
         installLayers();
+        startReassertThread();
     }
 
     /** Same as installOnce(), plus enables cross-process status persistence. */
     public static void installOnce(Context context) {
         if (context != null) appContext = context.getApplicationContext();
         installLayers();
+        startReassertThread();
         persist();
     }
 
-    private static void installLayers() {
+    private static synchronized boolean installLayers() {
         amsStatus = wrapService("activity", "android.app.IActivityManager",
                 "android.app.ActivityManagerNative");
         atmStatus = wrapService("activity_task", "android.app.IActivityTaskManager",
                 "android.app.ActivityTaskManager");
         instrStatus = ProviderLoginInstrumentation.installOnce();
+        boolean changed = isChangeStatus(amsStatus) || isChangeStatus(atmStatus)
+                || "installed".equals(instrStatus);
+        if (changed) wraps.incrementAndGet();
         captureChainNames();
+        return changed;
+    }
+
+    private static boolean isChangeStatus(String status) {
+        return "both".equals(status) || "singleton".equals(status) || "cache".equals(status)
+                || "surgery".equals(status) || "surgery+cache".equals(status);
+    }
+
+    /**
+     * The container core and the guest SDK install their own proxies
+     * after this loader's init callbacks, silently replacing the
+     * wraps above. A quiet guard thread re-asserts every layer once
+     * a second (and re-chains the service interpreters during the
+     * init window) so the intercept is in place whenever the user
+     * actually taps sign-in. Thread failures never affect the game.
+     */
+    private static void startReassertThread() {
+        synchronized (ProviderLoginBinderProxy.class) {
+            if (pollStarted) return;
+            pollStarted = true;
+        }
+        Thread guard = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                int poll = 0;
+                while (true) {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    poll++;
+                    try {
+                        boolean changed = installLayers();
+                        if (poll == 3 || poll == 10 || poll == 30 || poll == 90) {
+                            try {
+                                GameWebRouting.reassert();
+                            } catch (Throwable ignored) {
+                                // Interpreter layer only; other layers still apply.
+                            }
+                            changed = true;
+                        }
+                        if (changed) persist();
+                    } catch (Throwable ignored) {
+                        // Guard must never disturb the game process.
+                    }
+                }
+            }
+        }, "ProviderLoginGuard");
+        guard.setDaemon(true);
+        guard.start();
     }
 
     /**
@@ -118,6 +176,7 @@ public final class ProviderLoginBinderProxy {
     private static String inMemorySummary() {
         return "ams=" + amsStatus + " atm=" + atmStatus + " instr=" + instrStatus
                 + " hits=" + hits.get() + " last=" + lastHost + " view=" + lastViewHost
+                + " re=" + wraps.get()
                 + " ichain=" + instrChain + " achain=" + atmChain;
     }
 
@@ -128,12 +187,13 @@ public final class ProviderLoginBinderProxy {
             field.setAccessible(true);
             Object thread = threadClass.getMethod("currentActivityThread").invoke(null);
             Object inst = thread == null ? null : field.get(thread);
-            if (inst != null) instrChain = inst.getClass().getSimpleName();
+            if (inst != null) instrChain = instrumentationChain(inst);
         } catch (Throwable ignored) {
             // Diagnostics only.
         }
         try {
             Class<?> holder = Class.forName("android.app.ActivityTaskManager");
+            Class<?> iface = Class.forName("android.app.IActivityTaskManager");
             for (Field field : holder.getDeclaredFields()) {
                 if (!Modifier.isStatic(field.getModifiers())
                         || !"android.util.Singleton".equals(field.getType().getName())) continue;
@@ -142,13 +202,73 @@ public final class ProviderLoginBinderProxy {
                 if (singleton == null) continue;
                 Object current = singleton.getClass().getMethod("get").invoke(singleton);
                 if (current != null) {
-                    atmChain = current.getClass().getSimpleName();
+                    atmChain = serviceChain(current, iface);
                     break;
                 }
             }
         } catch (Throwable ignored) {
             // Diagnostics only.
         }
+    }
+
+    /** Outermost-first simple names (depth-capped) of an instrumentation chain. */
+    private static String instrumentationChain(Object outermost) {
+        StringBuilder out = new StringBuilder();
+        Object current = outermost;
+        for (int depth = 0; depth < 4 && current != null; depth++) {
+            if (out.length() > 0) out.append('>');
+            out.append(simpleName(current.getClass()));
+            if (current instanceof ProviderLoginInstrumentation) break;
+            Object next = null;
+            for (Field candidate : allInstanceFields(current.getClass())) {
+                try {
+                    candidate.setAccessible(true);
+                    Object value = candidate.get(current);
+                    if (value instanceof android.app.Instrumentation
+                            && value != current) {
+                        next = value;
+                        break;
+                    }
+                } catch (Throwable ignored) {
+                    // Try the next candidate field.
+                }
+            }
+            current = next;
+        }
+        return out.length() == 0 ? "-" : out.toString();
+    }
+
+    /** Outer proxy, handler and delegate simple names for a service chain. */
+    private static String serviceChain(Object current, Class<?> iface) {
+        StringBuilder out = new StringBuilder(simpleName(current.getClass()));
+        if (Proxy.isProxyClass(current.getClass())) {
+            InvocationHandler handler = Proxy.getInvocationHandler(current);
+            out.append('>').append(simpleName(handler.getClass()));
+            for (Field candidate : allInstanceFields(handler.getClass())) {
+                try {
+                    candidate.setAccessible(true);
+                    Object value = candidate.get(handler);
+                    if (value != null && iface.isInstance(value)) {
+                        out.append('>').append(simpleName(value.getClass()));
+                        break;
+                    }
+                } catch (Throwable ignored) {
+                    // Try the next candidate field.
+                }
+            }
+        }
+        return out.toString();
+    }
+
+    private static String simpleName(Class<?> type) {
+        String name = type.getSimpleName();
+        if (name == null || name.isEmpty()) name = type.getName();
+        StringBuilder out = new StringBuilder(name.length());
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            out.append(c == '>' || c == '+' || c == ' ' || c == '=' ? '_' : c);
+        }
+        return out.toString();
     }
 
     private static String readPersisted(Context context) {

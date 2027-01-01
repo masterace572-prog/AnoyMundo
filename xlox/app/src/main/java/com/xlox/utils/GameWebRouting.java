@@ -47,6 +47,13 @@ public final class GameWebRouting {
         Log.i(TAG, "In-container web routing handlers installed: " + installed.size());
     }
 
+    /** Re-chains the interpreters in case late core init replaced the table. */
+    public static synchronized void reassert() {
+        installed.clear();
+        finalized = true;
+        install();
+    }
+
     public static synchronized void refreshAfterInitialization() {
         if (finalized) return;
         finalized = true;

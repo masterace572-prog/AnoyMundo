@@ -129,3 +129,11 @@ Reverse-engineered from the compiled AARs (disassembly of the
   Both layers therefore also splice into delegate fields of proxies
   the core already installed (order-independent), and the status
   line carries outermost chain class names (`ichain`/`achain`).
+  Device evidence round 3: `ichain=w achain=$Proxy12`, still
+  hits/view zero — `w` is not in either Mundo AAR (guest-SDK/core
+  dex loaded at runtime) and late init overwrites one-shot wraps
+  (presence in a delegate field does not guarantee invocation).
+  Round 3: instrumentation always takes the outermost slot and a
+  1s guard thread in the guest process re-asserts all layers plus
+  periodic service-interpreter re-chaining; status gains `re=`
+  (wrap-event count) and depth-4 chain walks.
