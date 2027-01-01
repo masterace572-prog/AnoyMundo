@@ -636,3 +636,42 @@ path that works. Removed both branches plus their imports:
 every authentication entry now opens GameWebLoginActivity
 identically. Test asserts inverted (no resolveActivityInfo /
 inGame preference), Java flow test renamed. versionCode 67.
+
+4.5.0-68: user clarification with screenshots — the working
+Twitter web login is the cloned Via browser (Via menu visible
+in shot), while Facebook still opened the loader-made browser
+("game web login" header). Restored the proven 4.6.9 Via stack
+from git history (e9e4ba0: assets/via.apk 7.7.0, ViaPatch with
+auto-open sites + force refresh, GuestApps clone machinery)
+onto the main baseline: GameWebLoginActivity now opens every
+auth entry in cloned Via via ensureVia/openLinkInVia, with the
+contained WebView load as fallback when the helper cannot be
+prepared/launched. GameWebRouting keeps the code-67 unified
+routing (no embedded-handler preference). Manifest <queries>
+for mark.via.gp/facebook packages; gitignore negations for the
+asset. FB-clone settings path intentionally not wired: FB uses
+exactly the Twitter path, per user order.
+
+Clean stable (4.5.0-69): user closed the whole browser/login-fix
+chase — no Via, no FB clone, no made browser; Mundo runs fully
+stock so the app stays crash-free. Removed the code-68 Via
+restore (asset, ViaPatch, GuestApps, activity Via flow, manifest
+queries) back to the main baseline, and replaced the gate-patched
+libs AAR with the original unmodified Mundo LV10 AAR from the
+project root (sha256 444ddcee...263f6e4, byte-identical to root
+copy; runtime test now enforces that identity instead of the old
+gate-patch check). versionCode 69. Old fix-era releases deleted
+per user order; only this clean stable release is kept. Merge to
+main is parked until the user tests and approves.
+
+4.5.0-70 proper revert: user spotted Facebook still opening the
+loader "game web login" screen — correct: the clean-stable build
+kept the merged code-67 routing (embedded-handler preference
+removed), so FB landed in GameWebLoginActivity like everything
+else. The "game web login" screen itself is main's original
+loader activity (our LoginBrowserActivity was already deleted),
+but FB reaching it was the un-reverted 67 change. GameWebRouting
+now restored byte-identical from original main 1220964 (embedded
+handler preferred again, resolved game targets left alone), so
+FB uses Mundo/game's own handler exactly as stock main does.
+versionCode 70; the -69 release is deleted as superseded.

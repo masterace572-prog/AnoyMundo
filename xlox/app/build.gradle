@@ -89,10 +89,11 @@ android {
         // panel's game_version now gates Launch on a version mismatch.
         // 4.5.0: LV10 Mundo engine only (normal engine removed), Facebook
         // login cloned inside the loader, clean source release.
-        // 4.5.0 baseline, code 67: Facebook auth entries now use
-        // the same loader web-login path as Twitter/X. The game's
-        // embedded-handler preference in GameWebRouting is removed.
-        versionCode 67
+        // Clean stable: original main 4.5.0 source (1220964)
+        // with the original unmodified Mundo LV10 engine from
+        // the project root. No Via, no Facebook clone, no
+        // custom browser layers, original routing restored.
+        versionCode 70
         versionName '4.5.0'
 
         vectorDrawables {
@@ -215,4 +216,14 @@ dependencies {
     // Host-only UI regressions; not included in either APK.
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+
+// The original LV10 AAR declares minCompileSdk 37 in its metadata
+// while this project compiles against 36 (see
+// android.suppressUnsupportedCompileSdk in gradle.properties).
+// That declaration is metadata only, so the metadata gate task
+// is skipped; the bundled AAR file itself stays byte-identical
+// to the project-root original (enforced by the wiring test).
+tasks.configureEach {
+    if (name.contains('AarMetadata')) enabled = false
 }

@@ -2,12 +2,14 @@ package com.xlox.utils;
 
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.util.Log;
 
 import com.xlox.BuildConfig;
 import com.xlox.GameWebLoginActivity;
 
 import net_62v.external.MetaCore;
+import net_62v.external.MetaPackageManager;
 
 /** Installed only in the virtual game's process callback, never in the host UI. */
 public final class GameWebRouting {
@@ -62,15 +64,37 @@ public final class GameWebRouting {
             }
             if (web == null) return null;
         }
+        ComponentName component = web.getComponent();
+        String targetPackage = component == null ? web.getPackage() : component.getPackageName();
         if (!GameWebPolicy.contain(web.getAction(), web.getDataString(), null)) return null;
-        // Every authentication entry — Facebook, Twitter/X and
-        // generic OAuth alike — opens in the loader's own web
-        // login screen, the one path that completes on device.
-        // The game's embedded handler is no longer preferred:
-        // inside the container it cannot reach provider apps
-        // (the Facebook dialog path failed there), so that whole
-        // branch is gone. An explicit outside-browser or game
-        // target is replaced the same way, never handed back.
+        if (GameLoginRouter.GAME.equals(targetPackage)) {
+            try {
+                ActivityInfo existing = component == null ? MetaPackageManager.resolveActivityInfo(web)
+                        : MetaPackageManager.resolveActivityInfo(component);
+                if (existing != null && GameLoginRouter.GAME.equals(existing.packageName) && existing.enabled) return null;
+            } catch (RuntimeException ignored) {
+                // A stale/unresolved game target must not fall through to real BGMI.
+            }
+        }
+
+        // Prefer the game's actual embedded handler when it has one. Explicitly
+        // replace an outside-browser component/package rather than handing the
+        // unchanged Chrome/real-app target back to the SDK.
+        Intent internal = new Intent(Intent.ACTION_VIEW, web.getData()).setPackage(GameLoginRouter.GAME)
+                .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
+        try {
+            ActivityInfo info = MetaPackageManager.resolveActivityInfo(internal);
+            if (info != null && GameLoginRouter.GAME.equals(info.packageName) && info.enabled) {
+                Intent inGame = new Intent(web);
+                inGame.setSelector(null);
+                inGame.setPackage(GameLoginRouter.GAME);
+                inGame.setComponent(new ComponentName(info.packageName, info.name));
+                inGame.setFlags(inGame.getFlags() & ~Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                return inGame;
+            }
+        } catch (RuntimeException ignored) {
+            // The scoped host WebView is still safer than falling out to the OS browser.
+        }
         Log.i(TAG, "Keeping a game web request inside the loader");
         return new Intent().setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))
                 .setAction(GameWebPolicy.ACTION).setData(web.getData())
