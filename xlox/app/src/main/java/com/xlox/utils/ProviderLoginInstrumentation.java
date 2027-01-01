@@ -9,7 +9,6 @@ import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.PersistableBundle;
-import android.view.WindowManager;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -130,18 +129,6 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
     }
 
     @Override
-    public Application newApplication(Class<?> clazz, Context context) {
-        try {
-            if (delegate != null) return delegate.newApplication(clazz, context);
-            return super.newApplication(clazz, context);
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
     public void onCreate(Bundle arguments) {
         if (delegate != null) delegate.onCreate(arguments);
         else super.onCreate(arguments);
@@ -251,16 +238,4 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
         else super.callActivityOnStop(activity);
     }
 
-    @Override
-    public void callActivityOnUserLeaveHint(Activity activity) {
-        if (delegate != null) delegate.callActivityOnUserLeaveHint(activity);
-        else super.callActivityOnUserLeaveHint(activity);
-    }
-
-    @Override
-    public void callActivityOnWindowAttributesChanged(Activity activity,
-            WindowManager.LayoutParams attrs) {
-        if (delegate != null) delegate.callActivityOnWindowAttributesChanged(activity, attrs);
-        else super.callActivityOnWindowAttributesChanged(activity, attrs);
-    }
 }
