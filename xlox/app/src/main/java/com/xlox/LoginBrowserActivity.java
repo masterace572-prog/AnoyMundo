@@ -26,6 +26,7 @@ import android.widget.TextView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.xlox.ui.Ui;
 import com.xlox.utils.GameWebNavigator;
 import com.xlox.utils.GameWebPolicy;
 
