@@ -187,7 +187,7 @@ public class BoxApplication extends Application
 
     private void installProviderLoginIntercept() {
         try {
-            ProviderLoginBinderProxy.installOnce();
+            ProviderLoginBinderProxy.installOnce(this);
         } catch (Throwable ignored) {
             // Keep activation/native loading independent; earlier routing
             // layers (service interpreter, manifest catcher) still apply.

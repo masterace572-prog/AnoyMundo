@@ -114,3 +114,12 @@ Reverse-engineered from the compiled AARs (disassembly of the
   `LibManager.diagnostics()` and the `MAct` support sheet
   ("Login fix:" line) for on-device diagnosis; the proxy is also
   re-asserted immediately before every game launch in `MAct`.
+  On-device evidence (Android 17 / API 37, SM-S921B): proxies
+  installed (`already`) yet zero hits — the container core can
+  capture the real service before the wrap, so
+  `utils/ProviderLoginInstrumentation` adds the same rewrite at
+  `execStartActivity` (runtime-probed reflective delegate; the
+  compileSdk 36 stubs no longer expose it). Status is persisted to
+  `login_fix_status.txt` (process name + pid + counters) so the host
+  support sheet can report the guest process state: `seen/view`
+  hosts distinguish "never reached the funnel" from policy misses.

@@ -341,7 +341,7 @@ public final class LibManager {
                 + " writable=" + (lib.isFile() && lib.canWrite())
                 + " game=" + game.packageName
                 + " lastError=" + lastLoadError(context, game)
-                + " loginFix=" + ProviderLoginBinderProxy.statusSummary();
+                + " loginFix=" + ProviderLoginBinderProxy.statusSummary(context);
     }
 
     private static File errorFile(Context context, GameTarget game) {

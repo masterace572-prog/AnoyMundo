@@ -1,20 +1,28 @@
 package com.xlox.utils;
 
+import android.app.Application;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.IBinder;
+import android.os.Process;
 import android.util.Log;
 
 import com.xlox.BuildConfig;
 import com.xlox.GameWebLoginActivity;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -32,39 +40,121 @@ import java.util.concurrent.atomic.AtomicInteger;
  * browser is involved. Modern Android routes starts through
  * IActivityTaskManager ("activity_task"), older paths through
  * IActivityManager ("activity"), so both are wrapped, plus the
- * ServiceManager binder cache for uncached lookups. All other calls
+ * ServiceManager binder cache for uncached lookups.
+ * ProviderLoginInstrumentation adds the same rewrite one funnel
+ * earlier (execStartActivity) for paths where the container core
+ * captured the real service before this wrap. All other calls
  * delegate untouched, preserving the container core's own handling
  * (its stub swap for guest activities still runs in the delegate).
- * The swap is fully reflective, so it does not depend on hidden-API
- * signatures staying stable across platform versions. Installs are
- * idempotent and silent on failure; the service-interpreter hook
- * and manifest catcher remain as earlier layers.
+ * The swaps are fully reflective, so they do not depend on
+ * hidden-API signatures staying stable across platform versions.
+ * Installs are idempotent and silent on failure; the
+ * service-interpreter hook and manifest catcher remain as earlier
+ * layers.
  *
- * Install outcomes and intercept hits are summarized by
- * statusSummary() for the loader support diagnostics (host names
- * only, never paths, queries or tokens).
+ * Install outcomes, intercept hits and last-seen HTTPS hosts are
+ * summarized by statusSummary() for the loader support diagnostics
+ * (host names only, never paths, queries or tokens) and persisted
+ * to a small status file so the host process support sheet can show
+ * the guest process state as well.
  */
 public final class ProviderLoginBinderProxy {
     private static final String TAG = "ProviderLogin";
+    private static final String STATUS_FILE = "login_fix_status.txt";
     private static volatile String amsStatus = "none";
     private static volatile String atmStatus = "none";
+    private static volatile String instrStatus = "none";
     private static volatile String lastHost = "-";
+    private static volatile String lastViewHost = "-";
+    private static volatile Context appContext;
     private static final AtomicInteger hits = new AtomicInteger();
 
     private ProviderLoginBinderProxy() { }
 
     /** Wraps both activity-manager services; safe to call repeatedly. */
     public static void installOnce() {
+        installLayers();
+    }
+
+    /** Same as installOnce(), plus enables cross-process status persistence. */
+    public static void installOnce(Context context) {
+        if (context != null) appContext = context.getApplicationContext();
+        installLayers();
+        persist();
+    }
+
+    private static void installLayers() {
         amsStatus = wrapService("activity", "android.app.IActivityManager",
                 "android.app.ActivityManagerNative");
         atmStatus = wrapService("activity_task", "android.app.IActivityTaskManager",
                 "android.app.ActivityTaskManager");
+        instrStatus = ProviderLoginInstrumentation.installOnce();
     }
 
-    /** One-line diagnostic state for logs and the support sheet. */
-    public static String statusSummary() {
-        return "ams=" + amsStatus + " atm=" + atmStatus
-                + " hits=" + hits.get() + " last=" + lastHost;
+    /**
+     * One-line diagnostic state for logs and the support sheet. When
+     * a context is given, the persisted cross-process status (which
+     * may come from the guest process) wins over this process state.
+     */
+    public static String statusSummary(Context context) {
+        if (context != null) {
+            String persisted = readPersisted(context);
+            if (persisted != null && !persisted.isEmpty()) return persisted;
+        }
+        return inMemorySummary();
+    }
+
+    private static String inMemorySummary() {
+        return "ams=" + amsStatus + " atm=" + atmStatus + " instr=" + instrStatus
+                + " hits=" + hits.get() + " last=" + lastHost + " view=" + lastViewHost;
+    }
+
+    private static String readPersisted(Context context) {
+        FileInputStream in = null;
+        try {
+            File file = new File(context.getFilesDir(), STATUS_FILE);
+            if (!file.isFile()) return null;
+            in = new FileInputStream(file);
+            byte[] buffer = new byte[(int) Math.min(Math.max(file.length(), 1), 4096)];
+            int read = in.read(buffer);
+            if (read <= 0) return null;
+            return new String(buffer, 0, read, StandardCharsets.UTF_8).trim();
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (in != null) {
+                try { in.close(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    static void persist() {
+        Context context = appContext;
+        if (context == null) return;
+        OutputStream out = null;
+        try {
+            File file = new File(context.getFilesDir(), STATUS_FILE);
+            out = new FileOutputStream(file, false);
+            String line = "proc=" + processName() + " pid=" + Process.myPid()
+                    + " " + inMemorySummary();
+            out.write(line.getBytes(StandardCharsets.UTF_8));
+            out.flush();
+        } catch (Exception ignored) {
+            // Diagnostics only; never disturb the login path for a status file.
+        } finally {
+            if (out != null) {
+                try { out.close(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    private static String processName() {
+        try {
+            String name = Application.getProcessName();
+            return name != null ? name : "-";
+        } catch (Throwable ignored) {
+            return "-";
+        }
     }
 
     private static String wrapService(String service, String ifaceName, String holderName) {
@@ -189,18 +279,24 @@ public final class ProviderLoginBinderProxy {
     /**
      * Provider auth entries become contained loader WebView starts.
      * Guest-targeted intents (explicit game component or package) and
-     * every non-auth intent pass through unchanged.
+     * every non-auth intent pass through unchanged. Shared by the
+     * binder proxies and the instrumentation intercept.
      */
-    private static Intent redirectProviderLogin(Intent intent) {
+    static Intent redirectProviderLogin(Intent intent) {
         if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return intent;
+        Uri uri = intent.getData();
+        if (uri != null && "https".equalsIgnoreCase(uri.getScheme())) {
+            String seenHost = uri.getHost();
+            if (seenHost != null) lastViewHost = seenHost;
+        }
         ComponentName component = intent.getComponent();
         if (component != null && GameLoginRouter.GAME.equals(component.getPackageName())) return intent;
         if (GameLoginRouter.GAME.equals(intent.getPackage())) return intent;
-        Uri uri = intent.getData();
         if (uri == null || !GameWebPolicy.isAuthenticationEntry(uri.toString())) return intent;
         String host = uri.getHost();
         if (host != null) lastHost = host;
         hits.incrementAndGet();
+        persist();
         Intent contained = new Intent();
         contained.setComponent(new ComponentName(BuildConfig.APPLICATION_ID,
                 GameWebLoginActivity.class.getName()));
