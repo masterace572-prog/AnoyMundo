@@ -1,7 +1,7 @@
 # Repo map (for reviewers)
 
 Two products in one repo: a licence panel (Node.js on Vercel + Supabase) and
-two Android loader flavors, `com.xlox` and `com.kennypvt` (Java + XML Views, built in GitHub Actions).
+two Anoy build variants of one Android loader (`com.xlox`; original mundo and lv10 engines, Java + XML Views, built in GitHub Actions).
 
 ## Top level
 
@@ -22,8 +22,8 @@ two Android loader flavors, `com.xlox` and `com.kennypvt` (Java + XML Views, bui
   and bottom sheets `sheet_*.xml` · `ui/UpdateGate` (library gate) → `dialog_update`.
 - Theme and tokens: `res/values/{colors,styles,dimens,motion,strings}.xml`;
   fonts `res/font/` (Inter, JetBrains Mono); helpers `ui/Ui.java`.
-- Brand overlays: `xlox/app/src/kenny/res/` (all brand strings + icon/splash wordmarks);
-  `BuildConfig.RELEASE_CHANNEL` / native build arguments select each endpoint.
+- Build variants: `anoy` links the original mundo AAR, `anoylv10` the lv10
+  AAR (`xlox/app/build.gradle`); both report channel `anoy` to the panel.
 - App (APK) update: `utils/AppUpdater.java` (check, download, verify, PackageInstaller).
 - Library update: `utils/Downtwo.java` (download + verify), `utils/LibManager.java`
   (install / load `libbgmi.so`), `ui/UpdateGate.java` (UI).
@@ -62,7 +62,7 @@ two Android loader flavors, `com.xlox` and `com.kennypvt` (Java + XML Views, bui
 ## CI and releases
 
 - `build-xlox.yml` (push/manual): panel + SQL tests → static UI/branding gates →
-  **both** Anoy/KennyPvt release APKs → both lint tasks → APK package/branding,
+  **both** Anoy release APKs (old mundo + lv10) → both lint tasks → APK package/branding,
   permissions, signature + 16 KB checks → one `loaders-v<name>-<code>` release.
   Separate artifacts kept 14 days. Old releases/tags are **never deleted**;
   neither live library nor either Owner's app-update choice is changed by CI.
@@ -79,8 +79,8 @@ two Android loader flavors, `com.xlox` and `com.kennypvt` (Java + XML Views, bui
 - Licensing protocol and `POST /connect` (request, response, token check, salt).
 - JNI / native code contract (`jni/`, `panel_config.h`).
 - Launch flow and OBB copy (`AppManager`), container SDK, permission requests.
-- `targetSdk 28`, `minSdk 21`, `applicationId com.xlox`, the signing key (Anoy). KennyPvt uses `com.kennypvt` with the same JNI namespace.
-- Two and only two immutable Owner channels; one shared key/billing/settings system.
+- `targetSdk 28`, `minSdk 21`, `applicationId com.xlox`, the signing key (Anoy) — identical for both build variants.
+- One immutable Owner channel (`anoy`); one shared key/billing/settings system.
 
 Removed clutter (old screenshots, QA logs, source archives, one-off generator
 scripts referenced in some resource comments) is in git history.

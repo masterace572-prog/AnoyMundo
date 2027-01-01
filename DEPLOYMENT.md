@@ -1,4 +1,4 @@
-# Deployment — shared Anoy / KennyPvt panel
+# Deployment — Anoy panel
 
 **Panel:** https://anoymundo-panel.vercel.app
 **Repository:** `masterace572-prog/AnoyMundo`
@@ -31,18 +31,17 @@ template bundle fails `npm run check`.
   migration deliberately deletes users, keys and billing/referral history.
 
 Order: run local checks → apply the new migration transactionally → deploy the
-current branch to Vercel → verify public and signed-in endpoints → provision
-the single-use KennyPvt Owner invitation privately, if not already present. Do not create a throwaway Kenny Owner in
-production for testing: that slot is intended for the real second Owner and
-Owner identities cannot be deleted/reassigned by the application.
+current branch to Vercel → verify public and signed-in endpoints. There is
+exactly one Owner account (Anoy, immutable); no slot exists for a second
+owner and Owner identities cannot be deleted/reassigned by the application.
 
-The migration replaces the old one-owner index with two unique, immutable
-Owner channels (`anoy`, `kenny`). Owner invitations are operationally provisioned
-only: there is no Owner option or invitation-creation action in the panel.
-The one pending Kenny invitation is attributed to Anoy, expires after 7 days
-if unused, and is consumed transactionally. This NEVER expires the account.
-Owner accounts have unlimited billing balance and no account expiry. Password
-and full-name changes are still made by each user in their own Settings.
+The historical two-owner migration was superseded on 2026-12-31 by
+`20261231_remove_kenny_channel.sql`, which deletes the discontinued second
+channel and replaces the old one-owner setup with one unique, immutable
+Owner channel (`anoy`). There is no owner-invitation mechanism at all: the
+owner-invite RPCs are fail-closed no-ops. Owner accounts NEVER expire and
+have unlimited billing balance. Password and full-name changes are still
+made by each user in their own Settings.
 Neither Owner may edit/delete/demote/rename the other Owner account.
 
 Admin/Reseller referrals also insert the account and consume the code in one
@@ -120,7 +119,7 @@ the server never deletes an output that might already be current.
 | `TELEGRAM_USERNAME` | no | Shared contact; default `libAkAudioVisiual` |
 | `PUBLIC_BASE_URL` | no | Canonical panel URL |
 | `MAX_LIB_UPLOAD_MB` | no | Legacy deployment metadata only; v2.4 enforces 20 MiB in code |
-| `FALLBACK_LIB_VERSION` | no | Anoy-only legacy fallback; Kenny never falls back to Anoy |
+| `FALLBACK_LIB_VERSION` | no | Anoy-only legacy fallback when no library is published |
 
 No new secret, second database, second site or client-side service key is
 needed. Production is deployed explicitly from the working branch; do not
@@ -130,12 +129,12 @@ Vercel project/team, with `gitSource.ref='arena/dda4cc57-anoymundo'` and
 
 ## 5. Android build and publication
 
-One workflow, **Build Anoy and KennyPvt APKs** (`build-xlox.yml`), builds:
+One workflow, **Build Anoy APKs (old mundo + lv10)** (`build-xlox.yml`), builds:
 
 | Flavor / Gradle task | Application ID | Download / artifact |
 |---|---|---|
 | `:app:assembleAnoyRelease` | `com.xlox` | `Anoy-XLOX-loader.apk` / `Anoy-APK` |
-| `:app:assembleKennyRelease` | `com.kennypvt` | `KennyPvt-loader.apk` / `KennyPvt-APK` |
+| `:app:assembleAnoylv10Release` | `com.xlox` | `Anoy-XLOX-lv10-loader.apk` / `AnoyLv10-APK` |
 
 Both use the existing signing key and repository secrets `XLOX_STORE_PASSWORD`
 / `XLOX_KEY_PASSWORD`. The workflow never regenerates Anoy's key. Without
@@ -146,15 +145,15 @@ The workflow runs panel/SQL tests, UI/branding static gates, both builds,
 both lint tasks, package/branding/permission checks on both APKs, signature
 verification and native alignment checks. Signed APKs are attached to **one**
 `loaders-v<versionName>-<versionCode>` GitHub release. Old releases/tags are
-**never pruned** because either Owner may still be using their links. No live
+**never pruned** because users may still be using their links. No live
 library or APK update is automatically published to the panel.
 
-Each Owner goes to **App update → Use latest build**, which selects only their
-brand's filename, reviews the changelog and publishes. Unknown/forged write
-channels are rejected; the server derives the real channel from the user's
-immutable database identity. Existing loaders without a `channel` parameter
-continue using Anoy. KennyPvt adds `channel=kenny` to every library and app-update
-check, including Java fallbacks and native endpoints.
+The Owner goes to **App update → Use latest build**, which selects the Anoy
+filename, reviews the changelog and publishes. Unknown/forged write channels
+are rejected; the server derives the real channel from the user's immutable
+database identity. Existing loaders without a `channel` parameter use Anoy.
+Both builds (original mundo and lv10) check the Anoy channel, including
+Java fallbacks and native endpoints.
 
 ## 6. Verification
 
@@ -188,6 +187,5 @@ package with explicit flavor tasks.
 | Direct upload blocked by CSP | `SUPABASE_URL` must be the configured HTTPS Storage project origin |
 | Storage HTTP 404 / bucket missing | Migration must create private `loader-releases` |
 | Upload rejected | Input ≤20 MiB; expanded ZIP ≤20 MiB; valid arm64 ELF; unambiguous main library |
-| Kenny download 404 before first publication | Expected; the second Owner must upload their own library |
 | APK update rejected on device | Check flavor/package, versionCode and signing key; APKs are not interchangeable |
 | Sign-in loops | Check stable `AUTH_SECRET` and account password/session status |

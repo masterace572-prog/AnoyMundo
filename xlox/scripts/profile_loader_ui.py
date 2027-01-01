@@ -17,7 +17,7 @@ import shutil
 import subprocess
 import time
 
-PACKAGES = ('com.xlox', 'com.kennypvt')
+PACKAGES = ('com.xlox',)
 LOADER_ACTIVITIES = ('MAct', 'LogAct', 'SplashActivity', 'AppUpdateActivity')
 BUDGET_MS = 1000.0 / 60.0
 
@@ -51,7 +51,7 @@ def parse_framestats(raw: str) -> dict:
             continue
         if not in_block or not window:
             continue
-        # Window titles include com.xlox.MAct even for the Kenny installation.
+        # Window titles use the shared com.xlox namespace for loader windows.
         if not re.search(r'(?:/|\.)(' + '|'.join(LOADER_ACTIVITIES) + r')(?:$|[\s}])', window):
             continue
         fields = [part.strip() for part in line.split(',')]

@@ -45,8 +45,6 @@ jobs:
       - name: Newest release asset passes the panel's link check
         id: latest
         run: node scripts/verify-apk-link.mjs --latest
-      - name: KennyPvt asset also passes the panel link check
-        run: node scripts/verify-apk-link.mjs --channel=kenny --latest
       - name: Bad links are refused
         run: |
           node scripts/verify-apk-link.mjs --bad \

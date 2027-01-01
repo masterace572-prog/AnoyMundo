@@ -1,4 +1,4 @@
-# Anoy / KennyPvt — loader / mod integration docs
+# Anoy — loader / mod integration docs
 
 **Base URL:** `https://anoymundo-panel.vercel.app`
 **Also available inside the panel:** `/docs` (login required).
@@ -35,16 +35,16 @@ Legacy aliases still work: `/version.txt`, `/api/version`, `/lib/version.txt`,
 
 ### Fixed release channels (v2.4)
 
-Append `channel=anoy` or `channel=kenny` to **every** library and APK update
+Append `channel=anoy` to **every** library and APK update
 request. Missing/empty channel defaults to Anoy for existing installed clients;
-unknown or duplicate channel parameters are rejected. Kenny never falls back
-to Anoy when its own channel has no publication.
+unknown or duplicate channel parameters are rejected (the discontinued
+`channel=kenny` is refused like any unknown channel).
 
 ```
-GET /api/lib/manifest?channel=kenny
-GET /api/lib/version?channel=kenny
-GET /api/lib/download?channel=kenny
-GET /api/app/update?channel=kenny&code=18
+GET /api/lib/manifest?channel=anoy
+GET /api/lib/version?channel=anoy
+GET /api/lib/download?channel=anoy
+GET /api/app/update?channel=anoy&code=18
 ```
 
 Manifests include `channel` and `library_name: "libbgmi.so"`. A library download

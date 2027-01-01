@@ -83,7 +83,7 @@ android {
         // 2.3.6: a key banned in the panel signs the phone out with the reason.
         // 2.3.7: quiet Lottie status on splash, login key, preparing, library sheet.
         // 2.3.8: Lottie on the splash update check only (login, home, library sheet reverted).
-        // 2.4.2: supplied Kenny artwork, rounded/round/adaptive icons and matching startup badge.
+        // 2.4.2: rounded/round/adaptive icons and matching startup badge.
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // 2.4.4: back to the 2.4.3 UI, BGMI only (BGMI Air removed), and the
         // panel's game_version now gates Launch on a version mismatch.
@@ -102,8 +102,9 @@ android {
         multiDexEnabled true
     }
 
-    // Separate installation/data/update identities; JNI classes keep com.xlox.
-    // Anoy's application ID and signing key are unchanged for in-place updates.
+    // Two Anoy builds of the same app (one applicationId/signing key for
+    // in-place updates): 'anoy' links the original mundo AAR, 'anoylv10' links
+    // the lv10 mundo AAR. JNI classes keep com.xlox in both.
     flavorDimensions 'brand'
     productFlavors {
         anoy {
@@ -115,13 +116,15 @@ android {
                 ndkBuild { arguments 'RELEASE_CHANNEL=anoy' }
             }
         }
-        kenny {
+        anoylv10 {
             dimension 'brand'
-            applicationId 'com.kennypvt'
-            buildConfigField 'String', 'RELEASE_CHANNEL', '"kenny"'
-            buildConfigField 'String', 'DISPLAY_BRAND', '"KennyPvt"'
+            applicationId 'com.xlox'
+            // Same panel channel/brand as 'anoy': the panel serves one Anoy
+            // identity; only the bundled mundo engine differs.
+            buildConfigField 'String', 'RELEASE_CHANNEL', '"anoy"'
+            buildConfigField 'String', 'DISPLAY_BRAND', '"Anoy"'
             externalNativeBuild {
-                ndkBuild { arguments 'RELEASE_CHANNEL=kenny' }
+                ndkBuild { arguments 'RELEASE_CHANNEL=anoylv10' }
             }
         }
     }
@@ -186,7 +189,12 @@ android {
 
 dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
-    implementation fileTree(dir: 'libs', includes: ['*.aar'])
+    implementation fileTree(dir: 'libs', includes: ['recommendpermission-release.aar'])
+    // Per-flavor mundo engine: 'anoy' keeps the original AAR untouched;
+    // 'anoylv10' links the lv10 engine (aar-metadata minCompileSdk lowered to
+    // this project's compileSdk 36; classes/native libs otherwise identical).
+    anoyImplementation files('libs/mundo-release.aar')
+    anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')
     // Material 1.13.0 is the newest release that still supports minSdk 21
     // (1.14 needs 23). It requires appcompat 1.7.0.
     implementation 'androidx.appcompat:appcompat:1.7.0'
@@ -206,6 +214,12 @@ dependencies {
     // older androidx artifacts still pull the 1.6 -jdk7/-jdk8 jars. Align them
     // to avoid duplicate kotlin.* classes.
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    // The lv10 engine's storage classes call kotlin.text HexFormat helpers
+    // (Kotlin >= 1.9); rendering the container root dies on stdlib 1.8 with
+    // NoClassDefFoundError and storage never becomes ready. Align the lv10
+    // variant to a stdlib that contains HexFormat. Runtime-only for this
+    // pure-Java app; stdlib >= 2.0 also keeps core-ktx single-version aligned.
+    anoylv10Implementation platform('org.jetbrains.kotlin:kotlin-bom:2.1.21')
     // Host-only UI regressions; not included in either APK.
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'

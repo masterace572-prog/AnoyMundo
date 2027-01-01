@@ -1,11 +1,14 @@
 -- Site/backend only. Apply AFTER the existing two_owner_channels and
 -- referral_single_use migrations. No users, keys, APK selections or current
 -- library bytes are changed by installing this migration.
+-- 2026-12-31: the discontinued KennyPvt channel was removed (see
+-- supabase/migrations/20261231_remove_kenny_channel.sql); every channel
+-- check below is therefore Anoy-only.
 begin;
 
 create table if not exists public.library_storage_cleanup (
   storage_path text primary key,
-  channel text not null check (channel in ('anoy', 'kenny')),
+  channel text not null check (channel = 'anoy'),
   queued_at timestamptz not null default now(),
   delete_after timestamptz not null default (now() + interval '3 minutes'),
   deleted_at timestamptz,
@@ -32,20 +35,19 @@ returns boolean language sql stable security definer set search_path = public, p
   select exists(select 1 from public.library_storage_worker_auth where singleton and token_sha256 = p_token_sha256)
 $$;
 
--- Preserve numeric role/billing compatibility. The immutable original 'anoy'
--- identity is Real Owner; the immutable 'kenny' identity is a delegated Owner.
+-- Preserve numeric role/billing compatibility. The immutable 'anoy'
+-- identity is the sole Owner; there is no second owner or channel.
 create or replace function public.authorized_release_channel(p_actor_id integer, p_release jsonb)
 returns text language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_own text; v_channel text;
 begin
   select owner_channel into v_own from public.users
     where id_users = p_actor_id and level = 1 and status = 1;
-  if v_own is null or v_own not in ('anoy', 'kenny') or jsonb_typeof(p_release) is distinct from 'object' then
+  if v_own is null or v_own <> 'anoy' or jsonb_typeof(p_release) is distinct from 'object' then
     raise exception 'Owner access required';
   end if;
   v_channel := case when p_release ? 'channel' then p_release->>'channel' else v_own end;
-  if v_channel is null or v_channel not in ('anoy', 'kenny')
-      or (v_own <> 'anoy' and v_channel <> v_own)
+  if v_channel is null or v_channel <> 'anoy'
       or (p_release ? 'owner_channel' and (p_release->>'owner_channel') is distinct from v_channel) then
     raise exception 'Not your release channel';
   end if;
@@ -107,7 +109,7 @@ create or replace function public.plan_library_storage_cleanup(p_channel text de
 returns jsonb language plpgsql security definer set search_path = public, storage, pg_temp as $$
 declare v_paths text[]; v_inline_count integer; v_inline_bytes bigint; v_pending integer;
 begin
-  if p_channel is not null and p_channel not in ('anoy', 'kenny') then raise exception 'Unknown release channel'; end if;
+  if p_channel is not null and p_channel <> 'anoy' then raise exception 'Unknown release channel'; end if;
   perform pg_advisory_xact_lock(hashtextextended('anoymundo.library_storage', 0));
   select coalesce(array_agg(distinct path), array[]::text[]) into v_paths from (
     select r.storage_path as path from public.client_release r
@@ -118,7 +120,7 @@ begin
     select o.name as path from storage.objects o
     where o.bucket_id = 'loader-releases' and o.created_at < now() - interval '24 hours'
       and (p_channel is null or split_part(o.name, '/', 1) = p_channel)
-      and o.name ~ '^(anoy|kenny)/(pending/[a-f0-9-]{36}|releases/[a-f0-9-]{36}/libbgmi[.]zip)$'
+      and o.name ~ '^anoy/(pending/[a-f0-9-]{36}|releases/[a-f0-9-]{36}/libbgmi[.]zip)$'
       and not exists (select 1 from public.client_release r where r.storage_path = o.name)
   ) candidates where not public.library_storage_path_is_current(path)
     and not exists (select 1 from public.library_storage_cleanup done where done.storage_path = path and done.deleted_at is not null);
@@ -147,7 +149,7 @@ create or replace function public.library_storage_cleanup_batch(p_channel text d
 returns table(storage_path text, channel text) language sql stable security definer set search_path = public, pg_temp as $$
   select q.storage_path, q.channel from public.library_storage_cleanup q
     where q.deleted_at is null and q.delete_after <= now() and (p_channel is null or q.channel = p_channel)
-      and (p_channel is null or p_channel in ('anoy', 'kenny'))
+      and (p_channel is null or p_channel = 'anoy')
       and not public.library_storage_path_is_current(q.storage_path)
     order by q.queued_at, q.storage_path limit greatest(1, least(coalesce(p_limit, 50), 100))
 $$;

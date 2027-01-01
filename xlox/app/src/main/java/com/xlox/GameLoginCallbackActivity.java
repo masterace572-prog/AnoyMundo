@@ -53,7 +53,22 @@ public final class GameLoginCallbackActivity extends Activity {
 
                 @Override
                 public GameLoginRouter.Target resolve(String uri) {
+                    // The guest handler may declare fewer categories than the
+                    // ideal BROWSABLE+DEFAULT probe (SDK activities commonly
+                    // declare only DEFAULT). Degrade gracefully instead of
+                    // declaring NO_HANDLER for a perfectly valid callback.
                     ActivityInfo info = MetaPackageManager.resolveActivityInfo(gameIntent(uri));
+                    if (info == null) {
+                        info = MetaPackageManager.resolveActivityInfo(
+                                new Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                                        .addCategory(Intent.CATEGORY_DEFAULT)
+                                        .setPackage(GameLoginRouter.GAME));
+                    }
+                    if (info == null) {
+                        info = MetaPackageManager.resolveActivityInfo(
+                                new Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                                        .setPackage(GameLoginRouter.GAME));
+                    }
                     return info == null ? null : new GameLoginRouter.Target(info.packageName,
                             info.name, info.enabled, info.exported);
                 }
@@ -72,6 +87,10 @@ public final class GameLoginCallbackActivity extends Activity {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(value))
                         .setClassName(this, LEGACY_ACTIVITY));
             }
+            // The result name is the support diagnostic for "logged in but
+            // nothing happened in game" reports: FORWARDED/LEGACY mean the
+            // callback reached the game; NO_HANDLER means the guest declares
+            // no handler for the return URI.
             Log.i(TAG, "Game login return: " + result.name());
         } catch (Throwable ignored) {
             // Exception messages can themselves embed the secret-bearing URI.

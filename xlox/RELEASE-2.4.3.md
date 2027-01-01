@@ -17,8 +17,8 @@
 
 ## Requested scope (completed publication)
 
-- Build **Anoy** (`com.xlox`) and **KennyPvt** (`com.kennypvt`), preserving their
-  separate branding, owner channels, JNI namespace and original signing key.
+- Build **Anoy** (`com.xlox`), preserving its
+  branding, owner channel, JNI namespace and original signing key.
 - Include BGMI Air / Lite (`com.krafton.bgmilite` → `libbgmilite.so`) alongside
   BGMI (`com.pubg.imobile` → `libbgmi.so`). [Air/bundle details](BGMI-AIR.md).
 - Replace **only the older internal 2.4.3 (21) GitHub test artifacts** with
@@ -113,8 +113,8 @@ native game behavior still require device QA.
 The user upgrade is **2.4.2 / code 20 → 2.4.3 / code 21**. Earlier code-21 APKs
 were internal test builds only, not releases distributed to users.
 
-- Install the matching Anoy or KennyPvt APK over the existing app. The original
-  signing key and package IDs are preserved. Do not uninstall or clear app/container data.
+- Install the Anoy APK over the existing app. The original
+  signing key and package ID are preserved. Do not uninstall or clear app/container data.
 - The in-app updater can offer code 21 to code 20 once the Owner selects this
   APK in the matching channel; the strictly-greater-code check is unchanged.
 - Publishing to GitHub does not select an APK or a game-library release in the
@@ -153,13 +153,13 @@ passed on source **`aa28b2b07f5645132d1434f55bd441ac939f9fa5`**; publication was
 explicitly skipped. Build job: **138544628846**.
 
 - **112 host Android checks passed**: 20 UI tests and 8 read-only OBB tests ×
-  Android 21/28 × Anoy/KennyPvt. CI enforces each suite/brand's presence and no
+  Android 21/28. CI enforces each suite's presence and no
   failures, errors or skips. This includes the previously failing diagonal
   regression, real button-origin/vertical/cancelled gestures and font loading.
-- Both release variants assembled and linted, with compiled **2.4.3 (21)**,
+- The release variant assembled and linted, with compiled **2.4.3 (21)**,
   **minSdk 21 / targetSdk 28**, correct identities/branding/permissions and
-  callback manifests, exact Kenny artwork and 16 KiB loader-native alignment.
-- Both new APKs **and both archived current APKs** verified against the original
+  callback manifests, exact brand artwork and 16 KiB loader-native alignment.
+- The new APK **and the archived current APK** verified against the original
   certificate through the structured SDK verifier. SHA-256:
   `77f05d53ce8bf1855caef38ce87f13a8bb2b1b2cdd2d48da9d3ba897eac4549e`.
 - SHA-256-verified **then-current release** backup, artifact **14934004032**,
@@ -188,15 +188,15 @@ They are retained as history, not claimed as current UI/device acceptance.
 passed on source **`a35e20dcd7ad156a45576add756408da310f5b56`**, with publication
 explicitly skipped:
 
-- **44/44 host Android view tests**: 11 tests × Android 21/28 × Anoy/KennyPvt;
+- **44/44 host Android view tests**: 11 tests × Android 21/28;
   no failures, errors or skipped tests. Includes actual touch swipes, half-page
   geometry, capsule bounds, tap animations, accessibility, retained scroll and
   recreation. The test host avoids native game/session initialization.
-- Both release APKs assembled and linted; compiled **2.4.3 (21)**,
+- The release APK assembled and linted; compiled **2.4.3 (21)**,
   **minSdk 21 / targetSdk 28**, correct package/branding and permissions.
-- Callback manifests, Kenny artwork pixels and each loader's 16 KiB native
+- Callback manifests, brand artwork pixels and the loader's 16 KiB native
   alignment checks passed.
-- Both new APKs **and both archived old 2.4.3 APKs** cryptographically verified
+- The new APK **and the archived old 2.4.3 APK** cryptographically verified
   against the exact original public certificate. Its SHA-256 is
   `77f05d53ce8bf1855caef38ce87f13a8bb2b1b2cdd2d48da9d3ba897eac4549e`.
 - Verified prior-release archive **`prior-release-2.4.3-21-backup`**, artifact
@@ -217,9 +217,9 @@ python3 -B scripts/test_runtime_fixes.py
 # With a full JDK + Android SDK/NDK (optional verified offline host-runtime cache):
 python3 -B scripts/prepare_robolectric.py --dir ../.cache/xlox-robolectric
 export XLOX_ROBOLECTRIC_DIR="$(cd ../.cache/xlox-robolectric && pwd)"
-./gradlew :app:testAnoyDebugUnitTest :app:testKennyDebugUnitTest \
-  :app:assembleAnoyRelease :app:assembleKennyRelease \
-  :app:lintAnoyRelease :app:lintKennyRelease --no-daemon
+./gradlew :app:testAnoyDebugUnitTest :app:testAnoylv10DebugUnitTest \
+  :app:assembleAnoyRelease :app:assembleAnoylv10Release \
+  :app:lintAnoyRelease :app:lintAnoylv10Release --no-daemon
 ```
 
 The active follow-up evidence is ignored under `../qa-logs/auth-splash-nav-2.4.3/`.

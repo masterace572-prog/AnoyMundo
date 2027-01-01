@@ -20,10 +20,9 @@ like they were always part of the app:
   unstyled Material defaults, no one-off colours/fonts/radii.
 - Feedback: `Ui.snackbar(...)` for transient messages, bottom sheets for
   confirmations (mirror `confirmSignOut()`), `Ui.tap/confirm` haptics.
-- Strings: add to `xlox/app/src/main/res/values/strings.xml`. Brand-specific
-  text belongs in the flavour overlay (`xlox/app/src/kenny/res/values/`),
-  never hardcoded in Java. Feature strings shared by both flavours go in the
-  main file.
+- Strings: add to `xlox/app/src/main/res/values/strings.xml`, never
+  hardcoded in Java. There is a single brand (Anoy); both build variants
+  share the same resources.
 - Before pushing Android UI changes, run `ui_quality_gate.py` and
   `check_branding.py` (CI runs both anyway).
 

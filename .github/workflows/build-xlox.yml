@@ -1,21 +1,17 @@
-name: Build Anoy and KennyPvt APKs
+name: Build Anoy APKs (old mundo + lv10)
 
-# One workflow, two separately installable branded APKs. Publishing an APK to
-# GitHub NEVER changes either owner's panel library or live APK-update choice.
-# No automatic pruning: either channel may still point at an older release/tag.
-# The explicit 2.4.3 backup input / [verify-2.4.3] push archives assets only.
-# That verify-only marker also disables publishing; it never replaces a release.
+# One workflow, two Anoy APKs from the same xlox project: 'anoy' links the
+# original mundo AAR untouched; 'anoylv10' links the lv10 mundo AAR. Same
+# applicationId/signing key/panel channel — pick either APK per device.
+# Publishing an APK to GitHub NEVER changes the panel library or the live
+# APK-update choice. No automatic pruning of releases/tags.
 on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: 'Attach both signed APKs to a GitHub release'
+        description: 'Attach both signed Anoy APKs (old mundo + lv10) to a GitHub release'
         type: boolean
         default: true
-      backup_replaced_243:
-        description: 'Build-only: archive the current 2.4.3 (21) release assets before further testing'
-        type: boolean
-        default: false
   push:
     branches: [main, arena/dda4cc57-anoymundo, arena/860ce399-anoymundo, arena/8caf8b48-anoymundo]
     paths:
@@ -64,68 +60,10 @@ jobs:
           python-version: '3.12'
       - name: Install pinned artwork-check dependency (not bundled in APKs)
         run: python3 -m pip install --disable-pip-version-check -r scripts/icon-requirements.txt
-      - name: Static UI, artwork and two-brand isolation gates
+      - name: Static UI, artwork and brand gates
         run: |
           python3 scripts/ui_quality_gate.py
           python3 scripts/check_branding.py
-          python3 scripts/kenny_icons.py --check
-          python3 scripts/test_kenny_icons.py
-
-      - name: Back up old 2.4.3 assets (explicit build-only request)
-        if: (github.event_name == 'workflow_dispatch' && inputs.backup_replaced_243) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[verify-2.4.3]'))
-        working-directory: ${{ github.workspace }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PUBLISH_REQUESTED: ${{ inputs.publish_release || false }}
-        run: |
-          set -eu
-          [ "$PUBLISH_REQUESTED" = false ] || { echo '::error::Backup mode must be build-only.'; exit 1; }
-          mkdir -p prior-release-backup
-          gh api repos/${{ github.repository }}/releases/tags/loaders-v2.4.3-21 > prior-release-backup/release.json
-          gh api repos/${{ github.repository }}/git/ref/tags/loaders-v2.4.3-21 > prior-release-backup/tag.json
-          python3 - <<'PYBACKUP'
-          import json
-          from pathlib import Path
-          release = json.loads(Path('prior-release-backup/release.json').read_text())
-          # Pin the first user-facing 2.4.3 release for later build-only backups.
-          # The preceding 2.4.3 GitHub artifacts were internal tests only.
-          assert release['id'] == 457073966, 'Current 2.4.3 release changed; stop for review.'
-          expected_source = 'f8f58847a8e9eebac008913700cd0ff343122016'
-          assert release['target_commitish'] == expected_source, 'Release source changed.'
-          tag = json.loads(Path('prior-release-backup/tag.json').read_text())
-          assert tag['object']['type'] == 'commit' and tag['object']['sha'] == expected_source, 'Tag changed.'
-          expected = {
-              'Anoy-XLOX-loader.apk': (5438227, '7342e7fb67c0f127b51bafdbfde077a0af80101c5d47fc036c250b056b44489e'),
-              'KennyPvt-loader.apk': (8050635, '0c1c11737776a49c66b7ffe7607b504fc7c71df9a30f1fa39b187d5a28a7c438'),
-              'SHA256SUMS.txt': (173, '25acbc67927904ea6eb4316b11df7a41f71c08072c48957c59df66114d609f18'),
-          }
-          assert {asset['name'] for asset in release['assets']} == set(expected), 'Asset set changed.'
-          for asset in release['assets']:
-              size, digest = expected[asset['name']]
-              assert asset['size'] == size and asset['digest'] == 'sha256:' + digest, 'Asset changed: ' + asset['name']
-          PYBACKUP
-          gh release download loaders-v2.4.3-21 --dir prior-release-backup
-          python3 - <<'PYBACKUP'
-          import hashlib, json
-          from pathlib import Path
-          backup = Path('prior-release-backup')
-          release = json.loads((backup / 'release.json').read_text())
-          for asset in release['assets']:
-              path = backup / asset['name']
-              digest = 'sha256:' + hashlib.sha256(path.read_bytes()).hexdigest()
-              assert path.stat().st_size == asset['size'], asset['name'] + ': size mismatch'
-              assert digest == asset['digest'], asset['name'] + ': checksum mismatch'
-              print('Verified old release backup:', asset['name'], digest)
-          PYBACKUP
-
-      - name: Retain verified prior-release backup (no source or release changes)
-        if: (github.event_name == 'workflow_dispatch' && inputs.backup_replaced_243) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[verify-2.4.3]'))
-        uses: actions/upload-artifact@v7
-        with:
-          name: prior-release-2.4.3-21-backup
-          path: prior-release-backup/
-          retention-days: 90
-          if-no-files-found: error
 
       - name: Read the common version
         run: |
@@ -181,6 +119,27 @@ jobs:
             echo 'XLOX_SIGNED=true' >> "$GITHUB_ENV"
           fi
 
+      - name: Print Facebook key hash for the release signer
+        if: env.XLOX_SIGNED == 'true'
+        env:
+          XLOX_STORE_PASSWORD: ${{ secrets.XLOX_STORE_PASSWORD }}
+        run: |
+          # The mundo engine's Facebook login needs this base64 SHA1 key hash
+          # registered in the Facebook app console (app 655359725392741). The
+          # certificate fingerprint is public information; printing it in the
+          # encrypted-at-rest CI log is safe and is the only way to read it
+          # without handing the keystore password to a developer machine.
+          keytool -list -v -keystore app/xlox.jks -storepass:env XLOX_STORE_PASSWORD -alias key0 > /tmp/key0.txt
+          grep -E 'SHA1:|SHA256:' /tmp/key0.txt || true
+          python3 - <<'PYHASH'
+          import base64, re
+          text = open('/tmp/key0.txt').read()
+          m = re.search(r'SHA1:\s*([0-9A-Fa-f:]+)', text)
+          if m:
+              digest = bytes.fromhex(m.group(1).replace(':', ''))
+              print('Facebook key hash (base64 SHA1):', base64.b64encode(digest).decode())
+          PYHASH
+
       - name: Host runtime preparation regressions (offline fixtures)
         run: |
           python3 -B scripts/test_prepare_robolectric.py
@@ -205,10 +164,10 @@ jobs:
           path: ~/.cache/xlox-robolectric
           key: ${{ runner.os }}-robolectric-4.14.1-i7-api21-28-35-v1
 
-      - name: Android navigation view regressions for BOTH brands
+      - name: Android navigation view regressions for both Anoy variants
         run: |
           set +e
-          ./gradlew :app:testAnoyDebugUnitTest :app:testKennyDebugUnitTest --no-daemon > /tmp/navigation-tests.log 2>&1
+          ./gradlew :app:testAnoyDebugUnitTest :app:testAnoylv10DebugUnitTest --no-daemon > /tmp/navigation-tests.log 2>&1
           rc=$?
           cat /tmp/navigation-tests.log
           python3 - <<'PYNAV'
@@ -231,18 +190,18 @@ jobs:
                       detail = case.get('name', '') + ': ' + (failure.get('message') or '')[:600]
                       detail += '\n' + causes[:1800] + '\n' + trace[-1400:]
                       print('::error title=Android navigation test::' + detail.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
-          summary = 'Android UI/OBB tests (Anoy + KennyPvt, host Android 21 / 28): ' + str(totals)
+          summary = 'Android UI/OBB tests (Anoy old mundo + lv10, host Android 21 / 28): ' + str(totals)
           print(summary)
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
               out.write(summary + '\n')
           expected = {'com.xlox.ui.HomeSettingsNavigationTest': 20,
                       'com.xlox.ui.LoginSplashUiTest': 10,
                       'com.xlox.utils.AppManagerObbStateTest': 16}
-          for variant in ('testAnoyDebugUnitTest', 'testKennyDebugUnitTest'):
+          for variant in ('testAnoyDebugUnitTest', 'testAnoylv10DebugUnitTest'):
               for name, count in expected.items():
                   actual = suites.get((variant, name))
                   assert actual is not None and actual['tests'] >= count, (variant, name, actual)
-          assert totals['tests'] >= 90, 'Both brands must run all Figma V3 navigation/presentation + login/splash + OBB tests on Android 21 and 28.'
+          assert totals['tests'] >= 90, 'Both Anoy variants must run all Figma V3 navigation/presentation + login/splash + OBB tests on Android 21 and 28.'
           assert totals['failures'] == totals['errors'] == totals['skipped'] == 0, summary
           print('::notice title=Android host test totals::' + summary)
           PYNAV
@@ -257,14 +216,14 @@ jobs:
           fi
           exit "$rc"
 
-      - name: Build BOTH release variants
+      - name: Build both Anoy release variants
         env:
           XLOX_STORE_PASSWORD: ${{ secrets.XLOX_STORE_PASSWORD }}
           XLOX_KEY_PASSWORD: ${{ secrets.XLOX_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           set +e
-          ./gradlew :app:assembleAnoyRelease :app:assembleKennyRelease --no-daemon > /tmp/assemble.log 2>&1
+          ./gradlew :app:assembleAnoyRelease :app:assembleAnoylv10Release --no-daemon > /tmp/assemble.log 2>&1
           rc=$?
           cat /tmp/assemble.log
           if [ "$rc" -ne 0 ]; then
@@ -279,7 +238,7 @@ jobs:
       - name: Lint both variants
         run: |
           set +e
-          ./gradlew :app:lintAnoyRelease :app:lintKennyRelease --no-daemon > /tmp/lint.log 2>&1
+          ./gradlew :app:lintAnoyRelease :app:lintAnoylv10Release --no-daemon > /tmp/lint.log 2>&1
           rc=$?
           cat /tmp/lint.log
           if [ "$rc" -ne 0 ]; then
@@ -311,27 +270,24 @@ jobs:
         run: |
           mkdir -p ../dist
           ANOY=$(find app/build/outputs/apk/anoy/release -name '*.apk' | head -1)
-          KENNY=$(find app/build/outputs/apk/kenny/release -name '*.apk' | head -1)
-          test -n "$ANOY" && test -n "$KENNY"
+          LV10=$(find app/build/outputs/apk/anoylv10/release -name '*.apk' | head -1)
+          test -n "$ANOY" && test -n "$LV10"
           cp "$ANOY" ../dist/Anoy-XLOX-loader.apk
-          cp "$KENNY" ../dist/KennyPvt-loader.apk
-          (cd ../dist && sha256sum Anoy-XLOX-loader.apk KennyPvt-loader.apk > SHA256SUMS.txt)
+          cp "$LV10" ../dist/Anoy-XLOX-lv10-loader.apk
+          (cd ../dist && sha256sum Anoy-XLOX-loader.apk Anoy-XLOX-lv10-loader.apk > SHA256SUMS.txt)
 
       - name: Verify permissions in BOTH APKs
-        run: python3 scripts/check_apk_permissions.py ../dist/Anoy-XLOX-loader.apk ../dist/KennyPvt-loader.apk
+        run: python3 scripts/check_apk_permissions.py ../dist/Anoy-XLOX-loader.apk ../dist/Anoy-XLOX-lv10-loader.apk
 
       - name: Verify compiled package identities and visible branding in BOTH APKs
-        run: python3 scripts/check_branding.py ../dist/Anoy-XLOX-loader.apk ../dist/KennyPvt-loader.apk
+        run: python3 scripts/check_branding.py ../dist/Anoy-XLOX-loader.apk ../dist/Anoy-XLOX-lv10-loader.apk
 
       - name: Verify merged login callback routing in BOTH APKs
-        run: python3 scripts/test_runtime_fixes.py ../dist/Anoy-XLOX-loader.apk ../dist/KennyPvt-loader.apk
-
-      - name: Verify supplied artwork pixels in the compiled Kenny APK
-        run: python3 scripts/kenny_icons.py --check --apk ../dist/KennyPvt-loader.apk
+        run: python3 scripts/test_runtime_fixes.py ../dist/Anoy-XLOX-loader.apk ../dist/Anoy-XLOX-lv10-loader.apk
 
       - name: Verify native alignment in BOTH APKs
         run: |
-          for APK in ../dist/Anoy-XLOX-loader.apk ../dist/KennyPvt-loader.apk; do
+          for APK in ../dist/Anoy-XLOX-loader.apk ../dist/Anoy-XLOX-lv10-loader.apk; do
             unzip -p "$APK" lib/arm64-v8a/libXloX.so > /tmp/libXloX.so
             if ! python3 scripts/check_elf_alignment.py --fail-on-unaligned /tmp/libXloX.so; then
               echo "::error title=Native alignment::$APK libXloX.so is not 16 KiB aligned. See the preceding alignment report."
@@ -355,8 +311,7 @@ jobs:
           python3 - <<'PYSIGN'
           import os, subprocess
           from pathlib import Path
-          apks = [Path('../dist/Anoy-XLOX-loader.apk'), Path('../dist/KennyPvt-loader.apk')]
-          apks += sorted(Path('../prior-release-backup').glob('*.apk'))
+          apks = [Path('../dist/Anoy-XLOX-loader.apk'), Path('../dist/Anoy-XLOX-lv10-loader.apk')]
           # ApkVerifier returns actual verified certificates. Human-readable apksigner
           # report labels vary by SDK tools version and are not a machine-readable API.
           result = subprocess.run(['java', '-cp', os.environ['SIGNER_JAR'] + ':/tmp/original-signer-check',
@@ -377,8 +332,8 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.XLOX_SIGNED == 'true' && 'KennyPvt-APK' || 'KennyPvt-APK-unsigned' }}
-          path: dist/KennyPvt-loader.apk
+          name: ${{ env.XLOX_SIGNED == 'true' && 'AnoyLv10-APK' || 'AnoyLv10-APK-unsigned' }}
+          path: dist/Anoy-XLOX-lv10-loader.apk
           retention-days: 14
           if-no-files-found: error
       - name: Upload Android navigation test reports
@@ -404,19 +359,19 @@ jobs:
 
       - name: Publish both APKs in ONE GitHub release (no pruning)
         # This review branch produces signed test artifacts only.
-        if: github.ref != 'refs/heads/arena/860ce399-anoymundo' && github.ref != 'refs/heads/arena/8caf8b48-anoymundo' && env.XLOX_SIGNED == 'true' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[verify-2.4.3]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
+        if: github.ref != 'refs/heads/arena/860ce399-anoymundo' && github.ref != 'refs/heads/arena/8caf8b48-anoymundo' && env.XLOX_SIGNED == 'true' && ((github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
         working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          printf '%s\n\n' "Anoy + KennyPvt $APP_VERSION_NAME ($APP_VERSION_CODE)" > /tmp/release-notes.md
+          printf '%s\n\n' "Anoy $APP_VERSION_NAME ($APP_VERSION_CODE)" > /tmp/release-notes.md
           if [ "$APP_VERSION_NAME" = 2.4.3 ] && [ "$APP_VERSION_CODE" = 21 ]; then
             cat xlox/CHANGELOG-2.4.3.md >> /tmp/release-notes.md
             printf '\n%s\n' \
-              '**Update from 2.4.2:** install the matching Anoy or KennyPvt APK over your existing app. Do not uninstall or clear app/container data.' >> /tmp/release-notes.md
+              '**Update from 2.4.2:** install the matching Anoy APK (old mundo or lv10 build) over your existing app. Do not uninstall or clear app/container data.' >> /tmp/release-notes.md
           else
-            printf '%s\n' '- Updated Anoy and KennyPvt loaders with their separate app/update identities preserved.' >> /tmp/release-notes.md
+            printf '%s\n' '- Updated Anoy loaders: the original-mundo build and the lv10 build share one app/update identity.' >> /tmp/release-notes.md
           fi
           printf '\n%s\n' \
             'BGMI Air needs its own library from the Owner bundle. Real-device game/provider compatibility still needs testing. No live panel/library/APK selections are changed.' \
@@ -444,14 +399,14 @@ jobs:
             fi
             TARGET=$(gh release view "$RELEASE_TAG" --json targetCommitish --jq .targetCommitish)
             [ "$TARGET" = '${{ github.sha }}' ] || { echo '::error::This version belongs to a different commit. Bump versionCode; the existing release is untouched.'; exit 1; }
-            gh release upload "$RELEASE_TAG" dist/Anoy-XLOX-loader.apk dist/KennyPvt-loader.apk dist/SHA256SUMS.txt --clobber
+            gh release upload "$RELEASE_TAG" dist/Anoy-XLOX-loader.apk dist/Anoy-XLOX-lv10-loader.apk dist/SHA256SUMS.txt --clobber
           else
             if [ "$PRE_RELEASE" = true ]; then
-              gh release create "$RELEASE_TAG" dist/Anoy-XLOX-loader.apk dist/KennyPvt-loader.apk dist/SHA256SUMS.txt \
-                --target '${{ github.sha }}' --title "Anoy + KennyPvt $APP_VERSION_NAME ($APP_VERSION_CODE)" --notes-file /tmp/release-notes.md --prerelease --latest=false
+              gh release create "$RELEASE_TAG" dist/Anoy-XLOX-loader.apk dist/Anoy-XLOX-lv10-loader.apk dist/SHA256SUMS.txt \
+                --target '${{ github.sha }}' --title "Anoy $APP_VERSION_NAME ($APP_VERSION_CODE)" --notes-file /tmp/release-notes.md --prerelease --latest=false
             else
-              gh release create "$RELEASE_TAG" dist/Anoy-XLOX-loader.apk dist/KennyPvt-loader.apk dist/SHA256SUMS.txt \
-                --target '${{ github.sha }}' --title "Anoy + KennyPvt $APP_VERSION_NAME ($APP_VERSION_CODE)" --notes-file /tmp/release-notes.md --latest
+              gh release create "$RELEASE_TAG" dist/Anoy-XLOX-loader.apk dist/Anoy-XLOX-lv10-loader.apk dist/SHA256SUMS.txt \
+                --target '${{ github.sha }}' --title "Anoy $APP_VERSION_NAME ($APP_VERSION_CODE)" --notes-file /tmp/release-notes.md --latest
             fi
           fi
           # Deliberately no release deletion, tag cleanup or /lib publication.

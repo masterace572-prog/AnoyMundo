@@ -331,9 +331,9 @@ async function doRegister(req, res, body) {
     if (error || !data || data.revoked_at) errors.referral = 'That referral code is not valid.';
     else if (data.used_by) errors.referral = 'This referral code has already been used.';
     else if (data.acc_expiration && new Date(data.acc_expiration).getTime() <= Date.now()) errors.referral = 'This referral code has expired.';
-    else if (Number(data.level) === 1 && (data.owner_channel !== 'kenny' || !data.invite_expires_at || new Date(data.invite_expires_at).getTime() <= Date.now())) {
-      errors.referral = 'This owner referral has expired or is invalid.';
-    } else if (![1, 2, 3].includes(Number(data.level)) || Number(data.set_saldo) < 0 || Number(data.set_saldo) > 99999) {
+    else if (Number(data.level) === 1 || ![2, 3].includes(Number(data.level)) || Number(data.set_saldo) < 0 || Number(data.set_saldo) > 99999) {
+      // No owner invitations exist any more: the single immutable Anoy owner
+      // is the only level-1 account and level-1 codes are always invalid.
       errors.referral = 'This referral code is not valid. Ask your admin for a new one.';
     } else code = data;
   }

@@ -11,10 +11,9 @@
 
 ---
 
-> **v2.4:** the same API, key pool, pricing and billing are shared by both fixed
-> Owners (Anoy / KennyPvt). Library and APK release isolation does not change
-> `/api/v1` authorization. Personal API keys cannot publish either kind of
-> release; use the signed-in Owner panel for your own brand.
+> **v2.4:** the same API, key pool, pricing and billing belong to the single
+> Anoy Owner. `/api/v1` authorization is unchanged. Personal API keys cannot
+> publish library or APK releases; use the signed-in Owner panel.
 
 ## 1. Get a personal API key
 

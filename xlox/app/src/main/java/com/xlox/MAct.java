@@ -2643,9 +2643,9 @@ public class MAct extends AppCompatActivity {
     }
 
     /**
-     * The verified support handle, taken from the flavor's own telegram_url so
-     * each brand shows its own recipient. Never hardcoded, so the two cannot
-     * drift apart and the KennyPvt build cannot carry the Anoy contact.
+     * The verified support handle, taken from the telegram_url string
+     * resource. Never hardcoded in Java, so the shell and the native panel
+     * config cannot drift apart.
      */
     private String telegramHandle() {
         String url = getString(R.string.telegram_url);

@@ -6,7 +6,6 @@ import { ownerStorageChecks } from './live-channel-checks.mjs';
 function fixture({ putStatus = 200, putThrows = false } = {}) {
   const calls = [], checks = [], selections = [
     { channel: 'anoy', version: 'keep-anoy', sha256: 'unchanged-anoy' },
-    { channel: 'kenny', version: 'keep-kenny', sha256: 'unchanged-kenny' },
   ];
   let pending = false, cancelled = false;
   const path = 'anoy/pending/99999999-1111-4222-8333-444444444444';
@@ -24,7 +23,7 @@ function fixture({ putStatus = 200, putThrows = false } = {}) {
     };
     assert.equal(route, '/lib'); assert.equal(options.method, 'POST');
     const { action, channel, file_size, upload_path } = options.body;
-    // Model Anoy as Real Owner: a reset of EITHER real channel WOULD succeed.
+    // Model the Owner: a reset WOULD succeed against the live release.
     // Such a request must therefore never be sent by live acceptance.
     assert.ok(['prepare_upload', 'cancel_upload'].includes(action), `Forbidden live mutation: ${action}`);
     if (action === 'cancel_upload') {
@@ -46,13 +45,13 @@ function fixture({ putStatus = 200, putThrows = false } = {}) {
   return { calls, checks, request, ok, fetchImpl, cancelled: () => cancelled, pending: () => pending };
 }
 
-test('live 20 MiB acceptance never resets/publishes either channel, including for Real Owner', async () => {
+test('live 20 MiB acceptance never resets/publishes the live channel', async () => {
   const f = fixture();
   assert.equal(await ownerStorageChecks(f.request, f.ok, 'https://panel.example', { fetchImpl: f.fetchImpl }), true);
   assert.equal(f.pending(), false); assert.equal(f.cancelled(), true);
   assert.ok(f.checks.length >= 8); assert.ok(f.checks.every(check => check.condition));
-  assert.equal(f.calls.filter(call => call.route.startsWith('/api/')).length, 8,
-    'both libraries and both APK selections are read before AND after, not changed');
+  assert.equal(f.calls.filter(call => call.route.startsWith('/api/')).length, 4,
+    'the library and APK selection are read before AND after, not changed');
 });
 
 test('real Storage refusal still cleans up the temporary ticket and reports failure', async () => {

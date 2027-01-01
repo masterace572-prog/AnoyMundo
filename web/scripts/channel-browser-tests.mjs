@@ -1,17 +1,18 @@
 import { ownerPassword } from './offline-fixtures.mjs';
 // Called by ui-screenshots.mjs on the OFFLINE demo server only. Tests the
-// actual browser flow for private Owner signup, referral deletion and uploads.
+// actual browser flow for referral deletion, uploads and release pages.
+// Anoy is the only channel/owner; discontinued-channel access fails closed.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { zipSync } from 'fflate';
 
-export async function channelBrowserTests(browser, base, out, { kennyReferral }) {
+export async function channelBrowserTests(browser, base, out) {
   const ownerCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
-  const secondCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
-  const owner = await ownerCtx.newPage(), second = await secondCtx.newPage();
+  const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+  const owner = await ownerCtx.newPage(), phone = await phoneCtx.newPage();
   const errors = [];
-  for (const page of [owner, second]) page.on('pageerror', error => errors.push(error.message));
+  for (const page of [owner, phone]) page.on('pageerror', error => errors.push(error.message));
   const login = async (page, username, password) => {
     await page.goto(`${base}/login`);
     await page.fill('#username', username); await page.fill('#password', password);
@@ -23,8 +24,8 @@ export async function channelBrowserTests(browser, base, out, { kennyReferral })
     bytes.set([0x7f, 0x45, 0x4c, 0x46, 2, 1]); bytes[18] = 183;
     return bytes;
   };
-  const publish = async (page, name, bytes, version, channel = null) => {
-    await page.goto(`${base}/lib${channel ? '?channel=' + channel : ''}`);
+  const publish = async (page, name, bytes, version) => {
+    await page.goto(`${base}/lib`);
     await page.fill('#lib-version', version);
     await page.setInputFiles('#lib-file', { name, mimeType: 'application/octet-stream', buffer: bytes });
     const published = page.waitForResponse(response => {
@@ -58,78 +59,68 @@ export async function channelBrowserTests(browser, base, out, { kennyReferral })
     await shot(owner, 'referral_delete_confirm');
     await Promise.all([owner.waitForNavigation(), owner.locator('.modal .btn-danger').click()]);
     assert.equal(await owner.getByRole('button', { name: `Delete referral ${deletedCode}`, exact: true }).count(), 0);
-    await second.goto(`${base}/register`);
+    await phone.goto(`${base}/register`);
     for (const [field, value] of Object.entries({ username: 'DeletedInvite', fullname: 'Fixture User', email: 'deleted@example.com',
       password: 'OpaqueSignal93', password2: 'OpaqueSignal93', referral: deletedCode })) {
-      await second.fill(`[name=${field}]`, value);
+      await phone.fill(`[name=${field}]`, value);
     }
-    await Promise.all([second.waitForNavigation(), second.click('button[type=submit]')]);
-    assert.ok(new URL(second.url()).pathname === '/register', 'deleted referral cannot register');
+    await Promise.all([phone.waitForNavigation(), phone.click('button[type=submit]')]);
+    assert.ok(new URL(phone.url()).pathname === '/register', 'deleted referral cannot register');
 
-    await second.goto(`${base}/register`);
-    for (const [field, value] of Object.entries({ username: 'KennyPvt', fullname: 'Kenny Owner', email: 'kenny@example.com',
-      password: 'OpaqueSignal93', password2: 'OpaqueSignal93', referral: kennyReferral })) {
-      await second.fill(`[name=${field}]`, value);
-    }
-    await Promise.all([second.waitForURL('**/login'), second.click('button[type=submit]')]);
-    await login(second, 'KennyPvt', 'OpaqueSignal93');
-    await second.goto(`${base}/admin/create-referral`);
-    assert.equal(await second.locator('#accLevel option[value="1"]').count(), 0);
-    assert.ok(await second.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, 'referral controls fit a phone');
-    await shot(second, 'phone_referrals');
-    await second.goto(`${base}/lib`);
-    assert.equal(await second.locator('[data-release-channel]').getAttribute('data-release-channel'), 'kenny');
-    assert.match(await second.locator('.page-sub').textContent(), /KennyPvt (?:library|APK updates)/);
-    await shot(second, 'kenny_empty');
+    // Phone viewport as the same single Owner: release pages are Anoy-only.
+    await login(phone, 'Anoy', ownerPassword);
+    await phone.goto(`${base}/admin/create-referral`);
+    assert.equal(await phone.locator('#accLevel option[value="1"]').count(), 0);
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, 'referral controls fit a phone');
+    await shot(phone, 'phone_referrals');
+    await phone.goto(`${base}/lib`);
+    assert.equal(await phone.locator('[data-release-channel]').getAttribute('data-release-channel'), 'anoy');
+    assert.match(await phone.locator('.page-sub').textContent(), /Anoy (?:library|APK updates)/);
+    await shot(phone, 'phone_lib_empty');
+    const refused = await phone.goto(`${base}/lib?channel=kenny`);
+    assert.equal(refused?.status(), 403, 'discontinued channel page is refused');
+    assert.equal((await phoneCtx.request.post(`${base}/lib`, { data: { action: 'reset', channel: 'kenny' } })).status(), 403);
+    assert.equal((await phoneCtx.request.post(`${base}/app-update`, { data: { action: 'remove', channel: 'kenny' } })).status(), 403);
 
     // Browser uploads 20 MiB to a signed binary PUT, not a >4.5 MB panel JSON.
     await publish(owner, 'anything-i-like.so', elf(20 * 1024 * 1024), '1.8');
     await shot(owner, 'anoy_20mb_published');
     const randomElf = crypto.randomBytes(4 * 1024 * 1024); randomElf.set(elf(64));
-    await publish(second, 'my-release.zip', Buffer.from(zipSync({ 'nested/renamed.so': randomElf })), '0.1');
-    await shot(second, 'kenny_zip_published');
+    await publish(phone, 'my-release.zip', Buffer.from(zipSync({ 'nested/renamed.so': randomElf })), '0.1');
+    await shot(phone, 'phone_zip_published');
 
     const a = await (await ownerCtx.request.get(`${base}/api/lib/manifest`)).json();
-    const k = await (await secondCtx.request.get(`${base}/api/lib/manifest?channel=kenny`)).json();
-    assert.equal(a.version, '1.8'); assert.equal(k.version, '0.1');
-    assert.notEqual(a.sha256, k.sha256);
-    assert.equal((await secondCtx.request.post(`${base}/lib`, { data: { action: 'reset', channel: 'anoy' } })).status(), 403);
-    assert.equal((await secondCtx.request.post(`${base}/app-update`, { data: { action: 'remove', channel: 'anoy' } })).status(), 403);
-    await owner.goto(`${base}/lib?channel=kenny`);
-    assert.equal(await owner.locator('[data-release-channel]').getAttribute('data-release-channel'), 'kenny');
-    assert.equal(await owner.locator('[aria-label="Manage release channel"] a').count(), 2);
-    assert.match(await owner.locator('.who-sub').textContent(), /Real Owner/);
-    await shot(owner, 'real_owner_kenny_channel');
-    await publish(owner, 'real-owner-fixture.so', elf(768), '0.2', 'kenny');
-    assert.equal((await (await ownerCtx.request.get(`${base}/api/lib/manifest`)).json()).version, '1.8');
-    assert.equal((await (await ownerCtx.request.get(`${base}/api/lib/manifest?channel=kenny`)).json()).version, '0.2');
-    assert.match(await owner.locator('.list-row').filter({ hasText: 'Published by' }).textContent(), /Anoy/);
-    await owner.goto(`${base}/app-update?channel=kenny`);
+    assert.equal(a.channel, 'anoy'); assert.equal(a.version, '0.1');
+    assert.equal((await ownerCtx.request.get(`${base}/api/lib/manifest?channel=kenny`)).status(), 400);
+    await owner.goto(`${base}/lib`);
+    assert.equal(await owner.locator('[data-release-channel]').getAttribute('data-release-channel'), 'anoy');
+    assert.equal(await owner.locator('[aria-label="Manage release channel"]').count(), 0, 'single channel has no switcher');
+    await owner.goto(`${base}/app-update`);
     const latestResponse = owner.waitForResponse(response => new URL(response.url()).pathname === '/app-update/latest-build');
     await owner.click('#app-latest');
-    assert.equal(new URL((await latestResponse).url()).searchParams.get('channel'), 'kenny');
+    const latestUrl = new URL((await latestResponse).url());
+    assert.ok(latestUrl.searchParams.get('channel') === null || latestUrl.searchParams.get('channel') === 'anoy');
     await owner.locator('#app-latest:not([disabled])').waitFor({ state: 'visible' });
-    assert.match(await owner.inputValue('#app-apk-url'), /KennyPvt-loader\.apk/);
+    assert.match(await owner.inputValue('#app-apk-url'), /Anoy-XLOX-loader\.apk/);
     await owner.fill('#app-changelog', 'Offline browser authority check');
     const appPublished = owner.waitForResponse(response => new URL(response.url()).pathname === '/app-update' && response.request().method() === 'POST');
     await owner.click('#app-submit');
     const publishedApp = await appPublished;
-    assert.equal(publishedApp.status(), 200); assert.equal((await publishedApp.json()).channel, 'kenny');
+    assert.equal(publishedApp.status(), 200); assert.equal((await publishedApp.json()).channel, 'anoy');
     await owner.locator('#app-remove').waitFor({ state: 'visible' });
-    assert.equal((await (await ownerCtx.request.get(`${base}/api/app/update`)).json()).available, false, 'Anoy APK selection remains unchanged');
     const removedResponse = owner.waitForResponse(response => new URL(response.url()).pathname === '/app-update' && response.request().method() === 'POST');
     await owner.click('#app-remove');
     await owner.locator('.modal-backdrop.show').waitFor();
     await owner.locator('.modal .btn-danger').click();
     assert.equal((await removedResponse).status(), 200);
     await owner.locator('#app-remove').waitFor({ state: 'detached' });
-    assert.equal((await (await ownerCtx.request.get(`${base}/api/app/update?channel=kenny`)).json()).available, false);
-    await second.goto(`${base}/app-update`);
-    assert.match(await second.locator('.page-sub').textContent(), /KennyPvt (?:library|APK updates)/);
-    await shot(second, 'kenny_apk_channel');
-    const overflow = await second.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    assert.ok(overflow <= 1, 'Kenny release UI fits a phone');
-    assert.deepEqual(errors, [], 'no browser script errors in invitation/upload flow');
-    console.log('PASS browser: clean referral UI, confirmed deletion, private one-time Owner signup, 20 MiB .so + ZIP, Real Owner cross-channel library/APK controls, Kenny isolation');
-  } finally { await ownerCtx.close(); await secondCtx.close(); }
+    assert.equal((await (await ownerCtx.request.get(`${base}/api/app/update`)).json()).available, false);
+    await phone.goto(`${base}/app-update`);
+    assert.match(await phone.locator('.page-sub').textContent(), /Anoy (?:library|APK updates)/);
+    await shot(phone, 'phone_apk_channel');
+    const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, 'release UI fits a phone');
+    assert.deepEqual(errors, [], 'no browser script errors in referral/upload flow');
+    console.log('PASS browser: clean referral UI, confirmed deletion, 20 MiB .so + ZIP uploads, Anoy-only release pages and APK controls');
+  } finally { await ownerCtx.close(); await phoneCtx.close(); }
 }

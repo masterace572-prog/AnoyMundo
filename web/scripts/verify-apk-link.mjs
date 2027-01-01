@@ -2,7 +2,6 @@
 // line, against the live network. Used by .github/workflows/app-update-e2e.yml.
 //
 //   node scripts/verify-apk-link.mjs --latest          newest branded release must pass
-//   node scripts/verify-apk-link.mjs --channel=kenny --latest  verify the other brand
 //   node scripts/verify-apk-link.mjs --good URL ...     each URL must pass
 //   node scripts/verify-apk-link.mjs --bad URL ...      each URL must be refused
 //
@@ -34,7 +33,7 @@ async function expect(url, shouldPass) {
 for (const arg of process.argv.slice(2)) {
   if (arg.startsWith('--channel=')) {
     channel = arg.slice('--channel='.length);
-    if (!['anoy', 'kenny'].includes(channel)) throw new Error('Use --channel=anoy or --channel=kenny.');
+    if (channel !== 'anoy') throw new Error('Use --channel=anoy.');
     continue;
   }
   if (arg === '--good') { mode = 'good'; continue; }

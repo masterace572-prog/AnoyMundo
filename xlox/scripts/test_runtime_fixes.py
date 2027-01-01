@@ -34,7 +34,11 @@ class AndroidWiring(unittest.TestCase):
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),
                          '368293d93076aea5db252d307614ba10a23bae84eb298830e6dab42aa3f90ba0')
         gradle = (ROOT / 'app/build.gradle').read_text()
-        self.assertIn("implementation fileTree(dir: 'libs', includes: ['*.aar'])", gradle)
+        self.assertIn("implementation fileTree(dir: 'libs', includes: ['recommendpermission-release.aar'])", gradle)
+        self.assertIn("anoyImplementation files('libs/mundo-release.aar')", gradle)
+        self.assertIn("anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')", gradle)
+        lv10 = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
+        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '9441d0d273099572b2bd1de9512da18e11d27116925320abc017958942b677bb')
         self.assertNotIn('test-inputs', gradle)
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):

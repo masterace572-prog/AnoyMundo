@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Approved FAQ separator: details{border-bottom:1px solid #2b2d32}. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:gravity="bottom" android:height="1dp">
-        <shape android:shape="rectangle">
-            <solid android:color="@color/ah_divider" />
-        </shape>
-    </item>
-</layer-list>
