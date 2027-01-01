@@ -32,13 +32,13 @@ class AndroidWiring(unittest.TestCase):
     def test_original_mundo_is_still_the_normal_dependency(self):
         original = ROOT / 'app/libs/mundo-release.aar'
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),
-                         'a34888b8a4582ac80fcec2d71c31b5f6fec3b117da3ba8b8063a23a1134a3420')
+                         '2bb8d23c72d77e601dad22f1866e6c70a00ce04825d44151efdcf8e14da3a779')
         gradle = (ROOT / 'app/build.gradle').read_text()
         self.assertIn("implementation fileTree(dir: 'libs', includes: ['recommendpermission-release.aar'])", gradle)
         self.assertIn("anoyImplementation files('libs/mundo-release.aar')", gradle)
         self.assertIn("anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')", gradle)
         lv10 = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
-        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '0b3ec8796798d7661411cd786674a487b80391e305ff909755f1df056debae1b')
+        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '514203800f7007c67484cf842f42afd162453498a0725d0c1d97030f8677d37d')
         self.assertNotIn('test-inputs', gradle)
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):

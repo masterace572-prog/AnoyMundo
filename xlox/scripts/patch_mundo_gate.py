@@ -48,23 +48,27 @@ ALLOC_LV10_DESC = (
 )
 STRING_INT_DESC = "(Ljava/lang/String;I)I"
 
-# (class internal name, descriptor, kind, pc, ifne-target)
-# kind "ifne": require 0x9A at pc with the given branch target; flip to goto.
+# (class internal name, descriptor, kind, pc, target, window)
+# kind "ifne": pc points at the iload feeding the gate ifne; the whole
+#   load+branch window (window bytes) is replaced with goto+nops so the
+#   operand-stack height at the target matches the original branch edge.
+#   (Flipping ifne alone would leave the flag on the stack; R8 and ART
+#   both reject the resulting height mismatch at merge points.)
 # kind "headtrue": require the gate load at pc 0; write iconst_1/ireturn.
 NORMAL_SITES = [
-    ("top/bienvenido/date_24323/i6", WRAP_DESC, "ifne", 37, 42),
-    ("top/bienvenido/date_24323/i6", "()Z", "headtrue", 0, None),
-    ("top/bienvenido/date_24323/r5", ALLOC_NORMAL_DESC, "ifne", 36, 41),
-    ("top/bienvenido/date_24323/n3", "()Z", "headtrue", 0, None),
-    ("top/bienvenido/date_24323/o5", STRING_INT_DESC, "ifne", 34, 40),
+    ("top/bienvenido/date_24323/i6", WRAP_DESC, "ifne", 35, 42, 5),
+    ("top/bienvenido/date_24323/i6", "()Z", "headtrue", 0, None, 0),
+    ("top/bienvenido/date_24323/r5", ALLOC_NORMAL_DESC, "ifne", 34, 41, 5),
+    ("top/bienvenido/date_24323/n3", "()Z", "headtrue", 0, None, 0),
+    ("top/bienvenido/date_24323/o5", STRING_INT_DESC, "ifne", 33, 40, 4),
 ]
 
 LV10_SITES = [
-    ("top/bienvenido/date_24323/公关", WRAP_DESC, "ifne", 38, 43),
-    ("top/bienvenido/date_24323/公关", "()Z", "headtrue", 0, None),
-    ("top/bienvenido/date_24323/高地", ALLOC_LV10_DESC, "ifne", 33, 38),
-    ("top/bienvenido/date_24323/体系", "()Z", "headtrue", 0, None),
-    ("top/bienvenido/date_24323/边界", STRING_INT_DESC, "ifne", 33, 39),
+    ("top/bienvenido/date_24323/公关", WRAP_DESC, "ifne", 36, 43, 5),
+    ("top/bienvenido/date_24323/公关", "()Z", "headtrue", 0, None, 0),
+    ("top/bienvenido/date_24323/高地", ALLOC_LV10_DESC, "ifne", 32, 38, 4),
+    ("top/bienvenido/date_24323/体系", "()Z", "headtrue", 0, None, 0),
+    ("top/bienvenido/date_24323/边界", STRING_INT_DESC, "ifne", 32, 39, 4),
 ]
 
 NORMAL_GATE = 34597
@@ -194,7 +198,7 @@ def head_is_patched(code: bytes) -> bool:
 def process_class(cf: ClassFile, sites, flavor: str, check: bool) -> bool:
     """Apply (or verify) this class's sites. Returns True if bytes changed."""
     changed = False
-    for _cls, desc, kind, pc, target in sites:
+    for _cls, desc, kind, pc, target, window in sites:
         if kind == "ifne":
             # Obfuscation reuses descriptors under different names (the
             # allocator exists twice); the gated overload is the one whose
@@ -213,19 +217,36 @@ def process_class(cf: ClassFile, sites, flavor: str, check: bool) -> bool:
         code = cf.code(off, ln)
         if kind == "ifne":
             if check:
-                if not (code[pc] == 0xA7 and pc + struct.unpack_from(">h", code, pc + 1)[0] == target):
+                ok = (code[pc] == 0xA7
+                      and pc + struct.unpack_from(">h", code, pc + 1)[0] == target
+                      and all(b == 0 for b in code[pc + 3 : pc + window]))
+                if not ok:
                     fail(f"{desc}: goto gate-bypass missing at pc {pc}")
             else:
-                if code[pc] != 0x9A:
-                    fail(f"{desc}: expected ifne at pc {pc}, found {code[pc]:#x}")
-                off_val = struct.unpack_from(">h", code, pc + 1)[0]
-                if pc + off_val != target:
-                    fail(f"{desc}: ifne at pc {pc} targets {pc + off_val}, expected {target}")
-                if target - pc == 5 and not (code[pc + 3] == 0x01 and code[pc + 4] == 0xB0):
-                    fail(f"{desc}: expected aconst_null/areturn after gate at pc {pc}")
-                if target - pc == 6 and not (code[pc + 3] == 0x10 and code[pc + 4] == 0xF5 and code[pc + 5] == 0xAC):
-                    fail(f"{desc}: expected bipush -11/ireturn after gate at pc {pc}")
-                cf.data[off + pc] = 0xA7  # goto, same 16-bit offset
+                if code[pc] == 0x15:  # iload <n>
+                    ifne_pc = pc + 2
+                elif 0x1A <= code[pc] <= 0x1D:  # iload_<n>
+                    ifne_pc = pc + 1
+                else:
+                    fail(f"{desc}: expected iload feeding gate ifne at pc {pc}")
+                if ifne_pc + 3 - pc != window:
+                    fail(f"{desc}: gate window at pc {pc} is {ifne_pc + 3 - pc} bytes, expected {window}")
+                if code[ifne_pc] != 0x9A:
+                    fail(f"{desc}: expected ifne at pc {ifne_pc}, found {code[ifne_pc]:#x}")
+                off_val = struct.unpack_from(">h", code, ifne_pc + 1)[0]
+                if ifne_pc + off_val != target:
+                    fail(f"{desc}: ifne at pc {ifne_pc} targets {ifne_pc + off_val}, expected {target}")
+                tail = code[ifne_pc + 3 : ifne_pc + 6]
+                if target - ifne_pc == 5 and tail[:2] != b"\x01\xb0":
+                    fail(f"{desc}: expected aconst_null/areturn after gate at pc {ifne_pc}")
+                if target - ifne_pc == 6 and tail != b"\x10\xf5\xac":
+                    fail(f"{desc}: expected bipush -11/ireturn after gate at pc {ifne_pc}")
+                delta = target - pc
+                cf.data[off + pc] = 0xA7  # goto
+                cf.data[off + pc + 1] = (delta >> 8) & 0xFF
+                cf.data[off + pc + 2] = delta & 0xFF
+                for p in range(pc + 3, pc + window):
+                    cf.data[off + p] = 0x00  # nop padding
                 changed = True
         elif kind == "headtrue":
             if check:
