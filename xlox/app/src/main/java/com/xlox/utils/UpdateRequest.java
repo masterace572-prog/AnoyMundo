@@ -27,17 +27,33 @@ public final class UpdateRequest implements AutoCloseable {
 
     private boolean cancelled;
     private boolean expired;
-    private long deadlineNanos;
+    private boolean operationClosed;
+    private long operationStartedNanos;
+    private long timeoutNanos;
+    private boolean hasDeadline;
     private long generation;
     private HttpURLConnection active;
     private ScheduledFuture<?> alarm;
 
     /** Starts a new operation; checks and downloads may reuse this screen token sequentially. */
     public synchronized void begin(long timeoutMs) throws InterruptedIOException {
-        check();
-        if (active != null || alarm != null) throw new IllegalStateException("Update request already in use");
+        if (timeoutMs <= 0L) throw new IllegalArgumentException("Update timeout must be positive");
+        if (cancelled || Thread.currentThread().isInterrupted()) check();
+        if (active != null || alarm != null) {
+            check();
+            throw new IllegalStateException("Update request already in use");
+        }
+        // close() invalidates the old operation but deliberately allows the
+        // same screen token to be reused for a fresh request.
+        if (!operationClosed) check();
+        operationClosed = false;
         expired = false;
-        deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs);
+        operationStartedNanos = System.nanoTime();
+        // Keep a duration rather than adding it to nanoTime. nanoTime is only
+        // meaningful as a difference, and a very large timeout must not wrap
+        // into an immediately-expired absolute deadline.
+        timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
+        hasDeadline = true;
         long current = ++generation;
         alarm = TIMER.schedule(() -> expire(current), timeoutMs, TimeUnit.MILLISECONDS);
     }
@@ -48,6 +64,7 @@ public final class UpdateRequest implements AutoCloseable {
             if (current != generation || alarm == null) return;
             expired = true;
             connection = active;
+            active = null;
             notifyAll();
         }
         disconnectAsync(connection);
@@ -57,7 +74,13 @@ public final class UpdateRequest implements AutoCloseable {
         HttpURLConnection connection;
         synchronized (this) {
             cancelled = true;
+            operationClosed = true;
+            ++generation; // an already queued timer must not touch a later operation
+            if (alarm != null) alarm.cancel(false);
+            alarm = null;
+            hasDeadline = false;
             connection = active;
+            active = null;
             notifyAll();
         }
         // Some Android HTTP implementations close synchronously under a read
@@ -73,21 +96,41 @@ public final class UpdateRequest implements AutoCloseable {
         if (cancelled || Thread.currentThread().isInterrupted()) {
             throw new InterruptedIOException("Update request cancelled");
         }
-        if (expired || (deadlineNanos != 0L && System.nanoTime() >= deadlineNanos)) {
-            throw new SocketTimeoutException("Update request deadline exceeded");
+        if (operationClosed) throw new InterruptedIOException("Update request closed");
+        if (expired) throw new SocketTimeoutException("Update request deadline exceeded");
+        if (hasDeadline) {
+            long elapsed = System.nanoTime() - operationStartedNanos;
+            if (elapsed >= timeoutNanos) {
+                expired = true;
+                HttpURLConnection connection = active;
+                active = null;
+                disconnectAsync(connection);
+                throw new SocketTimeoutException("Update request deadline exceeded");
+            }
         }
     }
 
     public synchronized int timeout(int maximumMs) throws InterruptedIOException {
+        if (maximumMs <= 0) throw new IllegalArgumentException("Timeout maximum must be positive");
         check();
-        if (deadlineNanos == 0L) return maximumMs;
-        long left = TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime());
-        return (int) Math.max(1L, Math.min(maximumMs, left));
+        if (!hasDeadline) return maximumMs;
+        long elapsed = System.nanoTime() - operationStartedNanos;
+        long leftNanos = timeoutNanos - elapsed;
+        if (leftNanos <= 0L) {
+            check();
+            throw new SocketTimeoutException("Update request deadline exceeded");
+        }
+        long left = Math.max(1L, TimeUnit.NANOSECONDS.toMillis(leftNanos));
+        return (int) Math.min((long) maximumMs, left);
     }
 
     /** Register BEFORE connect/getResponseCode so cancellation covers waiting for headers too. */
     public synchronized void attach(HttpURLConnection connection) throws InterruptedIOException {
+        if (connection == null) throw new IllegalArgumentException("Connection is required");
         check();
+        if (active != null && active != connection) {
+            throw new IllegalStateException("Another update connection is still attached");
+        }
         active = connection;
     }
 
@@ -97,17 +140,27 @@ public final class UpdateRequest implements AutoCloseable {
 
     /** Interruptible retry backoff; cancelling a screen wakes it immediately. */
     public synchronized void pause(long millis) throws InterruptedIOException {
-        long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis);
-        while (System.nanoTime() < until) {
+        if (millis < 0L) throw new IllegalArgumentException("Retry delay must not be negative");
+        check();
+        long pauseNanos = TimeUnit.MILLISECONDS.toNanos(millis);
+        long pauseGeneration = generation;
+        long started = System.nanoTime();
+        while (System.nanoTime() - started < pauseNanos) {
+            if (pauseGeneration != generation) {
+                throw new InterruptedIOException("Update request closed");
+            }
             check();
-            long left = Math.max(1L, TimeUnit.NANOSECONDS.toMillis(until - System.nanoTime()));
+            long remaining = pauseNanos - (System.nanoTime() - started);
+            long remainingMs = Math.max(1L, TimeUnit.NANOSECONDS.toMillis(remaining));
+            long waitMs = Math.max(1L, Math.min(remainingMs, timeout(Integer.MAX_VALUE)));
             try {
-                wait(Math.min(left, timeout(Integer.MAX_VALUE)));
+                wait(waitMs);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new InterruptedIOException("Update retry interrupted");
             }
         }
+        if (pauseGeneration != generation) throw new InterruptedIOException("Update request closed");
         check();
     }
 
@@ -119,15 +172,28 @@ public final class UpdateRequest implements AutoCloseable {
             ++generation;
             if (alarm != null) alarm.cancel(false);
             alarm = null;
-            deadlineNanos = 0L;
+            hasDeadline = false;
             expired = false;
+            operationClosed = true;
             connection = active;
             active = null;
+            notifyAll();
         }
-        if (connection != null) connection.disconnect();
+        if (connection != null) {
+            try { connection.disconnect(); } catch (RuntimeException ignored) { }
+        }
     }
 
     private static void disconnectAsync(HttpURLConnection connection) {
-        if (connection != null) CLOSER.execute(connection::disconnect);
+        if (connection == null) return;
+        try {
+            CLOSER.execute(() -> {
+                try { connection.disconnect(); } catch (RuntimeException ignored) { }
+            });
+        } catch (RuntimeException ignored) {
+            // The executor is process-lifetime; this is only a last-resort
+            // cleanup path if the VM is already shutting down.
+            try { connection.disconnect(); } catch (RuntimeException ignoredAgain) { }
+        }
     }
 }

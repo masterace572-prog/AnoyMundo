@@ -1,9 +1,11 @@
 package com.xlox.tests;
 
+import com.xlox.utils.FileReplace;
 import com.xlox.utils.GameLoginRouter;
 import com.xlox.utils.LibraryHttp;
 import com.xlox.utils.UpdateRequest;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
@@ -13,6 +15,8 @@ import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -71,6 +75,7 @@ public final class RuntimeFixesTest {
         int code = 200;
         String location;
         boolean failHeaders;
+        boolean failDisconnect;
         boolean blockHeaders;
         boolean blockBody;
         volatile boolean closed;
@@ -105,7 +110,11 @@ public final class RuntimeFixesTest {
             }
             throw new IOException("fixture socket closed");
         }
-        public void disconnect() { closed = true; disconnected.countDown(); }
+        public void disconnect() {
+            closed = true;
+            disconnected.countDown();
+            if (failDisconnect) throw new IllegalStateException("fixture disconnect failure");
+        }
         public boolean usingProxy() { return false; }
         public void connect() { }
     }
@@ -245,6 +254,15 @@ public final class RuntimeFixesTest {
             }
             for (Reply reply : opened) require(reply.closed);
         });
+        test("cleanup failure does not hide the original redirect error", () -> {
+            Reply missing = new Reply(302, null);
+            missing.failDisconnect = true;
+            try (UpdateRequest request = new UpdateRequest()) {
+                request.begin(5_000);
+                expect(ProtocolException.class, () -> open(request, false));
+            }
+            require(missing.closed);
+        });
         test("closing a screen interrupts a request still waiting for headers", () -> {
             Reply reply = new Reply(200, null); reply.blockHeaders = true;
             UpdateRequest request = new UpdateRequest(); request.begin(5_000);
@@ -284,6 +302,20 @@ public final class RuntimeFixesTest {
             task.get(1, TimeUnit.SECONDS);
             request.close();
         });
+        test("closing a screen wakes retry backoff and permits a fresh operation", () -> {
+            UpdateRequest request = new UpdateRequest(); request.begin(10_000);
+            CountDownLatch entered = new CountDownLatch(1);
+            FutureTask<Void> task = background(() -> {
+                entered.countDown();
+                expect(InterruptedIOException.class, () -> request.pause(5_000));
+            });
+            require(entered.await(1, TimeUnit.SECONDS));
+            request.close();
+            task.get(1, TimeUnit.SECONDS);
+            request.begin(1_000);
+            request.check();
+            request.close();
+        });
         test("an old operation's deadline cannot abort a newer operation", () -> {
             UpdateRequest request = new UpdateRequest(); request.begin(100); request.close();
             Reply reply = new Reply(200, null);
@@ -292,6 +324,31 @@ public final class RuntimeFixesTest {
             require(!reply.closed);
             request.check();
             request.close();
+        });
+        test("staged replacement is atomic and a refused rename preserves the old file", () -> {
+            File dir = Files.createTempDirectory("anoy-file-replace").toFile();
+            try {
+                File target = new File(dir, "target");
+                File staged = new File(dir, "staged");
+                Files.write(target.toPath(), "old".getBytes(StandardCharsets.UTF_8));
+                Files.write(staged.toPath(), "new".getBytes(StandardCharsets.UTF_8));
+                require(FileReplace.replace(staged, target));
+                require("new".equals(new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8)));
+                require(!staged.exists());
+
+                File preserved = new File(dir, "preserved");
+                Files.write(preserved.toPath(), "known-good".getBytes(StandardCharsets.UTF_8));
+                File refused = new File(dir, "refused") {
+                    @Override public boolean renameTo(File destination) { return false; }
+                };
+                Files.write(refused.toPath(), "broken".getBytes(StandardCharsets.UTF_8));
+                require(!FileReplace.replace(refused, preserved));
+                require("known-good".equals(new String(Files.readAllBytes(preserved.toPath()), StandardCharsets.UTF_8)));
+            } finally {
+                File[] files = dir.listFiles();
+                if (files != null) for (File file : files) file.delete();
+                dir.delete();
+            }
         });
         System.out.println(passed + " runtime regression groups passed");
     }

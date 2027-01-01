@@ -254,9 +254,12 @@ public final class AppManager {
             error[0] = ctx.getString(R.string.obb_copy_incomplete);
             return false;
         }
-        if (target.exists() && !target.delete()) Log.w(TAG, "Could not replace " + target);
-        if (!temp.renameTo(target)) {
-            Log.e(TAG, "Could not rename " + temp + " -> " + target);
+        // Keep the previous container file until the completed temporary
+        // file can be renamed over it. If the rename fails, the old OBB is
+        // still present and can be retried instead of being lost.
+        if (!FileReplace.replace(temp, target)) {
+            Log.e(TAG, "Could not rename " + temp + " -> " + target
+                    + "; keeping the previous OBB");
             deleteQuietly(temp);
             error[0] = ctx.getString(R.string.obb_copy_write_failed);
             return false;

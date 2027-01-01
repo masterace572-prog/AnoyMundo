@@ -266,6 +266,24 @@ class AndroidWiring(unittest.TestCase):
         layout = (RES / 'layout/sheet_version_block.xml').read_text()
         self.assertIn('@+id/versionBlockOk', layout)
 
+    def test_update_and_permission_error_paths_are_guarded(self):
+        storage = (JAVA / 'utils/StorageAccess.java').read_text()
+        self.assertIn('Build.VERSION.SDK_INT >= 33', storage)
+        for permission in ('READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO'):
+            self.assertIn(permission, storage)
+        self.assertIn('catch (RuntimeException e)', storage)
+
+        updater = (JAVA / 'utils/AppUpdater.java').read_text()
+        self.assertLess(updater.index('verify(app, part, release)'),
+                        updater.index('FileReplace.replace(part, target)'))
+        self.assertNotIn('Could not replace the old APK', updater)
+        for name in ('LibManager.java', 'AppManager.java', 'AppUpdater.java'):
+            self.assertNotIn('target.delete()', (JAVA / 'utils' / name).read_text())
+        identity = (JAVA / 'utils/DeviceIdentity.java').read_text()
+        self.assertIn('FileReplace.replace(temp, target)', identity)
+        self.assertIn('File.createTempFile', identity)
+        self.assertNotIn('new FileOutputStream(target)', identity)
+
 
 def compiled_components(text: str) -> list:
     components = []
@@ -329,10 +347,11 @@ def main() -> None:
     ecj = os.environ.get('ECJ_JAR')
     if not java or not (javac or ecj):
         raise RuntimeError('A JDK is needed (or JAVA + ECJ_JAR for a JRE-only local environment)')
-    sources = [JAVA / 'utils' / name for name in ('GameLoginRouter.java', 'UpdateRequest.java', 'LibraryHttp.java', 'GameWebPolicy.java', 'GameWebCallRouter.java', 'GameWebNavigator.java')]
+    sources = [JAVA / 'utils' / name for name in ('FileReplace.java', 'GameLoginRouter.java', 'UpdateRequest.java', 'LibraryHttp.java', 'GameWebPolicy.java', 'GameWebCallRouter.java', 'GameWebNavigator.java')]
     sources.extend(ROOT / 'tests/runtime' / name for name in ('RuntimeFixesTest.java', 'GameWebFlowTest.java'))
     with tempfile.TemporaryDirectory(prefix='loader-runtime-test-') as output:
-        compiler = [javac, '-source', '8', '-target', '8'] if javac else [java, '-jar', ecj, '-8', '-warn:none']
+        compiler = ([javac, '-source', '8', '-target', '8'] if javac else
+                    [java, '-cp', ecj, 'org.eclipse.jdt.internal.compiler.batch.Main', '-8', '-warn:none'])
         subprocess.run([*compiler, '-d', output, *map(str, sources)], check=True)
         for test in ('RuntimeFixesTest', 'GameWebFlowTest'):
             subprocess.run([java, '-ea', '-cp', output, 'com.xlox.tests.' + test], check=True, timeout=30)

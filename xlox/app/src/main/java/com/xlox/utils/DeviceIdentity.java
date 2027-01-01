@@ -215,27 +215,32 @@ public final class DeviceIdentity {
         String body = "enabled=" + (enabled ? "1" : "0") + "\n"
                 + "current=" + current + "\n"
                 + "applied=" + applied + "\n";
+        File temp = null;
         try {
             File target = stateFile(context);
-            File temp = new File(context.getFilesDir(), STATE_FILE + ".tmp");
-            try (FileOutputStream out = new FileOutputStream(temp)) {
+            // A unique sibling avoids collisions between the host and guest
+            // processes. The completed file is renamed over target without
+            // truncating it; FileReplace reports a failed rename to the caller.
+            temp = File.createTempFile(STATE_FILE, ".tmp", context.getFilesDir());
+            try (FileOutputStream out = new FileOutputStream(temp, false)) {
                 out.write(body.getBytes(StandardCharsets.UTF_8));
                 out.flush();
+                out.getFD().sync();
             }
-            if (!temp.renameTo(target)) {
-                // Rename can fail across filesystems quirks; fall back to a
-                // direct write so the user's change is never silently lost.
-                try (FileOutputStream out = new FileOutputStream(target)) {
-                    out.write(body.getBytes(StandardCharsets.UTF_8));
-                    out.flush();
-                }
-                //noinspection ResultOfMethodCallIgnored
-                temp.delete();
+            if (!FileReplace.replace(temp, target)) {
+                Log.w(TAG, "Could not replace device ID state; keeping the previous state");
+                return false;
             }
             return true;
         } catch (Throwable t) {
+            // Never fall back to truncating the live file: a failed write or
+            // rename must not turn a valid saved identity into a partial one.
             Log.w(TAG, "Could not save device ID state (" + t.getClass().getSimpleName() + ")");
             return false;
+        } finally {
+            if (temp != null && temp.exists() && !temp.delete()) {
+                Log.w(TAG, "Could not remove temporary device ID state");
+            }
         }
     }
 }

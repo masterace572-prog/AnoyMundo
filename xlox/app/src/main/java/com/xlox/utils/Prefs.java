@@ -40,7 +40,13 @@ public class Prefs {
     }
 
     public boolean getBool(String key, boolean fallback) {
-        return sp.getBoolean(key, fallback);
+        try {
+            return sp.getBoolean(key, fallback);
+        } catch (ClassCastException e) {
+            // A preference written by an older/newer build under the same key
+            // must not crash a settings screen or crash-state check.
+            return fallback;
+        }
     }
 
     public void setBool(String key, boolean value) {

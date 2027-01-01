@@ -208,7 +208,7 @@ public final class Downtwo {
             if (code == HttpURLConnection.HTTP_NOT_FOUND) {
                 // Older panel without the manifest endpoint.
                 request.detach(connection);
-                connection.disconnect();
+                LibraryHttp.disconnect(connection);
                 connection = null;
                 return fetchLegacyVersion(app, request);
             }
@@ -238,7 +238,7 @@ public final class Downtwo {
         } finally {
             if (connection != null) {
                 request.detach(connection);
-                connection.disconnect();
+                LibraryHttp.disconnect(connection);
             }
         }
     }
@@ -263,7 +263,7 @@ public final class Downtwo {
         } finally {
             if (connection != null) {
                 request.detach(connection);
-                connection.disconnect();
+                LibraryHttp.disconnect(connection);
             }
         }
     }
@@ -396,7 +396,7 @@ public final class Downtwo {
         } finally {
             if (connection != null) {
                 request.detach(connection);
-                connection.disconnect();
+                LibraryHttp.disconnect(connection);
             }
             if (part.exists() && !part.delete()) Log.w(TAG, "Could not delete " + part);
             LibManager.deleteRecursive(staging);
