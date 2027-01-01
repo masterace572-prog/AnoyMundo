@@ -1,15 +1,11 @@
 package com.xlox.utils;
 
-import android.util.Log;
-
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /** Chains the SDK's existing activity handler, replacing only an outbound web Intent. */
 public final class GameWebCallRouter implements InvocationHandler {
-    private static final String TAG = "GameWebCallRouter";
-
     public interface Redirector {
         /** null means unchanged; non-Intent parameters must always return null. */
         Object redirect(Object argument);
@@ -52,7 +48,8 @@ public final class GameWebCallRouter implements InvocationHandler {
                     replacement = redirector.redirect(arguments[i]);
                 } catch (Throwable t) {
                     // A routing failure must never break the game's call.
-                    Log.w(TAG, "Redirector failed (" + t.getClass().getSimpleName() + ")");
+                    // (No logging here: this class stays dependency-free
+                    // for JVM tests; GameWebRouting logs its own failures.)
                     replacement = null;
                 }
                 if (replacement != null) {
