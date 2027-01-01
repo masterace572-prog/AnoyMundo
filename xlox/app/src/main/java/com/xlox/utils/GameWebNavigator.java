@@ -30,7 +30,7 @@ public final class GameWebNavigator {
         // consuming those as returns dispatched to the game before
         // the user ever reached the provider page (device evidence:
         // opens=5 pages=6, last host still the broker). Only
-        // app-scheme callbacks (twittersdk://, fbconnect://, ...)
+        // app-scheme callbacks (fbconnect://, ...)
         // return to the game; web pages always load in the WebView.
         if (GameWebPolicy.mayBeCallback(url) && !GameWebPolicy.isWebPage(url)
                 && callbacks.forwardToGame(url)) {

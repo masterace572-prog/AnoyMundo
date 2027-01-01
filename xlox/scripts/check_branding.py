@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Single-brand/channel gates for the two Anoy builds (old mundo + lv10).
+"""Single-brand/channel gates for the Anoy LV10 build (4.5.0+).
 Without args: static checks, no Android SDK.
-With Anoy.apk AnoyLv10.apk: also inspect the compiled packages/resources.
+With Anoy.apk: also inspect the compiled package/resources.
 """
 from __future__ import annotations
 import glob
@@ -79,18 +79,20 @@ gate(not (APP / 'src/kenny').exists(), 'discontinued Kenny flavor source set is 
 
 gradle = (APP / 'build.gradle').read_text()
 gate("namespace 'com.xlox'" in gradle
-     and gradle.count("applicationId 'com.xlox'") >= 2
+     and gradle.count("applicationId 'com.xlox'") == 2
      and 'com.kennypvt' not in gradle,
-     'both Anoy flavors keep the com.xlox package/JNI identity; no KennyPvt package remains')
-gate(all(f"arguments 'RELEASE_CHANNEL={channel}'" in gradle for channel in ('anoy', 'anoylv10')),
-     'native build is flavor-specific for both Anoy variants')
-gate("anoyImplementation files('libs/mundo-release.aar')" in gradle
+     'the Anoy build keeps the com.xlox package/JNI identity; no KennyPvt package remains')
+gate("arguments 'RELEASE_CHANNEL=anoylv10'" in gradle
+     and "arguments 'RELEASE_CHANNEL=anoy'" not in gradle,
+     'native build uses the LV10 channel argument only')
+gate("anoyImplementation files('libs/mundo-release.aar')" not in gradle
      and "anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')" in gradle
      and "includes: ['recommendpermission-release.aar']" in gradle,
-     'old mundo is linked only by anoy; lv10 mundo only by anoylv10')
-gate(all((APP / 'libs' / name).is_file() for name in
-         ('mundo-release.aar', 'mundo-release-lv10_patched.aar', 'recommendpermission-release.aar')),
-     'all bundled AAR engines are present in app/libs')
+     'the LV10 mundo engine is the only linked engine; the normal-core AAR is removed')
+gate(not (APP / 'libs' / 'mundo-release.aar').exists()
+     and all((APP / 'libs' / name).is_file() for name in
+             ('mundo-release-lv10_patched.aar', 'recommendpermission-release.aar')),
+     'only the LV10 engine (plus the permission helper) is bundled in app/libs')
 gate("anoylv10Implementation platform('org.jetbrains.kotlin:kotlin-bom:2.1.21')" in gradle,
      'lv10 variant aligns kotlin-stdlib 2.1.21 (HexFormat used by lv10 storage classes)')
 gate('-DLOADER_KENNY=1' not in (APP / 'src/main/jni/Android.mk').read_text(),
@@ -123,14 +125,13 @@ gate('BGMI("com.pubg.imobile", "libbgmi.so", "BGMI");' in game_targets
      and 'new File(loaderDir(context), game.libraryName)' in lib_manager,
      'the BGMI-only package/library identity is retained')
 workflow = (ROOT.parent / '.github/workflows/build-xlox.yml').read_text()
-gate(all(task in workflow for task in (':app:assembleAnoyRelease', ':app:assembleAnoylv10Release',
-                                      'dist/Anoy-XLOX-loader.apk', 'dist/Anoy-XLOX-lv10-loader.apk'))
+gate(all(task in workflow for task in (':app:assembleAnoylv10Release', 'dist/Anoy-XLOX-loader.apk'))
      and not re.search(r'gh\s+release\s+delete|git/refs/tags|publish-release\.mjs', workflow),
-     'one workflow uploads both Anoy APKs without deleting releases or changing live libraries')
+     'one workflow builds/uploads the Anoy LV10 APK (panel asset name kept) without deleting releases')
 
 if len(sys.argv) > 1:
-    if len(sys.argv) != 3:
-        sys.exit('usage: check_branding.py [Anoy.apk AnoyLv10.apk]')
+    if len(sys.argv) != 2:
+        sys.exit('usage: check_branding.py [Anoy.apk]')
     sdk = os.environ.get('ANDROID_SDK_ROOT') or os.environ.get('ANDROID_HOME') or ''
     tools = sorted(glob.glob(str(Path(sdk) / 'build-tools/*/aapt2')))
     if not tools:
@@ -142,7 +143,7 @@ if len(sys.argv) > 1:
             sys.exit(result.returncode)
         return result.stdout
 
-    for apk, package, brand in zip(sys.argv[1:], ('com.xlox', 'com.xlox'), ('Anoy', 'Anoy lv10')):
+    for apk, package, brand in zip(sys.argv[1:], ('com.xlox',), ('Anoy',)):
         badging = aapt('badging', apk)
         summary = '\n'.join(line for line in badging.splitlines() if re.match(r'package:|application-label:|sdkVersion:|targetSdkVersion:', line))
         print(summary)

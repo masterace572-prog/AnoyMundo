@@ -165,47 +165,19 @@
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Last-resort catch for provider auth pages that escape the
-             in-game routing hook into the host browser chooser. Filters
-             match only OAuth entry paths on provider hosts; the catcher
-             validates again and only forwards into the contained,
-             non-exported loader WebView above. -->
-        <activity
-            android:name=".ProviderLoginCatcherActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true">
-            <intent-filter android:priority="1000">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="m.facebook.com" android:pathPrefix="/dialog/oauth" />
-                <data android:scheme="https" android:host="www.facebook.com" android:pathPrefix="/dialog/oauth" />
-                <data android:scheme="https" android:host="facebook.com" android:pathPrefix="/dialog/oauth" />
-                <data android:scheme="https" android:host="api.twitter.com" android:pathPrefix="/oauth/" />
-                <data android:scheme="https" android:host="twitter.com" android:pathPrefix="/oauth/" />
-                <data android:scheme="https" android:host="twitter.com" android:pathPrefix="/i/oauth2/" />
-                <data android:scheme="https" android:host="x.com" android:pathPrefix="/oauth/" />
-                <data android:scheme="https" android:host="x.com" android:pathPrefix="/i/oauth2/" />
-            </intent-filter>
-        </activity>
-
         <!-- Provider returns are owned by the compiled core: the AAR's
              FBLoginAbility alias targets MundoIntermediary, which resolves
              the guest handler and delivers the callback with the engine's
              internal stub wrapper. Never retarget this alias to app code:
              the generic virtual-launch path drops OAuth callback
              transactions and the game reports a login failure. Only merge
-             the schemes the AAR alias lacks. -->
+             the schemes the AAR alias lacks (Facebook iTop returns). -->
         <activity-alias
             android:name="top.bienvenido.mundo.FBLoginAbility">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="twittersdk" />
-                <data android:scheme="twitterkit" />
-                <data android:scheme="twitter" />
                 <data android:scheme="itopfacebook" />
                 <data android:scheme="itopfacebook1450" />
             </intent-filter>

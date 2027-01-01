@@ -49,8 +49,7 @@ public final class GameLoginRouter {
         }
         String scheme = uri.getScheme();
         if ("fbconnect".equals(scheme)) return Result.LEGACY;
-        if (!("imobile1450".equals(scheme) || "tencent1106545419".equals(scheme)
-                || "twittersdk".equals(scheme))) return Result.IGNORED;
+        if (!("imobile1450".equals(scheme) || "tencent1106545419".equals(scheme))) return Result.IGNORED;
         if (uri.isOpaque() || uri.getRawAuthority() == null || uri.getRawUserInfo() != null) {
             return Result.IGNORED;
         }

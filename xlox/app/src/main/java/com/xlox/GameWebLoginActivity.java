@@ -4,15 +4,11 @@ import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageInfo;
-import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -48,80 +44,12 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
     private static boolean webViewPrepared;
-    // Flow counters for the loader support sheet (counts and last
-    // page host only; never paths, queries or tokens). They show
-    // whether sign-in stalls at page load, callback forwarding or
-    // the return dispatch to the cloned game.
-    private static final java.util.concurrent.atomic.AtomicInteger opens =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.atomic.AtomicInteger pages =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.atomic.AtomicInteger callbacks =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.atomic.AtomicInteger returnedCount =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.atomic.AtomicInteger errors =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private static volatile String lastPageHost = "-";
-    private static final java.util.concurrent.atomic.AtomicInteger launchCount =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.atomic.AtomicInteger intermediaryCount =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private static volatile String lastCallback = "-";
-    private static volatile String lastProbe = "-";
-    private static volatile String lastQueries = "-";
-    private static volatile String lastActCount = "-";
-    private static volatile String lastNamed = "-";
-
-    public static String webLoginSummary() {
-        return "opens=" + opens.get() + " pages=" + pages.get()
-                + " callbacks=" + callbacks.get() + " returned=" + returnedCount.get()
-                + " errors=" + errors.get() + " last=" + lastPageHost
-                + " launch=" + launchCount.get() + " inter=" + intermediaryCount.get()
-                + " cb=" + lastCallback + " probe=" + lastProbe
-                + " q=" + lastQueries + " act=" + lastActCount + " named=" + lastNamed;
-    }
-
-    private static void noteCallback(String value) {
-        try {
-            Uri uri = Uri.parse(value);
-            String scheme = uri.getScheme() == null ? "-" : uri.getScheme();
-            String host = uri.getHost() == null ? "-" : uri.getHost();
-            lastCallback = scheme + "://" + host;
-        } catch (RuntimeException ignored) {
-            // Diagnostics only.
-        }
-    }
-
-    private static void notePageHost(String value) {
-        try {
-            String host = value == null ? null : Uri.parse(value).getHost();
-            if (host != null) lastPageHost = host;
-        } catch (RuntimeException ignored) {
-            // Diagnostics only.
-        }
-    }
     private WebView web;
     private TextView origin;
     private TextView error;
     private LinearProgressIndicator progress;
     private boolean returned;
     private int fallbackLoads;
-    private String initialUrl;
-    private com.google.android.material.button.MaterialButton retryButton;
-    private final Handler watchdogHandler = new Handler(Looper.getMainLooper());
-    private final Runnable watchdog = new Runnable() {
-        @Override
-        public void run() {
-            // The return was dispatched but the game never took this
-            // screen: surface a proper, styled failure with retry
-            // instead of leaving the user on a silent spinner.
-            if (returned && !isFinishing() && !isDestroyed()) {
-                showError(R.string.game_web_return_failed);
-            }
-        }
-    };
-
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -137,8 +65,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         error = findViewById(R.id.gameWebError);
         progress = findViewById(R.id.gameWebProgress);
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
-        retryButton = findViewById(R.id.gameWebRetry);
-        retryButton.setOnClickListener(v -> retryLogin());
         web = findViewById(R.id.gameWebView);
         configureWebView();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -156,9 +82,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             return;
         }
         origin.setText(GameWebPolicy.origin(url));
-        initialUrl = url;
-        opens.incrementAndGet();
-        notePageHost(url);
         web.loadUrl(url);
     }
 
@@ -217,32 +140,24 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
-                pages.incrementAndGet();
-                notePageHost(url);
                 origin.setText(GameWebPolicy.origin(url));
                 error.setVisibility(View.GONE);
-                if (retryButton != null) retryButton.setVisibility(View.GONE);
             }
 
             @Override
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError sslError) {
-                errors.incrementAndGet();
                 handler.cancel();
                 showError(R.string.net_ssl);
             }
 
             @Override
             public void onReceivedError(WebView view, int code, String description, String failingUrl) {
-                errors.incrementAndGet();
                 showError(R.string.game_web_failed);
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError failure) {
-                if (request.isForMainFrame()) {
-                    errors.incrementAndGet();
-                    showError(R.string.game_web_failed);
-                }
+                if (request.isForMainFrame()) showError(R.string.game_web_failed);
             }
         });
     }
@@ -253,7 +168,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         GameWebNavigator.Decision decision = GameWebNavigator.navigate(url, new GameWebNavigator.Callbacks() {
             @Override
             public boolean forwardToGame(String value) {
-                noteCallback(value);
                 try {
                     Intent candidate = value.startsWith("intent:") ? Intent.parseUri(value, Intent.URI_INTENT_SCHEME)
                             : new Intent(Intent.ACTION_VIEW, Uri.parse(value));
@@ -278,7 +192,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             case LOAD_WEB:
                 return false;
             case RETURNED_TO_GAME:
-                callbacks.incrementAndGet();
                 return true;
             case LOAD_FALLBACK:
                 if (++fallbackLoads <= 3) {
@@ -306,7 +219,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         // (cold-starting it when the browser round-trip idle-killed the
         // guest). The core intermediary remains the fallback for returns
         // the container cannot resolve to a guest handler.
-        ComponentName target = resolveCallbackHandler(data, component);
+        ComponentName target = resolveGuestHandler(data, component);
         if (target != null) {
             try {
                 Intent scoped = new Intent(Intent.ACTION_VIEW, data);
@@ -315,7 +228,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                launchCount.incrementAndGet();
                 markReturned();
                 return true;
             } catch (RuntimeException ignored) {
@@ -339,7 +251,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
-            intermediaryCount.incrementAndGet();
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Core login handoff unavailable");
             return false;
@@ -349,125 +260,42 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     /**
-     * Resolves the guest callback handler for a return. The virtual
-     * package manager's implicit query missed the SDK callback
-     * activity for every standard probe shape, so this first sweeps
-     * several intent shapes through queryIntentActivities recording
-     * per-shape hit counts, then falls back to scanning the guest
-     * activity list for a twitter/auth/login named component.
-     * Returns the explicit handler component, or null when nothing
-     * resolves (the core intermediary remains the fallback).
+     * Resolves the game's own callback handler for a return. Guest
+     * SDK activities commonly declare only DEFAULT (not BROWSABLE),
+     * so the probes degrade from strict to loose instead of failing
+     * the return outright.
      */
-    private ComponentName resolveCallbackHandler(Uri data, ComponentName component) {
+    private ComponentName resolveGuestHandler(Uri data, ComponentName component) {
         if (component != null) {
-            lastProbe = "comp";
-            try {
-                ActivityInfo info = MetaPackageManager.resolveActivityInfo(component);
-                if (info != null && GameLoginRouter.GAME.equals(info.packageName)
-                        && info.enabled && info.name != null) return component;
-            } catch (RuntimeException ignored) {
-                // Fall through to the sweep below.
-            }
-            return null;
+            ActivityInfo info = MetaPackageManager.resolveActivityInfo(component);
+            return isGuestHandler(info) ? component : null;
         }
-        Intent[] variants = new Intent[] {
+        Intent[] probes = new Intent[] {
                 new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
                         .addCategory(Intent.CATEGORY_BROWSABLE)
                         .addCategory(Intent.CATEGORY_DEFAULT),
                 new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
                         .addCategory(Intent.CATEGORY_DEFAULT),
-                new Intent(Intent.ACTION_VIEW, data)
-                        .addCategory(Intent.CATEGORY_DEFAULT),
-                new Intent(Intent.ACTION_VIEW, data),
                 new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME),
-                new Intent(Intent.ACTION_VIEW, data).setType("*/*")
-                        .addCategory(Intent.CATEGORY_DEFAULT),
-                new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
-                        .setType("*/*").addCategory(Intent.CATEGORY_DEFAULT),
         };
-        StringBuilder counts = new StringBuilder();
-        ComponentName hit = null;
-        String hitLabel = "-";
-        for (int i = 0; i < variants.length; i++) {
-            int count = 0;
-            try {
-                java.util.List<ResolveInfo> list =
-                        MetaPackageManager.queryIntentActivities(variants[i], null, 0);
-                count = list == null ? 0 : list.size();
-                if (count > 0 && hit == null) {
-                    ActivityInfo info = list.get(0).activityInfo;
-                    if (info != null && GameLoginRouter.GAME.equals(info.packageName)
-                            && info.enabled && info.name != null) {
-                        hit = new ComponentName(info.packageName, info.name);
-                        hitLabel = "v" + (i + 1);
-                    }
-                }
-            } catch (RuntimeException ignored) {
-                count = -1;
+        for (Intent probe : probes) {
+            ActivityInfo info = MetaPackageManager.resolveActivityInfo(probe);
+            if (isGuestHandler(info)) {
+                return new ComponentName(info.packageName, info.name);
             }
-            if (counts.length() > 0) counts.append(',');
-            counts.append(count);
         }
-        lastQueries = counts.toString();
-        if (hit != null) {
-            lastProbe = hitLabel;
-            return hit;
-        }
-        return scanNamedHandler();
-    }
-
-    private ComponentName scanNamedHandler() {
-        ActivityInfo[] activities = null;
-        try {
-            PackageInfo info = MetaPackageManager.getPackageInfo(GameLoginRouter.GAME);
-            activities = info == null ? null : info.activities;
-            if (activities == null) {
-                PackageInfo inner = MetaPackageManager.getInnerAppPackageInfo(
-                        GameLoginRouter.GAME, 1);
-                activities = inner == null ? null : inner.activities;
-            }
-        } catch (RuntimeException ignored) {
-            // Fall through to the intermediary.
-        }
-        lastActCount = activities == null ? "-" : String.valueOf(activities.length);
-        if (activities == null) {
-            lastProbe = "none";
-            return null;
-        }
-        ComponentName authHit = null;
-        for (ActivityInfo activity : activities) {
-            if (activity == null || activity.name == null) continue;
-            String lower = activity.name.toLowerCase(java.util.Locale.US);
-            boolean twitter = lower.contains("twitter");
-            boolean auth = lower.contains("auth") || lower.contains("login");
-            if (!twitter && !auth) continue;
-            String simple = activity.name;
-            int dot = simple.lastIndexOf('.');
-            if (dot >= 0) simple = simple.substring(dot + 1);
-            lastNamed = simple;
-            ComponentName found = new ComponentName(GameLoginRouter.GAME, activity.name);
-            if (twitter) {
-                lastProbe = "name-twitter";
-                return found;
-            }
-            if (authHit == null) authHit = found;
-        }
-        if (authHit != null) {
-            lastProbe = "name-auth";
-            return authHit;
-        }
-        lastProbe = "none";
         return null;
     }
 
+    private static boolean isGuestHandler(ActivityInfo info) {
+        return info != null && GameLoginRouter.GAME.equals(info.packageName)
+                && info.enabled && info.exported && info.name != null;
+    }
+
     private void markReturned() {
-        returnedCount.incrementAndGet();
         returned = true;
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
-        if (retryButton != null) retryButton.setVisibility(View.GONE);
-        watchdogHandler.removeCallbacks(watchdog);
-        watchdogHandler.postDelayed(watchdog, 7000);
         Log.i(TAG, "Web login return dispatched to the game");
         // Dispatch is not proof of provider authentication: do not fabricate
         // RESULT_OK or finish before the game's callback activity can run.
@@ -491,22 +319,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private void showError(int message) {
         error.setText(message);
         error.setVisibility(View.VISIBLE);
-        if (retryButton != null) retryButton.setVisibility(View.VISIBLE);
         progress.setVisibility(View.INVISIBLE);
-    }
-
-    private void retryLogin() {
-        watchdogHandler.removeCallbacks(watchdog);
-        returned = false;
-        fallbackLoads = 0;
-        error.setVisibility(View.GONE);
-        if (retryButton != null) retryButton.setVisibility(View.GONE);
-        if (web == null || initialUrl == null) {
-            showError(R.string.game_web_interrupted);
-            return;
-        }
-        progress.setVisibility(View.VISIBLE);
-        web.loadUrl(initialUrl);
     }
 
     private void closeToGame() {
@@ -534,7 +347,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
-        watchdogHandler.removeCallbacks(watchdog);
         super.onStop();
         if (returned && !isFinishing()) finish();
     }

@@ -12,7 +12,6 @@
 # superclass implementation runs instead and login bypasses the
 # intercept with hits=0). Device evidence: outermost chain showed
 # the renamed class as plain "w".
--keep class com.xlox.utils.ProviderLoginInstrumentation { *; }
 
 # Virtual-container SDK (prebuilt AAR): reflection and JNI throughout.
 -keep class net_62v.** { *; }

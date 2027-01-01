@@ -87,8 +87,10 @@ android {
         // 2.4.3: browser-to-virtual-game login return; cancellable, bounded library requests.
         // 2.4.4: back to the 2.4.3 UI, BGMI only (BGMI Air removed), and the
         // panel's game_version now gates Launch on a version mismatch.
-        versionCode 34
-        versionName '2.4.4'
+        // 4.5.0: LV10 Mundo engine only (normal engine removed), Facebook
+        // login cloned inside the loader, clean source release.
+        versionCode 45
+        versionName '4.5.0'
 
         vectorDrawables {
             useSupportLibrary true
@@ -102,25 +104,13 @@ android {
         multiDexEnabled true
     }
 
-    // Two Anoy builds of the same app (one applicationId/signing key for
-    // in-place updates): 'anoy' links the original mundo AAR, 'anoylv10' links
-    // the lv10 mundo AAR. JNI classes keep com.xlox in both.
+    // One Anoy build: the LV10 Mundo engine (permanent since 4.5.0; the
+    // normal-core flavor and AAR were removed). JNI classes keep com.xlox.
     flavorDimensions 'brand'
     productFlavors {
-        anoy {
-            dimension 'brand'
-            applicationId 'com.xlox'
-            buildConfigField 'String', 'RELEASE_CHANNEL', '"anoy"'
-            buildConfigField 'String', 'DISPLAY_BRAND', '"Anoy"'
-            externalNativeBuild {
-                ndkBuild { arguments 'RELEASE_CHANNEL=anoy' }
-            }
-        }
         anoylv10 {
             dimension 'brand'
             applicationId 'com.xlox'
-            // Same panel channel/brand as 'anoy': the panel serves one Anoy
-            // identity; only the bundled mundo engine differs.
             buildConfigField 'String', 'RELEASE_CHANNEL', '"anoy"'
             buildConfigField 'String', 'DISPLAY_BRAND', '"Anoy"'
             externalNativeBuild {
@@ -190,10 +180,9 @@ android {
 dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation fileTree(dir: 'libs', includes: ['recommendpermission-release.aar'])
-    // Per-flavor mundo engine: 'anoy' keeps the original AAR untouched;
-    // 'anoylv10' links the lv10 engine (aar-metadata minCompileSdk lowered to
-    // this project's compileSdk 36; classes/native libs otherwise identical).
-    anoyImplementation files('libs/mundo-release.aar')
+    // Mundo LV10 engine (normal-core AAR removed in 4.5.0). The lv10
+    // AAR's aar-metadata minCompileSdk is lowered to compileSdk 36 and
+    // its native delivery gates are bypassed by patch_mundo_gate.py.
     anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')
     // Material 1.13.0 is the newest release that still supports minSdk 21
     // (1.14 needs 23). It requires appcompat 1.7.0.

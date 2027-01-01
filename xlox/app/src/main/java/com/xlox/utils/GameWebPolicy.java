@@ -7,42 +7,7 @@ import java.net.URISyntaxException;
 public final class GameWebPolicy {
     public static final String ACTION = "com.xlox.action.GAME_WEB_LOGIN";
 
-    // Browsers installed on the device may be opened by guest sign-in
-    // flows (Custom Tabs locked to the browser package, or broker
-    // hosts such as SDK login landing pages). A browser outside the
-    // loader can never complete sign-in back into the cloned game:
-    // the environments are disjoint. Any guest web start aimed at a
-    // browser (explicitly, or implicitly with no target package) is
-    // therefore locked into the loader's contained WebView instead.
-    private static final java.util.Set<String> BROWSERS = new java.util.HashSet<>(
-            java.util.Arrays.asList(
-                    "com.android.chrome", "com.android.chrome.beta",
-                    "com.android.chrome.dev", "com.android.chrome.canary",
-                    "org.chromium.chrome", "org.mozilla.firefox",
-                    "org.mozilla.firefox_beta", "com.microsoft.edge",
-                    "com.microsoft.emmx", "com.brave.browser",
-                    "com.samsung.android.app.sbrowser", "com.android.browser",
-                    "com.opera.browser", "com.opera.mini.native",
-                    "com.duckduckgo.mobile.android", "mark.via.gp",
-                    "com.kiwibrowser.browser", "com.yandex.browser"));
-
     private GameWebPolicy() { }
-
-    public static boolean isBrowserPackage(String targetPackage) {
-        return targetPackage != null && BROWSERS.contains(targetPackage);
-    }
-
-    /**
-     * True for guest web starts that would leave the loader for a
-     * browser: VIEW over http/https aimed at a known browser package
-     * or at no package at all. Guest-targeted starts are excluded.
-     */
-    public static boolean isLockedExternalWeb(String action, String url, String targetPackage) {
-        if (!GameLoginRouter.VIEW.equals(action) || url == null) return false;
-        if (GameLoginRouter.GAME.equals(targetPackage)) return false;
-        if (!(isHttps(url) || isHttp(url))) return false;
-        return targetPackage == null || isBrowserPackage(targetPackage);
-    }
 
     /** Any loadable web page (http/https with a host). */
     public static boolean isWebPage(String value) {
@@ -67,10 +32,6 @@ public final class GameWebPolicy {
         URI uri = parse(value);
         String host = uri.getHost().toLowerCase(java.util.Locale.US);
         String path = uri.getPath() == null ? "" : uri.getPath().toLowerCase(java.util.Locale.US);
-        boolean twitter = "twitter.com".equals(host) || host.endsWith(".twitter.com")
-                || "x.com".equals(host) || host.endsWith(".x.com");
-        if (twitter && (path.startsWith("/oauth/") || path.startsWith("/i/oauth")
-                || path.startsWith("/i/flow/login") || "/login".equals(path))) return true;
         boolean facebook = "facebook.com".equals(host) || host.endsWith(".facebook.com");
         if (facebook && (path.startsWith("/dialog/oauth") || "/login.php".equals(path))) return true;
         if (path.matches(".*/(?:web[-_]?login|web[-_]?auth|oauth|oauth2)(?:/.*)?")) return true;

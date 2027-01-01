@@ -209,3 +209,25 @@ Proper error handling: 7s watchdog after dispatch surfaces the
 existing styled error + new Try again button (same
 Widget.Anoy.Button.Text style) that reloads the initial login URL;
 close button unchanged.
+
+## 4.5.0 clean release (X/Twitter dropped, LV10 permanent)
+
+User decision: abandon all X/Twitter login work (rounds 3-10
+login-fix hacks never achieved device-verified in-game X login).
+Deleted: ProviderLoginBinderProxy, ProviderLoginInstrumentation,
+ProviderLoginCatcherActivity, browser-lock (isLockedExternalWeb/
+BROWSERS), resolution sweep + watchdog + diagnostics counters in
+GameWebLoginActivity, "Login fix:"/"Web login:" support lines.
+GameWebLoginActivity reverted to the clean baseline: resolve the
+guest handler (BROWSABLE+DEFAULT -> DEFAULT -> bare probes),
+primitive extras, NEW_TASK|SINGLE_TOP, delivery via
+MetaActivityManager.launchIntent(scoped, USER), core intermediary
+fallback for fbconnect. Twitter hosts/schemes removed from
+GameWebPolicy/GameLoginRouter/manifest alias; Facebook clone in
+the loader WebView is the baseline flow again.
+Removed the normal 'anoy' flavor + mundo-release.aar permanently:
+'anoylv10' is the only flavor (versionCode 45 / versionName 4.5.0).
+patch_mundo_gate.py is LV10-only (gate 15699 sipush). CI builds one
+signed APK; the release asset keeps the panel-expected name
+Anoy-XLOX-loader.apk (content is the LV10 build), so the panel
+update flow is unchanged. Device-ID changer untouched.

@@ -15,10 +15,10 @@ set -eu
 
 LOG=../qa-logs/emulator-trace.txt
 OUT=${SHOT_DIR:-docs/ui-redesign/after}
-APK=app/build/outputs/apk/anoy/debug/app-anoy-debug.apk
-RELEASE_APK=app/build/outputs/apk/anoy/release/app-anoy-release.apk
+APK=app/build/outputs/apk/anoylv10/debug/app-anoylv10-debug.apk
+RELEASE_APK=app/build/outputs/apk/anoylv10/release/app-anoylv10-release.apk
 # Without the signing secrets Gradle names the release build *-unsigned.apk.
-[ -f "$RELEASE_APK" ] || RELEASE_APK=app/build/outputs/apk/anoy/release/app-anoy-release-unsigned.apk
+[ -f "$RELEASE_APK" ] || RELEASE_APK=app/build/outputs/apk/anoylv10/release/app-anoylv10-release-unsigned.apk
 PKG=com.xlox
 # Keep the display awake: screencap writes no frame while it is asleep, which
 # blanked single captures scattered through the walkthrough.

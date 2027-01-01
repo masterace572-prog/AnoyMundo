@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Disable the MNative delivery gates inside the compiled Mundo AARs.
+"""Disable the MNative delivery gates inside the compiled LV10 Mundo AAR.
 
 Reverse-engineering summary (see docs/PROJECT_MEMORY.md history):
-Both Mundo cores gate the activity-launch wrap behind a native config
-flag parsed with Boolean.parseBoolean(MNative.get(<gate>, null)):
+The LV10 core gates the activity-launch wrap behind a native config
+flag (gate id 15699, pushed with sipush) parsed with
+Boolean.parseBoolean(MNative.get(15699, null)). When the flag does not
+parse to "true" (null, "1", a Number, ...), the wrap returns null and
+the intermediary silently drops every provider return (fbconnect).
+(Since 4.5.0 the LV10 AAR is the only Mundo engine; the normal-core
+AAR and its flavor were removed, so this script supports LV10 only.)
 
-  * normal core: gate id 34597 (ldc/ldc_w), class resolver 34604
-  * lv10 core:   gate id 15699 (sipush),    class resolver 15706
-
-When the flag does not parse to "true" (null, "1", a Number, ...), the
-wrap returns null and the intermediary silently drops every provider
-return (fbconnect / twitter), on both flavors. The gates patched here:
+The gates patched here:
 
   1. the (Intent, String, IBinder, ActivityInfo) -> Intent wrap:
      `ifne <past-null-return>` becomes `goto <same target>`
@@ -23,9 +23,9 @@ Usage:
   patch_mundo_gate.py <aar-path>           # patch in place
   patch_mundo_gate.py --check <aar-path>   # verify patches present, no writes
 
-Flavor is auto-detected from the AAR file name. Every site is asserted
-against the exact bytecode observed during reverse engineering; the
-script aborts rather than guessing if anything has drifted.
+Every site is asserted against the exact bytecode observed during
+reverse engineering; the script aborts rather than guessing if
+anything has drifted.
 """
 
 import io
@@ -37,10 +37,6 @@ from pathlib import Path
 WRAP_DESC = (
     "(Landroid/content/Intent;Ljava/lang/String;Landroid/os/IBinder;"
     "Landroid/content/pm/ActivityInfo;)Landroid/content/Intent;"
-)
-ALLOC_NORMAL_DESC = (
-    "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)"
-    "Ltop/bienvenido/date_24323/p5;"
 )
 ALLOC_LV10_DESC = (
     "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)"
@@ -55,14 +51,6 @@ STRING_INT_DESC = "(Ljava/lang/String;I)I"
 #   (Flipping ifne alone would leave the flag on the stack; R8 and ART
 #   both reject the resulting height mismatch at merge points.)
 # kind "headtrue": require the gate load at pc 0; write iconst_1/ireturn.
-NORMAL_SITES = [
-    ("top/bienvenido/date_24323/i6", WRAP_DESC, "ifne", 35, 42, 5),
-    ("top/bienvenido/date_24323/i6", "()Z", "headtrue", 0, None, 0),
-    ("top/bienvenido/date_24323/r5", ALLOC_NORMAL_DESC, "ifne", 34, 41, 5),
-    ("top/bienvenido/date_24323/n3", "()Z", "headtrue", 0, None, 0),
-    ("top/bienvenido/date_24323/o5", STRING_INT_DESC, "ifne", 33, 40, 4),
-]
-
 LV10_SITES = [
     ("top/bienvenido/date_24323/公关", WRAP_DESC, "ifne", 36, 43, 5),
     ("top/bienvenido/date_24323/公关", "()Z", "headtrue", 0, None, 0),
@@ -71,7 +59,6 @@ LV10_SITES = [
     ("top/bienvenido/date_24323/边界", STRING_INT_DESC, "ifne", 32, 39, 4),
 ]
 
-NORMAL_GATE = 34597
 LV10_GATE = 15699
 LV10_SIPUSH = bytes([0x11, 0x3D, 0x53])  # sipush 15699
 
@@ -177,25 +164,16 @@ class ClassFile:
         return [m for m in self.methods if m[1] == desc and m[2] is not None]
 
 
-def gate_at_head(cf: ClassFile, code: bytes, flavor: str) -> bool:
-    """True when the method head loads the native gate flag."""
-    if flavor == "lv10":
-        return code[:3] == LV10_SIPUSH
-    if code[0] == 0x12:  # ldc
-        idx = code[1]
-    elif code[0] == 0x13:  # ldc_w
-        idx = struct.unpack_from(">H", code, 1)[0]
-    else:
-        return False
-    entry = cf.cp[idx] if idx < len(cf.cp) else None
-    return entry is not None and entry[0] == "Int" and entry[1] == NORMAL_GATE
+def gate_at_head(code: bytes) -> bool:
+    """True when the method head loads the LV10 native gate flag (sipush 15699)."""
+    return code[:3] == LV10_SIPUSH
 
 
 def head_is_patched(code: bytes) -> bool:
     return code[0] == 0x04 and code[1] == 0xAC  # iconst_1; ireturn
 
 
-def process_class(cf: ClassFile, sites, flavor: str, check: bool) -> bool:
+def process_class(cf: ClassFile, sites, check: bool) -> bool:
     """Apply (or verify) this class's sites. Returns True if bytes changed."""
     changed = False
     for _cls, desc, kind, pc, target, window in sites:
@@ -204,7 +182,7 @@ def process_class(cf: ClassFile, sites, flavor: str, check: bool) -> bool:
             # allocator exists twice); the gated overload is the one whose
             # head loads the native flag.
             cands = cf.find_methods(desc)
-            gated = [m for m in cands if gate_at_head(cf, cf.code(m[2], m[3]), flavor)]
+            gated = [m for m in cands if gate_at_head(cf.code(m[2], m[3]))]
             if len(cands) == 1:
                 method = cands[0]
             elif len(gated) == 1:
@@ -255,7 +233,7 @@ def process_class(cf: ClassFile, sites, flavor: str, check: bool) -> bool:
             else:
                 if head_is_patched(code):
                     continue
-                if not gate_at_head(cf, code, flavor):
+                if not gate_at_head(code):
                     fail(f"{desc}: head does not load the native gate flag")
                 cf.data[off] = 0x04  # iconst_1
                 cf.data[off + 1] = 0xAC  # ireturn
@@ -266,8 +244,10 @@ def process_class(cf: ClassFile, sites, flavor: str, check: bool) -> bool:
 
 
 def patch_aar(aar_path: Path, check: bool) -> None:
-    flavor = "lv10" if "lv10" in aar_path.name else "normal"
-    sites = LV10_SITES if flavor == "lv10" else NORMAL_SITES
+    if "lv10" not in aar_path.name:
+        fail(f"{aar_path.name}: only the LV10 Mundo AAR is supported "
+             "(the normal core was removed in 4.5.0)")
+    sites = LV10_SITES
     by_class = {}
     for site in sites:
         by_class.setdefault(site[0], []).append(site)
@@ -284,14 +264,14 @@ def patch_aar(aar_path: Path, check: bool) -> None:
         if entry not in jar_in.namelist():
             fail(f"{entry} not found in {aar_path.name}")
         cf = ClassFile(jar_in.read(entry))
-        if process_class(cf, cls_sites, flavor, check):
+        if process_class(cf, cls_sites, check):
             new_entries[entry] = bytes(cf.data)
             print(f"patched {entry}")
         elif check:
             print(f"verified {entry}")
 
     if check:
-        print(f"{aar_path.name}: all {flavor} gate patches present")
+        print(f"{aar_path.name}: all LV10 gate patches present")
         return
 
     jar_out = io.BytesIO()

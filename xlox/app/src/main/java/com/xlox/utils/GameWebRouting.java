@@ -25,10 +25,6 @@ public final class GameWebRouting {
     private GameWebRouting() { }
 
     public static synchronized void install() {
-        // Re-assert the binder-level intercept at every (re)install point:
-        // container initialization can replace the activity-manager
-        // singletons after the earliest host-startup attempt.
-        ProviderLoginBinderProxy.installOnce();
         for (String service : SERVICES) {
             for (String method : METHODS) {
                 String key = service + ":" + method;
@@ -45,13 +41,6 @@ public final class GameWebRouting {
             }
         }
         Log.i(TAG, "In-container web routing handlers installed: " + installed.size());
-    }
-
-    /** Re-chains the interpreters in case late core init replaced the table. */
-    public static synchronized void reassert() {
-        installed.clear();
-        finalized = true;
-        install();
     }
 
     public static synchronized void refreshAfterInitialization() {
@@ -77,21 +66,7 @@ public final class GameWebRouting {
         }
         ComponentName component = web.getComponent();
         String targetPackage = component == null ? web.getPackage() : component.getPackageName();
-        if (!GameWebPolicy.contain(web.getAction(), web.getDataString(), null)) {
-            // Browser lock: a guest web start aimed at a browser (or at
-            // no package) can never complete back into the cloned
-            // game, whatever host it carries. Keep it in the loader
-            // WebView; ordinary game-targeted starts fall through.
-            if (GameWebPolicy.isLockedExternalWeb(web.getAction(), web.getDataString(),
-                    targetPackage)) {
-                Log.i(TAG, "Keeping a game web request inside the loader");
-                return new Intent().setComponent(new ComponentName(BuildConfig.APPLICATION_ID,
-                        GameWebLoginActivity.class.getName()))
-                        .setAction(GameWebPolicy.ACTION).setData(web.getData())
-                        .setFlags(original.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
-            }
-            return null;
-        }
+        if (!GameWebPolicy.contain(web.getAction(), web.getDataString(), null)) return null;
         if (GameLoginRouter.GAME.equals(targetPackage)) {
             try {
                 ActivityInfo existing = component == null ? MetaPackageManager.resolveActivityInfo(web)
