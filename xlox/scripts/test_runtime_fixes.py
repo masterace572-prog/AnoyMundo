@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 63', gradle)
-        self.assertIn("versionName '4.6.9'", gradle)
+        self.assertIn('versionCode 64', gradle)
+        self.assertIn("versionName '4.6.10'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -207,6 +207,14 @@ class AndroidWiring(unittest.TestCase):
         # Lifecycle diagnostics stay free of URLs/tokens (the
         # token-log guard in the WebView test scans these lines).
         self.assertIn('guestGamePid', (JAVA / 'GameWebLoginActivity.java').read_text())
+        # Facebook web login runs in the loader's own browser;
+        # Twitter/generic stay on the cloned Via helper.
+        login_browser = (JAVA / 'LoginBrowserActivity.java').read_text()
+        self.assertIn('startLoginBrowser', (JAVA / 'GameWebLoginActivity.java').read_text())
+        self.assertIn('isGameWebReturn', login_browser)
+        self.assertIn('deliverReturn', login_browser)
+        self.assertIn('onCreateWindow', login_browser)
+        self.assertNotIn('androidx.browser', login_browser)
         self.assertIn('isCallbackScheme',
                       (JAVA / 'utils/GameWebRouting.java').read_text())
         manifest = MANIFEST.read_text()

@@ -164,6 +164,15 @@
 
         <!-- Opened explicitly by game-process routing only. Not an OS browser
              or a global HTTPS handler; never exported to other apps. -->
+        <!-- The loader's own login browser for Facebook web login.
+             Not exported; opened only by GameWebLoginActivity. -->
+        <activity
+            android:name=".LoginBrowserActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".GameWebLoginActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"

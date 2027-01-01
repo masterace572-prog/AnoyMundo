@@ -579,3 +579,22 @@ Support report gains "Via clone: cloned=.. patched=.. attempted=
 GuestApps.viaCloneState/ViaPatch.patchState so the next device
 report shows the state without logcat. viaAssetStamp falls back
 to asset length if CRC read fails.
+
+4.6.10 (code 64): user parked FB weblogin ("leave it, TW fine") but
+asked for one new attempt: own browser, no Chrome, logins must
+work in it, else fall back. Verified origin/main is 4.5.0 (host
+WebView, no Via/FB clones at all) — reverting there now would
+break the working TW-via-Via path, so the attempt is isolated:
+new LoginBrowserActivity (dedicated screen, Close + read-only
+address, palette colours, LinearProgressIndicator) used ONLY for
+Facebook web login when the FB clone switch is off. Versus the
+4.6.5 contained browser it adds popup hosting
+(setSupportMultipleWindows true + onCreateWindow child WebView),
+the same FB UA strip, and direct delivery of the bgmi https
+return host + fbconnect schemes via GameWebLoginActivity.
+deliverReturn. Twitter/generic logins stay on cloned Via
+unchanged; contained WebView remains last-resort fallback.
+Manifest entry non-exported, mirroring GameWebLoginActivity.
+If FB still does not log in on device, per user order FB web
+login is dropped entirely (FB = clone switch only) — TW path
+untouched either way.

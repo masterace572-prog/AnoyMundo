@@ -126,17 +126,21 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 + ", clone=" + GuestApps.isFacebookAppEnabled(this)
                 + ", user=" + GameLoginRouter.USER
                 + ", gamePid=" + guestGamePid(this) + ")");
-        // Every web login opens in the cloned Via helper; the
-        // auto-open patch makes Via confirm the return into the
-        // game immediately (no "open BGMI?" tap). The cloned
-        // Facebook app runs only when the user enabled it in
-        // Settings. The contained browser is only the fallback
-        // when the Via helper cannot be prepared or launched.
+        // Twitter and generic web logins open in the cloned Via
+        // helper; the auto-open patch makes Via confirm the return
+        // into the game immediately (no "open BGMI?" tap). The
+        // cloned Facebook app runs only when the user enabled it
+        // in Settings; Facebook web login otherwise runs in the
+        // loader's own browser, which intercepts the game's https
+        // return host that a plain browser clone strands. The
+        // contained browser is only the fallback when a helper
+        // cannot be prepared or launched.
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else if (facebookAuth) startLoginBrowser();
         else startWebHelperFlow();
     }
 
-    private static synchronized void prepareWebView() {
+    static synchronized void prepareWebView() {
         if (webViewPrepared) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try {
@@ -430,13 +434,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     /**
-     * Every web login that does not use the cloned Facebook app
-     * (Facebook, Twitter, Discord, generic OAuth, plain links)
-     * opens in the cloned Via helper inside the virtual
-     * space — the path that demonstrably completed logins on device
-     * (the built-in browser finished the provider page but the game
-     * session was never established). The contained browser is only
-     * the fallback when the helper cannot be prepared or launched.
+     * Twitter, Discord, generic OAuth and plain links open in the
+     * cloned Via helper inside the virtual space — the path that
+     * demonstrably completed logins on device (the built-in browser
+     * finished the provider page but the game session was never
+     * established). Facebook web login uses the loader's own
+     * browser instead (see startLoginBrowser). The contained
+     * browser is only the fallback when the helper cannot be
+     * prepared or launched.
      */
     private void startWebHelperFlow() {
         statusPanel.setVisibility(View.VISIBLE);
@@ -482,7 +487,22 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private void retryCurrentFlow() {
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else if (facebookAuth) startLoginBrowser();
         else startWebHelperFlow();
+    }
+
+    /** Facebook web login in the loader's own browser (no external browser app involved). */
+    private void startLoginBrowser() {
+        Log.i(TAG, "Opening Facebook login in loader browser");
+        try {
+            Intent browser = new Intent(this, LoginBrowserActivity.class);
+            browser.putExtra(LoginBrowserActivity.EXTRA_URL, url);
+            startActivity(browser);
+            finish();
+        } catch (Throwable t) {
+            Log.w(TAG, "Loader browser unavailable");
+            fallbackToWebView();
+        }
     }
 
     /** Hands the game's original sign-in start back to the engine now that Facebook is cloned. */
