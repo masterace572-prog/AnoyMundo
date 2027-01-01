@@ -85,7 +85,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_game_web_login);
         Ui.edgeToEdge(this);
         View root = findViewById(R.id.gameWebRoot);
-        Ui.onInsets(root, (bars, bottom, ime) -> root.setPadding(0, bars.top, 0, Math.max(bottom, ime)));
+        Ui.onInsets(root, (bars, bottom, ime) -> root.setPadding(0, bars.top, 0, bottom));
 
         origin = findViewById(R.id.gameWebOrigin);
         errorRow = findViewById(R.id.gameWebErrorRow);
