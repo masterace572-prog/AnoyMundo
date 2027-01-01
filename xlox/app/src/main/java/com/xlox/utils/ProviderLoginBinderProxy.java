@@ -50,10 +50,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * On-device evidence (Android 17) showed all layers installed in
  * the guest process yet zero provider intents reaching them: the
  * container core captures the real service objects when it installs
- * its own proxies, bypassing singletons wrapped earlier. The wrap
- * therefore also splices our handler into the delegate field of
- * whatever proxy the core installed (surgery), which intercepts
- * regardless of install order. All other calls delegate untouched.
+ * its own proxies, bypassing singletons wrapped earlier, and its
+ * handler translates guest intents before delegating. The wrap
+ * therefore always takes the outermost singleton slot, and a guard
+ * thread re-asserts it (and the instrumentation slot) every second
+ * for the life of the process. All other calls delegate untouched.
  * The swaps are fully reflective, so they do not depend on
  * hidden-API signatures staying stable across platform versions.
  * Installs are idempotent and silent on failure; the
@@ -111,8 +112,7 @@ public final class ProviderLoginBinderProxy {
     }
 
     private static boolean isChangeStatus(String status) {
-        return "both".equals(status) || "singleton".equals(status) || "cache".equals(status)
-                || "surgery".equals(status) || "surgery+cache".equals(status);
+        return "both".equals(status) || "singleton".equals(status) || "cache".equals(status);
     }
 
     /**
@@ -329,9 +329,7 @@ public final class ProviderLoginBinderProxy {
             int singleton = wrapSingletons(holderName, iface);
             int cache = swapBinderCache(service, ifaceName, iface);
             boolean wrapped = (singleton & 1) != 0;
-            boolean surgery = (singleton & 4) != 0;
             boolean swapped = (cache & 1) != 0;
-            if (surgery) return swapped ? "surgery+cache" : "surgery";
             if (wrapped && swapped) return "both";
             if (wrapped) return "singleton";
             if (swapped) return "cache";
@@ -367,18 +365,14 @@ public final class ProviderLoginBinderProxy {
                     flags |= 2;
                     continue;
                 }
-                // Prefer splicing into the installed proxy's delegate
-                // field: the core may replace the singleton again, but
-                // its own delegate chain then still passes through us.
-                int surgery = surgeryInto(current, iface, loader);
-                if ((surgery & 1) != 0) {
-                    flags |= 4;
-                    continue;
-                }
-                if ((surgery & 2) != 0) {
-                    flags |= 2;
-                    continue;
-                }
+                // Always become the outermost singleton layer. The
+                // container core's handler sits between the singleton
+                // and its delegate and translates guest intents before
+                // delegating, so sitting inside its delegate field
+                // (the earlier surgery) only ever sees already-
+                // translated stub intents. Outermost placement sees
+                // the original start; the guard thread restores it
+                // within a second when the core replaces it again.
                 Object proxy = Proxy.newProxyInstance(loader,
                         new Class<?>[] { iface }, new Handler(current));
                 Field instanceField = findField(singleton.getClass(), "mInstance");
@@ -390,50 +384,6 @@ public final class ProviderLoginBinderProxy {
             }
         }
         return flags;
-    }
-
-    /**
-     * Inserts our handler into a delegate holder: replaces the first
-     * field holding another instance of the service interface (or,
-     * one level down, inside an InvocationHandler holding it) with a
-     * proxy delegating to that instance. Returns 1 when spliced,
-     * 2 when ours is already in the chain, 0 when no delegate found.
-     */
-    private static int surgeryInto(Object holder, Class<?> iface, ClassLoader loader) {
-        if (holder == null || isOurs(holder)) return isOurs(holder) ? 2 : 0;
-        int direct = surgeryFields(holder, iface, loader);
-        if (direct != 0) return direct;
-        for (Field field : allInstanceFields(holder.getClass())) {
-            try {
-                field.setAccessible(true);
-                Object value = field.get(holder);
-                if (value instanceof InvocationHandler && !isOurs(value)) {
-                    int nested = surgeryFields(value, iface, loader);
-                    if (nested != 0) return nested;
-                }
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // Try the next candidate field.
-            }
-        }
-        return 0;
-    }
-
-    private static int surgeryFields(Object holder, Class<?> iface, ClassLoader loader) {
-        for (Field field : allInstanceFields(holder.getClass())) {
-            try {
-                field.setAccessible(true);
-                Object value = field.get(holder);
-                if (value == null || value == holder || !iface.isInstance(value)) continue;
-                if (isOurs(value)) return 2;
-                Object ours = Proxy.newProxyInstance(loader,
-                        new Class<?>[] { iface }, new Handler(value));
-                field.set(holder, ours);
-                return 1;
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // Try the next candidate field.
-            }
-        }
-        return 0;
     }
 
     static List<Field> allInstanceFields(Class<?> type) {

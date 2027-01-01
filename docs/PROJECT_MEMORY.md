@@ -137,3 +137,12 @@ Reverse-engineered from the compiled AARs (disassembly of the
   1s guard thread in the guest process re-asserts all layers plus
   periodic service-interpreter re-chaining; status gains `re=`
   (wrap-event count) and depth-4 chain walks.
+  Device evidence round 4: `proc=com.xlox:stub2 ... ichain=w
+  achain=$Proxy15>出击>$Proxy4 re=2 hits=0`. Root causes found:
+  (1) release R8 renamed ProviderLoginInstrumentation to `w` and
+  renamed its hidden execStartActivity override, so ART never
+  dispatched to it (superclass impl ran) — fixed with a proguard
+  keep; (2) the engine handler (`出击`) translates intents before
+  delegating, so surgery inside its delegate only saw translated
+  stub intents — services now always take the outermost singleton
+  slot, guard thread restores within 1s.
