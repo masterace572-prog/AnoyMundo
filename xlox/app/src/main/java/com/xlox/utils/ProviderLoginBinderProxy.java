@@ -1,6 +1,6 @@
 package com.xlox.utils;
 
-import android.app.ActivityManager;
+import android.app.Application;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -150,14 +150,11 @@ public final class ProviderLoginBinderProxy {
 
     private static String processName() {
         try {
-            Context context = appContext;
-            if (context != null) {
-                Object service = context.getSystemService(Context.ACTIVITY_SERVICE);
-                if (service instanceof ActivityManager) {
-                    String name = ((ActivityManager) service).getProcessName(Process.myPid());
-                    if (name != null) return name;
-                }
-            }
+            // Application.getProcessName() needs API 28; reach it
+            // reflectively so older platforms degrade to "-".
+            Method getName = Application.class.getMethod("getProcessName");
+            Object name = getName.invoke(null);
+            if (name instanceof String) return (String) name;
         } catch (Throwable ignored) {
             // Diagnostics only.
         }
