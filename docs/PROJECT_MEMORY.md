@@ -231,3 +231,9 @@ patch_mundo_gate.py is LV10-only (gate 15699 sipush). CI builds one
 signed APK; the release asset keeps the panel-expected name
 Anoy-XLOX-loader.apk (content is the LV10 build), so the panel
 update flow is unchanged. Device-ID changer untouched.
+
+Merge note: PR #15 merged arena/8caf8b48-anoymundo into main
+(merge commit 765ff37) so the 4.5.0 LV10 release and the panel
+site deploy from main. First main build hit a Maven Central 429
+downloading a Robolectric jar (infra flake; same tree was green
+on the arena branch) — retriggered via this follow-up merge.
