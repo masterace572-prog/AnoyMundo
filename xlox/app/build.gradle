@@ -102,6 +102,7 @@ android {
         // 4.5.5: shareable crash log (crash_last.txt) from the earliest
         // startup point + loader error in support reports, for diagnosing
         // launch crashes on new Android releases (e.g. Android 17).
+        // (CI retry notes live in the workflow, not in the app version.)
         versionCode 50
         versionName '4.5.5'
 
