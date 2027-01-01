@@ -237,3 +237,402 @@ Merge note: PR #15 merged arena/8caf8b48-anoymundo into main
 site deploy from main. First main build hit a Maven Central 429
 downloading a Robolectric jar (infra flake; same tree was green
 on the arena branch) — retriggered via this follow-up merge.
+
+## FB clone + Via login helper (from JALBA analysis)
+
+User uploaded JALBA.zip (another Mundo loader, normal AAR) whose
+Facebook login works by cloning the REAL Facebook app
+(com.facebook.katana/lite) into the virtual space
+(MetaApplicationInstaller.cloneApp/installAppByPath(s), splits
+staged; MetaActivityManager.launchAppWithSplash) — no WebView and
+no intent interception. LV10 exposes the identical APIs/signatures
+(verified in the AAR). Ported as utils/GuestApps in our code style.
+
+New login flow:
+- GameWebRouting now also contains EVERY guest web link
+  (GameWebPolicy.isGuestWebLink), so nothing opens in host Chrome.
+- Auth-entry links with no in-game handler open the choice screen
+  in GameWebLoginActivity (app-styled): "Facebook app login"
+  clones FB from the device then hands the original game intent
+  back to the engine (launchIntent, user "0"); "Web login" clones
+  the bundled Via APK (assets/via.apk, single-APK, no splits) into
+  the virtual space as a login helper (never a host browser) and
+  opens the link there. Clone failures show plain errors with the
+  other route still available; the contained WebView remains the
+  last-resort fallback. Manifest gained <queries> for katana/lite.
+- If Facebook app login is chosen the FB app is cloned; web login
+  does not clone Facebook at all.
+
+4.5.1 follow-up (same day): user removed the login choice screen.
+Facebook is now ALWAYS the cloned app (pre-cloned at setup via
+GuestApps.prepareLoginHelpers from MAct permissionsGranted/onCreate,
+so the first in-game attempt works); missing FB shows a proper
+error + Try again instead of any web variant. Web login (Via
+helper) serves every non-Facebook auth link (Discord, Twitter web,
+generic OAuth) and all plain game links. Twitter APP login is
+untouched (non-web starts pass through to the engine/host as
+before). GameWebPolicy.isFacebookAuth distinguishes FB entries.
+
+Redesign landed (4.5.1, code 46, CI 53154852320 SUCCESS): choice screen
+removed; FB auth goes straight to cloned FB (redispatch original intent,
+launch fallback, proper error + Try again if FB missing/failed);
+GuestApps.prepareLoginHelpers pre-clones FB+Via at setup
+(MAct permissionsGranted + onCreate; guest_login_helpers pref remembers
+success; silent retries, never blocks setup); Via handles all non-FB web
+logins/links; Twitter app flow untouched. Awaiting user device test.
+
+4.5.2 error-handling hardening (code 47): GuestApps now verifies clone
+completeness (base+splits readable/non-empty), refreshes a stale clone
+when the host FB/Via was updated (uninstallAppFully inside the virtual
+space only, never the game) after a free-space check (keeps the old
+clone when refresh has no space; NO_SPACE otherwise), polls after each
+install attempt (engine may finish async), dedupes concurrent
+ensure* calls into one run per helper, and a watchdog (120s FB / 90s
+Via) reports TIMED_OUT + interrupts instead of an endless spinner.
+Via asset extraction is atomic (tmp+sync+ZIP-verify+rename) with a
+delete-and-re-extract retry, and host-Via failure falls through to the
+bundled APK. prepareLoginHelpers always re-verifies on a worker now
+(the guest_login_helpers flags are records, not skip gates), so an
+updated app or a cleared virtual space re-clones automatically at
+setup. DeviceIdentity saves are fsynced (file + directory), verified
+by read-back before reporting success, guarded by a time-bounded
+cross-process file lock, and corrupt state self-heals to "original";
+markApplied/markCleared failures are logged. GameDeviceIdentity fails
+open instead of throwing when invoked pre-chaining. FB failure panel
+messages are now specific (not-installed / no-space / too-long /
+prepare-failed) with Try again; misleading "continue with web login"
+text removed. OBB random folder explained: the engine's virtual
+storage root inside Android/obb/com.xlox/<generated id>/... — stable
+per install, different per device, never delete/rename.
+4.5.2 shipped: CI 53156824766 SUCCESS after two compile-fix rounds
+(SDK36 removed ApplicationInfo.versionCode + PackageInfo.longVersionCode
+-> PackageInfoCompat; Os.open returns FileDescriptor). Release
+loaders-v4.5.2-47 published (Latest, asset 13,634,501 B). Note: push
+events preserve an existing same-tag release; each version bump creates
+its own tag/release. Awaiting user device test of 4.5.2.
+
+4.5.3: Via first-run welcome no longer needs a manual Agree tap.
+Reverse-engineered bundled Via 5.6.1 (androguard): Shell activity gate
+reads int pref "agreement2" (default 0) from SharedPreferences file
+"settings" (backend class h.a.y.j.e); Agree writes 1 via settings
+D(1)->E2 (dual-write to in-memory cache f + settings file). Resolution
+falls through cache->settings, so seeding settings.xml suffices.
+GuestApps.preAgreeVia writes/merges agreement2=1 (atomic tmp+rename,
+preserving other entries, no-op when already 1) into the clone's
+shared_prefs via MetaStorageManager.obtainAppDataDir(VIA, 0) (+String
+overload fallback), called on every successful installVia path
+including the already-cloned setup pass. Fail-open: any failure keeps
+the manual tap. Version 4.5.3 (48).
+
+4.5.4 crash-hardening for latest Android (code 49): GameWebRouting.redirect
+wrapped so it can never throw into the game's startActivity; GameWebCallRouter
+fails open on redirector throwables and returns primitive defaults when
+unchained; GameWebLoginActivity creates its fallback WebView lazily
+(FrameLayout container) so FB/Via paths never touch WebView (a broken
+WebView provider can no longer break login), navigate() never throws
+into clients, engine calls catch Throwable; GuestApps.prepareLoginHelpers
+memoizes successful verification for 5 min per process (login-time ensure
+still verifies for real). Host app has no FGS/receivers; CI native-alignment
+gate covers 16KB page devices. Awaiting device test.
+
+4.5.5 crash diagnostics for Android 17 launch crashes (code 50): user on
+Android 17 / Samsung S24 sees BGMI launch crash + host "Something went
+wrong with Anoy" dialog. No stack was obtainable before (CrashSignal
+records only a marker, prompt suppressed in loops). Added CrashLog:
+sanitized (URLs redacted, truncated) stack to crash_last.txt in the
+app-specific external files dir (crash_prev.txt rotation), written by
+the CrashSignal handler now installed at Application startup in every
+process (double-install guarded; crash counter resets on clean start).
+BoxApplication static lib load + attachBaseContext engine call broadened
+to Throwable. Support report now includes the redacted loader load error
+(LibManager.lastLoadError) for Android 17 read-only/alignment refusals;
+crash stacks stay OUT of the report per privacy rule (user shares the
+file manually). Next step needs the user's crash_last.txt / report.
+
+4.5.6 (code 51): user clarified the crash is the GAME process at launch
+on Android 17 (host fine), and no crash_last.txt was found (guest
+external dir is container-redirected; native guest crashes never reach
+the Java handler). Hardened the guest entry: BoxApplication's virtual
+process callback now runs fully inside an outer Throwable guard with
+CrashLog capture; LibManager.diagnostics can never throw and reports
+enabled=; CrashLog mirrors to internal files dir as well as external.
+Added Settings > App > "Loader library" toggle (LibManager.KEY_LIB_ENABLED,
+default on): off = game launches without System.load of the panel
+library — the bisect that separates library-native crashes from engine
+Android-17 incompatibility, and a workaround either way. Awaiting user
+bisect result + crash_last.txt (search filename in file manager).
+
+4.5.7 (code 52): Via Twitter/Discord authorize no longer stops on the
+"open in app?" confirmation. Reverse-engineered bundled Via 5.6.1: the
+prompt is built in Lh/a/v/s8$j;->I(...) when a cross-domain http(s)
+redirect is not pre-approved (per-site rule, else webflag bit
+0x08000000 in settings.xml; default 96495261 has it off) — OK calls
+J(tabId,url) -> d.a.q(url), which opens the game. No preference
+auto-opens (bit on = load inside Via instead), so utils/ViaPatch now
+bytecode-patches classes.dex at clone time: locates s8$j.I by
+name/descriptor, verifies the exact opcodes around insns+172..280,
+replaces the dialog block with invoke-direct J + return 3 (nop fill),
+fixes dex SHA-1/Adler32, rebuilds the APK with signatures stripped.
+Fail-open: any layout mismatch installs the original; an engine
+rejection writes via-ao.disabled and retries the original once.
+Host-cloned Via path unchanged (unpatched). Verified offline by
+mirroring the patch in Python + androguard disassembly of the patched
+method. Android 17 crash bisect (4.5.6 Loader library toggle) remains
+parked pending the user's device result.
+
+4.5.8 (code 53): delivery of the 4.5.7 auto-open patch to devices
+whose Via clone already exists (installVia early-returned on a
+cloned+fresh Via, so the patched build would never install).
+ViaPatch.needsRefresh (no via-ao.installed / via-ao.disabled marker)
+makes installVia uninstall the old clone once and install the
+patched build; every successful install path (patched, original
+fallback, host clone, fresh retry) settles the marker, so the
+refresh happens exactly once and never loops. The one-time cost is
+the old clone's session data (agreement re-seeded by preAgreeVia).
+
+4.6.0 (code 54): bundled Via deleted (asset, ViaPatch, all clone/pre-agree
+machinery in GuestApps). Web logins now use the loader's own contained
+browser (GameWebLoginActivity): header bar with Back + read-only URL
+(displayUrl strips query/fragment) + Close ("Back to game"); fbconnect
+and other scheme redirects are handed to the virtual game by the existing
+navigate()/returnToVirtualGame delivery. Facebook login defaults to this
+browser on every Android version; the cloned FB app is optional via
+Settings > App > "Facebook app login" (default off; turning it on shows
+a warning — Android 17-specific crash-risk text on API 37+) with manual
+"Install Facebook clone" / "Remove Facebook clone" rows (status text,
+confirm dialogs, async GuestApps.ensureFacebook/removeFacebook with
+snackbar feedback). Setup pre-clone runs only while the toggle is on.
+Loader library toggle removed per user (library always loads;
+KEY_LIB_ENABLED/isLibEnabled gone, diagnostics no longer reports
+enabled=). User's device test pending: FB weblogin redirect into the
+game + Twitter/Discord authorize in the built-in browser (no OK prompt
+anywhere now — redirects hand off directly).
+
+4.6.1 (code 55): device report — Twitter weblogin completed and the
+game opened, but nobody stayed logged in; FB weblogin also misbehaved
+around tokens. Cause found in returnToVirtualGame: it launched the
+resolved guest handler directly FIRST, dropping the game's pending
+login transaction (activity-result linkage), so callbacks arrived
+with no session. Delivery order flipped: engine core intermediary
+(MundoIntermediary handoff) first — it preserves the transaction and
+cold-starts the handler itself — direct launch only as fallback.
+FB settings collapsed to one switch per user: ON = install clone
+(after warning), OFF = uninstall clone; install/remove rows removed.
+FB weblogin "token" error exact text still unconfirmed (asked user
+for screenshot/wording; a relay prompt for an external AI was also
+provided) — if it persists after this delivery fix, next suspects
+are FB dialog requirements in embedded WebView (display/app settings).
+
+4.6.2 (code 56): Facebook web login now uses a Chrome Custom Tab
+(androidx.browser 1.8.0) — FB rejects OAuth in embedded WebViews
+(external review consensus). The fbconnect:// redirect is captured
+by the existing core FBLoginAbility alias (MundoIntermediary), which
+delivers it into the guest with the transaction intact; an app-side
+capture activity was considered and rejected as a duplicate handler.
+GameWebLoginActivity stays non-exported (compiled-manifest checks
+unchanged); deliverReturn extracted as a shared static. Scheme-only
+callback logs (intermediary vs direct) added for device diagnosis —
+no tokens/URLs logged. Twitter session fix (4.6.1 intermediary-first)
+awaits user retest; if still lost, next suspects per external review:
+guest process idle-kill during the browser round-trip.
+
+4.6.3 (code 57): Via helper restored for non-Facebook web logins.
+User device report on 4.6.2: Twitter weblogin completes in the
+built-in browser but the game session is never established
+(intermediary-first delivery did not fix it); user: "via wala seen
+hi best tha, kamse kam kar raha tha login wo". Restored from 4.5.8:
+bundled via.apk asset (blob-identical), ViaPatch auto-open build,
+GuestApps Via machinery (ensureVia/openLinkInVia/preAgreeVia/
+verifyApk, parallel Via watchdog so the FB machinery is untouched),
+setup pre-clone of Via in prepareLoginHelpers. GameWebLoginActivity:
+non-FB web logins open in cloned Via; contained browser only as
+fallback (helper unavailable -> game_login_helper_fallback text +
+built-in page). FB paths unchanged (Custom Tab default, clone
+optional via switch) — FB without clone still shows the same red
+warning per user; exact error screenshot still requested.
+
+4.6.4 (code 58): Chrome Custom Tab removed entirely per user
+report (Chrome caused the login failure on device). Facebook web
+login (clone OFF) now uses the cloned Via helper like Twitter;
+contained browser only as fallback. androidx.browser dependency
+dropped; startCustomTabFlow/startBrowserFlow deleted
+(fallbackToWebView supersedes).
+Also checked per user: (a) tuyafeng/Via on GitHub is a
+localization-only repo (no releases, no APK in tree) — latest Via
+APK is only distributed via via-browser.com, unreachable from the
+sandbox; user to upload latest via.apk into the repo (root or
+incoming/) and it will be swapped in. Current bundled Via 5.6.1
+stays (proven on user device).
+(b) Root mundo-release-lv10_patched.aar verified as the UNPATCHED
+original (patch_mundo_gate --check fails: goto bypass missing at
+pc 36); xlox/app/libs AAR is the gate-patched build. Per the RE
+docstring in patch_mundo_gate.py, unpatched LV10 gates return
+null when the native flag is not "true" and the intermediary
+silently drops fbconnect returns — swapping to the original
+would regress Facebook delivery, so the patched AAR is kept.
+
+4.6.4 addendum: user uploaded Via_7.7.0.apk at repo root
+(ce48b50) — verified mark.via.gp 7.7.0 (verCode 20261222,
+minSdk 21) vs bundled 5.6.1. Swapped into assets/via.apk; root
+duplicate removed. ViaPatch auto-open site (h/a/v/s8$j) does not
+exist in 7.7.0 (fully re-obfuscated, 7688 classes) — tryPatch is
+fail-open and returns null, so original 7.7.0 installs and the
+auto-open confirm may need a manual tap. Added asset fingerprint
+(via-asset.stamp CRC32): existing clones refresh once when the
+bundled asset changes, and extraction never reuses the previous
+asset's file.
+
+4.6.5 (code 59): Twitter via Via 7.7.0 now works on device; FB
+weblogin in Via completes but never reflects in game and the game
+does not auto-open. User checked original BGMI outside the loader:
+Open supported links is enabled with h5.battlegroundsmobileindia.com
+verified. Diagnosis: the FB return lands on that h5 https App Link
+(not only fbconnect://); inside the Via clone the https return is
+just loaded as a page (and any fbconnect return is resolved
+guest-side, bypassing the host MundoIntermediary), so the game
+never receives it. Routing was traced and clears fbconnect/h5
+returns in the game process (contain() is https-auth-entry only).
+Fix: FB web login (clone OFF) returns to the contained browser
+where the return can be intercepted — fbconnect via the navigator,
+h5 https via new GameWebPolicy.isGameWebReturn checked first in
+navigateInternal, both delivered by deliverReturn
+(intermediary-first). WebView UA "; wv"/"Version/4.0" tokens
+stripped so the FB dialog loads (stock WebView UA got the error
+page). Twitter/non-FB unchanged on cloned Via.
+
+4.6.6 (code 60): user screenshot (Via 7.7.0, iTOP Web Login ->
+"Login success!" + bottom bar "Allow website to open BGMI? OK")
+proved the return DOES fire from Via — it stops at Via's external-
+open confirmation. User wants FB also via Via (Twitter/iTOP works
+through Via) and auto-open without the tap. RE'd Via 7.7.0 with
+androguard: Lek(WebViewClient).shouldOverrideUrlLoading delegates
+via Lek.a -> de0$a$a.a -> Lg5.n/I -> Lmark/via/browser/d$q;.n
+(Fragment). d$q.n prompt block: insn73 new-instance Lrp; (listener
+<init>(d$q,I,String) @276 invoke-direct), insn75 @282 invoke-static
+ab2.t(ctx,textStr,res,res,listener) shows the bar, insn76 return 1.
+Lrp.onClick calls static d$q.J(d$q,I,String,View) which opens the
+URL (tab-id checked) — View param unused. No branch targets
+insns 73-76 (verified by raw unit-offset walk). New ViaPatch site2
+(patchDex77): replaces insns 276..288 with const/4 v3,#0 +
+invoke-static J{v6,v7,v8,v3} + NOPs; anchors = opcodes at
+272/276/282/288 (0x0522/0x4070/0x5571/0x010f) + initId (34069) +
+promptId (351) method refs, registers=9, tries=0. Simulated in
+python on the bundled dex and re-disassembled with androguard:
+correct. Also fixed site1 invoke word-count encoding (0x0370 ->
+0x3070; count is bits 12-15 per 7.7.0 compiler bytes — site1 may
+never have applied on device, fail-open covered it). FB web login
+back to Via (contained browser + h5 capture remain fallback only).
+
+4.6.7 (code 61): user device report after 4.6.6 — Twitter via Via
+works but the "Allow website to open BGMI?" prompt still appears
+and OK sometimes does not log in / game does not auto-launch; FB
+still not reflecting. Root cause: clones installed by 4.6.4
+(7.7.0, patch not yet existing) carry the settled marker
+(via-ao.installed) and the asset CRC is unchanged in 4.6.6, so
+installVia early-returned forever and the auto-open patch never
+installed. Fix: ViaPatch per-asset patch state (via-ao.patched /
+via-ao.attempted stamped with the bundled-asset CRC):
+needsPatchRefresh triggers exactly one clone refresh per asset
+when the patched marker does not match; markAttempted on every
+successful install path prevents retry loops when patching is
+unavailable/rejected. User screenshots also show original-game
+paths: FB = in-game dialog (native FB login), X = Chrome Custom
+Tab authorize — loader equivalents remain Via clone (web) and FB
+clone (native, toggle ON). Chrome cloning rejected: same VA
+return-delivery problem plus heavy footprint; contained browser
+already exists as fallback.
+
+4.6.8 (code 62): Astra 6.3 max review relayed by user. Verdict
+cross-checked against codebase: our Via->guest return IS the
+guest-to-guest path (a) Astra prefers; auto-confirm fires the
+identical intent as the manual tap (verified in Via bytecode:
+listener onClick -> static J), so transaction semantics are
+unchanged by removing the tap. Host WebView (b) already demoted
+to fallback; Chrome Custom Tab (c) already removed per user
+order + VA App-Link limits. New evidence needed per Astra:
+transaction lifetime / activity recreation — Twitter OAuth1
+request-token secret lives in the game process, so a process
+death during the Via round-trip opens BGMI without a session;
+Android 17 BAL also limits auto-foreground. Added non-sensitive
+lifecycle diagnostics only: Web login start (fb/clone/user/PID),
+Via helper ready/unavailable, contained-browser use, callback
+delivery (scheme/gameRunning/gamePid) in GameWebLoginActivity,
+callback-scheme sightings in game process (GameWebRouting).
+No URLs/tokens logged; no behaviour change. Next: user tests
+4.6.7/4.6.8 — prompt gone? PID stable across login? If PID
+changes, keep-alive mitigation is the follow-up; if PID stable
+but callback scheme never seen in game, back to delivery path.
+
+4.6.9 (code 63): prompt still present on device after 4.6.7.
+Caller scan of ab2.t/u in Via 7.7.0: only ONE external-open
+prompt site exists (d$q.n, already patched) — so the running
+clone must be unpatched. Two bypass paths found in installVia:
+(1) fresh install with host Via present clones the HOST build
+(unpatched) and 4.6.7 marked it attempted, blocking the bundled
+patch forever; (2) same for pre-4.6.7 host clones. Fix:
+needsPatchRefresh gains a one-time force generation (rescue
+refresh even when attempted==stamp, consumed by the next
+bundled install's markers); host-clone path is skipped while a
+patch refresh is pending and no longer writes attempted.
+Support report gains "Via clone: cloned=.. patched=.. attempted=
+.. forced=.. disabled=.." (booleans only) via
+GuestApps.viaCloneState/ViaPatch.patchState so the next device
+report shows the state without logcat. viaAssetStamp falls back
+to asset length if CRC read fails.
+
+4.6.10 (code 64): user parked FB weblogin ("leave it, TW fine") but
+asked for one new attempt: own browser, no Chrome, logins must
+work in it, else fall back. Verified origin/main is 4.5.0 (host
+WebView, no Via/FB clones at all) — reverting there now would
+break the working TW-via-Via path, so the attempt is isolated:
+new LoginBrowserActivity (dedicated screen, Close + read-only
+address, palette colours, LinearProgressIndicator) used ONLY for
+Facebook web login when the FB clone switch is off. Versus the
+4.6.5 contained browser it adds popup hosting
+(setSupportMultipleWindows true + onCreateWindow child WebView),
+the same FB UA strip, and direct delivery of the bgmi https
+return host + fbconnect schemes via GameWebLoginActivity.
+deliverReturn. Twitter/generic logins stay on cloned Via
+unchanged; contained WebView remains last-resort fallback.
+Manifest entry non-exported, mirroring GameWebLoginActivity.
+If FB still does not log in on device, per user order FB web
+login is dropped entirely (FB = clone switch only) — TW path
+untouched either way.
+
+4.6.11 (code 65): user order — remove Via entirely and run
+Twitter/iTOP login in the loader login browser too. Deleted
+assets/via.apk, ViaPatch.java, and all Via machinery in
+GuestApps (installVia/ensureVia/openLinkInVia/preAgreeVia/
+asset stamps/watchdog twins/unused imports); prepareLoginHelpers
+now pre-clones only the optional Facebook helper; support-report
+Via line removed. GameWebLoginActivity routing: cloned-Facebook
+(when enabled) else LoginBrowserActivity for EVERY web login
+(Facebook web, Twitter/iTOP, generic); contained WebView stays
+last-resort fallback. Branding gate inverted (Via absent).
+Note for device retest: host-browser Twitter sessions failed in
+the 4.6.0 era; the new browser adds popup hosting the old
+contained one lacked. If TW session drops again, the remaining
+fixes are guest-side delivery or restoring Via — user call.
+
+4.5.0-66 revert: user ordered a return to the main-branch source
+without any browser/login fix rounds. The whole xlox/ tree was
+restored from origin/main (4.5.0, PR #17 merge); arena-only files
+(LoginBrowserActivity, GuestApps, CrashLog) deleted. Only
+deviation: versionCode 45 -> 66 (versionName stays 4.5.0) so the
+build installs over the 4.6.x line instead of being blocked as a
+downgrade; test version asserts updated to match. CI workflow
+and docs/ intentionally kept from the arena branch (release
+pipeline + this history). All 4.5.1-4.6.11 work remains in git
+history on this branch if ever needed again.
+
+4.5.0-67: user order — Facebook must use the same link-opening
+path as Twitter, FB's own path removed completely, then merge
+to main. Found the sole difference in the main baseline:
+GameWebRouting preferred the game's embedded handler (which
+only Facebook resolves inside BGMI, and which fails in the
+container) and let resolved game-target intents proceed
+unchanged; Twitter fell through to the loader WebView, the
+path that works. Removed both branches plus their imports:
+every authentication entry now opens GameWebLoginActivity
+identically. Test asserts inverted (no resolveActivityInfo /
+inGame preference), Java flow test renamed. versionCode 67.

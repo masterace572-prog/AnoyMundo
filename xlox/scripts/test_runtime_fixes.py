@@ -42,7 +42,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 45', gradle)
+        self.assertIn('versionCode 67', gradle)
         self.assertIn("versionName '4.5.0'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
@@ -167,8 +167,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('BuildConfig.APPLICATION_ID', routing)
         self.assertIn('Intent.ACTION_CHOOSER', routing)
         self.assertIn('GameWebPolicy.contain', routing)
-        self.assertIn('MetaPackageManager.resolveActivityInfo(component)', routing)
-        self.assertIn('inGame.setComponent(new ComponentName(info.packageName, info.name))', routing)
+        self.assertNotIn('MetaPackageManager.resolveActivityInfo(component)', routing)
+        self.assertNotIn('inGame.setComponent', routing)
         self.assertNotIn('setAccessible', routing)
 
     def test_lv10_sdk_supports_the_exact_outbound_hook_api_and_method_hashes(self):
