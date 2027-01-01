@@ -202,3 +202,48 @@ loader's point of view:
   version-guarded (23/30), and all framework patching is by-name
   reflective with full restore on session end, so the loader's own
   identity (Android ID included) is untouched outside the game.
+
+## Deep correctness / smooth-experience round
+
+End-to-end audit of the core after the FPS-unlock round; fixes:
+
+- **Same-process relaunch:** the display profile is now re-applied on
+  every bootstrap. Previously, after a force-stop restored it, a
+  relaunch in the same (still-bootstrapped) process skipped the
+  `!alreadyBootstrapped` block and ran without the FPS profile.
+- **Host/guest identity isolation:** the Build model spoof is suspended
+  whenever a host (loader/stub/auth) activity is in the foreground and
+  resumed for guest activities (Instrumentation start/create/resume/
+  pause). The loader header/device sheets therefore always show the
+  real manufacturer/model, while the guest reads the profile model
+  during its own lifecycle. Spoof success now requires `Build.MODEL`
+  to read back as the profile value.
+- **Display mode selection:** the best real mode is chosen by closeness
+  to the 120 Hz target at the physical size (exact 120 when present,
+  panel max below, nearest above for 60/144-only panels), with the
+  current mode as fallback and `getRealSize` when the current mode is
+  unavailable. When the panel has a real 120 Hz mode but the current
+  default mode is lower, the reported default mode is corrected to it.
+  Synthetic modes are never fabricated with a 0x0 size.
+- **Window/surface requests, proper order:** guest windows now use the
+  public `LayoutParams.preferredDisplayModeId/preferredRefreshRate`
+  path first (only when a value changes, so no forced relayouts), with
+  the hidden Window methods as fallback; `applyToActivity` also sets
+  the preferred mode directly on guest SurfaceView surfaces.
+- **Binder hot paths:** ActivityManager/provider interpreter resolution
+  is cached per `Method`, tagged with a registry generation that bumps
+  on every `addServiceInterpreter`, so late registrations still apply
+  immediately while steady-state calls cost one map lookup.
+- **Keep-alive:** the partial wake lock is now screen-aware (released
+  on screen-off, reacquired on screen-on) — foreground-service
+  importance keeps the process alive without heating low-end devices
+  overnight. Notification-channel creation is shared by both builders.
+- **Launch smoothness:** orphan-OBB cleanup is deferred 5 s off the
+  launch path; bootstrap logging no longer stats directories;
+  per-activity info logs removed; `getExternalMediaDirs` cached;
+  the display-profile file is written on a daemon thread.
+- **Diagnostics:** native VFS-hook installation results are recorded
+  (`nativeLoaded` / `vfsHooksInstalled` in the crash report), which
+  distinguishes "library loaded but hooks refused" (e.g. the binary's
+  post-2026 date cutoff, after which only the Java fallback runs)
+  from a load failure (16 KB-page devices).

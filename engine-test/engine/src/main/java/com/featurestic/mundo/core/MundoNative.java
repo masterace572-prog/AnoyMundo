@@ -37,8 +37,26 @@ public final class MundoNative {
     private MundoNative() {
     }
 
+    private static volatile boolean sVfsHooksInstalled;
+
     public static boolean isLoaded() {
         return sLoaded;
+    }
+
+    /**
+     * Records the result of a {@code nativeInstallVfsHooks()} call. The
+     * native layer reports {@code false} when hooks are refused (e.g. the
+     * binary's built-in date cutoff) while the library itself loaded fine;
+     * the Java fallback then carries the engine. Surfaced in diagnostics.
+     */
+    public static void noteVfsHooksInstalled(boolean installed) {
+        if (installed) {
+            sVfsHooksInstalled = true;
+        }
+    }
+
+    public static boolean isVfsHooksInstalled() {
+        return sVfsHooksInstalled;
     }
 
     /** hostPkg, targetPkg, sandbox data dir, OBB dir. */

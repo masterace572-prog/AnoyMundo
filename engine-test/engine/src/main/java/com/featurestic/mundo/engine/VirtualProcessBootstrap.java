@@ -134,17 +134,8 @@ public final class VirtualProcessBootstrap {
         File obbDir = MundoEngine.obtainAppObbDir(guestPkg);
         File externalDataDir = MundoEngine.obtainAppExternalStorageDir(guestPkg, userId);
         Log.i(TAG, "Shared storage root=" + hostExternalRoot.getAbsolutePath()
-                + " exists=" + hostExternalRoot.exists()
-                + " canRead=" + hostExternalRoot.canRead()
-                + " canWrite=" + hostExternalRoot.canWrite());
-        Log.i(TAG, "Guest external dirs obb=" + obbDir.getAbsolutePath()
-                + " obbExists=" + obbDir.exists()
-                + " obbRead=" + obbDir.canRead()
-                + " obbEntries=" + (-1)
-                + " data=" + externalDataDir.getAbsolutePath()
-                + " dataExists=" + externalDataDir.exists()
-                + " dataWrite=" + externalDataDir.canWrite()
-                + " dataEntries=" + (-1));
+                + " obb=" + obbDir.getAbsolutePath()
+                + " data=" + externalDataDir.getAbsolutePath());
 
         // Optional native layer (path redirection / hidden API help).
         // Exemption must be applied BEFORE the native hooks look up hidden
@@ -154,7 +145,7 @@ public final class VirtualProcessBootstrap {
             try {
                 MundoNative.nativeInit(stub.getPackageName(), guestPkg,
                         dataDir.getAbsolutePath(), obbDir.getAbsolutePath());
-                MundoNative.nativeInstallVfsHooks();
+                MundoNative.noteVfsHooksInstalled(MundoNative.nativeInstallVfsHooks());
             } catch (Throwable t) {
                 Log.w(TAG, "nativeInit failed", t);
             }
@@ -185,6 +176,11 @@ public final class VirtualProcessBootstrap {
                 return false;
             }
         }
+        // Re-apply on every bootstrap (idempotent while applied): after a
+        // force-stop the profile was restored, but this process stays
+        // bootstrapped, so a same-process relaunch would otherwise run
+        // the guest without the display/device profile.
+        MundoDisplayProfile.applyForGuest(stub, guestPkg);
         // Covers the loader's launch path (splash intent -> stub bootstrap),
         // which never passes through launchVirtualApp: without this the
         // session ran with no background protection at all.

@@ -110,30 +110,31 @@ public final class MundoInstrumentation extends Instrumentation {
 
     @Override
     public void callActivityOnCreate(Activity activity, Bundle savedInstanceState) {
-        if (activity != null && activity.getClass().getClassLoader() == virtualLoader) {
+        boolean guestActivity = activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader;
+        if (guestActivity) {
             attachVirtualResources(activity);
             if (virtualApp != null) {
                 bindVirtualApplication(activity);
             }
             restoreRealIntent(activity);
+            MundoDisplayProfile.onGuestForeground(targetPkg);
+        } else if (activity != null) {
+            MundoDisplayProfile.onHostForeground();
         }
         if (MundoStreamproofGuard.isEnabled() && activity != null) {
             MundoStreamproofGuard.applyNow(activity);
         }
-        Log.i(TAG, "callActivityOnCreate: "
-                + (activity != null ? activity.getClass().getName() : "null"));
         if (activity != null && virtualLoader != null && !guestPathsLogged
                 && activity.getClass().getClassLoader() == virtualLoader) {
             guestPathsLogged = true;
             logGuestPaths(activity);
         }
-        if (activity != null && virtualLoader != null
-                && activity.getClass().getClassLoader() == virtualLoader) {
-            MundoDisplayProfile.applyToWindow(activity.getWindow());
+        if (guestActivity) {
+            MundoDisplayProfile.applyToActivity(activity);
         }
         base.callActivityOnCreate(activity, savedInstanceState);
-        if (activity != null && virtualLoader != null
-                && activity.getClass().getClassLoader() == virtualLoader) {
+        if (guestActivity) {
             MundoEngine.registerGuestActivity(activity, targetPkg);
         }
         installVfsHooksOnce();
@@ -148,14 +149,42 @@ public final class MundoInstrumentation extends Instrumentation {
     }
 
     @Override
-    public void callActivityOnResume(Activity activity) {
-        installVfsHooksOnce();
-        base.callActivityOnResume(activity);
+    public void callActivityOnStart(Activity activity) {
         if (activity != null && virtualLoader != null
                 && activity.getClass().getClassLoader() == virtualLoader) {
+            MundoDisplayProfile.onGuestForeground(targetPkg);
+        } else if (activity != null) {
+            MundoDisplayProfile.onHostForeground();
+        }
+        base.callActivityOnStart(activity);
+    }
+
+    @Override
+    public void callActivityOnPause(Activity activity) {
+        base.callActivityOnPause(activity);
+        if (activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader) {
+            // Guest paused: host UI coming forward must see the real
+            // device identity again (loader header, device sheets).
+            MundoDisplayProfile.onHostForeground();
+        }
+    }
+
+    @Override
+    public void callActivityOnResume(Activity activity) {
+        boolean guestActivity = activity != null && virtualLoader != null
+                && activity.getClass().getClassLoader() == virtualLoader;
+        if (guestActivity) {
+            MundoDisplayProfile.onGuestForeground(targetPkg);
+        } else if (activity != null) {
+            MundoDisplayProfile.onHostForeground();
+        }
+        installVfsHooksOnce();
+        base.callActivityOnResume(activity);
+        if (guestActivity) {
             // Re-request on resume: guest screens may reset the window's
             // preferred mode while navigating.
-            MundoDisplayProfile.applyToWindow(activity.getWindow());
+            MundoDisplayProfile.applyToActivity(activity);
         }
         if (MundoStreamproofGuard.isEnabled() && activity != null) {
             MundoStreamproofGuard.applyNow(activity);
@@ -170,7 +199,6 @@ public final class MundoInstrumentation extends Instrumentation {
             if (real != null && real.getComponent() != null) {
                 String realClass = real.getComponent().getClassName();
                 try {
-                    Log.i(TAG, "newActivity instantiating real class: " + realClass);
                     return (Activity) virtualLoader.loadClass(realClass).newInstance();
                 } catch (Throwable t) {
                     Log.e(TAG, "newActivity failed for " + realClass, t);
@@ -338,7 +366,7 @@ public final class MundoInstrumentation extends Instrumentation {
         }
         vfsHooksInstalled = true;
         try {
-            MundoNative.nativeInstallVfsHooks();
+            MundoNative.noteVfsHooksInstalled(MundoNative.nativeInstallVfsHooks());
         } catch (Throwable ignored) {
         }
     }
@@ -482,8 +510,6 @@ public final class MundoInstrumentation extends Instrumentation {
             } catch (Throwable t) {
                 Log.e(TAG, "ContextThemeWrapper mResources set failed", t);
             }
-            Log.i(TAG, "Attached virtual resources for "
-                    + activity.getClass().getSimpleName());
         } catch (Throwable t) {
             Log.e(TAG, "attachVirtualResources failed", t);
         }

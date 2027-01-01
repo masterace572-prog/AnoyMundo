@@ -15,6 +15,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.concurrent.ConcurrentHashMap;
 
 // reverse by :- ZervexTeam Baap Of Featurestic xhut
 /**
@@ -30,6 +31,27 @@ public final class ActivityManagerProxy implements InvocationHandler {
     private static final String TAG = "MundoBinder";
     private final Object raw;
 
+    // Per-method interpreter resolution cache. Binder proxies sit on hot
+    // paths (permission checks, provider calls); resolving through four
+    // registry lookups with fresh string concatenations on every call is
+    // measurable churn on low-end devices. Entries are tagged with the
+    // registry generation (see MundoEngine.addServiceInterpreter), so a
+    // late registration still takes effect on the very next call.
+    private static final class CachedInterpreter {
+        final int generation;
+        final InvocationHandler handler;
+
+        CachedInterpreter(int generation, InvocationHandler handler) {
+            this.generation = generation;
+            this.handler = handler;
+        }
+    }
+
+    private static final ConcurrentHashMap<Method, CachedInterpreter>
+            sActivityInterpreterCache = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Method, CachedInterpreter>
+            sContentInterpreterCache = new ConcurrentHashMap<>();
+
     public ActivityManagerProxy(Object raw) {
         this.raw = raw;
     }
@@ -44,15 +66,26 @@ public final class ActivityManagerProxy implements InvocationHandler {
     }
 
     private static InvocationHandler findInterpreter(Method method) {
+        int generation = MundoEngine.getServiceInterpreterGeneration();
+        CachedInterpreter cached = sActivityInterpreterCache.get(method);
+        if (cached != null && cached.generation == generation) {
+            return cached.handler;
+        }
         String methodName = method.getName();
         InvocationHandler handler = MundoEngine.getServiceInterpreter("activity:" + methodName);
         if (handler == null) handler = MundoEngine.getServiceInterpreter("activity");
         if (handler == null) handler = MundoEngine.getServiceInterpreter("activity_task:" + methodName);
         if (handler == null) handler = MundoEngine.getServiceInterpreter("activity_task");
+        cacheInterpreter(sActivityInterpreterCache, method, generation, handler);
         return handler;
     }
 
     private static InvocationHandler findContentInterpreter(Method method) {
+        int generation = MundoEngine.getServiceInterpreterGeneration();
+        CachedInterpreter cached = sContentInterpreterCache.get(method);
+        if (cached != null && cached.generation == generation) {
+            return cached.handler;
+        }
         String methodName = method.getName();
         InvocationHandler handler = MundoEngine.getServiceInterpreter("content:" + methodName);
         if (handler == null) handler = MundoEngine.getServiceInterpreter("content");
@@ -60,7 +93,17 @@ public final class ActivityManagerProxy implements InvocationHandler {
         if (handler == null) handler = MundoEngine.getServiceInterpreter("settings");
         if (handler == null) handler = MundoEngine.getServiceInterpreter("providers:" + methodName);
         if (handler == null) handler = MundoEngine.getServiceInterpreter("providers");
+        cacheInterpreter(sContentInterpreterCache, method, generation, handler);
         return handler;
+    }
+
+    private static void cacheInterpreter(
+            ConcurrentHashMap<Method, CachedInterpreter> cache, Method method,
+            int generation, InvocationHandler handler) {
+        if (cache.size() > 4096) {
+            cache.clear();
+        }
+        cache.put(method, new CachedInterpreter(generation, handler));
     }
 
     /** The proxy's own rewrite/dispatch logic, exposed so a chained SDK

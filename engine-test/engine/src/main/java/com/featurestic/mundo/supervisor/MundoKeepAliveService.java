@@ -5,7 +5,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
@@ -30,6 +32,23 @@ public final class MundoKeepAliveService extends Service {
     private static final long WAKELOCK_TIMEOUT_MS = 4L * 60L * 60L * 1000L;
 
     private PowerManager.WakeLock wakeLock;
+
+    // Screen-aware wake lock: held while the device is in active use, but
+    // released when the screen goes off. The foreground-service importance
+    // alone keeps the process alive during CPU suspend; a continuously
+    // held partial wake lock with the screen off only drains battery and
+    // heats low-end devices for no gameplay benefit.
+    private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent != null ? intent.getAction() : null;
+            if (Intent.ACTION_SCREEN_OFF.equals(action)) {
+                releaseWakeLock();
+            } else if (Intent.ACTION_SCREEN_ON.equals(action)) {
+                acquireWakeLock();
+            }
+        }
+    };
 
     public static void start(Context context) {
         if (context == null) {
@@ -76,6 +95,7 @@ public final class MundoKeepAliveService extends Service {
             }
         }
         acquireWakeLock();
+        registerScreenReceiver();
     }
 
     @Override
@@ -101,6 +121,7 @@ public final class MundoKeepAliveService extends Service {
 
     @Override
     public void onDestroy() {
+        unregisterScreenReceiver();
         releaseWakeLock();
         if (Build.VERSION.SDK_INT >= 24) {
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -108,6 +129,40 @@ public final class MundoKeepAliveService extends Service {
             stopForeground(true);
         }
         super.onDestroy();
+    }
+
+    private void registerScreenReceiver() {
+        try {
+            IntentFilter filter = new IntentFilter();
+            filter.addAction(Intent.ACTION_SCREEN_ON);
+            filter.addAction(Intent.ACTION_SCREEN_OFF);
+            registerReceiver(screenReceiver, filter);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void unregisterScreenReceiver() {
+        try {
+            unregisterReceiver(screenReceiver);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT < 26) {
+            return;
+        }
+        try {
+            NotificationManager nm =
+                    (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
+                NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
+                        "Virtual game running", NotificationManager.IMPORTANCE_LOW);
+                channel.setShowBadge(false);
+                nm.createNotificationChannel(channel);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private void acquireWakeLock() {
@@ -139,6 +194,7 @@ public final class MundoKeepAliveService extends Service {
     }
 
     private Notification minimalNotification() {
+        ensureNotificationChannel();
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL_ID)
                 : new Notification.Builder(this);
@@ -149,16 +205,7 @@ public final class MundoKeepAliveService extends Service {
     }
 
     private Notification buildNotification() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager nm =
-                    (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
-                NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                        "Virtual game running", NotificationManager.IMPORTANCE_LOW);
-                channel.setShowBadge(false);
-                nm.createNotificationChannel(channel);
-            }
-        }
+        ensureNotificationChannel();
         String title = null;
         try {
             CharSequence label = getPackageManager().getApplicationLabel(getApplicationInfo());

@@ -30,6 +30,7 @@ public final class VirtualStorageContext extends ContextWrapper {
     // construction entirely.
     private volatile File cachedObbDir;
     private volatile File cachedExternalCacheDir;
+    private volatile File cachedExternalMediaDir;
     private final java.util.concurrent.ConcurrentHashMap<String, File> cachedExternalFiles =
             new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -151,6 +152,10 @@ public final class VirtualStorageContext extends ContextWrapper {
 
     @Override
     public File[] getExternalMediaDirs() {
+        File cached = cachedExternalMediaDir;
+        if (cached != null) {
+            return new File[]{cached};
+        }
         String pkg = guestPackage();
         File root = externalDataRoot();
         if (pkg == null || root == null) {
@@ -163,7 +168,11 @@ public final class VirtualStorageContext extends ContextWrapper {
             return super.getExternalMediaDirs();
         }
         File dir = ensure(new File(androidDir, "media/" + pkg));
-        return dir != null ? new File[]{dir} : super.getExternalMediaDirs();
+        if (dir != null) {
+            cachedExternalMediaDir = dir;
+            return new File[]{dir};
+        }
+        return super.getExternalMediaDirs();
     }
 }
 // reverse by :- ZervexTeam Baap Of Featurestic xhut

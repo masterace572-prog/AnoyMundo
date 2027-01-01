@@ -83,6 +83,7 @@ public final class MundoEngine {
 
     private static final ConcurrentHashMap<String, VirtualAppRecord> sApps = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, InvocationHandler> sServiceInterpreters = new ConcurrentHashMap<>();
+    private static volatile int sInterpreterGeneration;
     private static final List<Object> sCallbacks = Collections.synchronizedList(new ArrayList<>());
     private static final List<GuestActivityRef> sGuestActivities =
             Collections.synchronizedList(new ArrayList<GuestActivityRef>());
@@ -230,6 +231,9 @@ public final class MundoEngine {
         out.append("guest=").append(PackageState.guestPackage).append('\n');
         out.append("active=").append(sActivePackage).append('\n');
         out.append("display=").append(MundoDisplayProfile.describe()).append('\n');
+        out.append("nativeLoaded=").append(MundoNative.isLoaded())
+                .append(" vfsHooksInstalled=").append(MundoNative.isVfsHooksInstalled())
+                .append('\n');
         StringBuilder chain = new StringBuilder();
         int depth = 0;
         for (Throwable cause = error; cause != null && depth < 3;
@@ -578,6 +582,16 @@ public final class MundoEngine {
             new Thread(new Runnable() {
                 @Override
                 public void run() {
+                    // Deferred: deleting several GB during launch contends
+                    // with game loading on low-end storage. The orphan is
+                    // harmless for a few seconds, and cleanup retries on
+                    // the next launch if the process dies first.
+                    try {
+                        Thread.sleep(5000L);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
                     int failures = 0;
                     try {
                         com.featurestic.mundo.engine.nativebridge.NativeCore.setBypassRedirect(true);
@@ -888,6 +902,7 @@ public final class MundoEngine {
             return null;
         }
         InvocationHandler previous = sServiceInterpreters.put(name, handler);
+        sInterpreterGeneration++;
         return previous != null ? previous : defaultForwarder(name);
     }
 
@@ -916,6 +931,12 @@ public final class MundoEngine {
     /** Direct lookup without copying the registry (hot-path safe). */
     public static InvocationHandler getServiceInterpreter(String name) {
         return name != null ? sServiceInterpreters.get(name) : null;
+    }
+
+    /** Registry generation, bumped on every (re)registration so binder
+     *  proxies can cache per-method interpreter resolution safely. */
+    public static int getServiceInterpreterGeneration() {
+        return sInterpreterGeneration;
     }
 
     public static Context getHostContext() {
