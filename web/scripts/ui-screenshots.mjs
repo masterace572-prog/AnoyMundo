@@ -194,11 +194,13 @@ try {
       const row = document.getElementById('account-expires');
       if (!row) return null;
       const box = (el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
-      const label = row.querySelector('.lr-label');
+      const label = row.querySelector('.hero-meta-label, .lr-label');
+      const value = row.querySelector('.hero-meta-value, .lr-value');
+      if (!label || !value) return null;
       // The label's text extent (its box can be wider than the words).
       const range = document.createRange(); range.selectNodeContents(label);
       const t = range.getBoundingClientRect();
-      return { label: { left: t.left, right: t.right, top: t.top, bottom: t.bottom }, value: box(row.querySelector('.lr-value')), row: box(row), text: row.querySelector('.lr-value').textContent.trim() };
+      return { label: { left: t.left, right: t.right, top: t.top, bottom: t.bottom }, value: box(value), row: box(row), text: value.textContent.trim() };
     });
     if (!exp) problem('dashboard: Account expires row missing');
     else {
