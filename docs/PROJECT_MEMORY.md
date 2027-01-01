@@ -407,3 +407,18 @@ KEY_LIB_ENABLED/isLibEnabled gone, diagnostics no longer reports
 enabled=). User's device test pending: FB weblogin redirect into the
 game + Twitter/Discord authorize in the built-in browser (no OK prompt
 anywhere now — redirects hand off directly).
+
+4.6.1 (code 55): device report — Twitter weblogin completed and the
+game opened, but nobody stayed logged in; FB weblogin also misbehaved
+around tokens. Cause found in returnToVirtualGame: it launched the
+resolved guest handler directly FIRST, dropping the game's pending
+login transaction (activity-result linkage), so callbacks arrived
+with no session. Delivery order flipped: engine core intermediary
+(MundoIntermediary handoff) first — it preserves the transaction and
+cold-starts the handler itself — direct launch only as fallback.
+FB settings collapsed to one switch per user: ON = install clone
+(after warning), OFF = uninstall clone; install/remove rows removed.
+FB weblogin "token" error exact text still unconfirmed (asked user
+for screenshot/wording; a relay prompt for an external AI was also
+provided) — if it persists after this delivery fix, next suspects
+are FB dialog requirements in embedded WebView (display/app settings).

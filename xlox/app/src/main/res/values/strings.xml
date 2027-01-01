@@ -392,13 +392,6 @@
     <string name="settings_fb_warn_body">Facebook login will open in a cloned copy of the Facebook app inside Anoy. If login misbehaves or the app crashes, turn this off (or remove the Facebook clone below) and FB login will use the built-in browser instead.</string>
     <string name="settings_fb_warn_body_a17">On Android 17 the cloned Facebook app can crash Anoy or fail to open. Only turn this on if you want to try it — if anything crashes, turn this off or remove the Facebook clone below, and FB login will use the built-in browser instead.</string>
     <string name="settings_fb_warn_confirm">Turn on</string>
-    <string name="settings_fb_install">Install Facebook clone</string>
-    <string name="settings_fb_installed">Installed</string>
-    <string name="settings_fb_not_installed">Not installed</string>
-    <string name="settings_fb_working">Working…</string>
-    <string name="settings_fb_remove">Remove Facebook clone</string>
-    <string name="settings_fb_remove_title">Remove Facebook clone?</string>
-    <string name="settings_fb_remove_body">The cloned Facebook app and its saved login inside Anoy will be deleted. Your real Facebook app on this device is not affected.</string>
     <string name="settings_fb_removed">Facebook clone removed</string>
     <string name="settings_fb_remove_failed">Couldn\'t remove the Facebook clone. Try again.</string>
     <string name="settings_fb_installed_ok">Facebook clone installed</string>

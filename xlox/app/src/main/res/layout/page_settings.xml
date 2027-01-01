@@ -311,57 +311,6 @@
                     </LinearLayout>
                     <View style="@style/SettingsDivider" />
                     <LinearLayout
-                        android:id="@+id/settingsFbInstallRow"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_re_download_library_icon"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_fb_install" />
-                        <TextView
-                            android:id="@+id/settingsFbStatus"
-                            style="@style/Text.Settings.Value"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
-                        android:id="@+id/settingsFbRemoveRow"
-                        style="@style/Row.Settings"
-                        android:clickable="true"
-                        android:focusable="true">
-                        <ImageView
-                            android:layout_width="@dimen/ah_row_icon"
-                            android:layout_height="@dimen/ah_row_icon"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_close"
-                            app:tint="@color/ah_icon" />
-                        <TextView
-                            style="@style/Text.Settings.Label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_14"
-                            android:layout_weight="1"
-                            android:text="@string/settings_fb_remove" />
-                        <ImageView
-                            android:layout_width="@dimen/icon_small"
-                            android:layout_height="@dimen/icon_small"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/ah_navigation"
-                            app:tint="@color/ah_muted" />
-                    </LinearLayout>
-                    <View style="@style/SettingsDivider" />
-                    <LinearLayout
                         android:id="@+id/settingsAboutRow"
                         style="@style/Row.Settings"
                         android:clickable="true"

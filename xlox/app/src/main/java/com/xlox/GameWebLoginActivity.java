@@ -267,13 +267,35 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
-        // Loader-cloned delivery first: resolve the game's own callback
-        // handler and start it explicitly. The container's hooked activity
-        // service stub-wraps explicit guest components, so the return
-        // reaches the game SDK handler inside the virtual process
-        // (cold-starting it when the browser round-trip idle-killed the
-        // guest). The core intermediary remains the fallback for returns
-        // the container cannot resolve to a guest handler.
+        // Core-owned delivery first: the engine intermediary wraps the
+        // return in its stub dispatch (binder token + base bundle), so
+        // the game's pending login transaction (the activity-result
+        // linkage its SDK is waiting on) survives the browser
+        // round-trip — including when the guest process was idle-killed
+        // meanwhile, since the intermediary cold-starts the handler
+        // itself. A plain direct launch of the resolved handler loses
+        // that transaction (device evidence: the callback arrived and
+        // the game opened, but nobody stayed logged in).
+        try {
+            Intent handoff = new Intent(Intent.ACTION_VIEW, data)
+                    .setClassName(this, CORE_INTERMEDIARY);
+            if ("fbconnect".equals(data.getScheme())) {
+                copyPrimitiveExtras(candidate, handoff);
+            } else {
+                Intent inner = new Intent(Intent.ACTION_VIEW, data);
+                if (component != null) inner.setComponent(component);
+                copyPrimitiveExtras(candidate, inner);
+                handoff.putExtra(Intent.EXTRA_INTENT, inner);
+            }
+            startActivity(handoff);
+            markReturned();
+            return true;
+        } catch (Throwable ignored) {
+            Log.w(TAG, "Core login handoff unavailable");
+        }
+        // Fallback: launch the game's own resolved callback handler
+        // directly (the container's hooked activity service stub-wraps
+        // explicit guest components).
         ComponentName target = resolveGuestHandler(data, component);
         if (target != null) {
             try {
@@ -289,29 +311,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 Log.w(TAG, "Direct guest launch unavailable");
             }
         }
-        // Core-owned delivery: hand the return to the engine intermediary,
-        // which resolves the guest handler and wraps it in the engine's
-        // internal stub dispatch (binder token + base bundle). The
-        // intermediary also copes with a guest process that was
-        // idle-killed during web auth: it cold-starts the handler itself.
-        try {
-            Intent handoff = new Intent(Intent.ACTION_VIEW, data)
-                    .setClassName(this, CORE_INTERMEDIARY);
-            if ("fbconnect".equals(data.getScheme())) {
-                copyPrimitiveExtras(candidate, handoff);
-            } else {
-                Intent inner = new Intent(Intent.ACTION_VIEW, data);
-                if (component != null) inner.setComponent(component);
-                copyPrimitiveExtras(candidate, inner);
-                handoff.putExtra(Intent.EXTRA_INTENT, inner);
-            }
-            startActivity(handoff);
-        } catch (Throwable ignored) {
-            Log.w(TAG, "Core login handoff unavailable");
-            return false;
-        }
-        markReturned();
-        return true;
+        return false;
     }
 
     /**

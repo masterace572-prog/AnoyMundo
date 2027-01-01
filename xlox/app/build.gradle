@@ -112,8 +112,13 @@ android {
         // is now optional (Settings toggle with warning on Android
         // 17+, manual install/remove in Settings), and the Loader
         // library toggle was removed (library always loads).
-        versionCode 54
-        versionName '4.6.0'
+        // 4.6.1: auth callbacks are delivered through the engine core
+        // intermediary first (preserves the game's pending login
+        // transaction; direct launch is only a fallback), and the
+        // Facebook setting collapses to one switch: on = clone
+        // installs, off = clone uninstalls.
+        versionCode 55
+        versionName '4.6.1'
 
         vectorDrawables {
             useSupportLibrary true

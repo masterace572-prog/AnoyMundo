@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 54', gradle)
-        self.assertIn("versionName '4.6.0'", gradle)
+        self.assertIn('versionCode 55', gradle)
+        self.assertIn("versionName '4.6.1'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -62,9 +62,10 @@ class AndroidWiring(unittest.TestCase):
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
         # Facebook sign-in opens in the loader's contained WebView and the
-        # fbconnect return is handed straight to the game's resolved SDK
-        # handler through the engine (core intermediary as fallback). No
-        # exported catcher and no binder/instrumentation hooks remain.
+        # fbconnect return goes through the engine core intermediary
+        # first (it owns the pending login transaction; direct handler
+        # launch is only the fallback). No exported catcher and no
+        # binder/instrumentation hooks remain.
         app = ET.parse(MANIFEST).getroot().find('application')
         names = [e.get(ANDROID + 'name') for e in app]
         self.assertNotIn('.ProviderLoginCatcherActivity', names)
@@ -75,8 +76,10 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('resolveGuestHandler(data, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
-        self.assertLess(browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'),
-                        browser.index('Intent.EXTRA_INTENT'))
+        # Core intermediary delivery (EXTRA_INTENT handoff) comes first;
+        # the direct guest launch is reachable only as its fallback.
+        self.assertLess(browser.index('Intent.EXTRA_INTENT'),
+                        browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'))
         self.assertIn('gameWebRetry', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
@@ -179,9 +182,11 @@ class AndroidWiring(unittest.TestCase):
         settings_layout = (RES / 'layout/page_settings.xml').read_text()
         self.assertNotIn('settingsLibraryRow', settings_layout)
         self.assertIn('settingsFbAppRow', settings_layout)
-        self.assertIn('settingsFbInstallRow', settings_layout)
-        self.assertIn('settingsFbRemoveRow', settings_layout)
+        self.assertNotIn('settingsFbInstallRow', settings_layout)
+        self.assertNotIn('settingsFbRemoveRow', settings_layout)
         self.assertIn('R.id.settingsFbApp', (JAVA / 'MAct.java').read_text())
+        self.assertIn('GuestApps.removeFacebook', (JAVA / 'MAct.java').read_text())
+        self.assertIn('CORE_INTERMEDIARY', (JAVA / 'GameWebLoginActivity.java').read_text())
         self.assertIn('R.string.game_login_no_space',
                       (JAVA / 'GameWebLoginActivity.java').read_text())
         identity = (JAVA / 'utils/DeviceIdentity.java').read_text()

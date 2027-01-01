@@ -3309,10 +3309,6 @@ public class MAct extends AppCompatActivity {
     private void bindFacebookLoginSettings() {
         android.widget.Switch fbToggle = findViewById(R.id.settingsFbApp);
         View fbRow = findViewById(R.id.settingsFbAppRow);
-        TextView fbStatus = findViewById(R.id.settingsFbStatus);
-        View fbInstallRow = findViewById(R.id.settingsFbInstallRow);
-        View fbRemoveRow = findViewById(R.id.settingsFbRemoveRow);
-        refreshFacebookRows(fbStatus, fbInstallRow, fbRemoveRow);
         if (fbToggle != null) {
             fbToggle.setChecked(GuestApps.isFacebookAppEnabled(this));
             fbToggle.setOnCheckedChangeListener((button, checked) -> {
@@ -3320,6 +3316,15 @@ public class MAct extends AppCompatActivity {
                 if (!checked) {
                     GuestApps.setFacebookAppEnabled(this, false);
                     Ui.snackbar(this, getString(R.string.settings_fb_app_off));
+                    GuestApps.removeFacebook(this, new GuestApps.Callback() {
+                        @Override public void onReady() {
+                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_removed));
+                        }
+
+                        @Override public void onFailed(GuestApps.Failure failure) {
+                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_remove_failed));
+                        }
+                    });
                     return;
                 }
                 // Revert until the user confirms the warning; the
@@ -3340,7 +3345,15 @@ public class MAct extends AppCompatActivity {
                             fbToggle.setChecked(true);
                             fbLoginSync = false;
                             Ui.snackbar(this, getString(R.string.settings_fb_app_on));
-                            installFacebookClone(fbStatus, fbInstallRow, fbRemoveRow);
+                            GuestApps.ensureFacebook(this, new GuestApps.Callback() {
+                                @Override public void onReady() {
+                                    Ui.snackbar(MAct.this, getString(R.string.settings_fb_installed_ok));
+                                }
+
+                                @Override public void onFailed(GuestApps.Failure failure) {
+                                    Ui.snackbar(MAct.this, getString(R.string.settings_fb_install_failed));
+                                }
+                            });
                         })
                         .show();
             });
@@ -3357,83 +3370,6 @@ public class MAct extends AppCompatActivity {
             });
             fbRow.setOnClickListener(v -> fbToggle.toggle());
         }
-        if (fbInstallRow != null) {
-            fbInstallRow.setOnClickListener(v -> {
-                Ui.tap(v);
-                installFacebookClone(fbStatus, fbInstallRow, fbRemoveRow);
-            });
-        }
-        if (fbRemoveRow != null) {
-            fbRemoveRow.setOnClickListener(v -> {
-                Ui.tap(v);
-                confirmRemoveFacebookClone(fbStatus, fbInstallRow, fbRemoveRow);
-            });
-        }
-    }
-
-    private void refreshFacebookRows(TextView status, View installRow, View removeRow) {
-        GuestApps.facebookCloneState(this, new GuestApps.Callback() {
-            @Override public void onReady() {
-                if (status != null) status.setText(R.string.settings_fb_installed);
-                setFacebookRowEnabled(installRow, false);
-                setFacebookRowEnabled(removeRow, true);
-            }
-
-            @Override public void onFailed(GuestApps.Failure failure) {
-                if (status != null) status.setText(R.string.settings_fb_not_installed);
-                setFacebookRowEnabled(installRow, true);
-                setFacebookRowEnabled(removeRow, false);
-            }
-        });
-    }
-
-    private void setFacebookRowEnabled(View row, boolean enabled) {
-        if (row == null) return;
-        row.setEnabled(enabled);
-        row.setAlpha(enabled ? 1f : 0.55f);
-    }
-
-    private void setFacebookWorking(TextView status, View installRow, View removeRow) {
-        if (status != null) status.setText(R.string.settings_fb_working);
-        setFacebookRowEnabled(installRow, false);
-        setFacebookRowEnabled(removeRow, false);
-    }
-
-    private void installFacebookClone(TextView status, View installRow, View removeRow) {
-        setFacebookWorking(status, installRow, removeRow);
-        GuestApps.ensureFacebook(this, new GuestApps.Callback() {
-            @Override public void onReady() {
-                Ui.snackbar(MAct.this, getString(R.string.settings_fb_installed_ok));
-                refreshFacebookRows(status, installRow, removeRow);
-            }
-
-            @Override public void onFailed(GuestApps.Failure failure) {
-                Ui.snackbar(MAct.this, getString(R.string.settings_fb_install_failed));
-                refreshFacebookRows(status, installRow, removeRow);
-            }
-        });
-    }
-
-    private void confirmRemoveFacebookClone(TextView status, View installRow, View removeRow) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.settings_fb_remove_title)
-                .setMessage(R.string.settings_fb_remove_body)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.settings_fb_remove, (dialog, which) -> {
-                    setFacebookWorking(status, installRow, removeRow);
-                    GuestApps.removeFacebook(this, new GuestApps.Callback() {
-                        @Override public void onReady() {
-                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_removed));
-                            refreshFacebookRows(status, installRow, removeRow);
-                        }
-
-                        @Override public void onFailed(GuestApps.Failure failure) {
-                            Ui.snackbar(MAct.this, getString(R.string.settings_fb_remove_failed));
-                            refreshFacebookRows(status, installRow, removeRow);
-                        }
-                    });
-                })
-                .show();
     }
 
     private void bindAppearanceSwitch(int switchId, int rowId, String key, boolean fallback) {
