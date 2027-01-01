@@ -1,0 +1,504 @@
+class top.bienvenido.mundo.common.initialize.Sm3
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680ac0>  version (61, 0)
+  source Sm3.java
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> Initial:int[]  desc=[I
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> Hex:char[]  desc=[C
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> Digest(java.lang.String):java.lang.String  desc=(Ljava/lang/String;)Ljava/lang/String;
+    code (422 insns, max_stack=7, max_locals=25):
+          0: aload_0
+          1: getstatic // ('java/nio/charset/StandardCharsets', ('UTF_8', 'Ljava/nio/charset/Charset;'))
+          4: invokevirtual // ('java/lang/String', ('getBytes', '(Ljava/nio/charset/Charset;)[B'))
+          7: astore_1
+          8: aload_1
+          9: arraylength
+         10: bipush 9
+         12: iadd
+         13: bipush 63
+         15: iadd
+         16: bipush 64
+         18: idiv
+         19: istore_2
+         20: iload_2
+         21: bipush 64
+         23: imul
+         24: newarray 8
+         26: astore_3
+         27: aload_1
+         28: iconst_0
+         29: aload_3
+         30: iconst_0
+         31: aload_1
+         32: arraylength
+         33: invokestatic // ('java/lang/System', ('arraycopy', '(Ljava/lang/Object;ILjava/lang/Object;II)V'))
+         36: aload_3
+         37: aload_1
+         38: arraylength
+         39: bipush -128
+         41: bastore
+         42: aload_1
+         43: arraylength
+         44: i2l
+         45: ldc2_w // 8
+         48: lmul
+         49: lstore 4
+         51: iconst_0
+         52: istore 6
+         54: iload 6
+         56: bipush 8
+         58: if_icmpge -> 86
+         61: aload_3
+         62: aload_3
+         63: arraylength
+         64: iconst_1
+         65: isub
+         66: iload 6
+         68: isub
+         69: lload 4
+         71: iload 6
+         73: bipush 8
+         75: imul
+         76: lushr
+         77: l2i
+         78: i2b
+         79: bastore
+         80: iinc 6, 1
+         83: goto -> 54
+         86: getstatic // ('top/bienvenido/mundo/common/initialize/Sm3', ('Initial', '[I'))
+         89: invokevirtual // ('[I', ('clone', '()Ljava/lang/Object;'))
+         92: checkcast // [I
+         95: astore 6
+         97: bipush 68
+         99: newarray 10
+        101: astore 7
+        103: iconst_0
+        104: istore 8
+        106: iload 8
+        108: aload_3
+        109: arraylength
+        110: if_icmpge -> 629
+        113: iconst_0
+        114: istore 9
+        116: iload 9
+        118: bipush 16
+        120: if_icmpge -> 193
+        123: iload 8
+        125: iload 9
+        127: iconst_4
+        128: imul
+        129: iadd
+        130: istore 10
+        132: aload 7
+        134: iload 9
+        136: aload_3
+        137: iload 10
+        139: baload
+        140: sipush 255
+        143: iand
+        144: bipush 24
+        146: ishl
+        147: aload_3
+        148: iload 10
+        150: iconst_1
+        151: iadd
+        152: baload
+        153: sipush 255
+        156: iand
+        157: bipush 16
+        159: ishl
+        160: ior
+        161: aload_3
+        162: iload 10
+        164: iconst_2
+        165: iadd
+        166: baload
+        167: sipush 255
+        170: iand
+        171: bipush 8
+        173: ishl
+        174: ior
+        175: aload_3
+        176: iload 10
+        178: iconst_3
+        179: iadd
+        180: baload
+        181: sipush 255
+        184: iand
+        185: ior
+        186: iastore
+        187: iinc 9, 1
+        190: goto -> 116
+        193: bipush 16
+        195: istore 9
+        197: iload 9
+        199: bipush 68
+        201: if_icmpge -> 275
+        204: aload 7
+        206: iload 9
+        208: bipush 16
+        210: isub
+        211: iaload
+        212: aload 7
+        214: iload 9
+        216: bipush 9
+        218: isub
+        219: iaload
+        220: ixor
+        221: aload 7
+        223: iload 9
+        225: iconst_3
+        226: isub
+        227: iaload
+        228: bipush 15
+        230: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        233: ixor
+        234: istore 10
+        236: aload 7
+        238: iload 9
+        240: iload 10
+        242: invokestatic // ('top/bienvenido/mundo/common/initialize/Sm3', ('PermuteOne', '(I)I'))
+        245: aload 7
+        247: iload 9
+        249: bipush 13
+        251: isub
+        252: iaload
+        253: bipush 7
+        255: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        258: ixor
+        259: aload 7
+        261: iload 9
+        263: bipush 6
+        265: isub
+        266: iaload
+        267: ixor
+        268: iastore
+        269: iinc 9, 1
+        272: goto -> 197
+        275: aload 6
+        277: iconst_0
+        278: iaload
+        279: istore 9
+        281: aload 6
+        283: iconst_1
+        284: iaload
+        285: istore 10
+        287: aload 6
+        289: iconst_2
+        290: iaload
+        291: istore 11
+        293: aload 6
+        295: iconst_3
+        296: iaload
+        297: istore 12
+        299: aload 6
+        301: iconst_4
+        302: iaload
+        303: istore 13
+        305: aload 6
+        307: iconst_5
+        308: iaload
+        309: istore 14
+        311: aload 6
+        313: bipush 6
+        315: iaload
+        316: istore 15
+        318: aload 6
+        320: bipush 7
+        322: iaload
+        323: istore 16
+        325: iconst_0
+        326: istore 17
+        328: iload 17
+        330: bipush 64
+        332: if_icmpge -> 549
+        335: iload 17
+        337: bipush 16
+        339: if_icmpge -> 347
+        342: ldc // 2043430169
+        344: goto -> 349
+        347: ldc // 2055708042
+        349: istore 18
+        351: iload 9
+        353: bipush 12
+        355: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        358: iload 13
+        360: iadd
+        361: iload 18
+        363: iload 17
+        365: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        368: iadd
+        369: bipush 7
+        371: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        374: istore 19
+        376: iload 19
+        378: iload 9
+        380: bipush 12
+        382: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        385: ixor
+        386: istore 20
+        388: iload 17
+        390: bipush 16
+        392: if_icmpge -> 406
+        395: iload 9
+        397: iload 10
+        399: ixor
+        400: iload 11
+        402: ixor
+        403: goto -> 423
+        406: iload 9
+        408: iload 10
+        410: iand
+        411: iload 9
+        413: iload 11
+        415: iand
+        416: ior
+        417: iload 10
+        419: iload 11
+        421: iand
+        422: ior
+        423: istore 21
+        425: iload 17
+        427: bipush 16
+        429: if_icmpge -> 443
+        432: iload 13
+        434: iload 14
+        436: ixor
+        437: iload 15
+        439: ixor
+        440: goto -> 456
+        443: iload 13
+        445: iload 14
+        447: iand
+        448: iload 13
+        450: iconst_m1
+        451: ixor
+        452: iload 15
+        454: iand
+        455: ior
+        456: istore 22
+        458: iload 21
+        460: iload 12
+        462: iadd
+        463: iload 20
+        465: iadd
+        466: aload 7
+        468: iload 17
+        470: iaload
+        471: aload 7
+        473: iload 17
+        475: iconst_4
+        476: iadd
+        477: iaload
+        478: ixor
+        479: iadd
+        480: istore 23
+        482: iload 22
+        484: iload 16
+        486: iadd
+        487: iload 19
+        489: iadd
+        490: aload 7
+        492: iload 17
+        494: iaload
+        495: iadd
+        496: istore 24
+        498: iload 11
+        500: istore 12
+        502: iload 10
+        504: bipush 9
+        506: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        509: istore 11
+        511: iload 9
+        513: istore 10
+        515: iload 23
+        517: istore 9
+        519: iload 15
+        521: istore 16
+        523: iload 14
+        525: bipush 19
+        527: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+        530: istore 15
+        532: iload 13
+        534: istore 14
+        536: iload 24
+        538: invokestatic // ('top/bienvenido/mundo/common/initialize/Sm3', ('PermuteZero', '(I)I'))
+        541: istore 13
+        543: iinc 17, 1
+        546: goto -> 328
+        549: aload 6
+        551: iconst_0
+        552: dup2
+        553: iaload
+        554: iload 9
+        556: ixor
+        557: iastore
+        558: aload 6
+        560: iconst_1
+        561: dup2
+        562: iaload
+        563: iload 10
+        565: ixor
+        566: iastore
+        567: aload 6
+        569: iconst_2
+        570: dup2
+        571: iaload
+        572: iload 11
+        574: ixor
+        575: iastore
+        576: aload 6
+        578: iconst_3
+        579: dup2
+        580: iaload
+        581: iload 12
+        583: ixor
+        584: iastore
+        585: aload 6
+        587: iconst_4
+        588: dup2
+        589: iaload
+        590: iload 13
+        592: ixor
+        593: iastore
+        594: aload 6
+        596: iconst_5
+        597: dup2
+        598: iaload
+        599: iload 14
+        601: ixor
+        602: iastore
+        603: aload 6
+        605: bipush 6
+        607: dup2
+        608: iaload
+        609: iload 15
+        611: ixor
+        612: iastore
+        613: aload 6
+        615: bipush 7
+        617: dup2
+        618: iaload
+        619: iload 16
+        621: ixor
+        622: iastore
+        623: iinc 8, 64
+        626: goto -> 106
+        629: bipush 64
+        631: newarray 5
+        633: astore 8
+        635: iconst_0
+        636: istore 9
+        638: iload 9
+        640: aload 6
+        642: arraylength
+        643: if_icmpge -> 703
+        646: aload 6
+        648: iload 9
+        650: iaload
+        651: istore 10
+        653: iconst_0
+        654: istore 11
+        656: iload 11
+        658: bipush 8
+        660: if_icmpge -> 697
+        663: aload 8
+        665: iload 9
+        667: bipush 8
+        669: imul
+        670: iload 11
+        672: iadd
+        673: getstatic // ('top/bienvenido/mundo/common/initialize/Sm3', ('Hex', '[C'))
+        676: iload 10
+        678: bipush 28
+        680: iload 11
+        682: iconst_4
+        683: imul
+        684: isub
+        685: iushr
+        686: bipush 15
+        688: iand
+        689: caload
+        690: castore
+        691: iinc 11, 1
+        694: goto -> 656
+        697: iinc 9, 1
+        700: goto -> 638
+        703: new // java/lang/String
+        706: dup
+        707: aload 8
+        709: invokespecial // ('java/lang/String', ('<init>', '([C)V'))
+        712: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> PermuteZero(int):int  desc=(I)I
+    code (10 insns, max_stack=3, max_locals=1):
+          0: iload_0
+          1: iload_0
+          2: bipush 9
+          4: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+          7: ixor
+          8: iload_0
+          9: bipush 17
+         11: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+         14: ixor
+         15: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> PermuteOne(int):int  desc=(I)I
+    code (10 insns, max_stack=3, max_locals=1):
+          0: iload_0
+          1: iload_0
+          2: bipush 15
+          4: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+          7: ixor
+          8: iload_0
+          9: bipush 23
+         11: invokestatic // ('java/lang/Integer', ('rotateLeft', '(II)I'))
+         14: ixor
+         15: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> <clinit>():void  desc=()V
+    code (39 insns, max_stack=4, max_locals=0):
+          0: bipush 8
+          2: newarray 10
+          4: dup
+          5: iconst_0
+          6: ldc // 1937774191
+          8: iastore
+          9: dup
+         10: iconst_1
+         11: ldc // 1226093241
+         13: iastore
+         14: dup
+         15: iconst_2
+         16: ldc // 388252375
+         18: iastore
+         19: dup
+         20: iconst_3
+         21: ldc // -628488704
+         23: iastore
+         24: dup
+         25: iconst_4
+         26: ldc // -1452330820
+         28: iastore
+         29: dup
+         30: iconst_5
+         31: ldc // 372324522
+         33: iastore
+         34: dup
+         35: bipush 6
+         37: ldc // -477237683
+         39: iastore
+         40: dup
+         41: bipush 7
+         43: ldc // -1325724082
+         45: iastore
+         46: putstatic // ('top/bienvenido/mundo/common/initialize/Sm3', ('Initial', '[I'))
+         49: ldc // 0123456789abcdef
+         51: invokevirtual // ('java/lang/String', ('toCharArray', '()[C'))
+         54: putstatic // ('top/bienvenido/mundo/common/initialize/Sm3', ('Hex', '[C'))
+         57: return
+

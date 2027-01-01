@@ -1,0 +1,36 @@
+class top.bienvenido.mundo.common.reflection.MundoReflectionStub$NeverCall
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> Companion:top.bienvenido.mundo.common.reflection.MundoReflectionStub$NeverCall$Companion  desc=Ltop/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall$Companion;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> s:int  desc=I
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> t:int  desc=I
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> i:int  desc=I
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> j:int  desc=I
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> a():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: getstatic // ('top/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall', ('Companion', 'Ltop/bienvenido/mundo/common/reflection/MundoReflect...
+          3: invokestatic // ('top/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall$Companion', ('access$a', '(Ltop/bienvenido/mundo/common/reflection/Mu...
+          6: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> b():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: getstatic // ('top/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall', ('Companion', 'Ltop/bienvenido/mundo/common/reflection/MundoReflect...
+          3: invokestatic // ('top/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall$Companion', ('access$b', '(Ltop/bienvenido/mundo/common/reflection/Mu...
+          6: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <clinit>():void  desc=()V
+    code (6 insns, max_stack=3, max_locals=1):
+          0: new // top/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall$Companion
+          3: dup
+          4: aconst_null
+          5: invokespecial // ('top/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall$Companion', ('<init>', '(Lkotlin/jvm/internal/DefaultConstructorMarke...
+          8: putstatic // ('top/bienvenido/mundo/common/reflection/MundoReflectionStub$NeverCall', ('Companion', 'Ltop/bienvenido/mundo/common/reflection/MundoReflect...
+         11: return
+

@@ -1,0 +1,167 @@
+class top.bienvenido.date_24323.方法论
+  super android.util.LruCache
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681300>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 赋能:top.bienvenido.date_24323.兜底  desc=Ltop/bienvenido/date_24323/兜底;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 抓手:top.bienvenido.date_24323.兜底  desc=Ltop/bienvenido/date_24323/兜底;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> <init>():void  desc=()V
+    code (20 insns, max_stack=4, max_locals=1):
+          0: aload_0
+          1: dup
+          2: dup
+          3: ldc // 64000
+          5: invokespecial // ('android/util/LruCache', ('<init>', '(I)V'))
+          8: new // top/bienvenido/date_24323/兜底
+         11: dup
+         12: astore_0
+         13: iconst_0
+         14: invokespecial // ('top/bienvenido/date_24323/兜底', ('<init>', '(I)V'))
+         17: aload_0
+         18: putfield // ('top/bienvenido/date_24323/方法论', ('赋能', 'Ltop/bienvenido/date_24323/兜底;'))
+         21: new // top/bienvenido/date_24323/兜底
+         24: dup
+         25: astore_0
+         26: iconst_0
+         27: invokespecial // ('top/bienvenido/date_24323/兜底', ('<init>', '(I)V'))
+         30: aload_0
+         31: putfield // ('top/bienvenido/date_24323/方法论', ('抓手', 'Ltop/bienvenido/date_24323/兜底;'))
+         34: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 赋能(top.bienvenido.date_24323.感知度,top.bienvenido.date_24323.组合拳):void  desc=(Ltop/bienvenido/date_24323/感知度;Ltop/bienvenido/date_24323/组合拳;)V
+    code (68 insns, max_stack=5, max_locals=5):
+          0: aload_0
+          1: new // android/util/Pair
+          4: dup
+          5: astore_3
+          6: aload_2
+          7: aload_1
+          8: getfield // ('top/bienvenido/date_24323/感知度', ('赋能', 'Landroid/accounts/Account;'))
+         11: getfield // ('android/accounts/Account', ('type', 'Ljava/lang/String;'))
+         14: astore 4
+         16: getfield // ('top/bienvenido/date_24323/组合拳', ('赋能', 'Ljava/lang/String;'))
+         19: aload 4
+         21: swap
+         22: invokespecial // ('android/util/Pair', ('<init>', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         25: getfield // ('top/bienvenido/date_24323/方法论', ('赋能', 'Ltop/bienvenido/date_24323/兜底;'))
+         28: aload_3
+         29: invokevirtual // ('top/bienvenido/date_24323/兜底', ('get', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         32: checkcast // top/bienvenido/date_24323/颗粒度
+         35: dup
+         36: astore 4
+         38: ifnonnull -> 51
+         41: new // top/bienvenido/date_24323/颗粒度
+         44: dup
+         45: astore 4
+         47: aload_0
+         48: invokespecial // ('top/bienvenido/date_24323/颗粒度', ('<init>', '(Ltop/bienvenido/date_24323/方法论;)V'))
+         51: aload_0
+         52: dup
+         53: aload 4
+         55: getfield // ('top/bienvenido/date_24323/颗粒度', ('赋能', 'Ljava/util/ArrayList;'))
+         58: aload_1
+         59: invokevirtual // ('java/util/ArrayList', ('add', '(Ljava/lang/Object;)Z'))
+         62: pop
+         63: getfield // ('top/bienvenido/date_24323/方法论', ('赋能', 'Ltop/bienvenido/date_24323/兜底;'))
+         66: aload_3
+         67: aload 4
+         69: invokevirtual // ('top/bienvenido/date_24323/兜底', ('put', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;'))
+         72: pop
+         73: getfield // ('top/bienvenido/date_24323/方法论', ('抓手', 'Ltop/bienvenido/date_24323/兜底;'))
+         76: aload_1
+         77: getfield // ('top/bienvenido/date_24323/感知度', ('赋能', 'Landroid/accounts/Account;'))
+         80: invokevirtual // ('top/bienvenido/date_24323/兜底', ('get', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         83: checkcast // top/bienvenido/date_24323/颗粒度
+         86: dup
+         87: astore_3
+         88: ifnonnull -> 100
+         91: new // top/bienvenido/date_24323/颗粒度
+         94: dup
+         95: astore_3
+         96: aload_0
+         97: invokespecial // ('top/bienvenido/date_24323/颗粒度', ('<init>', '(Ltop/bienvenido/date_24323/方法论;)V'))
+        100: aload_0
+        101: aload_1
+        102: aload_0
+        103: aload_3
+        104: getfield // ('top/bienvenido/date_24323/颗粒度', ('赋能', 'Ljava/util/ArrayList;'))
+        107: aload_1
+        108: invokevirtual // ('java/util/ArrayList', ('add', '(Ljava/lang/Object;)Z'))
+        111: pop
+        112: getfield // ('top/bienvenido/date_24323/方法论', ('抓手', 'Ltop/bienvenido/date_24323/兜底;'))
+        115: aload_1
+        116: getfield // ('top/bienvenido/date_24323/感知度', ('赋能', 'Landroid/accounts/Account;'))
+        119: aload_3
+        120: invokevirtual // ('top/bienvenido/date_24323/兜底', ('put', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;'))
+        123: pop
+        124: aload_2
+        125: invokevirtual // ('android/util/LruCache', ('put', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;'))
+        128: pop
+        129: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 赋能(java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;)V
+    code (16 insns, max_stack=5, max_locals=3):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/方法论', ('赋能', 'Ltop/bienvenido/date_24323/兜底;'))
+          4: new // android/util/Pair
+          7: dup
+          8: aload_1
+          9: aload_2
+         10: invokespecial // ('android/util/Pair', ('<init>', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         13: invokevirtual // ('top/bienvenido/date_24323/兜底', ('get', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         16: checkcast // top/bienvenido/date_24323/颗粒度
+         19: dup
+         20: astore_0
+         21: ifnull -> 29
+         24: aload_0
+         25: invokevirtual // ('top/bienvenido/date_24323/颗粒度', ('赋能', '()V'))
+         28: return
+         29: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> sizeOf(java.lang.Object,java.lang.Object):int  desc=(Ljava/lang/Object;Ljava/lang/Object;)I
+    code (8 insns, max_stack=2, max_locals=3):
+          0: aload_2
+          1: aload_1
+          2: checkcast // top/bienvenido/date_24323/感知度
+          5: pop
+          6: checkcast // top/bienvenido/date_24323/组合拳
+          9: getfield // ('top/bienvenido/date_24323/组合拳', ('赋能', 'Ljava/lang/String;'))
+         12: invokevirtual // ('java/lang/String', ('length', '()I'))
+         15: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> entryRemoved(boolean,java.lang.Object,java.lang.Object,java.lang.Object):void  desc=(ZLjava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+    code (35 insns, max_stack=5, max_locals=5):
+          0: aload_3
+          1: aload_2
+          2: checkcast // top/bienvenido/date_24323/感知度
+          5: astore_1
+          6: checkcast // top/bienvenido/date_24323/组合拳
+          9: dup
+         10: astore_2
+         11: aload 4
+         13: checkcast // top/bienvenido/date_24323/组合拳
+         16: astore_3
+         17: ifnull -> 65
+         20: aload_3
+         21: ifnonnull -> 65
+         24: aload_0
+         25: getfield // ('top/bienvenido/date_24323/方法论', ('赋能', 'Ltop/bienvenido/date_24323/兜底;'))
+         28: new // android/util/Pair
+         31: dup
+         32: aload_2
+         33: aload_1
+         34: getfield // ('top/bienvenido/date_24323/感知度', ('赋能', 'Landroid/accounts/Account;'))
+         37: getfield // ('android/accounts/Account', ('type', 'Ljava/lang/String;'))
+         40: astore_0
+         41: getfield // ('top/bienvenido/date_24323/组合拳', ('赋能', 'Ljava/lang/String;'))
+         44: aload_0
+         45: swap
+         46: invokespecial // ('android/util/Pair', ('<init>', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         49: invokevirtual // ('top/bienvenido/date_24323/兜底', ('remove', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         52: checkcast // top/bienvenido/date_24323/颗粒度
+         55: dup
+         56: astore_0
+         57: ifnull -> 65
+         60: aload_0
+         61: invokevirtual // ('top/bienvenido/date_24323/颗粒度', ('赋能', '()V'))
+         64: return
+         65: return
+

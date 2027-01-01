@@ -1,0 +1,34 @@
+class top.bienvenido.date_24323.收割
+  super kotlin.jvm.internal.AdaptedFunctionReference
+  interfaces kotlin/jvm/functions/Function0
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681300>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能:top.bienvenido.date_24323.收割  desc=Ltop/bienvenido/date_24323/收割;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>():void  desc=()V
+    code (8 insns, max_stack=6, max_locals=1):
+          0: aload_0
+          1: iconst_0
+          2: ldc // top/bienvenido/date_24323/扁平化
+          4: ldc // <init>
+          6: ldc // <init>(I)V
+          8: iconst_0
+          9: invokespecial // ('kotlin/jvm/internal/AdaptedFunctionReference', ('<init>', '(ILjava/lang/Class;Ljava/lang/String;Ljava/lang/String;I)V'))
+         12: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <clinit>():void  desc=()V
+    code (5 insns, max_stack=2, max_locals=1):
+          0: new // top/bienvenido/date_24323/收割
+          3: dup
+          4: invokespecial // ('top/bienvenido/date_24323/收割', ('<init>', '()V'))
+          7: putstatic // ('top/bienvenido/date_24323/收割', ('赋能', 'Ltop/bienvenido/date_24323/收割;'))
+         10: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> invoke():java.lang.Object  desc=()Ljava/lang/Object;
+    code (5 insns, max_stack=3, max_locals=1):
+          0: new // top/bienvenido/date_24323/扁平化
+          3: dup
+          4: iconst_0
+          5: invokespecial // ('top/bienvenido/date_24323/扁平化', ('<init>', '(I)V'))
+          8: areturn
+

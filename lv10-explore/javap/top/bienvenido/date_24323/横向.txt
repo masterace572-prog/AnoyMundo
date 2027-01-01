@@ -1,0 +1,234 @@
+class top.bienvenido.date_24323.横向
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 抓手:java.lang.Object  desc=Ljava/lang/Object;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 抓手(android.os.IBinder,android.content.Intent):void  desc=(Landroid/os/IBinder;Landroid/content/Intent;)V
+    code (66 insns, max_stack=13, max_locals=6):
+          0: getstatic // ('top/bienvenido/date_24323/抽象', ('赋能', 'Z'))
+          3: pop
+          4: getstatic // ('top/bienvenido/date_24323/抽象', ('同步', 'Z'))
+          7: ifeq -> 74
+         10: getstatic // ('top/bienvenido/date_24323/段位', ('抓手', 'Ltop/bienvenido/date_24323/段位;'))
+         13: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         16: pop
+         17: getstatic // ('top/bienvenido/date_24323/段位', ('中台', 'Landroid/app/ActivityThread;'))
+         20: invokevirtual // ('android/app/ActivityThread', ('getApplicationThread', '()Landroid/app/ActivityThread$ApplicationThread;'))
+         23: aload_0
+         24: invokestatic // ('android/content/IIntentReceiver$Stub', ('asInterface', '(Landroid/os/IBinder;)Landroid/content/IIntentReceiver;'))
+         27: aload_1
+         28: iconst_m1
+         29: istore_0
+         30: aconst_null
+         31: getstatic // ('android/os/Bundle', ('EMPTY', 'Landroid/os/Bundle;'))
+         34: astore_1
+         35: iconst_0
+         36: istore_2
+         37: iconst_0
+         38: istore_3
+         39: iconst_1
+         40: istore 4
+         42: getstatic // ('top/bienvenido/date_24323/风口', ('赋能', 'Landroid/content/Context;'))
+         45: pop
+         46: getstatic // ('top/bienvenido/date_24323/风口', ('闭环', 'I'))
+         49: istore 5
+         51: iload_0
+         52: swap
+         53: aload_1
+         54: iload_2
+         55: iload_3
+         56: iload 4
+         58: iload 5
+         60: bipush 20
+         62: iconst_m1
+         63: aconst_null
+         64: invokeinterface // ('android/app/IApplicationThread', ('scheduleRegisteredReceiver', '(Landroid/content/IIntentReceiver;Landroid/content/Intent;ILjava/lang/Str... 13 0
+         69: return
+         70: pop
+         71: goto -> 112
+         74: aload_0
+         75: invokestatic // ('android/content/IIntentReceiver$Stub', ('asInterface', '(Landroid/os/IBinder;)Landroid/content/IIntentReceiver;'))
+         78: aload_1
+         79: iconst_m1
+         80: istore_0
+         81: aconst_null
+         82: getstatic // ('android/os/Bundle', ('EMPTY', 'Landroid/os/Bundle;'))
+         85: astore_1
+         86: iconst_0
+         87: istore_2
+         88: iconst_0
+         89: istore_3
+         90: getstatic // ('top/bienvenido/date_24323/风口', ('赋能', 'Landroid/content/Context;'))
+         93: pop
+         94: getstatic // ('top/bienvenido/date_24323/风口', ('中台', 'I'))
+         97: istore 4
+         99: iload_0
+        100: swap
+        101: aload_1
+        102: iload_2
+        103: iload_3
+        104: iload 4
+        106: invokeinterface // ('android/content/IIntentReceiver', ('performReceive', '(Landroid/content/Intent;ILjava/lang/String;Landroid/os/Bundle;ZZI)V')) 8 0
+        111: return
+        112: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45cdd90>, <javatools.JavaExceptionInfo object at 0x7fbfd45cfc10>, <javatools.JavaExceptionInfo object at 0x7fbfd4522390>, <javatools.JavaExceptionInfo object at 0x7fbfd4521b50>, <javatools.JavaExceptionInfo object at 0x7fbfd4523210>, <javatools.JavaExceptionInfo object at 0x7fbfd45220d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4521e50>, <javatools.JavaExceptionInfo object at 0x7fbfd4521dd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4521f50>, <javatools.JavaExceptionInfo object at 0x7fbfd4521d50>, <javatools.JavaExceptionInfo object at 0x7fbfd4521d10>, <javatools.JavaExceptionInfo object at 0x7fbfd4521e10>, <javatools.JavaExceptionInfo object at 0x7fbfd45238d0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 赋能(android.app.LoadedApk,android.content.Intent,java.lang.String):void  desc=(Landroid/app/LoadedApk;Landroid/content/Intent;Ljava/lang/String;)V
+    code (65 insns, max_stack=6, max_locals=5):
+          0: getstatic // ('top/bienvenido/date_24323/段位', ('抓手', 'Ltop/bienvenido/date_24323/段位;'))
+          3: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+          6: pop
+          7: getstatic // ('top/bienvenido/date_24323/段位', ('对齐', 'Ltop/bienvenido/date_24323/自洽;'))
+         10: aload_0
+         11: getstatic // ('top/bienvenido/date_24323/段位', ('中台', 'Landroid/app/ActivityThread;'))
+         14: invokevirtual // ('android/app/ActivityThread', ('getInstrumentation', '()Landroid/app/Instrumentation;'))
+         17: astore_3
+         18: iconst_2
+         19: anewarray // java/lang/Object
+         22: dup
+         23: dup
+         24: astore 4
+         26: getstatic // ('java/lang/Boolean', ('FALSE', 'Ljava/lang/Boolean;'))
+         29: iconst_0
+         30: swap
+         31: aastore
+         32: iconst_1
+         33: aload_3
+         34: aastore
+         35: aload 4
+         37: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         40: checkcast // android/app/Application
+         43: aload_1
+         44: aload_0
+         45: invokevirtual // ('android/app/LoadedApk', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         48: dup
+         49: astore_3
+         50: invokevirtual // ('android/content/Intent', ('setExtrasClassLoader', '(Ljava/lang/ClassLoader;)V'))
+         53: invokevirtual // ('android/content/ContextWrapper', ('getBaseContext', '()Landroid/content/Context;'))
+         56: astore 4
+         58: getstatic // ('top/bienvenido/date_24323/抽象', ('漏斗', 'Z'))
+         61: ifeq -> 82
+         64: aload_0
+         65: invokevirtual // ('android/app/LoadedApk', ('getAppFactory', '()Landroid/app/AppComponentFactory;'))
+         68: aload_3
+         69: aload_2
+         70: aload_1
+         71: invokevirtual // ('android/app/AppComponentFactory', ('instantiateReceiver', '(Ljava/lang/ClassLoader;Ljava/lang/String;Landroid/content/Intent;)Landroid/con...
+         74: astore_0
+         75: goto -> 110
+         78: pop
+         79: goto -> 128
+         82: aload_3
+         83: aload_2
+         84: invokevirtual // ('java/lang/ClassLoader', ('loadClass', '(Ljava/lang/String;)Ljava/lang/Class;'))
+         87: getstatic // ('top/bienvenido/date_24323/下沉', ('抓手', '[Ljava/lang/Class;'))
+         90: invokevirtual // ('java/lang/Class', ('getDeclaredConstructor', '([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;'))
+         93: dup
+         94: iconst_1
+         95: invokevirtual // ('java/lang/reflect/Constructor', ('setAccessible', '(Z)V'))
+         98: getstatic // ('top/bienvenido/date_24323/下沉', ('中台', '[Ljava/lang/Object;'))
+        101: invokevirtual // ('java/lang/reflect/Constructor', ('newInstance', '([Ljava/lang/Object;)Ljava/lang/Object;'))
+        104: checkcast // android/content/BroadcastReceiver
+        107: goto -> 74
+        110: aload_0
+        111: aload 4
+        113: aload_1
+        114: getstatic // ('top/bienvenido/date_24323/横向', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+        117: aload_0
+        118: getstatic // ('top/bienvenido/date_24323/横向', ('抓手', 'Ljava/lang/Object;'))
+        121: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+        124: invokevirtual // ('android/content/BroadcastReceiver', ('onReceive', '(Landroid/content/Context;Landroid/content/Intent;)V'))
+        127: return
+        128: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4520290>, <javatools.JavaExceptionInfo object at 0x7fbfd4520590>, <javatools.JavaExceptionInfo object at 0x7fbfd4520650>, <javatools.JavaExceptionInfo object at 0x7fbfd45203d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4520790>, <javatools.JavaExceptionInfo object at 0x7fbfd45204d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4520810>, <javatools.JavaExceptionInfo object at 0x7fbfd4520ad0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 抓手(android.content.Intent,java.lang.String):void  desc=(Landroid/content/Intent;Ljava/lang/String;)V
+    code (32 insns, max_stack=5, max_locals=2):
+          0: getstatic // ('top/bienvenido/date_24323/水位', ('赋能', 'Z'))
+          3: ifne -> 9
+          6: goto -> 73
+          9: aload_0
+         10: invokevirtual // ('android/content/Intent', ('getComponent', '()Landroid/content/ComponentName;'))
+         13: ifnonnull -> 39
+         16: aload_0
+         17: new // android/content/ComponentName
+         20: dup
+         21: getstatic // ('top/bienvenido/date_24323/水位', ('抓手', 'Ljava/lang/String;'))
+         24: aload_1
+         25: invokespecial // ('android/content/ComponentName', ('<init>', '(Ljava/lang/String;Ljava/lang/String;)V'))
+         28: invokevirtual // ('android/content/Intent', ('setComponent', '(Landroid/content/ComponentName;)Landroid/content/Intent;'))
+         31: pop
+         32: goto -> 39
+         35: pop
+         36: goto -> 73
+         39: getstatic // ('top/bienvenido/date_24323/段位', ('抓手', 'Ltop/bienvenido/date_24323/段位;'))
+         42: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         45: pop
+         46: getstatic // ('top/bienvenido/date_24323/段位', ('升级', 'Lkotlin/jvm/functions/Function0;'))
+         49: invokeinterface // ('kotlin/jvm/functions/Function0', ('invoke', '()Ljava/lang/Object;')) 1 0
+         54: checkcast // android/app/LoadedApk
+         57: getstatic // ('top/bienvenido/date_24323/段位', ('闭环', 'Landroid/os/Handler;'))
+         60: swap
+         61: aload_0
+         62: aload_1
+         63: invokedynamic // (0, ('run', '(Landroid/app/LoadedApk;Landroid/content/Intent;Ljava/lang/String;)Ljava/lang/Runnable;')) 0 0
+         68: invokevirtual // ('android/os/Handler', ('post', '(Ljava/lang/Runnable;)Z'))
+         71: pop
+         72: return
+         73: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4546a90>, <javatools.JavaExceptionInfo object at 0x7fbfd4546810>, <javatools.JavaExceptionInfo object at 0x7fbfd4546d50>, <javatools.JavaExceptionInfo object at 0x7fbfd4546a50>, <javatools.JavaExceptionInfo object at 0x7fbfd4545410>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> <clinit>():void  desc=()V
+    code (27 insns, max_stack=3, max_locals=3):
+          0: ldc // android/content/BroadcastReceiver
+          2: ldc // mPendingResult
+          4: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/Class;Ljava/lang/String;)Ltop/bienvenido/date_24323/自洽;'))
+          7: putstatic // ('top/bienvenido/date_24323/横向', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         10: getstatic // ('top/bienvenido/date_24323/护城河', ('抓手', 'Lsun/misc/Unsafe;'))
+         13: ldc // android/content/BroadcastReceiver$PendingResult
+         15: invokevirtual // ('sun/misc/Unsafe', ('allocateInstance', '(Ljava/lang/Class;)Ljava/lang/Object;'))
+         18: astore_0
+         19: ldc_w // mInitialStickyHint
+         22: astore_1
+         23: getstatic // ('java/lang/Boolean', ('TRUE', 'Ljava/lang/Boolean;'))
+         26: astore_2
+         27: new // top/bienvenido/date_24323/起飞
+         30: dup
+         31: aload_1
+         32: invokespecial // ('top/bienvenido/date_24323/起飞', ('<init>', '(Ljava/lang/String;)V'))
+         35: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         38: aload_0
+         39: aload_2
+         40: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         43: goto -> 49
+         46: pop
+         47: aconst_null
+         48: astore_0
+         49: aload_0
+         50: putstatic // ('top/bienvenido/date_24323/横向', ('抓手', 'Ljava/lang/Object;'))
+         53: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45466d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45465d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4546590>, <javatools.JavaExceptionInfo object at 0x7fbfd4546510>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 赋能(android.os.IBinder,android.content.Intent):void  desc=(Landroid/os/IBinder;Landroid/content/Intent;)V
+    code (9 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: aload_1
+          2: getstatic // ('top/bienvenido/date_24323/降级', ('赋能', 'Ljava/util/concurrent/ExecutorService;'))
+          5: pop
+          6: invokedynamic // (1, ('run', '(Landroid/os/IBinder;Landroid/content/Intent;)Ljava/lang/Runnable;')) 0 0
+         11: getstatic // ('top/bienvenido/date_24323/降级', ('抓手', 'Ljava/util/concurrent/ExecutorService;'))
+         14: swap
+         15: invokeinterface // ('java/util/concurrent/Executor', ('execute', '(Ljava/lang/Runnable;)V')) 2 0
+         20: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 赋能(android.content.Intent,java.lang.String):void  desc=(Landroid/content/Intent;Ljava/lang/String;)V
+    code (9 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: aload_1
+          2: getstatic // ('top/bienvenido/date_24323/降级', ('赋能', 'Ljava/util/concurrent/ExecutorService;'))
+          5: pop
+          6: invokedynamic // (2, ('run', '(Landroid/content/Intent;Ljava/lang/String;)Ljava/lang/Runnable;')) 0 0
+         11: getstatic // ('top/bienvenido/date_24323/降级', ('抓手', 'Ljava/util/concurrent/ExecutorService;'))
+         14: swap
+         15: invokeinterface // ('java/util/concurrent/Executor', ('execute', '(Ljava/lang/Runnable;)V')) 2 0
+         20: return
+

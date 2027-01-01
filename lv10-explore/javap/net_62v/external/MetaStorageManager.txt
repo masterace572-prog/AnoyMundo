@@ -1,0 +1,55 @@
+class net_62v.external.MetaStorageManager
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> obtainAppDataDir(java.lang.String,java.lang.String):java.io.File  desc=(Ljava/lang/String;Ljava/lang/String;)Ljava/io/File;
+    code (15 insns, max_stack=6, max_locals=2):
+          0: getstatic // ('top/bienvenido/date_24323/福报', ('赋能', 'Ljava/io/File;'))
+          3: pop
+          4: getstatic // ('top/bienvenido/date_24323/福报', ('赋能', 'Ljava/io/File;'))
+          7: iconst_2
+          8: anewarray // java/lang/String
+         11: dup
+         12: dup
+         13: iconst_0
+         14: aload_0
+         15: aastore
+         16: iconst_1
+         17: aload_1
+         18: aastore
+         19: invokestatic // ('top/bienvenido/date_24323/打磨', ('赋能', '(Ljava/io/File;[Ljava/lang/String;)Ljava/io/File;'))
+         22: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> obtainAppDataDir(java.lang.String,int):java.io.File  desc=(Ljava/lang/String;I)Ljava/io/File;
+    code (5 insns, max_stack=2, max_locals=2):
+          0: aload_0
+          1: iload_1
+          2: invokestatic // ('java/lang/String', ('valueOf', '(I)Ljava/lang/String;'))
+          5: invokestatic // ('net_62v/external/MetaStorageManager', ('obtainAppDataDir', '(Ljava/lang/String;Ljava/lang/String;)Ljava/io/File;'))
+          8: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d080> obtainAppExternalStorageDir(java.lang.String):java.lang.String  desc=(Ljava/lang/String;)Ljava/lang/String;
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('迭代', '(Ljava/lang/String;)Ljava/lang/String;')) 2 0
+         15: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d080> setExternalRootDirectory(java.lang.String):void  desc=(Ljava/lang/String;)V
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('同步', '(Ljava/lang/String;)V')) 2 0
+         15: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d080> addExternalRedirectRules(java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;)V
+    code (1 insns, max_stack=0, max_locals=2):
+          0: return
+

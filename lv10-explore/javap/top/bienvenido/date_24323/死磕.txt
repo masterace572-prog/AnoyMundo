@@ -1,0 +1,88 @@
+class top.bienvenido.date_24323.死磕
+  super top.bienvenido.date_24323.触发
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 抓手:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> <init>():void  desc=()V
+    code (8 insns, max_stack=3, max_locals=1):
+          0: aload_0
+          1: dup
+          2: invokespecial // ('top/bienvenido/date_24323/触发', ('<init>', '()V'))
+          5: ldc // android/net/LinkProperties
+          7: ldc // mHttpProxy
+          9: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/Class;Ljava/lang/String;)Ltop/bienvenido/date_24323/自洽;'))
+         12: putfield // ('top/bienvenido/date_24323/死磕', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         15: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 赋能(java.lang.Object,java.lang.reflect.Method,java.lang.Object[]):java.lang.Object  desc=(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    code (66 insns, max_stack=14, max_locals=4):
+          0: aload_0
+          1: aload_1
+          2: aload_2
+          3: aload_3
+          4: invokespecial // ('top/bienvenido/date_24323/触发', ('赋能', '(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;'))
+          7: dup
+          8: astore_1
+          9: ifnull -> 101
+         12: getstatic // ('top/bienvenido/date_24323/水位', ('给到', 'Ljava/lang/String;'))
+         15: dup
+         16: astore_2
+         17: invokevirtual // ('java/lang/String', ('length', '()I'))
+         20: ifle -> 99
+         23: aload_1
+         24: instanceof // android/net/LinkProperties
+         27: ifeq -> 99
+         30: aload_1
+         31: aload_0
+         32: getfield // ('top/bienvenido/date_24323/死磕', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         35: aload_1
+         36: aload_2
+         37: invokestatic // ('java/net/URI', ('create', '(Ljava/lang/String;)Ljava/net/URI;'))
+         40: dup
+         41: astore_0
+         42: invokevirtual // ('java/net/URI', ('getHost', '()Ljava/lang/String;'))
+         45: aload_0
+         46: invokevirtual // ('java/net/URI', ('getPort', '()I'))
+         49: bipush 6
+         51: anewarray // java/lang/String
+         54: dup
+         55: dup
+         56: dup2
+         57: dup2
+         58: ldc // *.cn
+         60: iconst_0
+         61: swap
+         62: aastore
+         63: ldc // localhost
+         65: iconst_1
+         66: swap
+         67: aastore
+         68: ldc // 127.*
+         70: iconst_2
+         71: swap
+         72: aastore
+         73: ldc // [::1]
+         75: iconst_3
+         76: swap
+         77: aastore
+         78: ldc // 0.0.0.0
+         80: iconst_4
+         81: swap
+         82: aastore
+         83: ldc // [::0]
+         85: iconst_5
+         86: swap
+         87: aastore
+         88: invokestatic // ('kotlin/collections/CollectionsKt', ('listOf', '([Ljava/lang/Object;)Ljava/util/List;'))
+         91: invokestatic // ('android/net/ProxyInfo', ('buildDirectProxy', '(Ljava/lang/String;ILjava/util/List;)Landroid/net/ProxyInfo;'))
+         94: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         97: areturn
+         98: pop
+         99: aload_1
+        100: areturn
+        101: aconst_null
+        102: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45f5e50>, <javatools.JavaExceptionInfo object at 0x7fbfd45f40d0>)
+

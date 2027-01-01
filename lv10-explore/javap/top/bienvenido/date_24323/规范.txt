@@ -1,0 +1,58 @@
+class top.bienvenido.date_24323.规范
+  super top.bienvenido.date_24323.触达
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681300>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('top/bienvenido/date_24323/触达', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能(java.lang.Object[],top.bienvenido.date_24323.铸造):android.content.pm.ProviderInfo  desc=([Ljava/lang/Object;Ltop/bienvenido/date_24323/铸造;)Landroid/content/pm/ProviderInfo;
+    code (7 insns, max_stack=3, max_locals=2):
+          0: aload_1
+          1: aload_0
+          2: iconst_0
+          3: aaload
+          4: invokestatic // ('java/lang/String', ('valueOf', '(Ljava/lang/Object;)Ljava/lang/String;'))
+          7: invokeinterface // ('top/bienvenido/date_24323/铸造', ('给到', '(Ljava/lang/String;)Landroid/content/pm/ProviderInfo;')) 2 0
+         12: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能(java.lang.Object,java.lang.reflect.Method,java.lang.Object[]):java.lang.Object  desc=(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    code (34 insns, max_stack=4, max_locals=4):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: aload_3
+          4: invokedynamic // (0, ('invoke', '([Ljava/lang/Object;)Lkotlin/jvm/functions/Function1;')) 0 0
+          9: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '(Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;'))
+         12: checkcast // android/content/pm/ProviderInfo
+         15: dup
+         16: astore_0
+         17: ifnonnull -> 46
+         20: aload_2
+         21: aload_1
+         22: aload_3
+         23: iconst_1
+         24: invokestatic // ('top/bienvenido/date_24323/触达', ('赋能', '([Ljava/lang/Object;I)V'))
+         27: getstatic // ('kotlin/Unit', ('INSTANCE', 'Lkotlin/Unit;'))
+         30: pop
+         31: aload_3
+         32: invokevirtual // ('java/lang/reflect/Method', ('invoke', '(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         35: checkcast // android/content/pm/ProviderInfo
+         38: astore_0
+         39: goto -> 46
+         42: pop
+         43: goto -> 62
+         46: aload_0
+         47: ifnull -> 60
+         50: aload_0
+         51: dup
+         52: getfield // ('android/content/pm/ComponentInfo', ('applicationInfo', 'Landroid/content/pm/ApplicationInfo;'))
+         55: invokestatic // ('top/bienvenido/date_24323/扩展', ('赋能', '(Landroid/content/pm/ApplicationInfo;)Z'))
+         58: pop
+         59: areturn
+         60: aconst_null
+         61: areturn
+         62: aconst_null
+         63: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd42a0f10>, <javatools.JavaExceptionInfo object at 0x7fbfd42a0350>, <javatools.JavaExceptionInfo object at 0x7fbfd42a1350>, <javatools.JavaExceptionInfo object at 0x7fbfd42a0410>)
+

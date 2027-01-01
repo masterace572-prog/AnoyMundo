@@ -1,0 +1,39 @@
+class top.bienvenido.date_24323.变革
+  super android.os.Binder
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680d00>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能:top.bienvenido.date_24323.品牌  desc=Ltop/bienvenido/date_24323/品牌;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 抓手:android.content.pm.ServiceInfo  desc=Landroid/content/pm/ServiceInfo;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 中台:kotlin.Pair  desc=Lkotlin/Pair;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 闭环:int  desc=I
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 落地:top.bienvenido.date_24323.兜底  desc=Ltop/bienvenido/date_24323/兜底;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 漏斗:top.bienvenido.date_24323.差异化  desc=Ltop/bienvenido/date_24323/差异化;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <init>(top.bienvenido.date_24323.品牌,android.content.pm.ServiceInfo):void  desc=(Ltop/bienvenido/date_24323/品牌;Landroid/content/pm/ServiceInfo;)V
+    code (23 insns, max_stack=5, max_locals=3):
+          0: aload_0
+          1: dup
+          2: dup
+          3: dup2
+          4: invokespecial // ('android/os/Binder', ('<init>', '()V'))
+          7: aload_1
+          8: putfield // ('top/bienvenido/date_24323/变革', ('赋能', 'Ltop/bienvenido/date_24323/品牌;'))
+         11: aload_2
+         12: putfield // ('top/bienvenido/date_24323/变革', ('抓手', 'Landroid/content/pm/ServiceInfo;'))
+         15: new // top/bienvenido/date_24323/兜底
+         18: dup
+         19: astore_0
+         20: iconst_0
+         21: invokespecial // ('top/bienvenido/date_24323/兜底', ('<init>', '(I)V'))
+         24: aload_0
+         25: putfield // ('top/bienvenido/date_24323/变革', ('落地', 'Ltop/bienvenido/date_24323/兜底;'))
+         28: new // top/bienvenido/date_24323/差异化
+         31: dup
+         32: astore_0
+         33: invokespecial // ('top/bienvenido/date_24323/差异化', ('<init>', '()V'))
+         36: aload_0
+         37: putfield // ('top/bienvenido/date_24323/变革', ('漏斗', 'Ltop/bienvenido/date_24323/差异化;'))
+         40: return
+

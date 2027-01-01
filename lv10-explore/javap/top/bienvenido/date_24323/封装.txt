@@ -1,0 +1,22 @@
+class top.bienvenido.date_24323.封装
+  super android.content.IntentFilter
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681fc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能:top.bienvenido.date_24323.对一下  desc=Ltop/bienvenido/date_24323/对一下;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 抓手:java.lang.String  desc=Ljava/lang/String;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <init>(android.content.IntentFilter,top.bienvenido.date_24323.对一下,java.lang.String):void  desc=(Landroid/content/IntentFilter;Ltop/bienvenido/date_24323/对一下;Ljava/lang/String;)V
+    code (10 insns, max_stack=4, max_locals=4):
+          0: aload_0
+          1: dup
+          2: dup
+          3: aload_1
+          4: invokespecial // ('android/content/IntentFilter', ('<init>', '(Landroid/content/IntentFilter;)V'))
+          7: aload_2
+          8: putfield // ('top/bienvenido/date_24323/封装', ('赋能', 'Ltop/bienvenido/date_24323/对一下;'))
+         11: aload_3
+         12: putfield // ('top/bienvenido/date_24323/封装', ('抓手', 'Ljava/lang/String;'))
+         15: return
+

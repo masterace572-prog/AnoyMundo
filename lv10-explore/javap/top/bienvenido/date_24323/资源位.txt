@@ -1,0 +1,81 @@
+class top.bienvenido.date_24323.资源位
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能:java.lang.Object  desc=Ljava/lang/Object;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 抓手:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 中台:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 闭环:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 落地:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <clinit>():void  desc=()V
+    code (66 insns, max_stack=4, max_locals=2):
+          0: ldc // dalvik.system.VMRuntime
+          2: invokestatic // ('java/lang/Class', ('forName', '(Ljava/lang/String;)Ljava/lang/Class;'))
+          5: dup
+          6: astore_0
+          7: ldc // getRuntime
+          9: invokestatic // ('top/bienvenido/date_24323/真香', ('抓手', '(Ljava/lang/Class;Ljava/lang/String;)Ltop/bienvenido/date_24323/自洽;'))
+         12: iconst_0
+         13: anewarray // java/lang/Object
+         16: aconst_null
+         17: swap
+         18: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         21: putstatic // ('top/bienvenido/date_24323/资源位', ('赋能', 'Ljava/lang/Object;'))
+         24: getstatic // ('top/bienvenido/date_24323/抽象', ('漏斗', 'Z'))
+         27: ifeq -> 50
+         30: aload_0
+         31: iconst_1
+         32: anewarray // java/lang/Class
+         35: dup
+         36: astore_1
+         37: iconst_0
+         38: ldc // java/lang/String
+         40: aastore
+         41: ldc // setProcessPackageName
+         43: aload_1
+         44: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ltop/bienvenido/date_24323/自洽;'))
+         47: goto -> 53
+         50: getstatic // ('top/bienvenido/date_24323/自洽', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         53: putstatic // ('top/bienvenido/date_24323/资源位', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         56: aload_0
+         57: iconst_1
+         58: anewarray // java/lang/Class
+         61: dup
+         62: astore_1
+         63: getstatic // ('java/lang/Integer', ('TYPE', 'Ljava/lang/Class;'))
+         66: iconst_0
+         67: swap
+         68: aastore
+         69: ldc // setTargetSdkVersion
+         71: aload_1
+         72: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ltop/bienvenido/date_24323/自洽;'))
+         75: putstatic // ('top/bienvenido/date_24323/资源位', ('中台', 'Ltop/bienvenido/date_24323/自洽;'))
+         78: getstatic // ('top/bienvenido/date_24323/抽象', ('沉淀', 'Z'))
+         81: ifeq -> 104
+         84: aload_0
+         85: iconst_1
+         86: anewarray // java/lang/Class
+         89: dup
+         90: astore_1
+         91: iconst_0
+         92: ldc // java/lang/String
+         94: aastore
+         95: ldc // setProcessDataDirectory
+         97: aload_1
+         98: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ltop/bienvenido/date_24323/自洽;'))
+        101: goto -> 107
+        104: getstatic // ('top/bienvenido/date_24323/自洽', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+        107: putstatic // ('top/bienvenido/date_24323/资源位', ('闭环', 'Ltop/bienvenido/date_24323/自洽;'))
+        110: getstatic // ('top/bienvenido/date_24323/抽象', ('抓手', 'Z'))
+        113: ifne -> 125
+        116: aload_0
+        117: ldc // is64Bit
+        119: invokestatic // ('top/bienvenido/date_24323/真香', ('抓手', '(Ljava/lang/Class;Ljava/lang/String;)Ltop/bienvenido/date_24323/自洽;'))
+        122: goto -> 128
+        125: getstatic // ('top/bienvenido/date_24323/自洽', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+        128: putstatic // ('top/bienvenido/date_24323/资源位', ('落地', 'Ltop/bienvenido/date_24323/自洽;'))
+        131: return
+

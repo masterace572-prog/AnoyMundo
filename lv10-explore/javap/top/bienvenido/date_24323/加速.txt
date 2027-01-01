@@ -1,0 +1,49 @@
+class top.bienvenido.date_24323.加速
+  super java.lang.Object
+  interfaces kotlin/jvm/functions/Function1
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680d00>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <init>():void  desc=()V
+    code (23 insns, max_stack=3, max_locals=3):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: ldc // android/app/servertransaction/ClientTransaction
+          6: ldc // getCallbacks
+          8: getstatic // ('top/bienvenido/date_24323/下沉', ('抓手', '[Ljava/lang/Class;'))
+         11: invokevirtual // ('java/lang/Class', ('getDeclaredMethod', '(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;'))
+         14: dup
+         15: astore_1
+         16: iconst_1
+         17: invokevirtual // ('java/lang/reflect/Method', ('setAccessible', '(Z)V'))
+         20: new // top/bienvenido/date_24323/皮实
+         23: dup
+         24: astore_2
+         25: aload_1
+         26: invokespecial // ('top/bienvenido/date_24323/皮实', ('<init>', '(Ljava/lang/reflect/Method;)V'))
+         29: goto -> 37
+         32: pop
+         33: getstatic // ('top/bienvenido/date_24323/自洽', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         36: astore_2
+         37: aload_0
+         38: aload_2
+         39: putfield // ('top/bienvenido/date_24323/加速', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         42: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45410d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4540d10>, <javatools.JavaExceptionInfo object at 0x7fbfd4541110>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> invoke(java.lang.Object):java.lang.Object  desc=(Ljava/lang/Object;)Ljava/lang/Object;
+    code (11 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: aload_1
+          2: checkcast // android/app/servertransaction/ClientTransaction
+          5: astore_0
+          6: getfield // ('top/bienvenido/date_24323/加速', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+          9: aload_0
+         10: iconst_0
+         11: anewarray // java/lang/Object
+         14: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         17: checkcast // java/util/List
+         20: areturn
+

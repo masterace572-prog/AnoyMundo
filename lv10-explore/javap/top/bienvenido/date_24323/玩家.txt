@@ -1,0 +1,31 @@
+class top.bienvenido.date_24323.玩家
+  super top.bienvenido.date_24323.抢品类
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681fc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 赋能:top.bienvenido.date_24323.深度  desc=Ltop/bienvenido/date_24323/深度;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 抓手:top.bienvenido.date_24323.利器  desc=Ltop/bienvenido/date_24323/利器;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> <init>():void  desc=()V
+    code (9 insns, max_stack=3, max_locals=1):
+          0: aload_0
+          1: dup
+          2: dup
+          3: invokespecial // ('top/bienvenido/date_24323/抢品类', ('<init>', '()V'))
+          6: getstatic // ('top/bienvenido/date_24323/深度', ('赋能', 'Ltop/bienvenido/date_24323/深度;'))
+          9: putfield // ('top/bienvenido/date_24323/玩家', ('赋能', 'Ltop/bienvenido/date_24323/深度;'))
+         12: getstatic // ('top/bienvenido/date_24323/利器', ('赋能', 'Ltop/bienvenido/date_24323/利器;'))
+         15: putfield // ('top/bienvenido/date_24323/玩家', ('抓手', 'Ltop/bienvenido/date_24323/利器;'))
+         18: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 抓手():kotlin.jvm.functions.Function4  desc=()Lkotlin/jvm/functions/Function4;
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/玩家', ('赋能', 'Ltop/bienvenido/date_24323/深度;'))
+          4: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 赋能():kotlin.jvm.functions.Function1  desc=()Lkotlin/jvm/functions/Function1;
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/玩家', ('抓手', 'Ltop/bienvenido/date_24323/利器;'))
+          4: areturn
+

@@ -1,0 +1,34 @@
+class top.bienvenido.date_24323.秀肌肉
+  super top.bienvenido.date_24323.触发
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4682680>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 抓手:com.android.internal.infra.AndroidFuture  desc=Lcom/android/internal/infra/AndroidFuture;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> <init>():void  desc=()V
+    code (7 insns, max_stack=2, max_locals=1):
+          0: aload_0
+          1: dup
+          2: invokespecial // ('top/bienvenido/date_24323/触发', ('<init>', '()V'))
+          5: aconst_null
+          6: invokestatic // ('com/android/internal/infra/AndroidFuture', ('completedFuture', '(Ljava/lang/Object;)Lcom/android/internal/infra/AndroidFuture;'))
+          9: putfield // ('top/bienvenido/date_24323/秀肌肉', ('抓手', 'Lcom/android/internal/infra/AndroidFuture;'))
+         12: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能(java.lang.Object,java.lang.reflect.Method,java.lang.Object[]):java.lang.Object  desc=(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    code (14 insns, max_stack=4, max_locals=4):
+          0: ldc // com/android/internal/infra/AndroidFuture
+          2: aload_2
+          3: invokevirtual // ('java/lang/reflect/Method', ('getReturnType', '()Ljava/lang/Class;'))
+          6: invokevirtual // ('java/lang/Class', ('isAssignableFrom', '(Ljava/lang/Class;)Z'))
+          9: ifeq -> 17
+         12: aload_0
+         13: getfield // ('top/bienvenido/date_24323/秀肌肉', ('抓手', 'Lcom/android/internal/infra/AndroidFuture;'))
+         16: areturn
+         17: aload_0
+         18: aload_1
+         19: aload_2
+         20: aload_3
+         21: invokespecial // ('top/bienvenido/date_24323/触发', ('赋能', '(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         24: areturn
+

@@ -1,0 +1,100 @@
+class top.bienvenido.date_24323.容错
+  super top.bienvenido.mundo.common.ext.MundoBleCallback
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680c40>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能:android.bluetooth.IBluetoothManagerCallback  desc=Landroid/bluetooth/IBluetoothManagerCallback;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 抓手:top.bienvenido.date_24323.触达  desc=Ltop/bienvenido/date_24323/触达;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>(android.bluetooth.IBluetoothManagerCallback,top.bienvenido.date_24323.触达):void  desc=(Landroid/bluetooth/IBluetoothManagerCallback;Ltop/bienvenido/date_24323/触达;)V
+    code (9 insns, max_stack=4, max_locals=3):
+          0: aload_0
+          1: dup
+          2: dup
+          3: aload_1
+          4: putfield // ('top/bienvenido/date_24323/容错', ('赋能', 'Landroid/bluetooth/IBluetoothManagerCallback;'))
+          7: aload_2
+          8: putfield // ('top/bienvenido/date_24323/容错', ('抓手', 'Ltop/bienvenido/date_24323/触达;'))
+         11: invokespecial // ('top/bienvenido/mundo/common/ext/MundoBleCallback', ('<init>', '()V'))
+         14: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> onBluetoothServiceDown():void  desc=()V
+    code (6 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/容错', ('赋能', 'Landroid/bluetooth/IBluetoothManagerCallback;'))
+          4: invokeinterface // ('android/bluetooth/IBluetoothManagerCallback', ('onBluetoothServiceDown', '()V')) 1 0
+          9: return
+         10: pop
+         11: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a07d0>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> onBluetoothServiceUp(android.bluetooth.IBluetooth):void  desc=(Landroid/bluetooth/IBluetooth;)V
+    code (21 insns, max_stack=2, max_locals=3):
+          0: aload_1
+          1: aload_0
+          2: getfield // ('top/bienvenido/date_24323/容错', ('赋能', 'Landroid/bluetooth/IBluetoothManagerCallback;'))
+          5: astore_2
+          6: ifnull -> 28
+          9: aload_1
+         10: aload_0
+         11: getfield // ('top/bienvenido/date_24323/容错', ('抓手', 'Ltop/bienvenido/date_24323/触达;'))
+         14: invokestatic // ('top/bienvenido/date_24323/围绕', ('赋能', '(Ljava/lang/Object;Ltop/bienvenido/date_24323/触达;)Ljava/lang/Object;'))
+         17: checkcast // android/bluetooth/IBluetooth
+         20: astore_0
+         21: goto -> 30
+         24: pop
+         25: goto -> 38
+         28: aconst_null
+         29: astore_0
+         30: aload_2
+         31: aload_0
+         32: invokeinterface // ('android/bluetooth/IBluetoothManagerCallback', ('onBluetoothServiceUp', '(Landroid/bluetooth/IBluetooth;)V')) 2 0
+         37: return
+         38: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a09d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45a0a10>, <javatools.JavaExceptionInfo object at 0x7fbfd45a0a50>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> onBluetoothServiceUp(android.os.IBinder):void  desc=(Landroid/os/IBinder;)V
+    code (16 insns, max_stack=6, max_locals=2):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/容错', ('赋能', 'Landroid/bluetooth/IBluetoothManagerCallback;'))
+          4: new // top/bienvenido/date_24323/踝部
+          7: dup
+          8: aload_1
+          9: dup
+         10: invokestatic // ('android/bluetooth/IBluetooth$Stub', ('asInterface', '(Landroid/os/IBinder;)Landroid/bluetooth/IBluetooth;'))
+         13: aload_0
+         14: getfield // ('top/bienvenido/date_24323/容错', ('抓手', 'Ltop/bienvenido/date_24323/触达;'))
+         17: invokestatic // ('top/bienvenido/date_24323/围绕', ('赋能', '(Ljava/lang/Object;Ltop/bienvenido/date_24323/触达;)Ljava/lang/Object;'))
+         20: checkcast // android/os/IInterface
+         23: invokespecial // ('top/bienvenido/date_24323/踝部', ('<init>', '(Landroid/os/IBinder;Landroid/os/IInterface;)V'))
+         26: invokeinterface // ('android/bluetooth/IBluetoothManagerCallback', ('onBluetoothServiceUp', '(Landroid/os/IBinder;)V')) 2 0
+         31: return
+         32: pop
+         33: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a0dd0>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> onBrEdrDown():void  desc=()V
+    code (6 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/容错', ('赋能', 'Landroid/bluetooth/IBluetoothManagerCallback;'))
+          4: invokeinterface // ('android/bluetooth/IBluetoothManagerCallback', ('onBrEdrDown', '()V')) 1 0
+          9: return
+         10: pop
+         11: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a1210>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> onBluetoothOn():void  desc=()V
+    code (6 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/容错', ('赋能', 'Landroid/bluetooth/IBluetoothManagerCallback;'))
+          4: invokeinterface // ('android/bluetooth/IBluetoothManagerCallback', ('onBluetoothOn', '()V')) 1 0
+          9: return
+         10: pop
+         11: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a1410>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> onBluetoothOff():void  desc=()V
+    code (6 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/容错', ('赋能', 'Landroid/bluetooth/IBluetoothManagerCallback;'))
+          4: invokeinterface // ('android/bluetooth/IBluetoothManagerCallback', ('onBluetoothOff', '()V')) 1 0
+          9: return
+         10: pop
+         11: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a1610>,)
+

@@ -1,0 +1,21 @@
+class top.bienvenido.date_24323.唤醒
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680880>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能:top.bienvenido.date_24323.认证  desc=Ltop/bienvenido/date_24323/认证;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <clinit>():void  desc=()V
+    code (5 insns, max_stack=2, max_locals=1):
+          0: new // top/bienvenido/date_24323/认证
+          3: dup
+          4: invokespecial // ('top/bienvenido/date_24323/认证', ('<init>', '()V'))
+          7: putstatic // ('top/bienvenido/date_24323/唤醒', ('赋能', 'Ltop/bienvenido/date_24323/认证;'))
+         10: return
+

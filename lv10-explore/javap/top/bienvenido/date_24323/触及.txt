@@ -1,0 +1,170 @@
+class top.bienvenido.date_24323.触及
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能:boolean  desc=Z
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 抓手:java.io.File  desc=Ljava/io/File;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <clinit>():void  desc=()V
+    code (25 insns, max_stack=3, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/抽象', ('抓手', 'Z'))
+          3: ifeq -> 17
+          6: invokestatic // ('android/os/Process', ('is64Bit', '()Z'))
+          9: istore_0
+         10: goto -> 41
+         13: pop
+         14: goto -> 39
+         17: getstatic // ('top/bienvenido/date_24323/资源位', ('落地', 'Ltop/bienvenido/date_24323/自洽;'))
+         20: getstatic // ('top/bienvenido/date_24323/资源位', ('赋能', 'Ljava/lang/Object;'))
+         23: iconst_0
+         24: anewarray // java/lang/Object
+         27: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         30: checkcast // java/lang/Boolean
+         33: invokevirtual // ('java/lang/Boolean', ('booleanValue', '()Z'))
+         36: goto -> 9
+         39: iconst_1
+         40: istore_0
+         41: iload_0
+         42: putstatic // ('top/bienvenido/date_24323/触及', ('赋能', 'Z'))
+         45: getstatic // ('top/bienvenido/date_24323/风口', ('赋能', 'Landroid/content/Context;'))
+         48: ldc // interior
+         50: iconst_0
+         51: invokevirtual // ('android/content/Context', ('getDir', '(Ljava/lang/String;I)Ljava/io/File;'))
+         54: putstatic // ('top/bienvenido/date_24323/触及', ('抓手', 'Ljava/io/File;'))
+         57: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd42a1c90>, <javatools.JavaExceptionInfo object at 0x7fbfd42a3890>, <javatools.JavaExceptionInfo object at 0x7fbfd42a1650>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能(java.lang.String):java.io.File  desc=(Ljava/lang/String;)Ljava/io/File;
+    code (64 insns, max_stack=5, max_locals=6):
+          0: new // java/io/File
+          3: dup
+          4: dup
+          5: astore_1
+          6: getstatic // ('top/bienvenido/date_24323/风口', ('赋能', 'Landroid/content/Context;'))
+          9: invokevirtual // ('android/content/Context', ('getCodeCacheDir', '()Ljava/io/File;'))
+         12: aload_0
+         13: invokespecial // ('java/io/File', ('<init>', '(Ljava/io/File;Ljava/lang/String;)V'))
+         16: invokevirtual // ('java/io/File', ('exists', '()Z'))
+         19: ifne -> 34
+         22: aload_1
+         23: invokevirtual // ('java/io/File', ('mkdir', '()Z'))
+         26: pop
+         27: goto -> 34
+         30: pop
+         31: goto -> 121
+         34: new // java/io/File
+         37: dup
+         38: getstatic // ('top/bienvenido/date_24323/触及', ('抓手', 'Ljava/io/File;'))
+         41: aload_0
+         42: invokespecial // ('java/io/File', ('<init>', '(Ljava/io/File;Ljava/lang/String;)V'))
+         45: invokevirtual // ('java/io/File', ('listFiles', '()[Ljava/io/File;'))
+         48: dup
+         49: astore_0
+         50: ifnull -> 121
+         53: aload_0
+         54: iconst_0
+         55: istore_2
+         56: arraylength
+         57: istore_3
+         58: iload_2
+         59: iload_3
+         60: if_icmpge -> 121
+         63: aload_0
+         64: iload_2
+         65: aaload
+         66: dup
+         67: astore 4
+         69: invokevirtual // ('java/io/File', ('isFile', '()Z'))
+         72: ifeq -> 115
+         75: aload 4
+         77: invokevirtual // ('java/io/File', ('getName', '()Ljava/lang/String;'))
+         80: ldc // .apk
+         82: iconst_0
+         83: iconst_2
+         84: aconst_null
+         85: invokestatic // ('kotlin/text/StringsKt', ('endsWith$default', '(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z'))
+         88: ifeq -> 115
+         91: aload 4
+         93: new // java/io/File
+         96: dup
+         97: astore 5
+         99: aload 4
+        101: invokevirtual // ('java/io/File', ('getName', '()Ljava/lang/String;'))
+        104: aload_1
+        105: swap
+        106: invokespecial // ('java/io/File', ('<init>', '(Ljava/io/File;Ljava/lang/String;)V'))
+        109: aload 5
+        111: invokevirtual // ('java/io/File', ('renameTo', '(Ljava/io/File;)Z'))
+        114: pop
+        115: iinc 2, 1
+        118: goto -> 58
+        121: aload_1
+        122: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4555c50>, <javatools.JavaExceptionInfo object at 0x7fbfd4556d10>, <javatools.JavaExceptionInfo object at 0x7fbfd4556c90>, <javatools.JavaExceptionInfo object at 0x7fbfd4556d50>, <javatools.JavaExceptionInfo object at 0x7fbfd4556090>, <javatools.JavaExceptionInfo object at 0x7fbfd4555f90>, <javatools.JavaExceptionInfo object at 0x7fbfd4555ed0>, <javatools.JavaExceptionInfo object at 0x7fbfd4555fd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4555bd0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 抓手(java.lang.String):java.io.File  desc=(Ljava/lang/String;)Ljava/io/File;
+    code (45 insns, max_stack=6, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/触及', ('抓手', 'Ljava/io/File;'))
+          3: iconst_2
+          4: anewarray // java/lang/String
+          7: dup
+          8: dup
+          9: iconst_0
+         10: aload_0
+         11: aastore
+         12: iconst_1
+         13: ldc // lib
+         15: aastore
+         16: invokestatic // ('top/bienvenido/date_24323/打磨', ('赋能', '(Ljava/io/File;[Ljava/lang/String;)Ljava/io/File;'))
+         19: dup
+         20: astore_0
+         21: invokevirtual // ('java/io/File', ('mkdirs', '()Z'))
+         24: pop
+         25: new // java/io/File
+         28: astore_1
+         29: getstatic // ('top/bienvenido/date_24323/触及', ('赋能', 'Z'))
+         32: ifeq -> 41
+         35: ldc // arm64
+         37: astore_2
+         38: goto -> 44
+         41: ldc // arm
+         43: astore_2
+         44: aload_1
+         45: dup
+         46: aload_0
+         47: aload_2
+         48: invokespecial // ('java/io/File', ('<init>', '(Ljava/io/File;Ljava/lang/String;)V'))
+         51: invokevirtual // ('java/io/File', ('exists', '()Z'))
+         54: ifne -> 80
+         57: aload_0
+         58: getstatic // ('top/bienvenido/date_24323/转化', ('赋能', 'Lkotlin/jvm/functions/Function1;'))
+         61: pop
+         62: invokevirtual // ('java/io/File', ('getAbsolutePath', '()Ljava/lang/String;'))
+         65: aload_1
+         66: invokevirtual // ('java/io/File', ('getAbsolutePath', '()Ljava/lang/String;'))
+         69: invokestatic // ('top/bienvenido/date_24323/转化', ('赋能', '(Ljava/lang/String;Ljava/lang/String;)Z'))
+         72: ifeq -> 78
+         75: goto -> 80
+         78: aload_0
+         79: areturn
+         80: aload_1
+         81: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(boolean):java.io.File  desc=(Z)Ljava/io/File;
+    code (16 insns, max_stack=4, max_locals=1):
+          0: iload_0
+          1: new // java/io/File
+          4: dup
+          5: astore_0
+          6: getstatic // ('top/bienvenido/date_24323/风口', ('赋能', 'Landroid/content/Context;'))
+          9: invokevirtual // ('android/content/Context', ('getCodeCacheDir', '()Ljava/io/File;'))
+         12: ldc // apks
+         14: invokespecial // ('java/io/File', ('<init>', '(Ljava/io/File;Ljava/lang/String;)V'))
+         17: ifeq -> 27
+         20: aload_0
+         21: dup
+         22: invokevirtual // ('java/io/File', ('mkdirs', '()Z'))
+         25: pop
+         26: areturn
+         27: aload_0
+         28: areturn
+

@@ -1,0 +1,85 @@
+class top.bienvenido.date_24323.过一下
+  super top.bienvenido.date_24323.开场子
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681fc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 同步:android.accounts.Account  desc=Landroid/accounts/Account;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>(android.accounts.IAccountManagerResponse,android.accounts.Account,boolean):void  desc=(Landroid/accounts/IAccountManagerResponse;Landroid/accounts/Account;Z)V
+    code (19 insns, max_stack=9, max_locals=5):
+          0: aload_0
+          1: dup
+          2: aload_2
+          3: dup
+          4: getfield // ('android/accounts/Account', ('type', 'Ljava/lang/String;'))
+          7: astore_0
+          8: getfield // ('android/accounts/Account', ('name', 'Ljava/lang/String;'))
+         11: astore 4
+         13: aload_1
+         14: aload_0
+         15: iload_3
+         16: iconst_1
+         17: aload 4
+         19: iconst_0
+         20: iconst_0
+         21: invokespecial // ('top/bienvenido/date_24323/开场子', ('<init>', '(Landroid/accounts/IAccountManagerResponse;Ljava/lang/String;ZZLjava/lang/String;ZZ)V'))
+         24: aload_2
+         25: putfield // ('top/bienvenido/date_24323/过一下', ('同步', 'Landroid/accounts/Account;'))
+         28: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 对齐():void  desc=()V
+    code (13 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/开场子', ('给到', 'Landroid/accounts/IAccountAuthenticator;'))
+          4: dup
+          5: astore_1
+          6: ifnull -> 22
+          9: aload_1
+         10: aload_0
+         11: getfield // ('top/bienvenido/date_24323/过一下', ('同步', 'Landroid/accounts/Account;'))
+         14: aload_0
+         15: swap
+         16: invokeinterface // ('android/accounts/IAccountAuthenticator', ('getAccountRemovalAllowed', '(Landroid/accounts/IAccountAuthenticatorResponse;Landroid/accounts/... 3 0
+         21: return
+         22: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> onResult(android.os.Bundle):void  desc=(Landroid/os/Bundle;)V
+    code (37 insns, max_stack=2, max_locals=3):
+          0: aload_1
+          1: ifnull -> 68
+          4: aload_1
+          5: ldc // booleanResult
+          7: invokevirtual // ('android/os/Bundle', ('containsKey', '(Ljava/lang/String;)Z'))
+         10: ifeq -> 68
+         13: aload_1
+         14: ldc // intent
+         16: invokevirtual // ('android/os/Bundle', ('containsKey', '(Ljava/lang/String;)Z'))
+         19: ifne -> 68
+         22: aload_1
+         23: ldc // booleanResult
+         25: invokevirtual // ('android/os/Bundle', ('getBoolean', '(Ljava/lang/String;)Z'))
+         28: ifeq -> 48
+         31: aload_0
+         32: getstatic // ('top/bienvenido/date_24323/格局', ('抓手', 'Ltop/bienvenido/date_24323/格局;'))
+         35: astore_2
+         36: getfield // ('top/bienvenido/date_24323/过一下', ('同步', 'Landroid/accounts/Account;'))
+         39: aload_2
+         40: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         43: pop
+         44: invokestatic // ('top/bienvenido/date_24323/格局', ('闭环', '(Landroid/accounts/Account;)Z'))
+         47: pop
+         48: aload_0
+         49: invokevirtual // ('top/bienvenido/date_24323/开场子', ('同步', '()Landroid/accounts/IAccountManagerResponse;'))
+         52: dup
+         53: astore_2
+         54: ifnull -> 68
+         57: aload_2
+         58: aload_1
+         59: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onResult', '(Landroid/os/Bundle;)V')) 2 0
+         64: goto -> 68
+         67: pop
+         68: aload_0
+         69: aload_1
+         70: invokespecial // ('top/bienvenido/date_24323/开场子', ('onResult', '(Landroid/os/Bundle;)V'))
+         73: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd456e2d0>,)
+

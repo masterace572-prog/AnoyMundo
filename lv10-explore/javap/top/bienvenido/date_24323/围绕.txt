@@ -1,0 +1,74 @@
+class top.bienvenido.date_24323.围绕
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681fc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(top.bienvenido.date_24323.触达,java.lang.Object,java.lang.Object,java.lang.reflect.Method,java.lang.Object[]):java.lang.Object  desc=(Ltop/bienvenido/date_24323/触达;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    code (10 insns, max_stack=4, max_locals=5):
+          0: aload 4
+          2: ifnonnull -> 10
+          5: getstatic // ('top/bienvenido/date_24323/下沉', ('中台', '[Ljava/lang/Object;'))
+          8: astore 4
+         10: aload_0
+         11: aload_1
+         12: aload_3
+         13: aload 4
+         15: invokevirtual // ('top/bienvenido/date_24323/触达', ('赋能', '(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         18: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能(java.lang.Object,top.bienvenido.date_24323.触达):java.lang.Object  desc=(Ljava/lang/Object;Ltop/bienvenido/date_24323/触达;)Ljava/lang/Object;
+    code (24 insns, max_stack=6, max_locals=2):
+          0: aload_0
+          1: aload_1
+          2: aload_0
+          3: invokedynamic // (0, ('invoke', '(Ltop/bienvenido/date_24323/触达;Ljava/lang/Object;)Ljava/lang/reflect/InvocationHandler;')) 0 0
+          8: astore_1
+          9: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         12: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         15: aload_0
+         16: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         19: astore_0
+         20: new // top/bienvenido/date_24323/差异化
+         23: dup
+         24: aload_0
+         25: swap
+         26: dup
+         27: iconst_2
+         28: invokespecial // ('top/bienvenido/date_24323/差异化', ('<init>', '(I)V'))
+         31: invokestatic // ('top/bienvenido/date_24323/围绕', ('赋能', '(Ljava/lang/Class;Ltop/bienvenido/date_24323/差异化;)V'))
+         34: getstatic // ('top/bienvenido/date_24323/下沉', ('抓手', '[Ljava/lang/Class;'))
+         37: invokevirtual // ('java/util/AbstractCollection', ('toArray', '([Ljava/lang/Object;)[Ljava/lang/Object;'))
+         40: checkcast // [Ljava/lang/Class;
+         43: aload_1
+         44: invokestatic // ('java/lang/reflect/Proxy', ('newProxyInstance', '(Ljava/lang/ClassLoader;[Ljava/lang/Class;Ljava/lang/reflect/InvocationHandler;)Ljava/lang...
+         47: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能(java.lang.Class,top.bienvenido.date_24323.差异化):void  desc=(Ljava/lang/Class;Ltop/bienvenido/date_24323/差异化;)V
+    code (22 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: aload_1
+          2: aload_0
+          3: invokevirtual // ('java/lang/Class', ('getInterfaces', '()[Ljava/lang/Class;'))
+          6: invokestatic // ('kotlin/collections/CollectionsKt', ('addAll', '(Ljava/util/Collection;[Ljava/lang/Object;)Z'))
+          9: pop
+         10: invokevirtual // ('java/lang/Class', ('getSuperclass', '()Ljava/lang/Class;'))
+         13: astore_0
+         14: ldc // java/lang/Object
+         16: aload_0
+         17: invokevirtual // ('java/lang/Object', ('equals', '(Ljava/lang/Object;)Z'))
+         20: ifne -> 26
+         23: goto -> 28
+         26: aconst_null
+         27: astore_0
+         28: aload_0
+         29: ifnull -> 38
+         32: aload_0
+         33: aload_1
+         34: invokestatic // ('top/bienvenido/date_24323/围绕', ('赋能', '(Ljava/lang/Class;Ltop/bienvenido/date_24323/差异化;)V'))
+         37: return
+         38: return
+

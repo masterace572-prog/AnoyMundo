@@ -1,0 +1,55 @@
+class top.bienvenido.date_24323.维度
+  super top.bienvenido.date_24323.开场子
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680880>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 同步:android.accounts.Account  desc=Landroid/accounts/Account;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 对齐:java.lang.String  desc=Ljava/lang/String;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 对标:android.os.Bundle  desc=Landroid/os/Bundle;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <init>(boolean,android.accounts.Account,java.lang.String,android.os.Bundle,android.accounts.IAccountManagerResponse,java.lang.String,java.lang.String):void  desc=(ZLandroid/accounts/Account;Ljava/lang/String;Landroid/os/Bundle;Landroid/accounts/IAccountManagerResponse;Ljava/lang/String;Ljava/lang/String;)V
+    code (18 insns, max_stack=8, max_locals=8):
+          0: aload_0
+          1: dup
+          2: dup2
+          3: aload_2
+          4: putfield // ('top/bienvenido/date_24323/维度', ('同步', 'Landroid/accounts/Account;'))
+          7: aload_3
+          8: putfield // ('top/bienvenido/date_24323/维度', ('对齐', 'Ljava/lang/String;'))
+         11: aload 4
+         13: putfield // ('top/bienvenido/date_24323/维度', ('对标', 'Landroid/os/Bundle;'))
+         16: aload 5
+         18: aload 6
+         20: iload_1
+         21: iconst_1
+         22: aload 7
+         24: iconst_0
+         25: iconst_1
+         26: invokespecial // ('top/bienvenido/date_24323/开场子', ('<init>', '(Landroid/accounts/IAccountManagerResponse;Ljava/lang/String;ZZLjava/lang/String;ZZ)V'))
+         29: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 对齐():void  desc=()V
+    code (22 insns, max_stack=5, max_locals=4):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/开场子', ('给到', 'Landroid/accounts/IAccountAuthenticator;'))
+          4: dup
+          5: astore_1
+          6: ifnull -> 35
+          9: aload_1
+         10: aload_0
+         11: dup
+         12: dup
+         13: getfield // ('top/bienvenido/date_24323/维度', ('同步', 'Landroid/accounts/Account;'))
+         16: astore_1
+         17: getfield // ('top/bienvenido/date_24323/维度', ('对齐', 'Ljava/lang/String;'))
+         20: astore_2
+         21: getfield // ('top/bienvenido/date_24323/维度', ('对标', 'Landroid/os/Bundle;'))
+         24: astore_3
+         25: aload_0
+         26: aload_1
+         27: aload_2
+         28: aload_3
+         29: invokeinterface // ('android/accounts/IAccountAuthenticator', ('updateCredentials', '(Landroid/accounts/IAccountAuthenticatorResponse;Landroid/accounts/Account... 5 0
+         34: return
+         35: return
+

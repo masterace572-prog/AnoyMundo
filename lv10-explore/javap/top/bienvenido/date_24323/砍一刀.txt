@@ -1,0 +1,97 @@
+class top.bienvenido.date_24323.砍一刀
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能:top.bienvenido.date_24323.起飞  desc=Ltop/bienvenido/date_24323/起飞;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <clinit>():void  desc=()V
+    code (6 insns, max_stack=3, max_locals=1):
+          0: new // top/bienvenido/date_24323/起飞
+          3: dup
+          4: ldc // mPM
+          6: invokespecial // ('top/bienvenido/date_24323/起飞', ('<init>', '(Ljava/lang/String;)V'))
+          9: putstatic // ('top/bienvenido/date_24323/砍一刀', ('赋能', 'Ltop/bienvenido/date_24323/起飞;'))
+         12: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(android.content.Context):java.lang.Object  desc=(Landroid/content/Context;)Ljava/lang/Object;
+    code (77 insns, max_stack=2, max_locals=2):
+          0: getstatic // ('android/content/pm/PackageInfo', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+          3: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+          6: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+          9: ldc // android/content/pm/PackageInfo
+         11: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         14: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+         17: ifne -> 22
+         20: aconst_null
+         21: areturn
+         22: getstatic // ('android/content/pm/Signature', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+         25: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         28: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         31: ldc // android/content/pm/Signature
+         33: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         36: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+         39: ifne -> 44
+         42: aconst_null
+         43: areturn
+         44: aload_0
+         45: getstatic // ('top/bienvenido/date_24323/砍一刀', ('赋能', 'Ltop/bienvenido/date_24323/起飞;'))
+         48: astore_0
+         49: invokevirtual // ('android/content/Context', ('getApplicationContext', '()Landroid/content/Context;'))
+         52: invokevirtual // ('android/content/Context', ('getPackageManager', '()Landroid/content/pm/PackageManager;'))
+         55: dup
+         56: astore_1
+         57: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         60: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         63: ldc // android/content/pm/PackageManager
+         65: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         68: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+         71: ifne -> 83
+         74: aconst_null
+         75: astore_1
+         76: goto -> 83
+         79: pop
+         80: goto -> 74
+         83: aload_1
+         84: ifnonnull -> 89
+         87: aconst_null
+         88: areturn
+         89: aload_0
+         90: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         93: aload_1
+         94: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         97: dup
+         98: astore_0
+         99: ifnonnull -> 104
+        102: aconst_null
+        103: areturn
+        104: aload_0
+        105: instanceof // android/os/IInterface
+        108: ifeq -> 157
+        111: aload_0
+        112: checkcast // android/os/IInterface
+        115: invokeinterface // ('android/os/IInterface', ('asBinder', '()Landroid/os/IBinder;')) 1 0
+        120: dup
+        121: astore_1
+        122: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+        125: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+        128: ldc // android/os/Binder
+        130: invokevirtual // ('java/lang/Class', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+        133: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+        136: ifne -> 141
+        139: aconst_null
+        140: areturn
+        141: aload_1
+        142: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+        145: invokestatic // ('java/lang/reflect/Proxy', ('isProxyClass', '(Ljava/lang/Class;)Z'))
+        148: ifeq -> 157
+        151: aconst_null
+        152: areturn
+        153: pop
+        154: goto -> 159
+        157: aload_0
+        158: areturn
+        159: aconst_null
+        160: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a2590>, <javatools.JavaExceptionInfo object at 0x7fbfd45a34d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45a23d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45a0210>, <javatools.JavaExceptionInfo object at 0x7fbfd45d8950>, <javatools.JavaExceptionInfo object at 0x7fbfd4576bd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4576dd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4574a90>, <javatools.JavaExceptionInfo object at 0x7fbfd4577e50>, <javatools.JavaExceptionInfo object at 0x7fbfd45cccd0>)
+

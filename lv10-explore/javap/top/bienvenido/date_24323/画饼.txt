@@ -1,0 +1,50 @@
+class top.bienvenido.date_24323.画饼
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681fc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(int[],int,int):int  desc=([III)I
+    code (41 insns, max_stack=3, max_locals=6):
+          0: iload_1
+          1: iconst_0
+          2: istore_1
+          3: iconst_1
+          4: isub
+          5: istore_3
+          6: iload_1
+          7: iload_3
+          8: if_icmpgt -> 53
+         11: aload_0
+         12: iload_1
+         13: iload_3
+         14: iadd
+         15: iconst_1
+         16: iushr
+         17: dup
+         18: istore 4
+         20: iaload
+         21: dup
+         22: istore 5
+         24: iload_2
+         25: if_icmpge -> 36
+         28: iload 4
+         30: iconst_1
+         31: iadd
+         32: istore_1
+         33: goto -> 6
+         36: iload 5
+         38: iload_2
+         39: if_icmple -> 50
+         42: iload 4
+         44: iconst_1
+         45: isub
+         46: istore_3
+         47: goto -> 6
+         50: iload 4
+         52: ireturn
+         53: iload_1
+         54: iconst_m1
+         55: ixor
+         56: ireturn
+

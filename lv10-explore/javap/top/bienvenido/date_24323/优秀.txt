@@ -1,0 +1,753 @@
+class top.bienvenido.date_24323.优秀
+  super java.lang.Object
+  interfaces top/bienvenido/date_24323/笔芯
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能:android.os.IBinder  desc=Landroid/os/IBinder;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <init>(android.os.IBinder):void  desc=(Landroid/os/IBinder;)V
+    code (6 insns, max_stack=2, max_locals=2):
+          0: aload_0
+          1: dup
+          2: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          5: aload_1
+          6: putfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+          9: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> asBinder():android.os.IBinder  desc=()Landroid/os/IBinder;
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+          4: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(java.lang.String,java.lang.String,android.content.pm.ProviderInfo[],java.lang.String[],int):android.os.IBinder  desc=(Ljava/lang/String;Ljava/lang/String;[Landroid/content/pm/ProviderInfo;[Ljava/lang/String;I)Landroid/os/IBinder;
+    code (53 insns, max_stack=15, max_locals=8):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore 6
+          5: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          8: dup
+          9: dup
+         10: astore 7
+         12: aload_0
+         13: aload 6
+         15: iload 5
+         17: aload 6
+         19: aload 4
+         21: aload 6
+         23: aload_3
+         24: aload 6
+         26: aload_2
+         27: aload 6
+         29: aload_1
+         30: aload 6
+         32: ldc // MundoActivityManagerService
+         34: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         37: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         40: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         43: arraylength
+         44: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+         47: arraylength
+         48: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+         51: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+         54: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         57: iconst_1
+         58: aload 6
+         60: aload 7
+         62: iconst_0
+         63: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         68: pop
+         69: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         72: invokevirtual // ('android/os/Parcel', ('readStrongBinder', '()Landroid/os/IBinder;'))
+         75: aload 6
+         77: aload 7
+         79: dup
+         80: aload 4
+         82: aload 7
+         84: aload_3
+         85: getstatic // ('android/content/pm/ProviderInfo', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+         88: invokevirtual // ('android/os/Parcel', ('readTypedArray', '([Ljava/lang/Object;Landroid/os/Parcelable$Creator;)V'))
+         91: invokevirtual // ('android/os/Parcel', ('readStringArray', '([Ljava/lang/String;)V'))
+         94: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         97: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+        100: areturn
+        101: aload 6
+        103: aload 7
+        105: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+        108: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+        111: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45560d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4556110>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 落地(android.content.Intent,java.lang.String):android.content.ComponentName  desc=(Landroid/content/Intent;Ljava/lang/String;)Landroid/content/ComponentName;
+    code (50 insns, max_stack=9, max_locals=5):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_3
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore 4
+         11: aload_0
+         12: aload_3
+         13: aload_2
+         14: aload_3
+         15: aload_1
+         16: aload_3
+         17: ldc // MundoActivityManagerService
+         19: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         22: iconst_0
+         23: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         26: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         29: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         32: iconst_2
+         33: aload_3
+         34: aload 4
+         36: iconst_0
+         37: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         42: pop
+         43: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         46: getstatic // ('android/content/ComponentName', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+         49: astore_0
+         50: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         53: ifeq -> 68
+         56: aload_0
+         57: aload 4
+         59: invokeinterface // ('android/os/Parcelable$Creator', ('createFromParcel', '(Landroid/os/Parcel;)Ljava/lang/Object;')) 2 0
+         64: astore_0
+         65: goto -> 70
+         68: aconst_null
+         69: astore_0
+         70: aload_0
+         71: checkcast // android/content/ComponentName
+         74: aload_3
+         75: aload 4
+         77: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         80: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         83: areturn
+         84: astore_0
+         85: aload_0
+         86: aload_3
+         87: aload 4
+         89: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         92: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         95: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd454d7d0>, <javatools.JavaExceptionInfo object at 0x7fbfd454cd90>, <javatools.JavaExceptionInfo object at 0x7fbfd454cdd0>, <javatools.JavaExceptionInfo object at 0x7fbfd454ce10>, <javatools.JavaExceptionInfo object at 0x7fbfd454ce50>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 中台(android.content.Intent,java.lang.String):int  desc=(Landroid/content/Intent;Ljava/lang/String;)I
+    code (36 insns, max_stack=9, max_locals=5):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_3
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore 4
+         11: aload_0
+         12: aload_3
+         13: aload_2
+         14: aload_3
+         15: aload_1
+         16: aload_3
+         17: ldc // MundoActivityManagerService
+         19: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         22: iconst_0
+         23: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         26: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         29: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         32: iconst_3
+         33: aload_3
+         34: aload 4
+         36: iconst_0
+         37: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         42: pop
+         43: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         46: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         49: aload_3
+         50: aload 4
+         52: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         55: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         58: ireturn
+         59: aload_3
+         60: aload 4
+         62: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         65: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         68: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4543ad0>, <javatools.JavaExceptionInfo object at 0x7fbfd4540750>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 赋能(android.content.ComponentName,android.os.IBinder,int):boolean  desc=(Landroid/content/ComponentName;Landroid/os/IBinder;I)Z
+    code (43 insns, max_stack=11, max_locals=6):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore 4
+          5: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          8: dup
+          9: dup
+         10: astore 5
+         12: aload_0
+         13: aload 4
+         15: iload_3
+         16: aload 4
+         18: aload_2
+         19: aload 4
+         21: aload_1
+         22: aload 4
+         24: ldc // MundoActivityManagerService
+         26: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         29: iconst_0
+         30: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         33: invokevirtual // ('android/os/Parcel', ('writeStrongBinder', '(Landroid/os/IBinder;)V'))
+         36: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+         39: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         42: iconst_4
+         43: aload 4
+         45: aload 5
+         47: iconst_0
+         48: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         53: pop
+         54: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         57: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         60: ifeq -> 67
+         63: iconst_1
+         64: goto -> 68
+         67: iconst_0
+         68: aload 4
+         70: aload 5
+         72: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         75: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         78: ireturn
+         79: aload 4
+         81: aload 5
+         83: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         86: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         89: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4558b10>, <javatools.JavaExceptionInfo object at 0x7fbfd45598d0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 抓手(android.content.Intent,android.os.IBinder,java.lang.String):int  desc=(Landroid/content/Intent;Landroid/os/IBinder;Ljava/lang/String;)I
+    code (39 insns, max_stack=11, max_locals=6):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore 4
+          5: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          8: dup
+          9: dup
+         10: astore 5
+         12: aload_0
+         13: aload 4
+         15: aload_3
+         16: aload 4
+         18: aload_2
+         19: aload 4
+         21: aload_1
+         22: aload 4
+         24: ldc // MundoActivityManagerService
+         26: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         29: iconst_0
+         30: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         33: invokevirtual // ('android/os/Parcel', ('writeStrongBinder', '(Landroid/os/IBinder;)V'))
+         36: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         39: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         42: iconst_5
+         43: aload 4
+         45: aload 5
+         47: iconst_0
+         48: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         53: pop
+         54: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         57: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         60: aload 4
+         62: aload 5
+         64: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         67: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         70: ireturn
+         71: aload 4
+         73: aload 5
+         75: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         78: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         81: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd455ab50>, <javatools.JavaExceptionInfo object at 0x7fbfd455ab90>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 中台(android.os.IBinder):boolean  desc=(Landroid/os/IBinder;)Z
+    code (36 insns, max_stack=7, max_locals=4):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_2
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore_3
+         10: aload_0
+         11: aload_2
+         12: aload_1
+         13: aload_2
+         14: ldc // MundoActivityManagerService
+         16: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         19: invokevirtual // ('android/os/Parcel', ('writeStrongBinder', '(Landroid/os/IBinder;)V'))
+         22: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         25: bipush 6
+         27: aload_2
+         28: aload_3
+         29: iconst_0
+         30: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         35: pop
+         36: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         39: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         42: ifeq -> 49
+         45: iconst_1
+         46: goto -> 50
+         49: iconst_0
+         50: aload_2
+         51: aload_3
+         52: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         55: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         58: ireturn
+         59: aload_2
+         60: aload_3
+         61: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         64: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         67: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd455b410>, <javatools.JavaExceptionInfo object at 0x7fbfd455b450>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 赋能(android.os.IBinder,android.content.Intent,android.os.IBinder):boolean  desc=(Landroid/os/IBinder;Landroid/content/Intent;Landroid/os/IBinder;)Z
+    code (43 insns, max_stack=11, max_locals=6):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore 4
+          5: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          8: dup
+          9: dup
+         10: astore 5
+         12: aload_0
+         13: aload 4
+         15: aload_3
+         16: aload 4
+         18: aload_2
+         19: aload 4
+         21: aload_1
+         22: aload 4
+         24: ldc // MundoActivityManagerService
+         26: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         29: invokevirtual // ('android/os/Parcel', ('writeStrongBinder', '(Landroid/os/IBinder;)V'))
+         32: iconst_0
+         33: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         36: invokevirtual // ('android/os/Parcel', ('writeStrongBinder', '(Landroid/os/IBinder;)V'))
+         39: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         42: bipush 7
+         44: aload 4
+         46: aload 5
+         48: iconst_0
+         49: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         54: pop
+         55: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         58: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         61: ifeq -> 68
+         64: iconst_1
+         65: goto -> 69
+         68: iconst_0
+         69: aload 4
+         71: aload 5
+         73: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         76: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         79: ireturn
+         80: aload 4
+         82: aload 5
+         84: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         87: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         90: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd455bc10>, <javatools.JavaExceptionInfo object at 0x7fbfd455bc50>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 赋能(android.content.ComponentName,java.lang.String):android.os.IBinder  desc=(Landroid/content/ComponentName;Ljava/lang/String;)Landroid/os/IBinder;
+    code (36 insns, max_stack=9, max_locals=5):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_3
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore 4
+         11: aload_0
+         12: aload_3
+         13: aload_2
+         14: aload_3
+         15: aload_1
+         16: aload_3
+         17: ldc // MundoActivityManagerService
+         19: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         22: iconst_0
+         23: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         26: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         29: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         32: bipush 8
+         34: aload_3
+         35: aload 4
+         37: iconst_0
+         38: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         43: pop
+         44: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         47: invokevirtual // ('android/os/Parcel', ('readStrongBinder', '()Landroid/os/IBinder;'))
+         50: aload_3
+         51: aload 4
+         53: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         56: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         59: areturn
+         60: aload_3
+         61: aload 4
+         63: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         66: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         69: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd456c550>, <javatools.JavaExceptionInfo object at 0x7fbfd456c590>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 漏斗(int):java.util.ArrayList  desc=(I)Ljava/util/ArrayList;
+    code (33 insns, max_stack=7, max_locals=4):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_2
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore_3
+         10: aload_0
+         11: aload_2
+         12: iload_1
+         13: aload_2
+         14: ldc // MundoActivityManagerService
+         16: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         19: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+         22: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         25: bipush 9
+         27: aload_2
+         28: aload_3
+         29: iconst_0
+         30: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         35: pop
+         36: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         39: getstatic // ('android/app/ActivityManager$RunningAppProcessInfo', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+         42: invokevirtual // ('android/os/Parcel', ('createTypedArrayList', '(Landroid/os/Parcelable$Creator;)Ljava/util/ArrayList;'))
+         45: aload_2
+         46: aload_3
+         47: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         50: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         53: areturn
+         54: aload_2
+         55: aload_3
+         56: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         59: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         62: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd456d110>, <javatools.JavaExceptionInfo object at 0x7fbfd456d150>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 闭环(int):java.lang.String[]  desc=(I)[Ljava/lang/String;
+    code (32 insns, max_stack=7, max_locals=4):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_2
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore_3
+         10: aload_0
+         11: aload_2
+         12: iload_1
+         13: aload_2
+         14: ldc // MundoActivityManagerService
+         16: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         19: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+         22: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         25: bipush 10
+         27: aload_2
+         28: aload_3
+         29: iconst_0
+         30: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         35: pop
+         36: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         39: invokevirtual // ('android/os/Parcel', ('createStringArray', '()[Ljava/lang/String;'))
+         42: aload_2
+         43: aload_3
+         44: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         47: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         50: areturn
+         51: aload_2
+         52: aload_3
+         53: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         56: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         59: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd456e1d0>, <javatools.JavaExceptionInfo object at 0x7fbfd456e210>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(int,android.os.IBinder,android.content.IntentFilter):void  desc=(ILandroid/os/IBinder;Landroid/content/IntentFilter;)V
+    code (29 insns, max_stack=10, max_locals=5):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: dup
+          4: astore 4
+          6: aload_0
+          7: aload 4
+          9: aload_3
+         10: aload 4
+         12: aload_2
+         13: aload 4
+         15: iload_1
+         16: aload 4
+         18: ldc // MundoActivityManagerService
+         20: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         23: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+         26: invokevirtual // ('android/os/Parcel', ('writeStrongBinder', '(Landroid/os/IBinder;)V'))
+         29: iconst_0
+         30: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         33: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         36: bipush 11
+         38: aload 4
+         40: aconst_null
+         41: iconst_1
+         42: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         47: pop
+         48: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         51: return
+         52: aload 4
+         54: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         57: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd456f1d0>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 抓手(android.os.IBinder):void  desc=(Landroid/os/IBinder;)V
+    code (22 insns, max_stack=6, max_locals=3):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: dup
+          4: astore_2
+          5: aload_0
+          6: aload_2
+          7: aload_1
+          8: aload_2
+          9: ldc // MundoActivityManagerService
+         11: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         14: invokevirtual // ('android/os/Parcel', ('writeStrongBinder', '(Landroid/os/IBinder;)V'))
+         17: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         20: bipush 12
+         22: aload_2
+         23: aconst_null
+         24: iconst_1
+         25: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         30: pop
+         31: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         34: return
+         35: aload_2
+         36: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         39: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd456ff10>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 抓手(android.content.Intent,java.lang.String):int  desc=(Landroid/content/Intent;Ljava/lang/String;)I
+    code (36 insns, max_stack=9, max_locals=5):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_3
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore 4
+         11: aload_0
+         12: aload_3
+         13: aload_2
+         14: aload_3
+         15: aload_1
+         16: aload_3
+         17: ldc // MundoActivityManagerService
+         19: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         22: iconst_0
+         23: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         26: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         29: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         32: bipush 13
+         34: aload_3
+         35: aload 4
+         37: iconst_0
+         38: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         43: pop
+         44: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         47: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         50: aload_3
+         51: aload 4
+         53: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         56: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         59: ireturn
+         60: aload_3
+         61: aload 4
+         63: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         66: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         69: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4574a50>, <javatools.JavaExceptionInfo object at 0x7fbfd4574a90>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 闭环(java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;)V
+    code (25 insns, max_stack=8, max_locals=4):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: dup
+          4: astore_3
+          5: aload_0
+          6: aload_3
+          7: aload_2
+          8: aload_3
+          9: aload_1
+         10: aload_3
+         11: ldc // MundoActivityManagerService
+         13: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         16: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         19: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         22: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         25: bipush 14
+         27: aload_3
+         28: aconst_null
+         29: iconst_1
+         30: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         35: pop
+         36: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         39: return
+         40: aload_3
+         41: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         44: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4541290>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 漏斗(java.lang.String,java.lang.String):boolean  desc=(Ljava/lang/String;Ljava/lang/String;)Z
+    code (39 insns, max_stack=9, max_locals=5):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_3
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore 4
+         11: aload_0
+         12: aload_3
+         13: aload_2
+         14: aload_3
+         15: aload_1
+         16: aload_3
+         17: ldc // MundoActivityManagerService
+         19: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         22: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         25: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         28: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         31: bipush 15
+         33: aload_3
+         34: aload 4
+         36: iconst_0
+         37: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         42: pop
+         43: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         46: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+         49: ifeq -> 56
+         52: iconst_1
+         53: goto -> 57
+         56: iconst_0
+         57: aload_3
+         58: aload 4
+         60: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         63: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         66: ireturn
+         67: aload_3
+         68: aload 4
+         70: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         73: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         76: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4575390>, <javatools.JavaExceptionInfo object at 0x7fbfd45753d0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 闭环():void  desc=()V
+    code (19 insns, max_stack=6, max_locals=2):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: dup
+          4: astore_1
+          5: aload_0
+          6: aload_1
+          7: ldc // MundoActivityManagerService
+          9: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         12: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         15: bipush 16
+         17: aload_1
+         18: aconst_null
+         19: iconst_1
+         20: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         25: pop
+         26: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         29: return
+         30: aload_1
+         31: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         34: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4575bd0>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 闭环(android.content.Intent,java.lang.String):android.os.IBinder  desc=(Landroid/content/Intent;Ljava/lang/String;)Landroid/os/IBinder;
+    code (36 insns, max_stack=9, max_locals=5):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: astore_3
+          4: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          7: dup
+          8: dup
+          9: astore 4
+         11: aload_0
+         12: aload_3
+         13: aload_2
+         14: aload_3
+         15: aload_1
+         16: aload_3
+         17: ldc // MundoActivityManagerService
+         19: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         22: iconst_0
+         23: invokestatic // ('top/bienvenido/date_24323/比心', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+         26: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         29: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         32: bipush 17
+         34: aload_3
+         35: aload 4
+         37: iconst_0
+         38: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         43: pop
+         44: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         47: invokevirtual // ('android/os/Parcel', ('readStrongBinder', '()Landroid/os/IBinder;'))
+         50: aload_3
+         51: aload 4
+         53: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         56: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         59: areturn
+         60: aload_3
+         61: aload 4
+         63: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         66: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         69: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4576090>, <javatools.JavaExceptionInfo object at 0x7fbfd45760d0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 平台(java.lang.String):void  desc=(Ljava/lang/String;)V
+    code (30 insns, max_stack=8, max_locals=4):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: dup
+          4: astore_2
+          5: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          8: dup
+          9: dup
+         10: astore_3
+         11: aload_0
+         12: aload_2
+         13: aload_1
+         14: aload_2
+         15: ldc // MundoActivityManagerService
+         17: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         20: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         23: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         26: bipush 18
+         28: aload_2
+         29: aload_3
+         30: iconst_0
+         31: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         36: pop
+         37: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         40: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         43: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         46: return
+         47: aload_2
+         48: aload_3
+         49: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         52: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         55: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4576510>, <javatools.JavaExceptionInfo object at 0x7fbfd4576550>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 赋能(java.lang.String,java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    code (36 insns, max_stack=12, max_locals=6):
+          0: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          3: dup
+          4: astore 4
+          6: invokestatic // ('android/os/Parcel', ('obtain', '()Landroid/os/Parcel;'))
+          9: dup
+         10: dup
+         11: astore 5
+         13: aload_0
+         14: aload 4
+         16: aload_3
+         17: aload 4
+         19: aload_2
+         20: aload 4
+         22: aload_1
+         23: aload 4
+         25: ldc // MundoActivityManagerService
+         27: invokevirtual // ('android/os/Parcel', ('writeInterfaceToken', '(Ljava/lang/String;)V'))
+         30: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         33: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         36: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         39: getfield // ('top/bienvenido/date_24323/优秀', ('赋能', 'Landroid/os/IBinder;'))
+         42: bipush 19
+         44: aload 4
+         46: aload 5
+         48: iconst_0
+         49: invokeinterface // ('android/os/IBinder', ('transact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z')) 5 0
+         54: pop
+         55: invokevirtual // ('android/os/Parcel', ('readException', '()V'))
+         58: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         61: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         64: return
+         65: aload 4
+         67: aload 5
+         69: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         72: invokevirtual // ('android/os/Parcel', ('recycle', '()V'))
+         75: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4576690>, <javatools.JavaExceptionInfo object at 0x7fbfd45766d0>)
+

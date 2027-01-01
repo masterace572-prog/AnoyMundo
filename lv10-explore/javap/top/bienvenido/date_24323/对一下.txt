@@ -1,0 +1,193 @@
+class top.bienvenido.date_24323.对一下
+  super java.util.ArrayList
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680880>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能:android.os.IBinder  desc=Landroid/os/IBinder;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 抓手:top.bienvenido.date_24323.品牌  desc=Ltop/bienvenido/date_24323/品牌;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <init>(android.os.IBinder,top.bienvenido.date_24323.品牌):void  desc=(Landroid/os/IBinder;Ltop/bienvenido/date_24323/品牌;)V
+    code (9 insns, max_stack=3, max_locals=3):
+          0: aload_0
+          1: dup
+          2: dup
+          3: invokespecial // ('java/util/ArrayList', ('<init>', '()V'))
+          6: aload_1
+          7: putfield // ('top/bienvenido/date_24323/对一下', ('赋能', 'Landroid/os/IBinder;'))
+         10: aload_2
+         11: putfield // ('top/bienvenido/date_24323/对一下', ('抓手', 'Ltop/bienvenido/date_24323/品牌;'))
+         14: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> equals(java.lang.Object):boolean  desc=(Ljava/lang/Object;)Z
+    code (7 insns, max_stack=2, max_locals=2):
+          0: aload_0
+          1: aload_1
+          2: if_acmpne -> 7
+          5: iconst_1
+          6: ireturn
+          7: iconst_0
+          8: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> hashCode():int  desc=()I
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokestatic // ('java/lang/System', ('identityHashCode', '(Ljava/lang/Object;)I'))
+          4: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(android.content.IntentFilter):boolean  desc=(Landroid/content/IntentFilter;)Z
+    code (108 insns, max_stack=3, max_locals=7):
+          0: aload_0
+          1: iconst_0
+          2: istore_2
+          3: invokespecial // ('java/util/ArrayList', ('size', '()I'))
+          6: istore_3
+          7: iload_2
+          8: iload_3
+          9: if_icmpge -> 239
+         12: aload_0
+         13: iload_2
+         14: invokevirtual // ('java/util/AbstractList', ('get', '(I)Ljava/lang/Object;'))
+         17: checkcast // android/content/IntentFilter
+         20: dup
+         21: astore 4
+         23: invokevirtual // ('android/content/IntentFilter', ('countActions', '()I'))
+         26: dup
+         27: istore 5
+         29: aload_1
+         30: invokevirtual // ('android/content/IntentFilter', ('countActions', '()I'))
+         33: if_icmpeq -> 39
+         36: goto -> 233
+         39: iconst_0
+         40: istore 6
+         42: iload 6
+         44: iload 5
+         46: if_icmpge -> 72
+         49: aload_1
+         50: aload 4
+         52: iload 6
+         54: invokevirtual // ('android/content/IntentFilter', ('getAction', '(I)Ljava/lang/String;'))
+         57: invokevirtual // ('android/content/IntentFilter', ('hasAction', '(Ljava/lang/String;)Z'))
+         60: ifne -> 66
+         63: goto -> 233
+         66: iinc 6, 1
+         69: goto -> 42
+         72: aload 4
+         74: invokevirtual // ('android/content/IntentFilter', ('countCategories', '()I'))
+         77: dup
+         78: istore 5
+         80: aload_1
+         81: invokevirtual // ('android/content/IntentFilter', ('countCategories', '()I'))
+         84: if_icmpeq -> 90
+         87: goto -> 233
+         90: iconst_0
+         91: istore 6
+         93: iload 6
+         95: iload 5
+         97: if_icmpge -> 123
+        100: aload_1
+        101: aload 4
+        103: iload 6
+        105: invokevirtual // ('android/content/IntentFilter', ('getCategory', '(I)Ljava/lang/String;'))
+        108: invokevirtual // ('android/content/IntentFilter', ('hasCategory', '(Ljava/lang/String;)Z'))
+        111: ifne -> 117
+        114: goto -> 233
+        117: iinc 6, 1
+        120: goto -> 93
+        123: aload 4
+        125: invokevirtual // ('android/content/IntentFilter', ('countDataTypes', '()I'))
+        128: aload_1
+        129: invokevirtual // ('android/content/IntentFilter', ('countDataTypes', '()I'))
+        132: if_icmpeq -> 138
+        135: goto -> 233
+        138: aload 4
+        140: invokevirtual // ('android/content/IntentFilter', ('countDataSchemes', '()I'))
+        143: dup
+        144: istore 5
+        146: aload_1
+        147: invokevirtual // ('android/content/IntentFilter', ('countDataSchemes', '()I'))
+        150: if_icmpeq -> 156
+        153: goto -> 233
+        156: iconst_0
+        157: istore 6
+        159: iload 6
+        161: iload 5
+        163: if_icmpge -> 189
+        166: aload_1
+        167: aload 4
+        169: iload 6
+        171: invokevirtual // ('android/content/IntentFilter', ('getDataScheme', '(I)Ljava/lang/String;'))
+        174: invokevirtual // ('android/content/IntentFilter', ('hasDataScheme', '(Ljava/lang/String;)Z'))
+        177: ifne -> 183
+        180: goto -> 233
+        183: iinc 6, 1
+        186: goto -> 159
+        189: aload 4
+        191: invokevirtual // ('android/content/IntentFilter', ('countDataAuthorities', '()I'))
+        194: aload_1
+        195: invokevirtual // ('android/content/IntentFilter', ('countDataAuthorities', '()I'))
+        198: if_icmpeq -> 204
+        201: goto -> 233
+        204: aload 4
+        206: invokevirtual // ('android/content/IntentFilter', ('countDataPaths', '()I'))
+        209: aload_1
+        210: invokevirtual // ('android/content/IntentFilter', ('countDataPaths', '()I'))
+        213: if_icmpeq -> 219
+        216: goto -> 233
+        219: aload 4
+        221: invokevirtual // ('android/content/IntentFilter', ('countDataSchemeSpecificParts', '()I'))
+        224: aload_1
+        225: invokevirtual // ('android/content/IntentFilter', ('countDataSchemeSpecificParts', '()I'))
+        228: if_icmpne -> 233
+        231: iconst_1
+        232: ireturn
+        233: iinc 2, 1
+        236: goto -> 7
+        239: iconst_0
+        240: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> contains(java.lang.Object):boolean  desc=(Ljava/lang/Object;)Z
+    code (10 insns, max_stack=2, max_locals=2):
+          0: aload_1
+          1: instanceof // top/bienvenido/date_24323/封装
+          4: ifne -> 9
+          7: iconst_0
+          8: ireturn
+          9: aload_0
+         10: aload_1
+         11: checkcast // top/bienvenido/date_24323/封装
+         14: invokespecial // ('java/util/ArrayList', ('contains', '(Ljava/lang/Object;)Z'))
+         17: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> indexOf(java.lang.Object):int  desc=(Ljava/lang/Object;)I
+    code (10 insns, max_stack=2, max_locals=2):
+          0: aload_1
+          1: instanceof // top/bienvenido/date_24323/封装
+          4: ifne -> 9
+          7: iconst_m1
+          8: ireturn
+          9: aload_0
+         10: aload_1
+         11: checkcast // top/bienvenido/date_24323/封装
+         14: invokespecial // ('java/util/ArrayList', ('indexOf', '(Ljava/lang/Object;)I'))
+         17: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> lastIndexOf(java.lang.Object):int  desc=(Ljava/lang/Object;)I
+    code (10 insns, max_stack=2, max_locals=2):
+          0: aload_1
+          1: instanceof // top/bienvenido/date_24323/封装
+          4: ifne -> 9
+          7: iconst_m1
+          8: ireturn
+          9: aload_0
+         10: aload_1
+         11: checkcast // top/bienvenido/date_24323/封装
+         14: invokespecial // ('java/util/ArrayList', ('lastIndexOf', '(Ljava/lang/Object;)I'))
+         17: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> remove(java.lang.Object):boolean  desc=(Ljava/lang/Object;)Z
+    code (10 insns, max_stack=2, max_locals=2):
+          0: aload_1
+          1: instanceof // top/bienvenido/date_24323/封装
+          4: ifne -> 9
+          7: iconst_0
+          8: ireturn
+          9: aload_0
+         10: aload_1
+         11: checkcast // top/bienvenido/date_24323/封装
+         14: invokespecial // ('java/util/ArrayList', ('remove', '(Ljava/lang/Object;)Z'))
+         17: ireturn
+

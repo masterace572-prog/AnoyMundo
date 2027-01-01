@@ -1,0 +1,37 @@
+class top.bienvenido.date_24323.回跳
+  super top.bienvenido.date_24323.触发
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680880>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('top/bienvenido/date_24323/触发', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能(java.lang.Object,java.lang.reflect.Method,java.lang.Object[]):java.lang.Object  desc=(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    code (22 insns, max_stack=4, max_locals=4):
+          0: aload_0
+          1: aload_1
+          2: aload_2
+          3: aload_3
+          4: invokespecial // ('top/bienvenido/date_24323/触发', ('赋能', '(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;'))
+          7: dup
+          8: astore_0
+          9: ifnonnull -> 33
+         12: getstatic // ('top/bienvenido/date_24323/护城河', ('赋能', 'Ltop/bienvenido/date_24323/护城河;'))
+         15: pop
+         16: getstatic // ('top/bienvenido/date_24323/护城河', ('抓手', 'Lsun/misc/Unsafe;'))
+         19: ldc // android/app/usage/StorageStats
+         21: invokevirtual // ('sun/misc/Unsafe', ('allocateInstance', '(Ljava/lang/Class;)Ljava/lang/Object;'))
+         24: astore_0
+         25: goto -> 31
+         28: pop
+         29: aconst_null
+         30: astore_0
+         31: aload_0
+         32: areturn
+         33: aload_0
+         34: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd454ee90>, <javatools.JavaExceptionInfo object at 0x7fbfd454ee50>)
+

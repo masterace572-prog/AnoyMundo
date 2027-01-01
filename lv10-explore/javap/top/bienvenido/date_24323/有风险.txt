@@ -1,0 +1,100 @@
+class top.bienvenido.date_24323.有风险
+  super top.bienvenido.date_24323.开场子
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 同步:android.accounts.Account  desc=Landroid/accounts/Account;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 对齐:java.lang.String[]  desc=[Ljava/lang/String;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> <init>(android.accounts.IAccountManagerResponse,android.accounts.Account,java.lang.String[]):void  desc=(Landroid/accounts/IAccountManagerResponse;Landroid/accounts/Account;[Ljava/lang/String;)V
+    code (22 insns, max_stack=10, max_locals=5):
+          0: aload_0
+          1: dup
+          2: dup
+          3: aload_2
+          4: dup
+          5: getfield // ('android/accounts/Account', ('type', 'Ljava/lang/String;'))
+          8: astore_0
+          9: getfield // ('android/accounts/Account', ('name', 'Ljava/lang/String;'))
+         12: astore 4
+         14: aload_1
+         15: aload_0
+         16: iconst_0
+         17: iconst_1
+         18: aload 4
+         20: iconst_0
+         21: iconst_0
+         22: invokespecial // ('top/bienvenido/date_24323/开场子', ('<init>', '(Landroid/accounts/IAccountManagerResponse;Ljava/lang/String;ZZLjava/lang/String;ZZ)V'))
+         25: aload_2
+         26: putfield // ('top/bienvenido/date_24323/有风险', ('同步', 'Landroid/accounts/Account;'))
+         29: aload_3
+         30: putfield // ('top/bienvenido/date_24323/有风险', ('对齐', '[Ljava/lang/String;'))
+         33: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 对齐():void  desc=()V
+    code (25 insns, max_stack=4, max_locals=3):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/开场子', ('给到', 'Landroid/accounts/IAccountAuthenticator;'))
+          4: dup
+          5: astore_1
+          6: ifnull -> 33
+          9: aload_1
+         10: aload_0
+         11: dup
+         12: getfield // ('top/bienvenido/date_24323/有风险', ('同步', 'Landroid/accounts/Account;'))
+         15: astore_1
+         16: getfield // ('top/bienvenido/date_24323/有风险', ('对齐', '[Ljava/lang/String;'))
+         19: astore_2
+         20: aload_0
+         21: aload_1
+         22: aload_2
+         23: invokeinterface // ('android/accounts/IAccountAuthenticator', ('hasFeatures', '(Landroid/accounts/IAccountAuthenticatorResponse;Landroid/accounts/Account;[Ljav... 4 0
+         28: return
+         29: pop
+         30: goto -> 34
+         33: return
+         34: aload_0
+         35: iconst_1
+         36: ldc // remote exception
+         38: invokevirtual // ('top/bienvenido/date_24323/开场子', ('onError', '(ILjava/lang/String;)V'))
+         41: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45ced50>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce9d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45cfa50>, <javatools.JavaExceptionInfo object at 0x7fbfd45cd610>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> onResult(android.os.Bundle):void  desc=(Landroid/os/Bundle;)V
+    code (35 insns, max_stack=6, max_locals=2):
+          0: aload_0
+          1: invokevirtual // ('top/bienvenido/date_24323/开场子', ('同步', '()Landroid/accounts/IAccountManagerResponse;'))
+          4: dup
+          5: astore_0
+          6: ifnull -> 61
+          9: aload_1
+         10: ifnonnull -> 29
+         13: aload_0
+         14: iconst_5
+         15: ldc // null bundle
+         17: swap
+         18: swap
+         19: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onError', '(ILjava/lang/String;)V')) 3 0
+         24: return
+         25: pop
+         26: goto -> 60
+         29: aload_0
+         30: new // android/os/Bundle
+         33: dup
+         34: dup
+         35: aload_1
+         36: swap
+         37: invokespecial // ('android/os/Bundle', ('<init>', '()V'))
+         40: ldc // booleanResult
+         42: astore_0
+         43: ldc // booleanResult
+         45: iconst_0
+         46: invokevirtual // ('android/os/Bundle', ('getBoolean', '(Ljava/lang/String;Z)Z'))
+         49: aload_0
+         50: swap
+         51: invokevirtual // ('android/os/Bundle', ('putBoolean', '(Ljava/lang/String;Z)V'))
+         54: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onResult', '(Landroid/os/Bundle;)V')) 2 0
+         59: return
+         60: return
+         61: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45cd490>, <javatools.JavaExceptionInfo object at 0x7fbfd45cd190>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce5d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45cf750>)
+

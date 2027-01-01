@@ -1,0 +1,61 @@
+class top.bienvenido.date_24323.脑洞
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 抓手:kotlin.jvm.functions.Function1  desc=Lkotlin/jvm/functions/Function1;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <init>():void  desc=()V
+    code (20 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: dup
+          2: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          5: ldc // android.app.PropertyInvalidatedCache
+          7: ldc // mCache
+          9: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/String;Ljava/lang/String;)Ltop/bienvenido/date_24323/自洽;'))
+         12: putfield // ('top/bienvenido/date_24323/脑洞', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         15: getstatic // ('top/bienvenido/date_24323/抽象', ('对标', 'Z'))
+         18: ifeq -> 32
+         21: new // top/bienvenido/date_24323/脑暴
+         24: dup
+         25: astore_1
+         26: invokespecial // ('top/bienvenido/date_24323/脑暴', ('<init>', '()V'))
+         29: goto -> 38
+         32: invokedynamic // (0, ('invoke', '()Lkotlin/jvm/functions/Function1;')) 0 0
+         37: astore_1
+         38: aload_0
+         39: aload_1
+         40: putfield // ('top/bienvenido/date_24323/脑洞', ('抓手', 'Lkotlin/jvm/functions/Function1;'))
+         43: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(java.lang.Object):kotlin.Unit  desc=(Ljava/lang/Object;)Lkotlin/Unit;
+    code (5 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokestatic // ('kotlin/jvm/internal/TypeIntrinsics', ('asMutableMap', '(Ljava/lang/Object;)Ljava/util/Map;'))
+          4: invokeinterface // ('java/util/Map', ('clear', '()V')) 1 0
+          9: getstatic // ('kotlin/Unit', ('INSTANCE', 'Lkotlin/Unit;'))
+         12: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(java.lang.Class,java.lang.String):void  desc=(Ljava/lang/Class;Ljava/lang/String;)V
+    code (20 insns, max_stack=3, max_locals=3):
+          0: aload_1
+          1: aload_0
+          2: dup
+          3: getfield // ('top/bienvenido/date_24323/脑洞', ('抓手', 'Lkotlin/jvm/functions/Function1;'))
+          6: astore_0
+          7: getfield // ('top/bienvenido/date_24323/脑洞', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         10: astore_1
+         11: aload_2
+         12: invokestatic // ('top/bienvenido/date_24323/真香', ('中台', '(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;'))
+         15: dup
+         16: astore_2
+         17: ifnonnull -> 21
+         20: return
+         21: aload_0
+         22: aload_1
+         23: aload_2
+         24: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         27: invokeinterface // ('kotlin/jvm/functions/Function1', ('invoke', '(Ljava/lang/Object;)Ljava/lang/Object;')) 2 0
+         32: pop
+         33: return
+

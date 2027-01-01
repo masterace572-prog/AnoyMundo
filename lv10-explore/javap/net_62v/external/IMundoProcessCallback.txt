@@ -1,0 +1,24 @@
+class net_62v.external.IMundoProcessCallback
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680880>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cba0> onCreate(java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;)V
+    code (1 insns, max_stack=0, max_locals=3):
+          0: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cba0> onCreate(java.lang.String,java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    code (5 insns, max_stack=3, max_locals=4):
+          0: aload_0
+          1: aload_1
+          2: aload_2
+          3: invokeinterface // ('net_62v/external/IMundoProcessCallback', ('onCreate', '(Ljava/lang/String;Ljava/lang/String;)V')) 3 0
+          8: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cba0> onInitialized():void  desc=()V
+    code (1 insns, max_stack=0, max_locals=1):
+          0: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cba0> shouldInterpretFacebookBrowser():boolean  desc=()Z
+    code (2 insns, max_stack=1, max_locals=1):
+          0: iconst_0
+          1: ireturn
+

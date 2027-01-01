@@ -1,0 +1,47 @@
+class top.bienvenido.date_24323.吃透
+  super top.bienvenido.date_24323.触发
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('top/bienvenido/date_24323/触发', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 赋能(java.lang.Object,java.lang.reflect.Method,java.lang.Object[]):java.lang.Object  desc=(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    code (32 insns, max_stack=4, max_locals=5):
+          0: getstatic // ('top/bienvenido/date_24323/抽象', ('对齐', 'Z'))
+          3: ifeq -> 36
+          6: aload_3
+          7: ldc // android/content/AttributionSourceState
+          9: invokestatic // ('top/bienvenido/date_24323/触达', ('赋能', '([Ljava/lang/Object;Ljava/lang/Class;)Ljava/lang/Object;'))
+         12: checkcast // android/content/AttributionSourceState
+         15: dup
+         16: astore 4
+         18: ifnull -> 36
+         21: aload 4
+         23: getstatic // ('top/bienvenido/date_24323/风口', ('抓手', 'Ljava/lang/String;'))
+         26: putfield // ('android/content/AttributionSourceState', ('packageName', 'Ljava/lang/String;'))
+         29: goto -> 53
+         32: pop
+         33: goto -> 53
+         36: aload_3
+         37: iconst_2
+         38: aaload
+         39: instanceof // java/lang/String
+         42: ifeq -> 53
+         45: aload_3
+         46: iconst_2
+         47: getstatic // ('top/bienvenido/date_24323/风口', ('抓手', 'Ljava/lang/String;'))
+         50: swap
+         51: swap
+         52: aastore
+         53: aload_0
+         54: aload_1
+         55: aload_2
+         56: aload_3
+         57: invokespecial // ('top/bienvenido/date_24323/触发', ('赋能', '(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;'))
+         60: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4580110>, <javatools.JavaExceptionInfo object at 0x7fbfd4582210>, <javatools.JavaExceptionInfo object at 0x7fbfd45800d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45d0450>, <javatools.JavaExceptionInfo object at 0x7fbfd45d00d0>)
+

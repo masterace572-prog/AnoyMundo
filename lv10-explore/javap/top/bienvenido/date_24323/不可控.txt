@@ -1,0 +1,52 @@
+class top.bienvenido.date_24323.不可控
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680940>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能:kotlin.jvm.functions.Function0  desc=Lkotlin/jvm/functions/Function0;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 抓手:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 中台:top.bienvenido.date_24323.自洽  desc=Ltop/bienvenido/date_24323/自洽;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能(android.window.WindowContainerToken):android.window.WindowContainerToken  desc=(Landroid/window/WindowContainerToken;)Landroid/window/WindowContainerToken;
+    code (2 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能():android.window.WindowContainerToken  desc=()Landroid/window/WindowContainerToken;
+    code (13 insns, max_stack=5, max_locals=1):
+          0: new // android/window/WindowContainerToken
+          3: dup
+          4: dup
+          5: new // top/bienvenido/date_24323/强依赖
+          8: dup
+          9: invokespecial // ('top/bienvenido/date_24323/强依赖', ('<init>', '()V'))
+         12: invokespecial // ('android/window/WindowContainerToken', ('<init>', '(Landroid/window/IWindowContainerToken;)V'))
+         15: invokedynamic // (0, ('invoke', '(Landroid/window/WindowContainerToken;)Lkotlin/jvm/functions/Function0;')) 0 0
+         20: putstatic // ('top/bienvenido/date_24323/不可控', ('赋能', 'Lkotlin/jvm/functions/Function0;'))
+         23: areturn
+         24: pop
+         25: aconst_null
+         26: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4540f90>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <clinit>():void  desc=()V
+    code (19 insns, max_stack=2, max_locals=1):
+          0: invokedynamic // (1, ('invoke', '()Lkotlin/jvm/functions/Function0;')) 0 0
+          5: putstatic // ('top/bienvenido/date_24323/不可控', ('赋能', 'Lkotlin/jvm/functions/Function0;'))
+          8: getstatic // ('top/bienvenido/date_24323/抽象', ('给到', 'Z'))
+         11: ifeq -> 24
+         14: ldc // android/app/TaskInfo
+         16: ldc // token
+         18: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/Class;Ljava/lang/String;)Ltop/bienvenido/date_24323/自洽;'))
+         21: goto -> 27
+         24: getstatic // ('top/bienvenido/date_24323/自洽', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         27: putstatic // ('top/bienvenido/date_24323/不可控', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         30: getstatic // ('top/bienvenido/date_24323/抽象', ('平台', 'Z'))
+         33: ifeq -> 46
+         36: ldc // android/app/TaskInfo
+         38: ldc // isVisible
+         40: invokestatic // ('top/bienvenido/date_24323/真香', ('赋能', '(Ljava/lang/Class;Ljava/lang/String;)Ltop/bienvenido/date_24323/自洽;'))
+         43: goto -> 49
+         46: getstatic // ('top/bienvenido/date_24323/自洽', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         49: putstatic // ('top/bienvenido/date_24323/不可控', ('中台', 'Ltop/bienvenido/date_24323/自洽;'))
+         52: return
+

@@ -1,0 +1,27 @@
+class top.bienvenido.date_24323.下沉
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680ac0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能:int[]  desc=[I
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 抓手:java.lang.Class[]  desc=[Ljava/lang/Class;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 中台:java.lang.Object[]  desc=[Ljava/lang/Object;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 闭环:java.lang.String[]  desc=[Ljava/lang/String;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <clinit>():void  desc=()V
+    code (13 insns, max_stack=1, max_locals=1):
+          0: iconst_0
+          1: newarray 10
+          3: putstatic // ('top/bienvenido/date_24323/下沉', ('赋能', '[I'))
+          6: iconst_0
+          7: anewarray // java/lang/Class
+         10: putstatic // ('top/bienvenido/date_24323/下沉', ('抓手', '[Ljava/lang/Class;'))
+         13: iconst_0
+         14: anewarray // java/lang/Object
+         17: putstatic // ('top/bienvenido/date_24323/下沉', ('中台', '[Ljava/lang/Object;'))
+         20: iconst_0
+         21: anewarray // java/lang/String
+         24: putstatic // ('top/bienvenido/date_24323/下沉', ('闭环', '[Ljava/lang/String;'))
+         27: return
+

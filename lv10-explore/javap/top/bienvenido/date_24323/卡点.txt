@@ -1,0 +1,91 @@
+class top.bienvenido.date_24323.卡点
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680880>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能(android.os.Bundle):void  desc=(Landroid/os/Bundle;)V
+    code (61 insns, max_stack=5, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/卡位', ('闭环', 'Ljava/util/ArrayList;'))
+          3: invokevirtual // ('java/util/ArrayList', ('iterator', '()Ljava/util/Iterator;'))
+          6: astore_1
+          7: aload_1
+          8: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+         13: ifeq -> 36
+         16: aload_1
+         17: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+         22: checkcast // kotlin/jvm/functions/Function1
+         25: aload_0
+         26: invokeinterface // ('kotlin/jvm/functions/Function1', ('invoke', '(Ljava/lang/Object;)Ljava/lang/Object;')) 2 0
+         31: pop
+         32: goto -> 7
+         35: pop
+         36: aload_0
+         37: ldc // https://www.62v.net/jnative/binder
+         39: invokevirtual // ('android/os/Bundle', ('getBinder', '(Ljava/lang/String;)Landroid/os/IBinder;'))
+         42: dup
+         43: astore_1
+         44: ifnull -> 113
+         47: aload_0
+         48: aload_1
+         49: new // top/bienvenido/date_24323/姿态
+         52: dup
+         53: aload_1
+         54: invokespecial // ('top/bienvenido/date_24323/姿态', ('<init>', '(Landroid/os/IBinder;)V'))
+         57: iconst_0
+         58: invokeinterface // ('android/os/IBinder', ('linkToDeath', '(Landroid/os/IBinder$DeathRecipient;I)V')) 3 0
+         63: getstatic // ('java/lang/Integer', ('TYPE', 'Ljava/lang/Class;'))
+         66: invokevirtual // ('java/lang/Class', ('getName', '()Ljava/lang/String;'))
+         69: iconst_0
+         70: invokevirtual // ('android/os/Bundle', ('getInt', '(Ljava/lang/String;I)I'))
+         73: invokestatic // ('java/lang/String', ('valueOf', '(I)Ljava/lang/String;'))
+         76: astore_0
+         77: iconst_2
+         78: anewarray // java/lang/Object
+         81: dup
+         82: dup
+         83: astore_2
+         84: iconst_0
+         85: aload_1
+         86: aastore
+         87: iconst_1
+         88: aload_0
+         89: aastore
+         90: getstatic // ('top/bienvenido/date_24323/卡位', ('闭环', 'Ljava/util/ArrayList;'))
+         93: dup
+         94: dup
+         95: astore_0
+         96: monitorentry
+         97: sipush 1001
+        100: aload_2
+        101: invokestatic // ('top/bienvenido/mundo/common/initialize/MNative', ('赋能', '(ILjava/io/Serializable;)Ljava/lang/Object;'))
+        104: pop
+        105: monitorexit
+        106: goto -> 113
+        109: aload_0
+        110: monitorexit
+        111: athrow
+        112: pop
+        113: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45d01d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45d3c50>, <javatools.JavaExceptionInfo object at 0x7fbfd45555d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4555790>, <javatools.JavaExceptionInfo object at 0x7fbfd4555710>, <javatools.JavaExceptionInfo object at 0x7fbfd4554fd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4556e10>, <javatools.JavaExceptionInfo object at 0x7fbfd4556e90>, <javatools.JavaExceptionInfo object at 0x7fbfd4556fd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4557190>, <javatools.JavaExceptionInfo object at 0x7fbfd4557050>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能():void  desc=()V
+    code (17 insns, max_stack=5, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/风口', ('赋能', 'Landroid/content/Context;'))
+          3: invokevirtual // ('android/content/Context', ('getContentResolver', '()Landroid/content/ContentResolver;'))
+          6: getstatic // ('top/bienvenido/date_24323/风口', ('抓手', 'Ljava/lang/String;'))
+          9: invokedynamic // (0, ('makeConcatWithConstants', '(Ljava/lang/String;)Ljava/lang/String;')) 0 0
+         14: invokestatic // ('android/net/Uri', ('parse', '(Ljava/lang/String;)Landroid/net/Uri;'))
+         17: ldc // method
+         19: aconst_null
+         20: aconst_null
+         21: invokevirtual // ('android/content/ContentResolver', ('call', '(Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;'...
+         24: dup
+         25: astore_0
+         26: ifnull -> 35
+         29: aload_0
+         30: invokestatic // ('top/bienvenido/date_24323/卡点', ('赋能', '(Landroid/os/Bundle;)V'))
+         33: return
+         34: pop
+         35: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4554b50>, <javatools.JavaExceptionInfo object at 0x7fbfd4555350>)
+

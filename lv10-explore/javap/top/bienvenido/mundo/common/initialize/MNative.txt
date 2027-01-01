@@ -1,0 +1,35 @@
+class top.bienvenido.mundo.common.initialize.MNative
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681780>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能:int  desc=I
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> ioctl(int,java.lang.Object):java.lang.Object  desc=(ILjava/lang/Object;)Ljava/lang/Object;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <clinit>():void  desc=()V
+    code (5 insns, max_stack=1, max_locals=1):
+          0: ldc // ixord1fyrx8dy
+          2: invokestatic // ('java/lang/System', ('loadLibrary', '(Ljava/lang/String;)V'))
+          5: return
+          6: pop
+          7: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45d3550>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能(int,java.io.Serializable):java.lang.Object  desc=(ILjava/io/Serializable;)Ljava/lang/Object;
+    code (14 insns, max_stack=2, max_locals=2):
+          0: iload_0
+          1: sipush 15698
+          4: if_icmpne -> 17
+          7: sipush 15700
+         10: invokestatic // ('top/bienvenido/mundo/common/initialize/OfflineActivationServer', ('GetUrl', '()Ljava/lang/String;'))
+         13: invokestatic // ('top/bienvenido/mundo/common/initialize/MNative', ('ioctl', '(ILjava/lang/Object;)Ljava/lang/Object;'))
+         16: pop
+         17: iload_0
+         18: aload_1
+         19: invokestatic // ('top/bienvenido/mundo/common/initialize/MNative', ('ioctl', '(ILjava/lang/Object;)Ljava/lang/Object;'))
+         22: areturn
+         23: pop
+         24: aconst_null
+         25: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4536a90>,)
+

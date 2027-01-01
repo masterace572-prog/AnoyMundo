@@ -1,0 +1,18 @@
+class top.bienvenido.mundo.common.reflection.MundoReflectionStub$Executable
+  super top.bienvenido.mundo.common.reflection.MundoReflectionStub$AccessibleObject
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681780>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> declaringClass:top.bienvenido.mundo.common.reflection.MundoReflectionStub$Class  desc=Ltop/bienvenido/mundo/common/reflection/MundoReflectionStub$Class;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> declaringClassOfOverriddenMethod:top.bienvenido.mundo.common.reflection.MundoReflectionStub$Class  desc=Ltop/bienvenido/mundo/common/reflection/MundoReflectionStub$Class;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> parameters:java.lang.Object[]  desc=[Ljava/lang/Object;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> artMethod:long  desc=J
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> accessFlags:int  desc=I
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('top/bienvenido/mundo/common/reflection/MundoReflectionStub$AccessibleObject', ('<init>', '()V'))
+          4: return
+

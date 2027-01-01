@@ -1,0 +1,99 @@
+class top.bienvenido.date_24323.留存
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681fc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能:java.lang.String[]  desc=[Ljava/lang/String;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> <clinit>():void  desc=()V
+    code (22 insns, max_stack=8, max_locals=1):
+          0: iconst_5
+          1: anewarray // java/lang/String
+          4: dup
+          5: dup2
+          6: dup2
+          7: iconst_0
+          8: ldc // com.rekoo.pubgm
+         10: aastore
+         11: iconst_1
+         12: ldc // com.pubg.krmobile
+         14: aastore
+         15: iconst_2
+         16: ldc // com.vng.pubgmobile
+         18: aastore
+         19: iconst_3
+         20: ldc // com.pubg.imobile
+         22: aastore
+         23: iconst_4
+         24: ldc // com.tencent.ig
+         26: aastore
+         27: putstatic // ('top/bienvenido/date_24323/留存', ('赋能', '[Ljava/lang/String;'))
+         30: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cd40> 赋能():void  desc=()V
+    code (64 insns, max_stack=7, max_locals=2):
+          0: getstatic // ('top/bienvenido/date_24323/留存', ('赋能', '[Ljava/lang/String;'))
+          3: getstatic // ('top/bienvenido/date_24323/水位', ('抓手', 'Ljava/lang/String;'))
+          6: invokestatic // ('kotlin/collections/ArraysKt', ('contains', '([Ljava/lang/Object;Ljava/lang/Object;)Z'))
+          9: ifeq -> 121
+         12: invokestatic // ('android/app/ActivityThread', ('currentApplication', '()Landroid/app/Application;'))
+         15: dup
+         16: astore_0
+         17: ifnull -> 121
+         20: aload_0
+         21: invokevirtual // ('android/content/Context', ('getClassLoader', '()Ljava/lang/ClassLoader;'))
+         24: dup
+         25: astore_0
+         26: ifnonnull -> 32
+         29: goto -> 121
+         32: aload_0
+         33: ldc // com.facebook.login.LoginBehavior
+         35: invokevirtual // ('java/lang/ClassLoader', ('loadClass', '(Ljava/lang/String;)Ljava/lang/Class;'))
+         38: dup
+         39: dup
+         40: dup2
+         41: ldc // NATIVE_WITH_FALLBACK
+         43: invokevirtual // ('java/lang/Class', ('getDeclaredField', '(Ljava/lang/String;)Ljava/lang/reflect/Field;'))
+         46: dup
+         47: iconst_1
+         48: invokevirtual // ('java/lang/reflect/AccessibleObject', ('setAccessible', '(Z)V'))
+         51: aconst_null
+         52: invokevirtual // ('java/lang/reflect/Field', ('get', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         55: astore_0
+         56: ldc // allowsGetTokenAuth
+         58: invokevirtual // ('java/lang/Class', ('getDeclaredField', '(Ljava/lang/String;)Ljava/lang/reflect/Field;'))
+         61: dup
+         62: iconst_1
+         63: invokevirtual // ('java/lang/reflect/AccessibleObject', ('setAccessible', '(Z)V'))
+         66: getstatic // ('java/lang/Boolean', ('FALSE', 'Ljava/lang/Boolean;'))
+         69: astore_1
+         70: aload_0
+         71: aload_1
+         72: invokevirtual // ('java/lang/reflect/Field', ('set', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         75: ldc // allowsKatanaAuth
+         77: invokevirtual // ('java/lang/Class', ('getDeclaredField', '(Ljava/lang/String;)Ljava/lang/reflect/Field;'))
+         80: dup
+         81: iconst_1
+         82: invokevirtual // ('java/lang/reflect/AccessibleObject', ('setAccessible', '(Z)V'))
+         85: aload_0
+         86: aload_1
+         87: invokevirtual // ('java/lang/reflect/Field', ('set', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         90: ldc // allowsFacebookLiteAuth
+         92: invokevirtual // ('java/lang/Class', ('getDeclaredField', '(Ljava/lang/String;)Ljava/lang/reflect/Field;'))
+         95: dup
+         96: iconst_1
+         97: invokevirtual // ('java/lang/reflect/AccessibleObject', ('setAccessible', '(Z)V'))
+        100: aload_0
+        101: aload_1
+        102: invokevirtual // ('java/lang/reflect/Field', ('set', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+        105: ldc // allowsInstagramAppAuth
+        107: invokevirtual // ('java/lang/Class', ('getDeclaredField', '(Ljava/lang/String;)Ljava/lang/reflect/Field;'))
+        110: dup
+        111: iconst_1
+        112: invokevirtual // ('java/lang/reflect/AccessibleObject', ('setAccessible', '(Z)V'))
+        115: aload_0
+        116: aload_1
+        117: invokevirtual // ('java/lang/reflect/Field', ('set', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+        120: return
+        121: return
+

@@ -1,0 +1,160 @@
+class top.bienvenido.date_24323.薅羊毛
+  super top.bienvenido.date_24323.集成
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 抓手:top.bienvenido.date_24323.薅羊毛  desc=Ltop/bienvenido/date_24323/薅羊毛;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('top/bienvenido/date_24323/集成', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <clinit>():void  desc=()V
+    code (5 insns, max_stack=2, max_locals=1):
+          0: new // top/bienvenido/date_24323/薅羊毛
+          3: dup
+          4: invokespecial // ('top/bienvenido/date_24323/薅羊毛', ('<init>', '()V'))
+          7: putstatic // ('top/bienvenido/date_24323/薅羊毛', ('抓手', 'Ltop/bienvenido/date_24323/薅羊毛;'))
+         10: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能():void  desc=()V
+    code (137 insns, max_stack=8, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/抽象', ('平台', 'Z'))
+          3: dup
+          4: istore_1
+          5: ifeq -> 25
+          8: getstatic // ('top/bienvenido/date_24323/抽象', ('响应', 'Z'))
+         11: ifne -> 25
+         14: new // top/bienvenido/date_24323/秀肌肉
+         17: dup
+         18: astore_2
+         19: invokespecial // ('top/bienvenido/date_24323/秀肌肉', ('<init>', '()V'))
+         22: goto -> 29
+         25: getstatic // ('top/bienvenido/date_24323/本我', ('中台', 'Ltop/bienvenido/date_24323/触发;'))
+         28: astore_2
+         29: aload_0
+         30: aload_2
+         31: putfield // ('top/bienvenido/date_24323/集成', ('赋能', 'Ltop/bienvenido/date_24323/触达;'))
+         34: ldc // shortcut
+         36: aload_2
+         37: aconst_null
+         38: invokestatic // ('top/bienvenido/date_24323/洞自身', ('赋能', '(Ljava/lang/String;Ltop/bienvenido/date_24323/触达;Ljava/lang/String;)Ltop/bienvenido/date_24323/出击;...
+         41: dup
+         42: astore_0
+         43: ifnonnull -> 49
+         46: goto -> 238
+         49: getstatic // ('top/bienvenido/date_24323/抽象', ('响应', 'Z'))
+         52: ifeq -> 148
+         55: aload_0
+         56: dup
+         57: dup2
+         58: new // top/bienvenido/date_24323/借东风
+         61: dup
+         62: astore_0
+         63: invokespecial // ('top/bienvenido/date_24323/借东风', ('<init>', '()V'))
+         66: getfield // ('top/bienvenido/date_24323/出击', ('赋能', 'Ltop/bienvenido/date_24323/扁平化;'))
+         69: ldc // 451961580
+         71: aload_0
+         72: invokevirtual // ('top/bienvenido/date_24323/扁平化', ('赋能', '(ILjava/lang/Object;)V'))
+         75: new // top/bienvenido/date_24323/断舍离
+         78: dup
+         79: astore_0
+         80: invokespecial // ('top/bienvenido/date_24323/断舍离', ('<init>', '()V'))
+         83: getfield // ('top/bienvenido/date_24323/出击', ('赋能', 'Ltop/bienvenido/date_24323/扁平化;'))
+         86: ldc // 532289435
+         88: aload_0
+         89: invokevirtual // ('top/bienvenido/date_24323/扁平化', ('赋能', '(ILjava/lang/Object;)V'))
+         92: iconst_3
+         93: newarray 10
+         95: dup
+         96: dup2
+         97: iconst_0
+         98: ldc // -822057436
+        100: iastore
+        101: iconst_1
+        102: ldc // 501628912
+        104: iastore
+        105: iconst_2
+        106: ldc // -658792913
+        108: iastore
+        109: getstatic // ('top/bienvenido/date_24323/本我', ('沉淀', 'Ltop/bienvenido/date_24323/私域;'))
+        112: invokevirtual // ('top/bienvenido/date_24323/出击', ('赋能', '([ILtop/bienvenido/date_24323/触达;)V'))
+        115: iconst_2
+        116: newarray 10
+        118: dup
+        119: dup
+        120: iconst_0
+        121: ldc // -2037178825
+        123: iastore
+        124: iconst_1
+        125: ldc // -329985383
+        127: iastore
+        128: getstatic // ('top/bienvenido/date_24323/明确', ('赋能', 'Lkotlin/jvm/functions/Function1;'))
+        131: pop
+        132: getstatic // ('top/bienvenido/date_24323/拉新', ('赋能', 'Landroid/content/pm/ParceledListSlice;'))
+        135: astore_0
+        136: new // top/bienvenido/date_24323/私域
+        139: dup
+        140: aload_0
+        141: invokespecial // ('top/bienvenido/date_24323/私域', ('<init>', '(Ljava/lang/Object;)V'))
+        144: invokevirtual // ('top/bienvenido/date_24323/出击', ('赋能', '([ILtop/bienvenido/date_24323/触达;)V'))
+        147: return
+        148: iload_1
+        149: ifeq -> 238
+        152: aload_0
+        153: dup
+        154: iconst_2
+        155: newarray 10
+        157: dup
+        158: dup
+        159: iconst_0
+        160: ldc // -329985383
+        162: iastore
+        163: iconst_1
+        164: ldc // -2037178825
+        166: iastore
+        167: getstatic // ('top/bienvenido/date_24323/本我', ('赋能', 'Ltop/bienvenido/date_24323/触达;'))
+        170: pop
+        171: getstatic // ('top/bienvenido/date_24323/明确', ('赋能', 'Lkotlin/jvm/functions/Function1;'))
+        174: pop
+        175: getstatic // ('top/bienvenido/date_24323/拉新', ('赋能', 'Landroid/content/pm/ParceledListSlice;'))
+        178: invokestatic // ('com/android/internal/infra/AndroidFuture', ('completedFuture', '(Ljava/lang/Object;)Lcom/android/internal/infra/AndroidFuture;'))
+        181: astore_0
+        182: new // top/bienvenido/date_24323/私域
+        185: dup
+        186: astore_1
+        187: aload_0
+        188: invokespecial // ('top/bienvenido/date_24323/私域', ('<init>', '(Ljava/lang/Object;)V'))
+        191: aload_1
+        192: invokevirtual // ('top/bienvenido/date_24323/出击', ('赋能', '([ILtop/bienvenido/date_24323/触达;)V'))
+        195: iconst_4
+        196: newarray 10
+        198: dup
+        199: dup
+        200: dup2
+        201: iconst_0
+        202: ldc // -658792913
+        204: iastore
+        205: iconst_1
+        206: ldc // 501628912
+        208: iastore
+        209: iconst_2
+        210: ldc // 451961580
+        212: iastore
+        213: iconst_3
+        214: ldc // -822057436
+        216: iastore
+        217: getstatic // ('java/lang/Boolean', ('FALSE', 'Ljava/lang/Boolean;'))
+        220: invokestatic // ('com/android/internal/infra/AndroidFuture', ('completedFuture', '(Ljava/lang/Object;)Lcom/android/internal/infra/AndroidFuture;'))
+        223: astore_0
+        224: new // top/bienvenido/date_24323/私域
+        227: dup
+        228: astore_1
+        229: aload_0
+        230: invokespecial // ('top/bienvenido/date_24323/私域', ('<init>', '(Ljava/lang/Object;)V'))
+        233: aload_1
+        234: invokevirtual // ('top/bienvenido/date_24323/出击', ('赋能', '([ILtop/bienvenido/date_24323/触达;)V'))
+        237: return
+        238: return
+

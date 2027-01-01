@@ -1,0 +1,88 @@
+class top.bienvenido.date_24323.打造
+  super top.bienvenido.date_24323.触发
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680880>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('top/bienvenido/date_24323/触发', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 赋能(android.net.Uri,java.lang.Object[],android.database.IContentObserver,top.bienvenido.date_24323.订阅):kotlin.Unit  desc=(Landroid/net/Uri;[Ljava/lang/Object;Landroid/database/IContentObserver;Ltop/bienvenido/date_24323/订阅;)Lkotlin/Unit;
+    code (14 insns, max_stack=5, max_locals=4):
+          0: aload_3
+          1: aload_0
+          2: aload_2
+          3: aload_1
+          4: iconst_1
+          5: aaload
+          6: checkcast // java/lang/Boolean
+          9: invokevirtual // ('java/lang/Boolean', ('booleanValue', '()Z'))
+         12: istore_0
+         13: invokeinterface // ('android/os/IInterface', ('asBinder', '()Landroid/os/IBinder;')) 1 0
+         18: iload_0
+         19: invokeinterface // ('top/bienvenido/date_24323/订阅', ('抓手', '(Landroid/net/Uri;Landroid/os/IBinder;Z)V')) 4 0
+         24: getstatic // ('kotlin/Unit', ('INSTANCE', 'Lkotlin/Unit;'))
+         27: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 赋能(java.lang.Object,java.lang.reflect.Method,java.lang.Object[]):java.lang.Object  desc=(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    code (57 insns, max_stack=4, max_locals=6):
+          0: aload_3
+          1: iconst_0
+          2: aaload
+          3: checkcast // android/net/Uri
+          6: dup
+          7: astore 4
+          9: aload_3
+         10: iconst_2
+         11: aaload
+         12: checkcast // android/database/IContentObserver
+         15: astore 5
+         17: ifnull -> 49
+         20: aload 5
+         22: ifnull -> 49
+         25: getstatic // ('top/bienvenido/date_24323/爽点', ('落地', 'Ltop/bienvenido/date_24323/爽点;'))
+         28: aload 4
+         30: aload_3
+         31: aload 5
+         33: invokedynamic // (0, ('invoke', '(Landroid/net/Uri;[Ljava/lang/Object;Landroid/database/IContentObserver;)Lkotlin/jvm/functions/Function1;')) 0 0
+         38: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '(Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;'))
+         41: pop
+         42: goto -> 49
+         45: pop
+         46: goto -> 98
+         49: getstatic // ('top/bienvenido/date_24323/抽象', ('落地', 'Z'))
+         52: ifeq -> 98
+         55: aload_3
+         56: iconst_4
+         57: bipush 22
+         59: invokestatic // ('java/lang/Integer', ('valueOf', '(I)Ljava/lang/Integer;'))
+         62: aastore
+         63: getstatic // ('top/bienvenido/date_24323/抽象', ('对齐', 'Z'))
+         66: ifeq -> 98
+         69: aload_3
+         70: dup
+         71: arraylength
+         72: iconst_2
+         73: isub
+         74: aaload
+         75: bipush -2
+         77: invokestatic // ('java/lang/Integer', ('valueOf', '(I)Ljava/lang/Integer;'))
+         80: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+         83: ifeq -> 98
+         86: aload_3
+         87: dup
+         88: arraylength
+         89: iconst_2
+         90: isub
+         91: getstatic // ('top/bienvenido/date_24323/风口', ('闭环', 'I'))
+         94: invokestatic // ('java/lang/Integer', ('valueOf', '(I)Ljava/lang/Integer;'))
+         97: aastore
+         98: aload_0
+         99: aload_1
+        100: aload_2
+        101: aload_3
+        102: invokespecial // ('top/bienvenido/date_24323/触发', ('赋能', '(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;'))
+        105: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45c0410>, <javatools.JavaExceptionInfo object at 0x7fbfd45c0450>, <javatools.JavaExceptionInfo object at 0x7fbfd45c0490>, <javatools.JavaExceptionInfo object at 0x7fbfd45c04d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45c0510>, <javatools.JavaExceptionInfo object at 0x7fbfd45c0550>, <javatools.JavaExceptionInfo object at 0x7fbfd45c0590>, <javatools.JavaExceptionInfo object at 0x7fbfd45c05d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45c0610>)
+

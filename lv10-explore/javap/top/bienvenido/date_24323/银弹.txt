@@ -1,0 +1,333 @@
+class top.bienvenido.date_24323.银弹
+  super java.net.ProxySelector
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd46825c0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能:java.util.List  desc=Ljava/util/List;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 抓手:java.util.List  desc=Ljava/util/List;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <init>(java.net.Proxy):void  desc=(Ljava/net/Proxy;)V
+    code (11 insns, max_stack=4, max_locals=2):
+          0: aload_0
+          1: aload_1
+          2: aload_0
+          3: dup
+          4: invokespecial // ('java/net/ProxySelector', ('<init>', '()V'))
+          7: getstatic // ('java/net/Proxy', ('NO_PROXY', 'Ljava/net/Proxy;'))
+         10: invokestatic // ('java/util/Collections', ('singletonList', '(Ljava/lang/Object;)Ljava/util/List;'))
+         13: putfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+         16: invokestatic // ('java/util/Collections', ('singletonList', '(Ljava/lang/Object;)Ljava/util/List;'))
+         19: putfield // ('top/bienvenido/date_24323/银弹', ('抓手', 'Ljava/util/List;'))
+         22: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能(java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;)V
+    code (46 insns, max_stack=2, max_locals=2):
+          0: aload_0
+          1: ifnull -> 49
+          4: ldc // http.proxyHost
+          6: aload_0
+          7: invokestatic // ('java/lang/System', ('setProperty', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;'))
+         10: pop
+         11: ldc // https.proxyHost
+         13: aload_0
+         14: invokestatic // ('java/lang/System', ('setProperty', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;'))
+         17: pop
+         18: ldc // http.nonProxyHosts
+         20: ldc // localhost|127.*|[::1]|0.0.0.0|[::0]
+         22: invokestatic // ('java/lang/System', ('setProperty', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;'))
+         25: pop
+         26: ldc // https.nonProxyHosts
+         28: ldc // localhost|127.*|[::1]|0.0.0.0|[::0]
+         30: invokestatic // ('java/lang/System', ('setProperty', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;'))
+         33: pop
+         34: ldc // http.proxyPort
+         36: aload_1
+         37: invokestatic // ('java/lang/System', ('setProperty', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;'))
+         40: pop
+         41: ldc // https.proxyPort
+         43: aload_1
+         44: invokestatic // ('java/lang/System', ('setProperty', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;'))
+         47: pop
+         48: return
+         49: ldc // http.proxyHost
+         51: invokestatic // ('java/lang/System', ('clearProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+         54: pop
+         55: ldc // https.proxyHost
+         57: invokestatic // ('java/lang/System', ('clearProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+         60: pop
+         61: ldc // http.nonProxyHosts
+         63: invokestatic // ('java/lang/System', ('clearProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+         66: pop
+         67: ldc // https.nonProxyHosts
+         69: invokestatic // ('java/lang/System', ('clearProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+         72: pop
+         73: ldc // http.proxyPort
+         75: invokestatic // ('java/lang/System', ('clearProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+         78: pop
+         79: ldc // https.proxyPort
+         81: invokestatic // ('java/lang/System', ('clearProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+         84: pop
+         85: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> connectFailed(java.net.URI,java.net.SocketAddress,java.io.IOException):void  desc=(Ljava/net/URI;Ljava/net/SocketAddress;Ljava/io/IOException;)V
+    code (1 insns, max_stack=0, max_locals=4):
+          0: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> select(java.net.URI):java.util.List  desc=(Ljava/net/URI;)Ljava/util/List;
+    code (256 insns, max_stack=3, max_locals=6):
+          0: aload_1
+          1: ifnonnull -> 9
+          4: aload_0
+          5: getfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+          8: areturn
+          9: aload_1
+         10: invokevirtual // ('java/net/URI', ('getHost', '()Ljava/lang/String;'))
+         13: dup
+         14: astore_2
+         15: ifnonnull -> 23
+         18: aload_0
+         19: getfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+         22: areturn
+         23: aload_2
+         24: ldc // localhost
+         26: invokevirtual // ('java/lang/String', ('equalsIgnoreCase', '(Ljava/lang/String;)Z'))
+         29: ifeq -> 35
+         32: goto -> 516
+         35: aload_2
+         36: iconst_0
+         37: invokevirtual // ('java/lang/String', ('charAt', '(I)C'))
+         40: dup
+         41: istore_3
+         42: bipush 48
+         44: if_icmpeq -> 176
+         47: iload_3
+         48: bipush 49
+         50: if_icmpeq -> 110
+         53: iload_3
+         54: bipush 58
+         56: if_icmpeq -> 89
+         59: iload_3
+         60: bipush 91
+         62: if_icmpeq -> 68
+         65: goto -> 188
+         68: aload_2
+         69: ldc // [::1]
+         71: invokevirtual // ('java/lang/String', ('equals', '(Ljava/lang/Object;)Z'))
+         74: ifne -> 516
+         77: aload_2
+         78: ldc // [::0]
+         80: invokevirtual // ('java/lang/String', ('equals', '(Ljava/lang/Object;)Z'))
+         83: ifeq -> 241
+         86: goto -> 516
+         89: aload_2
+         90: ldc // ::1
+         92: invokevirtual // ('java/lang/String', ('equals', '(Ljava/lang/Object;)Z'))
+         95: ifne -> 516
+         98: aload_2
+         99: ldc // ::0
+        101: invokevirtual // ('java/lang/String', ('equals', '(Ljava/lang/Object;)Z'))
+        104: ifeq -> 241
+        107: goto -> 516
+        110: aload_2
+        111: ldc // 27.
+        113: iconst_1
+        114: invokevirtual // ('java/lang/String', ('startsWith', '(Ljava/lang/String;I)Z'))
+        117: ifne -> 150
+        120: aload_2
+        121: ldc // 0.
+        123: iconst_1
+        124: invokevirtual // ('java/lang/String', ('startsWith', '(Ljava/lang/String;I)Z'))
+        127: ifne -> 150
+        130: aload_2
+        131: ldc // 92.168.
+        133: iconst_1
+        134: invokevirtual // ('java/lang/String', ('startsWith', '(Ljava/lang/String;I)Z'))
+        137: ifne -> 150
+        140: aload_2
+        141: ldc // 69.254.
+        143: iconst_1
+        144: invokevirtual // ('java/lang/String', ('startsWith', '(Ljava/lang/String;I)Z'))
+        147: ifeq -> 188
+        150: aload_2
+        151: dup
+        152: invokevirtual // ('java/lang/String', ('length', '()I'))
+        155: iconst_1
+        156: isub
+        157: invokevirtual // ('java/lang/String', ('charAt', '(I)C'))
+        160: dup
+        161: istore_3
+        162: bipush 48
+        164: if_icmplt -> 241
+        167: iload_3
+        168: bipush 57
+        170: if_icmpgt -> 241
+        173: goto -> 516
+        176: aload_2
+        177: ldc // 0.0.0.0
+        179: invokevirtual // ('java/lang/String', ('equals', '(Ljava/lang/Object;)Z'))
+        182: ifeq -> 188
+        185: goto -> 516
+        188: aload_2
+        189: ldc // .local
+        191: invokevirtual // ('java/lang/String', ('endsWith', '(Ljava/lang/String;)Z'))
+        194: ifne -> 516
+        197: aload_2
+        198: ldc // .internal
+        200: invokevirtual // ('java/lang/String', ('endsWith', '(Ljava/lang/String;)Z'))
+        203: ifne -> 516
+        206: aload_2
+        207: ldc // .lan
+        209: invokevirtual // ('java/lang/String', ('endsWith', '(Ljava/lang/String;)Z'))
+        212: ifeq -> 218
+        215: goto -> 516
+        218: aload_2
+        219: bipush 46
+        221: invokevirtual // ('java/lang/String', ('indexOf', '(I)I'))
+        224: iconst_m1
+        225: if_icmpne -> 241
+        228: aload_2
+        229: bipush 58
+        231: invokevirtual // ('java/lang/String', ('indexOf', '(I)I'))
+        234: iconst_m1
+        235: if_icmpne -> 241
+        238: goto -> 516
+        241: aload_1
+        242: invokevirtual // ('java/net/URI', ('getScheme', '()Ljava/lang/String;'))
+        245: dup
+        246: astore_1
+        247: ifnonnull -> 255
+        250: aload_0
+        251: getfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+        254: areturn
+        255: ldc // https
+        257: aload_1
+        258: invokevirtual // ('java/lang/String', ('equalsIgnoreCase', '(Ljava/lang/String;)Z'))
+        261: ifne -> 511
+        264: ldc // http
+        266: aload_1
+        267: invokevirtual // ('java/lang/String', ('equalsIgnoreCase', '(Ljava/lang/String;)Z'))
+        270: ifeq -> 276
+        273: goto -> 511
+        276: ldc // ftp
+        278: aload_1
+        279: invokevirtual // ('java/lang/String', ('equalsIgnoreCase', '(Ljava/lang/String;)Z'))
+        282: ifeq -> 462
+        285: ldc // ftp.nonProxyHosts
+        287: invokestatic // ('java/lang/System', ('getProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+        290: dup
+        291: astore_1
+        292: ifnonnull -> 299
+        295: iconst_0
+        296: goto -> 381
+        299: new // java/lang/StringBuilder
+        302: dup
+        303: astore_3
+        304: invokespecial // ('java/lang/StringBuilder', ('<init>', '()V'))
+        307: iconst_0
+        308: istore 4
+        310: iload 4
+        312: aload_1
+        313: invokevirtual // ('java/lang/String', ('length', '()I'))
+        316: if_icmpge -> 373
+        319: aload_1
+        320: iload 4
+        322: invokevirtual // ('java/lang/String', ('charAt', '(I)C'))
+        325: dup
+        326: istore 5
+        328: bipush 42
+        330: if_icmpeq -> 360
+        333: iload 5
+        335: bipush 46
+        337: if_icmpeq -> 350
+        340: aload_3
+        341: iload 5
+        343: invokevirtual // ('java/lang/StringBuilder', ('append', '(C)Ljava/lang/StringBuilder;'))
+        346: pop
+        347: goto -> 367
+        350: aload_3
+        351: ldc // \.
+        353: invokevirtual // ('java/lang/StringBuilder', ('append', '(Ljava/lang/String;)Ljava/lang/StringBuilder;'))
+        356: pop
+        357: goto -> 367
+        360: aload_3
+        361: ldc // .*
+        363: invokevirtual // ('java/lang/StringBuilder', ('append', '(Ljava/lang/String;)Ljava/lang/StringBuilder;'))
+        366: pop
+        367: iinc 4, 1
+        370: goto -> 310
+        373: aload_2
+        374: aload_3
+        375: invokevirtual // ('java/lang/StringBuilder', ('toString', '()Ljava/lang/String;'))
+        378: invokevirtual // ('java/lang/String', ('matches', '(Ljava/lang/String;)Z'))
+        381: ifeq -> 389
+        384: aload_0
+        385: getfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+        388: areturn
+        389: ldc // ftp.proxyPort
+        391: astore_0
+        392: bipush 80
+        394: istore_1
+        395: ldc // ftp.proxyHost
+        397: invokestatic // ('java/lang/System', ('getProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+        400: dup
+        401: astore_2
+        402: ifnull -> 455
+        405: aload_2
+        406: invokevirtual // ('java/lang/String', ('isEmpty', '()Z'))
+        409: ifeq -> 415
+        412: goto -> 455
+        415: aload_0
+        416: invokestatic // ('java/lang/System', ('getProperty', '(Ljava/lang/String;)Ljava/lang/String;'))
+        419: dup
+        420: astore_0
+        421: ifnull -> 433
+        424: aload_0
+        425: invokestatic // ('java/lang/Integer', ('parseInt', '(Ljava/lang/String;)I'))
+        428: istore_1
+        429: goto -> 433
+        432: pop
+        433: new // java/net/Proxy
+        436: dup
+        437: astore_0
+        438: aload_2
+        439: getstatic // ('java/net/Proxy$Type', ('HTTP', 'Ljava/net/Proxy$Type;'))
+        442: astore_2
+        443: iload_1
+        444: invokestatic // ('java/net/InetSocketAddress', ('createUnresolved', '(Ljava/lang/String;I)Ljava/net/InetSocketAddress;'))
+        447: aload_2
+        448: swap
+        449: invokespecial // ('java/net/Proxy', ('<init>', '(Ljava/net/Proxy$Type;Ljava/net/SocketAddress;)V'))
+        452: goto -> 457
+        455: aconst_null
+        456: astore_0
+        457: aload_0
+        458: invokestatic // ('java/util/Collections', ('singletonList', '(Ljava/lang/Object;)Ljava/util/List;'))
+        461: areturn
+        462: ldc // socket
+        464: aload_1
+        465: invokevirtual // ('java/lang/String', ('equalsIgnoreCase', '(Ljava/lang/String;)Z'))
+        468: ifeq -> 506
+        471: aload_0
+        472: getfield // ('top/bienvenido/date_24323/银弹', ('抓手', 'Ljava/util/List;'))
+        475: iconst_0
+        476: invokeinterface // ('java/util/List', ('get', '(I)Ljava/lang/Object;')) 2 0
+        481: checkcast // java/net/Proxy
+        484: invokevirtual // ('java/net/Proxy', ('type', '()Ljava/net/Proxy$Type;'))
+        487: getstatic // ('java/net/Proxy$Type', ('SOCKS', 'Ljava/net/Proxy$Type;'))
+        490: invokevirtual // ('java/lang/Object', ('equals', '(Ljava/lang/Object;)Z'))
+        493: ifne -> 501
+        496: aload_0
+        497: getfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+        500: areturn
+        501: aload_0
+        502: getfield // ('top/bienvenido/date_24323/银弹', ('抓手', 'Ljava/util/List;'))
+        505: areturn
+        506: aload_0
+        507: getfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+        510: areturn
+        511: aload_0
+        512: getfield // ('top/bienvenido/date_24323/银弹', ('抓手', 'Ljava/util/List;'))
+        515: areturn
+        516: aload_0
+        517: getfield // ('top/bienvenido/date_24323/银弹', ('赋能', 'Ljava/util/List;'))
+        520: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd453dfd0>,)
+

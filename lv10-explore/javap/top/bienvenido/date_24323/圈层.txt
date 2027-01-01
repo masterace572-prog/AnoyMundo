@@ -1,0 +1,25 @@
+class top.bienvenido.date_24323.圈层
+  super java.lang.Object
+  interfaces java/util/Comparator
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680c40>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> compare(java.lang.Object,java.lang.Object):int  desc=(Ljava/lang/Object;Ljava/lang/Object;)I
+    code (10 insns, max_stack=2, max_locals=3):
+          0: aload_2
+          1: checkcast // android/content/pm/ProviderInfo
+          4: getfield // ('android/content/pm/ProviderInfo', ('initOrder', 'I'))
+          7: invokestatic // ('java/lang/Integer', ('valueOf', '(I)Ljava/lang/Integer;'))
+         10: aload_1
+         11: checkcast // android/content/pm/ProviderInfo
+         14: getfield // ('android/content/pm/ProviderInfo', ('initOrder', 'I'))
+         17: invokestatic // ('java/lang/Integer', ('valueOf', '(I)Ljava/lang/Integer;'))
+         20: invokestatic // ('kotlin/comparisons/ComparisonsKt', ('compareValues', '(Ljava/lang/Comparable;Ljava/lang/Comparable;)I'))
+         23: ireturn
+

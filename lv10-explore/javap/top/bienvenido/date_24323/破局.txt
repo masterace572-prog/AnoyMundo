@@ -1,0 +1,76 @@
+class top.bienvenido.date_24323.破局
+  super top.bienvenido.date_24323.共享
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 沉淀:top.bienvenido.date_24323.约束  desc=Ltop/bienvenido/date_24323/约束;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> <init>(top.bienvenido.date_24323.约束,java.util.ArrayList):void  desc=(Ltop/bienvenido/date_24323/约束;Ljava/util/ArrayList;)V
+    code (37 insns, max_stack=4, max_locals=3):
+          0: aload_2
+          1: aload_0
+          2: dup
+          3: aload_1
+          4: putfield // ('top/bienvenido/date_24323/破局', ('沉淀', 'Ltop/bienvenido/date_24323/约束;'))
+          7: invokespecial // ('top/bienvenido/date_24323/共享', ('<init>', '()V'))
+         10: invokeinterface // ('java/lang/Iterable', ('iterator', '()Ljava/util/Iterator;')) 1 0
+         15: astore_1
+         16: aload_1
+         17: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+         22: ifeq -> 86
+         25: aload_1
+         26: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+         31: checkcast // android/content/pm/PackageParser$Provider
+         34: dup
+         35: astore_2
+         36: getfield // ('android/content/pm/PackageParser$Provider', ('info', 'Landroid/content/pm/ProviderInfo;'))
+         39: ifnonnull -> 45
+         42: goto -> 16
+         45: aload_2
+         46: getfield // ('android/content/pm/PackageParser$Provider', ('intents', 'Ljava/util/ArrayList;'))
+         49: dup
+         50: astore_2
+         51: ifnull -> 16
+         54: aload_2
+         55: invokeinterface // ('java/lang/Iterable', ('iterator', '()Ljava/util/Iterator;')) 1 0
+         60: astore_2
+         61: aload_2
+         62: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+         67: ifeq -> 16
+         70: aload_0
+         71: aload_2
+         72: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+         77: checkcast // android/content/pm/PackageParser$ProviderIntentInfo
+         80: invokevirtual // ('top/bienvenido/date_24323/共享', ('赋能', '(Landroid/content/IntentFilter;)V'))
+         83: goto -> 61
+         86: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 赋能(android.content.IntentFilter,int,int):java.lang.Object  desc=(Landroid/content/IntentFilter;II)Ljava/lang/Object;
+    code (17 insns, max_stack=6, max_locals=4):
+          0: aload_0
+          1: aload_1
+          2: checkcast // android/content/pm/PackageParser$ProviderIntentInfo
+          5: astore_0
+          6: getfield // ('top/bienvenido/date_24323/破局', ('沉淀', 'Ltop/bienvenido/date_24323/约束;'))
+          9: aload_0
+         10: getfield // ('android/content/pm/PackageParser$ProviderIntentInfo', ('provider', 'Landroid/content/pm/PackageParser$Provider;'))
+         13: getfield // ('android/content/pm/PackageParser$Provider', ('info', 'Landroid/content/pm/ProviderInfo;'))
+         16: new // top/bienvenido/date_24323/解题
+         19: dup
+         20: getstatic // ('top/bienvenido/date_24323/破圈', ('赋能', 'Ltop/bienvenido/date_24323/破圈;'))
+         23: invokespecial // ('top/bienvenido/date_24323/解题', ('<init>', '(Ljava/lang/Object;)V'))
+         26: aload_0
+         27: iload_3
+         28: iload_2
+         29: invokestatic // ('top/bienvenido/date_24323/约束', ('赋能', '(Ltop/bienvenido/date_24323/约束;Landroid/content/pm/ComponentInfo;Lkotlin/jvm/functions/Function2;La...
+         32: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 抓手(android.content.IntentFilter):int  desc=(Landroid/content/IntentFilter;)I
+    code (7 insns, max_stack=1, max_locals=2):
+          0: aload_1
+          1: checkcast // android/content/pm/PackageParser$ProviderIntentInfo
+          4: getfield // ('android/content/pm/PackageParser$ProviderIntentInfo', ('provider', 'Landroid/content/pm/PackageParser$Provider;'))
+          7: getfield // ('android/content/pm/PackageParser$Provider', ('info', 'Landroid/content/pm/ProviderInfo;'))
+         10: getfield // ('android/content/pm/ProviderInfo', ('name', 'Ljava/lang/String;'))
+         13: invokevirtual // ('java/lang/String', ('hashCode', '()I'))
+         16: ireturn
+

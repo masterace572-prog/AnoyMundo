@@ -1,0 +1,63 @@
+class top.bienvenido.date_24323.渠道
+  super top.bienvenido.date_24323.开场子
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680f40>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 同步:java.lang.String  desc=Ljava/lang/String;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> <init>(java.lang.String,java.lang.String,android.accounts.IAccountManagerResponse):void  desc=(Ljava/lang/String;Ljava/lang/String;Landroid/accounts/IAccountManagerResponse;)V
+    code (13 insns, max_stack=8, max_locals=4):
+          0: aload_0
+          1: dup
+          2: aload_2
+          3: putfield // ('top/bienvenido/date_24323/渠道', ('同步', 'Ljava/lang/String;'))
+          6: aload_3
+          7: aload_1
+          8: iconst_0
+          9: iconst_0
+         10: aconst_null
+         11: iconst_0
+         12: iconst_0
+         13: invokespecial // ('top/bienvenido/date_24323/开场子', ('<init>', '(Landroid/accounts/IAccountManagerResponse;Ljava/lang/String;ZZLjava/lang/String;ZZ)V'))
+         16: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> 对齐():void  desc=()V
+    code (13 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/开场子', ('给到', 'Landroid/accounts/IAccountAuthenticator;'))
+          4: dup
+          5: astore_1
+          6: ifnull -> 22
+          9: aload_1
+         10: aload_0
+         11: getfield // ('top/bienvenido/date_24323/渠道', ('同步', 'Ljava/lang/String;'))
+         14: aload_0
+         15: swap
+         16: invokeinterface // ('android/accounts/IAccountAuthenticator', ('getAuthTokenLabel', '(Landroid/accounts/IAccountAuthenticatorResponse;Ljava/lang/String;)V')) 3 0
+         21: return
+         22: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cfb0> onResult(android.os.Bundle):void  desc=(Landroid/os/Bundle;)V
+    code (22 insns, max_stack=4, max_locals=2):
+          0: aload_1
+          1: ifnull -> 32
+          4: aload_0
+          5: aload_1
+          6: ldc // authTokenLabelKey
+          8: invokevirtual // ('android/os/Bundle', ('getString', '(Ljava/lang/String;)Ljava/lang/String;'))
+         11: astore_0
+         12: new // android/os/Bundle
+         15: dup
+         16: dup
+         17: astore_1
+         18: invokespecial // ('android/os/Bundle', ('<init>', '()V'))
+         21: ldc // authTokenLabelKey
+         23: aload_0
+         24: invokevirtual // ('android/os/Bundle', ('putString', '(Ljava/lang/String;Ljava/lang/String;)V'))
+         27: aload_1
+         28: invokespecial // ('top/bienvenido/date_24323/开场子', ('onResult', '(Landroid/os/Bundle;)V'))
+         31: return
+         32: aload_0
+         33: aload_1
+         34: invokespecial // ('top/bienvenido/date_24323/开场子', ('onResult', '(Landroid/os/Bundle;)V'))
+         37: return
+

@@ -1,0 +1,23 @@
+class top.bienvenido.date_24323.下游
+  super top.bienvenido.date_24323.卡位
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680ac0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 落地:top.bienvenido.date_24323.下游  desc=Ltop/bienvenido/date_24323/下游;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <init>():void  desc=()V
+    code (5 insns, max_stack=3, max_locals=1):
+          0: aload_0
+          1: getstatic // ('top/bienvenido/date_24323/上游', ('赋能', 'Ltop/bienvenido/date_24323/上游;'))
+          4: ldc // MundoPackageManagerService
+          6: invokespecial // ('top/bienvenido/date_24323/卡位', ('<init>', '(Lkotlin/jvm/functions/Function1;Ljava/lang/String;)V'))
+          9: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <clinit>():void  desc=()V
+    code (5 insns, max_stack=2, max_locals=1):
+          0: new // top/bienvenido/date_24323/下游
+          3: dup
+          4: invokespecial // ('top/bienvenido/date_24323/下游', ('<init>', '()V'))
+          7: putstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+         10: return
+

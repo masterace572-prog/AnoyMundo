@@ -1,0 +1,37 @@
+class top.bienvenido.date_24323.心力
+  super android.os.Binder
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681180>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能:android.content.pm.ActivityInfo  desc=Landroid/content/pm/ActivityInfo;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 抓手:java.lang.ref.Reference  desc=Ljava/lang/ref/Reference;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 中台:top.bienvenido.date_24323.品牌  desc=Ltop/bienvenido/date_24323/品牌;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 闭环:android.content.Intent  desc=Landroid/content/Intent;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 落地:java.lang.String  desc=Ljava/lang/String;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 漏斗:android.os.IBinder  desc=Landroid/os/IBinder;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 沉淀:int  desc=I
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 给到:java.util.Deque  desc=Ljava/util/Deque;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> <init>(android.content.pm.ActivityInfo,java.lang.ref.WeakReference,top.bienvenido.date_24323.品牌,android.content.Intent,java.lang.String):void  desc=(Landroid/content/pm/ActivityInfo;Ljava/lang/ref/WeakReference;Ltop/bienvenido/date_24323/品牌;Landroid/content/Intent;Ljava/lang/String;)V
+    code (19 insns, max_stack=7, max_locals=6):
+          0: aload_0
+          1: dup
+          2: dup
+          3: dup2
+          4: dup2
+          5: invokespecial // ('android/os/Binder', ('<init>', '()V'))
+          8: aload_1
+          9: putfield // ('top/bienvenido/date_24323/心力', ('赋能', 'Landroid/content/pm/ActivityInfo;'))
+         12: aload_2
+         13: putfield // ('top/bienvenido/date_24323/心力', ('抓手', 'Ljava/lang/ref/Reference;'))
+         16: aload_3
+         17: putfield // ('top/bienvenido/date_24323/心力', ('中台', 'Ltop/bienvenido/date_24323/品牌;'))
+         20: aload 4
+         22: putfield // ('top/bienvenido/date_24323/心力', ('闭环', 'Landroid/content/Intent;'))
+         25: aload 5
+         27: putfield // ('top/bienvenido/date_24323/心力', ('落地', 'Ljava/lang/String;'))
+         30: iconst_m1
+         31: putfield // ('top/bienvenido/date_24323/心力', ('沉淀', 'I'))
+         34: return
+

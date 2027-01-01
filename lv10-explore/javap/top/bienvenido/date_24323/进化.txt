@@ -1,0 +1,1107 @@
+class top.bienvenido.date_24323.进化
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4681000>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能:top.bienvenido.date_24323.进化  desc=Ltop/bienvenido/date_24323/进化;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> <clinit>():void  desc=()V
+    code (5 insns, max_stack=2, max_locals=1):
+          0: new // top/bienvenido/date_24323/进化
+          3: dup
+          4: invokespecial // ('top/bienvenido/date_24323/进化', ('<init>', '()V'))
+          7: putstatic // ('top/bienvenido/date_24323/进化', ('赋能', 'Ltop/bienvenido/date_24323/进化;'))
+         10: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cc70> 赋能(top.bienvenido.date_24323.操盘,int):void  desc=(Ltop/bienvenido/date_24323/操盘;I)V
+    code (542 insns, max_stack=20, max_locals=19):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/操盘', ('中台', 'Landroid/content/pm/PackageInfo;'))
+          4: astore_2
+          5: new // android/content/pm/PackageParser
+          8: dup
+          9: invokespecial // ('android/content/pm/PackageParser', ('<init>', '()V'))
+         12: new // java/io/File
+         15: dup
+         16: aload_0
+         17: getfield // ('top/bienvenido/date_24323/操盘', ('闭环', 'Landroid/content/pm/ApplicationInfo;'))
+         20: getfield // ('android/content/pm/ApplicationInfo', ('sourceDir', 'Ljava/lang/String;'))
+         23: invokespecial // ('java/io/File', ('<init>', '(Ljava/lang/String;)V'))
+         26: iconst_0
+         27: invokevirtual // ('android/content/pm/PackageParser', ('parsePackage', '(Ljava/io/File;I)Landroid/content/pm/PackageParser$Package;'))
+         30: dup
+         31: astore_3
+         32: getfield // ('android/content/pm/PackageParser$Package', ('applicationInfo', 'Landroid/content/pm/ApplicationInfo;'))
+         35: dup
+         36: astore 4
+         38: ifnull -> 1160
+         41: aload_2
+         42: aload 4
+         44: aload_0
+         45: getfield // ('top/bienvenido/date_24323/操盘', ('闭环', 'Landroid/content/pm/ApplicationInfo;'))
+         48: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Landroid/content/pm/ApplicationInfo;Landroid/content/pm/ApplicationInfo;)V'))
+         51: getfield // ('android/content/pm/PackageInfo', ('packageName', 'Ljava/lang/String;'))
+         54: dup
+         55: astore 5
+         57: invokevirtual // ('java/lang/String', ('hashCode', '()I'))
+         60: getstatic // ('top/bienvenido/date_24323/付费', ('抓手', '[I'))
+         63: swap
+         64: invokestatic // ('kotlin/collections/ArraysKt', ('contains', '([II)Z'))
+         67: ifeq -> 80
+         70: ldc // com.google
+         72: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Ljava/lang/String;)I'))
+         75: istore 5
+         77: goto -> 117
+         80: aload_2
+         81: getfield // ('android/content/pm/PackageInfo', ('sharedUserId', 'Ljava/lang/String;'))
+         84: dup
+         85: astore 6
+         87: ifnull -> 109
+         90: aload 6
+         92: invokevirtual // ('java/lang/String', ('length', '()I'))
+         95: ifne -> 101
+         98: goto -> 109
+        101: aload 6
+        103: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Ljava/lang/String;)I'))
+        106: goto -> 75
+        109: aload 5
+        111: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Ljava/lang/String;)I'))
+        114: goto -> 75
+        117: aload_3
+        118: aload_2
+        119: aload_3
+        120: aload_2
+        121: aload_3
+        122: aload_2
+        123: aload_3
+        124: aload_0
+        125: dup
+        126: aload 4
+        128: aload_2
+        129: aload 4
+        131: dup
+        132: dup2
+        133: aload_3
+        134: aload 4
+        136: dup
+        137: iload 5
+        139: sipush 13000
+        142: istore 5
+        144: sipush 7000
+        147: irem
+        148: iload 5
+        150: iadd
+        151: putfield // ('android/content/pm/ApplicationInfo', ('uid', 'I'))
+        154: iconst_1
+        155: putfield // ('android/content/pm/ApplicationInfo', ('enabled', 'Z'))
+        158: getfield // ('android/content/pm/PackageParser$Package', ('mAppMetaData', 'Landroid/os/Bundle;'))
+        161: putfield // ('android/content/pm/ApplicationInfo', ('metaData', 'Landroid/os/Bundle;'))
+        164: getfield // ('android/content/pm/ApplicationInfo', ('flags', 'I'))
+        167: ldc // 8683588
+        169: ior
+        170: putfield // ('android/content/pm/ApplicationInfo', ('flags', 'I'))
+        173: putfield // ('android/content/pm/PackageInfo', ('applicationInfo', 'Landroid/content/pm/ApplicationInfo;'))
+        176: putfield // ('top/bienvenido/date_24323/操盘', ('闭环', 'Landroid/content/pm/ApplicationInfo;'))
+        179: new // top/bienvenido/date_24323/返佣
+        182: dup
+        183: dup
+        184: astore 5
+        186: aload_3
+        187: getfield // ('android/content/pm/PackageParser$Package', ('activities', 'Ljava/util/ArrayList;'))
+        190: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        193: aload_3
+        194: getfield // ('android/content/pm/PackageParser$Package', ('receivers', 'Ljava/util/ArrayList;'))
+        197: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        200: iadd
+        201: aload_3
+        202: getfield // ('android/content/pm/PackageParser$Package', ('services', 'Ljava/util/ArrayList;'))
+        205: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        208: iadd
+        209: aload_3
+        210: getfield // ('android/content/pm/PackageParser$Package', ('providers', 'Ljava/util/ArrayList;'))
+        213: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        216: iadd
+        217: invokespecial // ('top/bienvenido/date_24323/返佣', ('<init>', '(I)V'))
+        220: putfield // ('top/bienvenido/date_24323/操盘', ('漏斗', 'Ltop/bienvenido/date_24323/返佣;'))
+        223: getfield // ('android/content/pm/PackageParser$Package', ('activities', 'Ljava/util/ArrayList;'))
+        226: aload 5
+        228: getstatic // ('top/bienvenido/date_24323/思考', ('赋能', 'Ltop/bienvenido/date_24323/思考;'))
+        231: getstatic // ('top/bienvenido/date_24323/反思', ('赋能', 'Ltop/bienvenido/date_24323/反思;'))
+        234: astore 6
+        236: aload 4
+        238: swap
+        239: aload 6
+        241: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Ljava/util/ArrayList;Ltop/bienvenido/date_24323/返佣;Landroid/content/pm/ApplicationInfo;Lkotlin/jvm...
+        244: checkcast // [Landroid/content/pm/ActivityInfo;
+        247: putfield // ('android/content/pm/PackageInfo', ('activities', '[Landroid/content/pm/ActivityInfo;'))
+        250: getfield // ('android/content/pm/PackageParser$Package', ('receivers', 'Ljava/util/ArrayList;'))
+        253: aload 5
+        255: getstatic // ('top/bienvenido/date_24323/精简', ('赋能', 'Ltop/bienvenido/date_24323/精简;'))
+        258: getstatic // ('top/bienvenido/date_24323/深耕', ('赋能', 'Ltop/bienvenido/date_24323/深耕;'))
+        261: astore 6
+        263: aload 4
+        265: swap
+        266: aload 6
+        268: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Ljava/util/ArrayList;Ltop/bienvenido/date_24323/返佣;Landroid/content/pm/ApplicationInfo;Lkotlin/jvm...
+        271: checkcast // [Landroid/content/pm/ActivityInfo;
+        274: putfield // ('android/content/pm/PackageInfo', ('receivers', '[Landroid/content/pm/ActivityInfo;'))
+        277: getfield // ('android/content/pm/PackageParser$Package', ('services', 'Ljava/util/ArrayList;'))
+        280: aload 5
+        282: getstatic // ('top/bienvenido/date_24323/突围', ('赋能', 'Ltop/bienvenido/date_24323/突围;'))
+        285: getstatic // ('top/bienvenido/date_24323/补位', ('赋能', 'Ltop/bienvenido/date_24323/补位;'))
+        288: astore 6
+        290: aload 4
+        292: swap
+        293: aload 6
+        295: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Ljava/util/ArrayList;Ltop/bienvenido/date_24323/返佣;Landroid/content/pm/ApplicationInfo;Lkotlin/jvm...
+        298: checkcast // [Landroid/content/pm/ServiceInfo;
+        301: putfield // ('android/content/pm/PackageInfo', ('services', '[Landroid/content/pm/ServiceInfo;'))
+        304: getfield // ('android/content/pm/PackageParser$Package', ('providers', 'Ljava/util/ArrayList;'))
+        307: dup
+        308: astore 6
+        310: iconst_0
+        311: istore 7
+        313: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        316: dup
+        317: istore 8
+        319: ifne -> 330
+        322: getstatic // ('top/bienvenido/date_24323/下沉', ('赋能', '[I'))
+        325: astore 8
+        327: goto -> 337
+        330: iload 8
+        332: newarray 10
+        334: goto -> 325
+        337: aload 6
+        339: invokeinterface // ('java/lang/Iterable', ('iterator', '()Ljava/util/Iterator;')) 1 0
+        344: astore 9
+        346: aload 9
+        348: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+        353: ifeq -> 661
+        356: aload 9
+        358: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+        363: checkcast // android/content/pm/PackageParser$Provider
+        366: getfield // ('android/content/pm/PackageParser$Provider', ('info', 'Landroid/content/pm/ProviderInfo;'))
+        369: dup
+        370: astore 10
+        372: getfield // ('android/content/pm/ProviderInfo', ('authority', 'Ljava/lang/String;'))
+        375: dup
+        376: astore 11
+        378: ifnull -> 346
+        381: aload 11
+        383: iconst_1
+        384: newarray 5
+        386: dup
+        387: iconst_0
+        388: bipush 59
+        390: castore
+        391: iconst_0
+        392: iconst_0
+        393: bipush 6
+        395: aconst_null
+        396: invokestatic // ('kotlin/text/StringsKt', ('split$default', '(Ljava/lang/CharSequence;[CZIILjava/lang/Object;)Ljava/util/List;'))
+        399: dup
+        400: astore 11
+        402: new // java/util/ArrayList
+        405: dup
+        406: astore 12
+        408: aload 11
+        410: invokeinterface // ('java/util/List', ('size', '()I')) 1 0
+        415: invokespecial // ('java/util/ArrayList', ('<init>', '(I)V'))
+        418: invokeinterface // ('java/util/List', ('iterator', '()Ljava/util/Iterator;')) 1 0
+        423: astore 13
+        425: aload 13
+        427: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+        432: ifeq -> 606
+        435: aload 8
+        437: iload 7
+        439: aload 13
+        441: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+        446: checkcast // java/lang/String
+        449: dup
+        450: astore 14
+        452: invokevirtual // ('java/lang/String', ('hashCode', '()I'))
+        455: dup
+        456: istore 15
+        458: invokestatic // ('top/bienvenido/date_24323/画饼', ('赋能', '([III)I'))
+        461: dup
+        462: istore 16
+        464: ifge -> 587
+        467: iload 16
+        469: iconst_m1
+        470: ixor
+        471: istore 16
+        473: iload 7
+        475: iconst_1
+        476: iadd
+        477: dup
+        478: istore 17
+        480: aload 8
+        482: arraylength
+        483: if_icmpgt -> 521
+        486: aload 8
+        488: dup
+        489: iload 7
+        491: iload 16
+        493: iconst_1
+        494: iadd
+        495: istore 7
+        497: iload 16
+        499: isub
+        500: istore 18
+        502: iload 16
+        504: aload 8
+        506: iload 7
+        508: iload 18
+        510: invokestatic // ('java/lang/System', ('arraycopy', '(Ljava/lang/Object;ILjava/lang/Object;II)V'))
+        513: iload 16
+        515: iload 15
+        517: iastore
+        518: goto -> 579
+        521: aload 8
+        523: iload 16
+        525: aload 8
+        527: iload 7
+        529: iconst_1
+        530: ior
+        531: iconst_1
+        532: ishl
+        533: newarray 10
+        535: dup
+        536: astore 7
+        538: iload 16
+        540: aload 8
+        542: iconst_0
+        543: aload 7
+        545: iconst_0
+        546: iload 16
+        548: invokestatic // ('java/lang/System', ('arraycopy', '(Ljava/lang/Object;ILjava/lang/Object;II)V'))
+        551: iload 15
+        553: iastore
+        554: iload 16
+        556: iconst_1
+        557: iadd
+        558: istore 8
+        560: arraylength
+        561: iload 16
+        563: isub
+        564: istore 15
+        566: aload 7
+        568: iload 8
+        570: iload 15
+        572: invokestatic // ('java/lang/System', ('arraycopy', '(Ljava/lang/Object;ILjava/lang/Object;II)V'))
+        575: aload 7
+        577: astore 8
+        579: iconst_1
+        580: iload 17
+        582: istore 7
+        584: goto -> 588
+        587: iconst_0
+        588: ifeq -> 425
+        591: aload 12
+        593: aload 14
+        595: invokevirtual // ('java/util/ArrayList', ('add', '(Ljava/lang/Object;)Z'))
+        598: pop
+        599: goto -> 425
+        602: pop
+        603: goto -> 1160
+        606: aload 12
+        608: invokevirtual // ('java/util/ArrayList', ('isEmpty', '()Z'))
+        611: ifeq -> 623
+        614: aload 10
+        616: aconst_null
+        617: putfield // ('android/content/pm/ProviderInfo', ('authority', 'Ljava/lang/String;'))
+        620: goto -> 346
+        623: aload 12
+        625: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        628: aload 11
+        630: invokeinterface // ('java/util/List', ('size', '()I')) 1 0
+        635: if_icmpeq -> 346
+        638: aload 10
+        640: aload 12
+        642: ldc // ;
+        644: aconst_null
+        645: aconst_null
+        646: iconst_0
+        647: aconst_null
+        648: aconst_null
+        649: bipush 62
+        651: aconst_null
+        652: invokestatic // ('kotlin/collections/CollectionsKt', ('joinToString$default', '(Ljava/lang/Iterable;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/la...
+        655: putfield // ('android/content/pm/ProviderInfo', ('authority', 'Ljava/lang/String;'))
+        658: goto -> 346
+        661: aload_3
+        662: aload_2
+        663: aload 6
+        665: aload 5
+        667: getstatic // ('kotlin/Unit', ('INSTANCE', 'Lkotlin/Unit;'))
+        670: pop
+        671: getstatic // ('top/bienvenido/date_24323/抽离', ('赋能', 'Ltop/bienvenido/date_24323/抽离;'))
+        674: getstatic // ('top/bienvenido/date_24323/履约', ('赋能', 'Ltop/bienvenido/date_24323/履约;'))
+        677: astore 5
+        679: aload 4
+        681: swap
+        682: aload 5
+        684: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Ljava/util/ArrayList;Ltop/bienvenido/date_24323/返佣;Landroid/content/pm/ApplicationInfo;Lkotlin/jvm...
+        687: checkcast // [Landroid/content/pm/ProviderInfo;
+        690: putfield // ('android/content/pm/PackageInfo', ('providers', '[Landroid/content/pm/ProviderInfo;'))
+        693: getfield // ('android/content/pm/PackageParser$Package', ('requestedPermissions', 'Ljava/util/ArrayList;'))
+        696: getstatic // ('top/bienvenido/date_24323/下沉', ('闭环', '[Ljava/lang/String;'))
+        699: invokevirtual // ('java/util/ArrayList', ('toArray', '([Ljava/lang/Object;)[Ljava/lang/Object;'))
+        702: checkcast // [Ljava/lang/String;
+        705: dup
+        706: aload_2
+        707: swap
+        708: putfield // ('android/content/pm/PackageInfo', ('requestedPermissions', '[Ljava/lang/String;'))
+        711: iconst_0
+        712: istore 4
+        714: arraylength
+        715: dup
+        716: istore 5
+        718: newarray 10
+        720: astore 6
+        722: iload 4
+        724: iload 5
+        726: if_icmpge -> 741
+        729: aload 6
+        731: iload 4
+        733: iconst_3
+        734: iastore
+        735: iinc 4, 1
+        738: goto -> 722
+        741: aload_2
+        742: dup
+        743: aload 6
+        745: putfield // ('android/content/pm/PackageInfo', ('requestedPermissionsFlags', '[I'))
+        748: getstatic // ('top/bienvenido/date_24323/下沉', ('赋能', '[I'))
+        751: dup
+        752: astore 4
+        754: putfield // ('android/content/pm/PackageInfo', ('gids', '[I'))
+        757: getstatic // ('top/bienvenido/date_24323/抽象', ('赋能', 'Z'))
+        760: ifeq -> 795
+        763: aload_2
+        764: getfield // ('android/content/pm/PackageInfo', ('splitNames', '[Ljava/lang/String;'))
+        767: dup
+        768: astore 5
+        770: ifnull -> 789
+        773: aload 5
+        775: arraylength
+        776: ifne -> 782
+        779: goto -> 789
+        782: aload 5
+        784: arraylength
+        785: newarray 10
+        787: astore 4
+        789: aload_2
+        790: aload 4
+        792: putfield // ('android/content/pm/PackageInfo', ('splitRevisionCodes', '[I'))
+        795: aload_3
+        796: getfield // ('android/content/pm/PackageParser$Package', ('reqFeatures', 'Ljava/util/ArrayList;'))
+        799: dup
+        800: astore 4
+        802: ifnull -> 824
+        805: aload 4
+        807: iconst_0
+        808: anewarray // android/content/pm/FeatureInfo
+        811: invokeinterface // ('java/util/Collection', ('toArray', '([Ljava/lang/Object;)[Ljava/lang/Object;')) 2 0
+        816: checkcast // [Landroid/content/pm/FeatureInfo;
+        819: astore 4
+        821: goto -> 827
+        824: aconst_null
+        825: astore 4
+        827: aload_3
+        828: aload_2
+        829: aload 4
+        831: putfield // ('android/content/pm/PackageInfo', ('reqFeatures', '[Landroid/content/pm/FeatureInfo;'))
+        834: getfield // ('android/content/pm/PackageParser$Package', ('configPreferences', 'Ljava/util/ArrayList;'))
+        837: dup
+        838: astore 4
+        840: ifnull -> 862
+        843: aload 4
+        845: iconst_0
+        846: anewarray // android/content/pm/ConfigurationInfo
+        849: invokeinterface // ('java/util/Collection', ('toArray', '([Ljava/lang/Object;)[Ljava/lang/Object;')) 2 0
+        854: checkcast // [Landroid/content/pm/ConfigurationInfo;
+        857: astore 4
+        859: goto -> 865
+        862: aconst_null
+        863: astore 4
+        865: aload_3
+        866: aload_2
+        867: aload 4
+        869: putfield // ('android/content/pm/PackageInfo', ('configPreferences', '[Landroid/content/pm/ConfigurationInfo;'))
+        872: getfield // ('android/content/pm/PackageParser$Package', ('instrumentation', 'Ljava/util/ArrayList;'))
+        875: dup
+        876: astore 4
+        878: new // java/util/ArrayList
+        881: dup
+        882: astore 5
+        884: aload 4
+        886: bipush 10
+        888: invokestatic // ('kotlin/collections/CollectionsKt', ('collectionSizeOrDefault', '(Ljava/lang/Iterable;I)I'))
+        891: invokespecial // ('java/util/ArrayList', ('<init>', '(I)V'))
+        894: invokeinterface // ('java/lang/Iterable', ('iterator', '()Ljava/util/Iterator;')) 1 0
+        899: astore 4
+        901: aload 4
+        903: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+        908: ifeq -> 945
+        911: aload 5
+        913: aload 4
+        915: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+        920: checkcast // android/content/pm/PackageParser$Instrumentation
+        923: dup
+        924: astore 6
+        926: getfield // ('android/content/pm/PackageParser$Instrumentation', ('info', 'Landroid/content/pm/InstrumentationInfo;'))
+        929: dup
+        930: aload 6
+        932: getfield // ('android/content/pm/PackageParser$Instrumentation', ('metaData', 'Landroid/os/Bundle;'))
+        935: putfield // ('android/content/pm/InstrumentationInfo', ('metaData', 'Landroid/os/Bundle;'))
+        938: invokevirtual // ('java/util/ArrayList', ('add', '(Ljava/lang/Object;)Z'))
+        941: pop
+        942: goto -> 901
+        945: aload_3
+        946: aload_2
+        947: aload 5
+        949: iconst_0
+        950: anewarray // android/content/pm/InstrumentationInfo
+        953: invokevirtual // ('java/util/ArrayList', ('toArray', '([Ljava/lang/Object;)[Ljava/lang/Object;'))
+        956: checkcast // [Landroid/content/pm/InstrumentationInfo;
+        959: putfield // ('android/content/pm/PackageInfo', ('instrumentation', '[Landroid/content/pm/InstrumentationInfo;'))
+        962: getfield // ('android/content/pm/PackageParser$Package', ('permissions', 'Ljava/util/ArrayList;'))
+        965: dup
+        966: astore 4
+        968: new // java/util/ArrayList
+        971: dup
+        972: astore 5
+        974: aload 4
+        976: bipush 10
+        978: invokestatic // ('kotlin/collections/CollectionsKt', ('collectionSizeOrDefault', '(Ljava/lang/Iterable;I)I'))
+        981: invokespecial // ('java/util/ArrayList', ('<init>', '(I)V'))
+        984: invokeinterface // ('java/lang/Iterable', ('iterator', '()Ljava/util/Iterator;')) 1 0
+        989: astore 4
+        991: aload 4
+        993: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+        998: ifeq -> 1035
+       1001: aload 5
+       1003: aload 4
+       1005: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+       1010: checkcast // android/content/pm/PackageParser$Permission
+       1013: dup
+       1014: astore 6
+       1016: getfield // ('android/content/pm/PackageParser$Permission', ('info', 'Landroid/content/pm/PermissionInfo;'))
+       1019: dup
+       1020: aload 6
+       1022: getfield // ('android/content/pm/PackageParser$Permission', ('metaData', 'Landroid/os/Bundle;'))
+       1025: putfield // ('android/content/pm/PermissionInfo', ('metaData', 'Landroid/os/Bundle;'))
+       1028: invokevirtual // ('java/util/ArrayList', ('add', '(Ljava/lang/Object;)Z'))
+       1031: pop
+       1032: goto -> 991
+       1035: aload_3
+       1036: aload_2
+       1037: aload 5
+       1039: iconst_0
+       1040: anewarray // android/content/pm/PermissionInfo
+       1043: invokevirtual // ('java/util/ArrayList', ('toArray', '([Ljava/lang/Object;)[Ljava/lang/Object;'))
+       1046: checkcast // [Landroid/content/pm/PermissionInfo;
+       1049: putfield // ('android/content/pm/PackageInfo', ('permissions', '[Landroid/content/pm/PermissionInfo;'))
+       1052: getfield // ('android/content/pm/PackageParser$Package', ('featureGroups', 'Ljava/util/ArrayList;'))
+       1055: dup
+       1056: astore 4
+       1058: ifnull -> 1080
+       1061: aload 4
+       1063: iconst_0
+       1064: anewarray // android/content/pm/FeatureGroupInfo
+       1067: invokeinterface // ('java/util/Collection', ('toArray', '([Ljava/lang/Object;)[Ljava/lang/Object;')) 2 0
+       1072: checkcast // [Landroid/content/pm/FeatureGroupInfo;
+       1075: astore 4
+       1077: goto -> 1083
+       1080: aconst_null
+       1081: astore 4
+       1083: iload_1
+       1084: aload_0
+       1085: aload_2
+       1086: aload 4
+       1088: putfield // ('android/content/pm/PackageInfo', ('featureGroups', '[Landroid/content/pm/FeatureGroupInfo;'))
+       1091: new // top/bienvenido/date_24323/约束
+       1094: dup
+       1095: astore_0
+       1096: aload_3
+       1097: invokespecial // ('top/bienvenido/date_24323/约束', ('<init>', '(Landroid/content/pm/PackageParser$Package;)V'))
+       1100: aload_0
+       1101: putfield // ('top/bienvenido/date_24323/操盘', ('落地', 'Ltop/bienvenido/date_24323/流失;'))
+       1104: ifeq -> 1160
+       1107: iload_1
+       1108: new // android/content/Intent
+       1111: astore_0
+       1112: iconst_1
+       1113: if_icmpne -> 1123
+       1116: ldc_w // android.intent.action.PACKAGE_ADDED
+       1119: astore_1
+       1120: goto -> 1129
+       1123: ldc_w // android.intent.action.PACKAGE_REPLACED
+       1126: goto -> 1119
+       1129: aload_0
+       1130: dup
+       1131: aload_1
+       1132: invokespecial // ('android/content/Intent', ('<init>', '(Ljava/lang/String;)V'))
+       1135: ldc_w // package
+       1138: aload_2
+       1139: getfield // ('android/content/pm/PackageInfo', ('packageName', 'Ljava/lang/String;'))
+       1142: aconst_null
+       1143: invokestatic // ('android/net/Uri', ('fromParts', '(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;'))
+       1146: invokevirtual // ('android/content/Intent', ('setData', '(Landroid/net/Uri;)Landroid/content/Intent;'))
+       1149: pop
+       1150: getstatic // ('top/bienvenido/date_24323/合力', ('抓手', 'Ltop/bienvenido/date_24323/合力;'))
+       1153: aload_0
+       1154: aconst_null
+       1155: invokevirtual // ('top/bienvenido/date_24323/合力', ('抓手', '(Landroid/content/Intent;Ljava/lang/String;)I'))
+       1158: pop
+       1159: return
+       1160: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45ad190>, <javatools.JavaExceptionInfo object at 0x7fbfd45afbd0>, <javatools.JavaExceptionInfo object at 0x7fbfd45ac4d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45acd10>, <javatools.JavaExceptionInfo object at 0x7fbfd45acc90>, <javatools.JavaExceptionInfo object at 0x7fbfd45ac610>, <javatools.JavaExceptionInfo object at 0x7fbfd45ac890>, <javatools.JavaExceptionInfo object at 0x7fbfd45af550>, <javatools.JavaExceptionInfo object at 0x7fbfd45ad150>, <javatools.JavaExceptionInfo object at 0x7fbfd45aed10>, <javatools.JavaExceptionInfo object at 0x7fbfd45af250>, <javatools.JavaExceptionInfo object at 0x7fbfd45af890>, <javatools.JavaExceptionInfo object at 0x7fbfd45af150>, <javatools.JavaExceptionInfo object at 0x7fbfd45af510>, <javatools.JavaExceptionInfo object at 0x7fbfd45ad790>, <javatools.JavaExceptionInfo object at 0x7fbfd45adc90>, <javatools.JavaExceptionInfo object at 0x7fbfd45af1d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45af2d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45ac090>, <javatools.JavaExceptionInfo object at 0x7fbfd45af290>, <javatools.JavaExceptionInfo object at 0x7fbfd45af350>, <javatools.JavaExceptionInfo object at 0x7fbfd45af310>, <javatools.JavaExceptionInfo object at 0x7fbfd45af650>, <javatools.JavaExceptionInfo object at 0x7fbfd45af390>, <javatools.JavaExceptionInfo object at 0x7fbfd45af450>, <javatools.JavaExceptionInfo object at 0x7fbfd45af4d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45aed50>, <javatools.JavaExceptionInfo object at 0x7fbfd45af8d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45ada50>, <javatools.JavaExceptionInfo object at 0x7fbfd45afb90>, <javatools.JavaExceptionInfo object at 0x7fbfd45aef10>, <javatools.JavaExceptionInfo object at 0x7fbfd45aec90>, <javatools.JavaExceptionInfo object at 0x7fbfd45aee10>, <javatools.JavaExceptionInfo object at 0x7fbfd45aec50>, <javatools.JavaExceptionInfo object at 0x7fbfd45ae850>, <javatools.JavaExceptionInfo object at 0x7fbfd45aef50>, <javatools.JavaExceptionInfo object at 0x7fbfd45aed90>, <javatools.JavaExceptionInfo object at 0x7fbfd45ae810>, <javatools.JavaExceptionInfo object at 0x7fbfd45aecd0>, <javatools.JavaExceptionInfo object at 0x7fbfd45addd0>, <javatools.JavaExceptionInfo object at 0x7fbfd45adcd0>, <javatools.JavaExceptionInfo object at 0x7fbfd45ae910>, <javatools.JavaExceptionInfo object at 0x7fbfd45ae750>, <javatools.JavaExceptionInfo object at 0x7fbfd45ac3d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45af490>, <javatools.JavaExceptionInfo object at 0x7fbfd452a090>, <javatools.JavaExceptionInfo object at 0x7fbfd452ba90>, <javatools.JavaExceptionInfo object at 0x7fbfd4529f10>, <javatools.JavaExceptionInfo object at 0x7fbfd4529f50>, <javatools.JavaExceptionInfo object at 0x7fbfd4529e90>, <javatools.JavaExceptionInfo object at 0x7fbfd4529ed0>, <javatools.JavaExceptionInfo object at 0x7fbfd4529e50>, <javatools.JavaExceptionInfo object at 0x7fbfd4529e10>, <javatools.JavaExceptionInfo object at 0x7fbfd4529d90>, <javatools.JavaExceptionInfo object at 0x7fbfd4529c90>, <javatools.JavaExceptionInfo object at 0x7fbfd4529dd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4529c10>, <javatools.JavaExceptionInfo object at 0x7fbfd4529c50>, <javatools.JavaExceptionInfo object at 0x7fbfd4529b50>, <javatools.JavaExceptionInfo object at 0x7fbfd4529ad0>, <javatools.JavaExceptionInfo object at 0x7fbfd4529bd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4529b10>, <javatools.JavaExceptionInfo object at 0x7fbfd4529a90>, <javatools.JavaExceptionInfo object at 0x7fbfd4529790>, <javatools.JavaExceptionInfo object at 0x7fbfd4529a10>, <javatools.JavaExceptionInfo object at 0x7fbfd45299d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4529a50>, <javatools.JavaExceptionInfo object at 0x7fbfd4529990>, <javatools.JavaExceptionInfo object at 0x7fbfd4529950>, <javatools.JavaExceptionInfo object at 0x7fbfd4529910>, <javatools.JavaExceptionInfo object at 0x7fbfd45298d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4529810>, <javatools.JavaExceptionInfo object at 0x7fbfd4529890>, <javatools.JavaExceptionInfo object at 0x7fbfd4529710>, <javatools.JavaExceptionInfo object at 0x7fbfd4529850>, <javatools.JavaExceptionInfo object at 0x7fbfd4529690>, <javatools.JavaExceptionInfo object at 0x7fbfd45296d0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能(android.content.pm.ApplicationInfo):void  desc=(Landroid/content/pm/ApplicationInfo;)V
+    code (72 insns, max_stack=5, max_locals=5):
+          0: getstatic // ('top/bienvenido/date_24323/抽象', ('沉淀', 'Z'))
+          3: ifeq -> 135
+          6: getstatic // ('top/bienvenido/date_24323/抽象', ('给到', 'Z'))
+          9: ifeq -> 32
+         12: iconst_2
+         13: anewarray // java/lang/String
+         16: dup
+         17: dup
+         18: astore_1
+         19: iconst_0
+         20: ldc_w // /system/framework/org.apache.http.legacy.jar
+         23: aastore
+         24: iconst_1
+         25: ldc_w // /system/framework/android.test.base.jar
+         28: aastore
+         29: goto -> 43
+         32: iconst_1
+         33: anewarray // java/lang/String
+         36: dup
+         37: astore_1
+         38: iconst_0
+         39: ldc_w // /system/framework/org.apache.http.legacy.jar
+         42: aastore
+         43: getstatic // ('top/bienvenido/date_24323/冷启动', ('赋能', 'Ltop/bienvenido/date_24323/起飞;'))
+         46: dup
+         47: astore_2
+         48: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         51: aload_0
+         52: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+         55: checkcast // java/util/List
+         58: dup
+         59: astore_3
+         60: ifnonnull -> 82
+         63: aload_2
+         64: new // java/util/ArrayList
+         67: dup
+         68: astore_3
+         69: aload_1
+         70: arraylength
+         71: invokespecial // ('java/util/ArrayList', ('<init>', '(I)V'))
+         74: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         77: aload_0
+         78: aload_3
+         79: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         82: aload_1
+         83: iconst_0
+         84: istore_0
+         85: arraylength
+         86: istore_2
+         87: iload_0
+         88: iload_2
+         89: if_icmpge -> 135
+         92: aload_3
+         93: aload_1
+         94: iload_0
+         95: aaload
+         96: astore 4
+         98: getstatic // ('top/bienvenido/date_24323/护城河', ('抓手', 'Lsun/misc/Unsafe;'))
+        101: ldc_w // android/content/pm/SharedLibraryInfo
+        104: invokevirtual // ('sun/misc/Unsafe', ('allocateInstance', '(Ljava/lang/Class;)Ljava/lang/Object;'))
+        107: checkcast // android/content/pm/SharedLibraryInfo
+        110: dup
+        111: getstatic // ('top/bienvenido/date_24323/冷启动', ('沉淀', 'Ltop/bienvenido/date_24323/起飞;'))
+        114: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+        117: swap
+        118: aload 4
+        120: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+        123: invokeinterface // ('java/util/Collection', ('add', '(Ljava/lang/Object;)Z')) 2 0
+        128: pop
+        129: iinc 0, 1
+        132: goto -> 87
+        135: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451cee0> 赋能(android.content.pm.ApplicationInfo,android.content.pm.ApplicationInfo):void  desc=(Landroid/content/pm/ApplicationInfo;Landroid/content/pm/ApplicationInfo;)V
+    code (116 insns, max_stack=12, max_locals=3):
+          0: aload_0
+          1: aload_1
+          2: getfield // ('android/content/pm/ApplicationInfo', ('dataDir', 'Ljava/lang/String;'))
+          5: dup
+          6: astore_2
+          7: putfield // ('android/content/pm/ApplicationInfo', ('dataDir', 'Ljava/lang/String;'))
+         10: getstatic // ('top/bienvenido/date_24323/抽象', ('中台', 'Z'))
+         13: ifeq -> 36
+         16: aload_0
+         17: aload_2
+         18: putfield // ('android/content/pm/ApplicationInfo', ('deviceProtectedDataDir', 'Ljava/lang/String;'))
+         21: getstatic // ('top/bienvenido/date_24323/冷启动', ('给到', 'Ltop/bienvenido/date_24323/自洽;'))
+         24: aload_0
+         25: aload_2
+         26: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         29: goto -> 36
+         32: pop
+         33: goto -> 235
+         36: getstatic // ('top/bienvenido/date_24323/抽象', ('落地', 'Z'))
+         39: ifeq -> 50
+         42: aload_0
+         43: aload_1
+         44: getfield // ('android/content/pm/ApplicationInfo', ('splitNames', '[Ljava/lang/String;'))
+         47: putfield // ('android/content/pm/ApplicationInfo', ('splitNames', '[Ljava/lang/String;'))
+         50: getstatic // ('top/bienvenido/date_24323/抽象', ('漏斗', 'Z'))
+         53: ifeq -> 83
+         56: aload_0
+         57: getfield // ('android/content/pm/ApplicationInfo', ('flags', 'I'))
+         60: ldc_w // 134217728
+         63: iand
+         64: ifeq -> 83
+         67: getstatic // ('top/bienvenido/date_24323/冷启动', ('漏斗', 'Ltop/bienvenido/date_24323/起飞;'))
+         70: iconst_0
+         71: invokestatic // ('java/lang/Integer', ('valueOf', '(I)Ljava/lang/Integer;'))
+         74: astore_2
+         75: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+         78: aload_0
+         79: aload_2
+         80: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         83: aload_1
+         84: aload_0
+         85: dup
+         86: aload_1
+         87: getfield // ('android/content/pm/ApplicationInfo', ('sharedLibraryFiles', '[Ljava/lang/String;'))
+         90: putfield // ('android/content/pm/ApplicationInfo', ('sharedLibraryFiles', '[Ljava/lang/String;'))
+         93: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Landroid/content/pm/ApplicationInfo;)V'))
+         96: getfield // ('android/content/pm/ApplicationInfo', ('processName', 'Ljava/lang/String;'))
+         99: dup
+        100: astore_2
+        101: ifnull -> 122
+        104: aload_2
+        105: invokevirtual // ('java/lang/String', ('length', '()I'))
+        108: ifne -> 114
+        111: goto -> 122
+        114: aload_1
+        115: getfield // ('android/content/pm/ApplicationInfo', ('processName', 'Ljava/lang/String;'))
+        118: astore_2
+        119: goto -> 129
+        122: aload_0
+        123: getfield // ('android/content/pm/ApplicationInfo', ('packageName', 'Ljava/lang/String;'))
+        126: goto -> 118
+        129: aload_0
+        130: aload_1
+        131: aload_0
+        132: aload_1
+        133: aload_0
+        134: aload_1
+        135: aload_0
+        136: aload_1
+        137: aload_0
+        138: aload_1
+        139: aload_0
+        140: aload_2
+        141: putfield // ('android/content/pm/ApplicationInfo', ('processName', 'Ljava/lang/String;'))
+        144: getfield // ('android/content/pm/ApplicationInfo', ('nativeLibraryDir', 'Ljava/lang/String;'))
+        147: putfield // ('android/content/pm/ApplicationInfo', ('nativeLibraryDir', 'Ljava/lang/String;'))
+        150: getfield // ('android/content/pm/ApplicationInfo', ('sourceDir', 'Ljava/lang/String;'))
+        153: putfield // ('android/content/pm/ApplicationInfo', ('sourceDir', 'Ljava/lang/String;'))
+        156: getfield // ('android/content/pm/ApplicationInfo', ('publicSourceDir', 'Ljava/lang/String;'))
+        159: putfield // ('android/content/pm/ApplicationInfo', ('publicSourceDir', 'Ljava/lang/String;'))
+        162: getstatic // ('top/bienvenido/date_24323/冷启动', ('抓手', 'Ltop/bienvenido/date_24323/起飞;'))
+        165: dup
+        166: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+        169: aload_1
+        170: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+        173: astore_2
+        174: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+        177: aload_0
+        178: aload_2
+        179: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+        182: getstatic // ('top/bienvenido/date_24323/冷启动', ('中台', 'Ltop/bienvenido/date_24323/起飞;'))
+        185: dup
+        186: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+        189: aload_1
+        190: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+        193: astore_2
+        194: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+        197: aload_0
+        198: aload_2
+        199: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+        202: getstatic // ('top/bienvenido/date_24323/冷启动', ('闭环', 'Ltop/bienvenido/date_24323/起飞;'))
+        205: dup
+        206: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+        209: aload_1
+        210: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;)Ljava/lang/Object;'))
+        213: astore_1
+        214: getfield // ('top/bienvenido/date_24323/起飞', ('抓手', 'Ltop/bienvenido/date_24323/自洽;'))
+        217: aload_0
+        218: aload_1
+        219: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+        222: getfield // ('android/content/pm/ApplicationInfo', ('splitSourceDirs', '[Ljava/lang/String;'))
+        225: putfield // ('android/content/pm/ApplicationInfo', ('splitSourceDirs', '[Ljava/lang/String;'))
+        228: getfield // ('android/content/pm/ApplicationInfo', ('splitPublicSourceDirs', '[Ljava/lang/String;'))
+        231: putfield // ('android/content/pm/ApplicationInfo', ('splitPublicSourceDirs', '[Ljava/lang/String;'))
+        234: return
+        235: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45a3b10>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3cd0>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3950>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3bd0>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3b50>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3d10>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3e90>, <javatools.JavaExceptionInfo object at 0x7fbfd45a17d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3f90>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3890>, <javatools.JavaExceptionInfo object at 0x7fbfd45a2690>, <javatools.JavaExceptionInfo object at 0x7fbfd45a38d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45a3310>, <javatools.JavaExceptionInfo object at 0x7fbfd45a2d90>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 赋能(java.lang.String):int  desc=(Ljava/lang/String;)I
+    code (33 insns, max_stack=5, max_locals=4):
+          0: aload_0
+          1: invokevirtual // ('java/lang/String', ('length', '()I'))
+          4: istore_1
+          5: iconst_0
+          6: istore_2
+          7: iconst_0
+          8: istore_3
+          9: iload_3
+         10: iload_1
+         11: if_icmpge -> 43
+         14: aload_0
+         15: iload_3
+         16: dup
+         17: iload_2
+         18: bipush 31
+         20: imul
+         21: istore_2
+         22: bipush 31
+         24: imul
+         25: iload_2
+         26: iadd
+         27: istore_2
+         28: invokevirtual // ('java/lang/String', ('charAt', '(I)C'))
+         31: bipush 31
+         33: imul
+         34: iload_2
+         35: iadd
+         36: istore_2
+         37: iinc 3, 1
+         40: goto -> 9
+         43: iload_2
+         44: invokestatic // ('java/lang/Math', ('abs', '(I)I'))
+         47: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 赋能(android.content.pm.ComponentInfo,android.content.pm.ApplicationInfo):void  desc=(Landroid/content/pm/ComponentInfo;Landroid/content/pm/ApplicationInfo;)V
+    code (53 insns, max_stack=5, max_locals=3):
+          0: aload_0
+          1: getfield // ('android/content/pm/ComponentInfo', ('packageName', 'Ljava/lang/String;'))
+          4: ifnonnull -> 15
+          7: aload_0
+          8: aload_1
+          9: getfield // ('android/content/pm/ApplicationInfo', ('packageName', 'Ljava/lang/String;'))
+         12: putfield // ('android/content/pm/ComponentInfo', ('packageName', 'Ljava/lang/String;'))
+         15: aload_0
+         16: getfield // ('android/content/pm/ComponentInfo', ('processName', 'Ljava/lang/String;'))
+         19: dup
+         20: astore_2
+         21: ifnull -> 31
+         24: aload_2
+         25: invokevirtual // ('java/lang/String', ('length', '()I'))
+         28: ifne -> 57
+         31: aload_1
+         32: getfield // ('android/content/pm/ApplicationInfo', ('processName', 'Ljava/lang/String;'))
+         35: dup
+         36: astore_2
+         37: ifnull -> 47
+         40: aload_2
+         41: invokevirtual // ('java/lang/String', ('length', '()I'))
+         44: ifne -> 52
+         47: aload_1
+         48: getfield // ('android/content/pm/ApplicationInfo', ('packageName', 'Ljava/lang/String;'))
+         51: astore_2
+         52: aload_0
+         53: aload_2
+         54: putfield // ('android/content/pm/ComponentInfo', ('processName', 'Ljava/lang/String;'))
+         57: aload_0
+         58: dup
+         59: aload_1
+         60: putfield // ('android/content/pm/ComponentInfo', ('applicationInfo', 'Landroid/content/pm/ApplicationInfo;'))
+         63: getfield // ('android/content/pm/ComponentInfo', ('name', 'Ljava/lang/String;'))
+         66: dup
+         67: astore_2
+         68: ifnull -> 101
+         71: aload_2
+         72: bipush 46
+         74: iconst_0
+         75: iconst_2
+         76: aconst_null
+         77: invokestatic // ('kotlin/text/StringsKt', ('startsWith$default', '(Ljava/lang/CharSequence;CZILjava/lang/Object;)Z'))
+         80: ifeq -> 101
+         83: aload_0
+         84: aload_1
+         85: getfield // ('android/content/pm/ApplicationInfo', ('packageName', 'Ljava/lang/String;'))
+         88: aload_0
+         89: getfield // ('android/content/pm/ComponentInfo', ('name', 'Ljava/lang/String;'))
+         92: invokedynamic // (0, ('makeConcatWithConstants', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;')) 0 0
+         97: putfield // ('android/content/pm/ComponentInfo', ('name', 'Ljava/lang/String;'))
+        100: return
+        101: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 赋能(java.util.ArrayList,top.bienvenido.date_24323.返佣,android.content.pm.ApplicationInfo,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1):android.content.pm.ComponentInfo[]  desc=(Ljava/util/ArrayList;Ltop/bienvenido/date_24323/返佣;Landroid/content/pm/ApplicationInfo;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)[Landroid/content/pm/ComponentInfo;
+    code (53 insns, max_stack=8, max_locals=8):
+          0: aload_0
+          1: invokeinterface // ('java/util/List', ('isEmpty', '()Z')) 1 0
+          6: ifeq -> 11
+          9: aconst_null
+         10: areturn
+         11: aload_0
+         12: new // java/util/ArrayList
+         15: dup
+         16: astore 5
+         18: aload_0
+         19: invokeinterface // ('java/util/List', ('size', '()I')) 1 0
+         24: invokespecial // ('java/util/ArrayList', ('<init>', '(I)V'))
+         27: invokeinterface // ('java/util/List', ('iterator', '()Ljava/util/Iterator;')) 1 0
+         32: astore_0
+         33: aload_0
+         34: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+         39: ifeq -> 112
+         42: aload 5
+         44: aload_3
+         45: aload_0
+         46: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+         51: checkcast // android/content/pm/PackageParser$Component
+         54: dup
+         55: astore 6
+         57: invokeinterface // ('kotlin/jvm/functions/Function1', ('invoke', '(Ljava/lang/Object;)Ljava/lang/Object;')) 2 0
+         62: checkcast // android/content/pm/ComponentInfo
+         65: dup
+         66: astore 7
+         68: aload_1
+         69: aload 7
+         71: dup
+         72: aload 6
+         74: aload 7
+         76: aload_2
+         77: invokestatic // ('top/bienvenido/date_24323/进化', ('赋能', '(Landroid/content/pm/ComponentInfo;Landroid/content/pm/ApplicationInfo;)V'))
+         80: getfield // ('android/content/pm/PackageParser$Component', ('metaData', 'Landroid/os/Bundle;'))
+         83: putfield // ('android/content/pm/ComponentInfo', ('metaData', 'Landroid/os/Bundle;'))
+         86: getfield // ('android/content/pm/ComponentInfo', ('name', 'Ljava/lang/String;'))
+         89: astore 6
+         91: getfield // ('top/bienvenido/date_24323/返佣', ('赋能', 'Ltop/bienvenido/date_24323/扁平化;'))
+         94: aload 6
+         96: invokevirtual // ('java/lang/String', ('hashCode', '()I'))
+         99: aload 7
+        101: invokevirtual // ('top/bienvenido/date_24323/扁平化', ('赋能', '(ILjava/lang/Object;)V'))
+        104: invokevirtual // ('java/util/ArrayList', ('add', '(Ljava/lang/Object;)Z'))
+        107: pop
+        108: goto -> 33
+        111: pop
+        112: aload 4
+        114: aload 5
+        116: invokeinterface // ('kotlin/jvm/functions/Function1', ('invoke', '(Ljava/lang/Object;)Ljava/lang/Object;')) 2 0
+        121: checkcast // [Landroid/content/pm/ComponentInfo;
+        124: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4522c90>, <javatools.JavaExceptionInfo object at 0x7fbfd4523d90>, <javatools.JavaExceptionInfo object at 0x7fbfd4521810>, <javatools.JavaExceptionInfo object at 0x7fbfd4521b10>, <javatools.JavaExceptionInfo object at 0x7fbfd4521bd0>, <javatools.JavaExceptionInfo object at 0x7fbfd4521850>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 赋能(android.content.pm.PackageInfo,int):android.content.pm.PackageInfo  desc=(Landroid/content/pm/PackageInfo;I)Landroid/content/pm/PackageInfo;
+    code (200 insns, max_stack=4, max_locals=5):
+          0: new // android/content/pm/PackageInfo
+          3: dup
+          4: astore_0
+          5: invokespecial // ('android/content/pm/PackageInfo', ('<init>', '()V'))
+          8: aload_1
+          9: getfield // ('android/content/pm/PackageInfo', ('lastUpdateTime', 'J'))
+         12: lstore_3
+         13: aload_0
+         14: lload_3
+         15: putfield // ('android/content/pm/PackageInfo', ('lastUpdateTime', 'J'))
+         18: aload_1
+         19: getfield // ('android/content/pm/PackageInfo', ('firstInstallTime', 'J'))
+         22: lstore_3
+         23: aload_0
+         24: lload_3
+         25: putfield // ('android/content/pm/PackageInfo', ('firstInstallTime', 'J'))
+         28: aload_1
+         29: getfield // ('android/content/pm/PackageInfo', ('reqFeatures', '[Landroid/content/pm/FeatureInfo;'))
+         32: aload_0
+         33: swap
+         34: putfield // ('android/content/pm/PackageInfo', ('reqFeatures', '[Landroid/content/pm/FeatureInfo;'))
+         37: aload_1
+         38: getfield // ('android/content/pm/PackageInfo', ('featureGroups', '[Landroid/content/pm/FeatureGroupInfo;'))
+         41: aload_0
+         42: swap
+         43: putfield // ('android/content/pm/PackageInfo', ('featureGroups', '[Landroid/content/pm/FeatureGroupInfo;'))
+         46: aload_1
+         47: getfield // ('android/content/pm/PackageInfo', ('packageName', 'Ljava/lang/String;'))
+         50: aload_0
+         51: swap
+         52: putfield // ('android/content/pm/PackageInfo', ('packageName', 'Ljava/lang/String;'))
+         55: aload_1
+         56: getfield // ('android/content/pm/PackageInfo', ('splitNames', '[Ljava/lang/String;'))
+         59: aload_0
+         60: swap
+         61: putfield // ('android/content/pm/PackageInfo', ('splitNames', '[Ljava/lang/String;'))
+         64: aload_1
+         65: getfield // ('android/content/pm/PackageInfo', ('versionName', 'Ljava/lang/String;'))
+         68: aload_0
+         69: swap
+         70: putfield // ('android/content/pm/PackageInfo', ('versionName', 'Ljava/lang/String;'))
+         73: aload_1
+         74: getfield // ('android/content/pm/PackageInfo', ('sharedUserId', 'Ljava/lang/String;'))
+         77: aload_0
+         78: swap
+         79: putfield // ('android/content/pm/PackageInfo', ('sharedUserId', 'Ljava/lang/String;'))
+         82: aload_1
+         83: getfield // ('android/content/pm/PackageInfo', ('applicationInfo', 'Landroid/content/pm/ApplicationInfo;'))
+         86: aload_0
+         87: swap
+         88: putfield // ('android/content/pm/PackageInfo', ('applicationInfo', 'Landroid/content/pm/ApplicationInfo;'))
+         91: aload_1
+         92: getfield // ('android/content/pm/PackageInfo', ('sharedUserLabel', 'I'))
+         95: aload_0
+         96: swap
+         97: putfield // ('android/content/pm/PackageInfo', ('sharedUserLabel', 'I'))
+        100: aload_1
+        101: getfield // ('android/content/pm/PackageInfo', ('installLocation', 'I'))
+        104: aload_0
+        105: swap
+        106: putfield // ('android/content/pm/PackageInfo', ('installLocation', 'I'))
+        109: getstatic // ('top/bienvenido/date_24323/抽象', ('赋能', 'Z'))
+        112: pop
+        113: getstatic // ('top/bienvenido/date_24323/抽象', ('赋能', 'Z'))
+        116: ifeq -> 137
+        119: aload_1
+        120: getfield // ('android/content/pm/PackageInfo', ('baseRevisionCode', 'I'))
+        123: aload_0
+        124: swap
+        125: putfield // ('android/content/pm/PackageInfo', ('baseRevisionCode', 'I'))
+        128: aload_1
+        129: getfield // ('android/content/pm/PackageInfo', ('splitRevisionCodes', '[I'))
+        132: aload_0
+        133: swap
+        134: putfield // ('android/content/pm/PackageInfo', ('splitRevisionCodes', '[I'))
+        137: getstatic // ('top/bienvenido/date_24323/抽象', ('漏斗', 'Z'))
+        140: ifeq -> 173
+        143: iload_2
+        144: aload_1
+        145: invokevirtual // ('android/content/pm/PackageInfo', ('getLongVersionCode', '()J'))
+        148: lstore_3
+        149: aload_0
+        150: lload_3
+        151: invokevirtual // ('android/content/pm/PackageInfo', ('setLongVersionCode', '(J)V'))
+        154: ldc_w // 134217728
+        157: iand
+        158: ifeq -> 182
+        161: aload_1
+        162: getfield // ('android/content/pm/PackageInfo', ('signingInfo', 'Landroid/content/pm/SigningInfo;'))
+        165: aload_0
+        166: swap
+        167: putfield // ('android/content/pm/PackageInfo', ('signingInfo', 'Landroid/content/pm/SigningInfo;'))
+        170: goto -> 182
+        173: aload_1
+        174: getfield // ('android/content/pm/PackageInfo', ('versionCode', 'I'))
+        177: aload_0
+        178: swap
+        179: putfield // ('android/content/pm/PackageInfo', ('versionCode', 'I'))
+        182: getstatic // ('top/bienvenido/date_24323/抽象', ('平台', 'Z'))
+        185: ifeq -> 197
+        188: aload_1
+        189: getfield // ('android/content/pm/PackageInfo', ('attributions', '[Landroid/content/pm/Attribution;'))
+        192: aload_0
+        193: swap
+        194: putfield // ('android/content/pm/PackageInfo', ('attributions', '[Landroid/content/pm/Attribution;'))
+        197: iload_2
+        198: iconst_1
+        199: iand
+        200: ifeq -> 212
+        203: aload_1
+        204: getfield // ('android/content/pm/PackageInfo', ('activities', '[Landroid/content/pm/ActivityInfo;'))
+        207: aload_0
+        208: swap
+        209: putfield // ('android/content/pm/PackageInfo', ('activities', '[Landroid/content/pm/ActivityInfo;'))
+        212: iload_2
+        213: iconst_2
+        214: iand
+        215: ifeq -> 227
+        218: aload_1
+        219: getfield // ('android/content/pm/PackageInfo', ('receivers', '[Landroid/content/pm/ActivityInfo;'))
+        222: aload_0
+        223: swap
+        224: putfield // ('android/content/pm/PackageInfo', ('receivers', '[Landroid/content/pm/ActivityInfo;'))
+        227: iload_2
+        228: bipush 8
+        230: iand
+        231: ifeq -> 243
+        234: aload_1
+        235: getfield // ('android/content/pm/PackageInfo', ('providers', '[Landroid/content/pm/ProviderInfo;'))
+        238: aload_0
+        239: swap
+        240: putfield // ('android/content/pm/PackageInfo', ('providers', '[Landroid/content/pm/ProviderInfo;'))
+        243: iload_2
+        244: iconst_4
+        245: iand
+        246: ifeq -> 258
+        249: aload_1
+        250: getfield // ('android/content/pm/PackageInfo', ('services', '[Landroid/content/pm/ServiceInfo;'))
+        253: aload_0
+        254: swap
+        255: putfield // ('android/content/pm/PackageInfo', ('services', '[Landroid/content/pm/ServiceInfo;'))
+        258: iload_2
+        259: sipush 4096
+        262: iand
+        263: ifeq -> 293
+        266: aload_1
+        267: getfield // ('android/content/pm/PackageInfo', ('permissions', '[Landroid/content/pm/PermissionInfo;'))
+        270: aload_0
+        271: swap
+        272: putfield // ('android/content/pm/PackageInfo', ('permissions', '[Landroid/content/pm/PermissionInfo;'))
+        275: aload_1
+        276: getfield // ('android/content/pm/PackageInfo', ('requestedPermissions', '[Ljava/lang/String;'))
+        279: aload_0
+        280: swap
+        281: putfield // ('android/content/pm/PackageInfo', ('requestedPermissions', '[Ljava/lang/String;'))
+        284: aload_1
+        285: getfield // ('android/content/pm/PackageInfo', ('requestedPermissionsFlags', '[I'))
+        288: aload_0
+        289: swap
+        290: putfield // ('android/content/pm/PackageInfo', ('requestedPermissionsFlags', '[I'))
+        293: iload_2
+        294: sipush 16384
+        297: iand
+        298: ifeq -> 310
+        301: aload_1
+        302: getfield // ('android/content/pm/PackageInfo', ('configPreferences', '[Landroid/content/pm/ConfigurationInfo;'))
+        305: aload_0
+        306: swap
+        307: putfield // ('android/content/pm/PackageInfo', ('configPreferences', '[Landroid/content/pm/ConfigurationInfo;'))
+        310: iload_2
+        311: bipush 16
+        313: iand
+        314: ifeq -> 326
+        317: aload_1
+        318: getfield // ('android/content/pm/PackageInfo', ('instrumentation', '[Landroid/content/pm/InstrumentationInfo;'))
+        321: aload_0
+        322: swap
+        323: putfield // ('android/content/pm/PackageInfo', ('instrumentation', '[Landroid/content/pm/InstrumentationInfo;'))
+        326: iload_2
+        327: sipush 256
+        330: iand
+        331: ifeq -> 343
+        334: aload_1
+        335: getfield // ('android/content/pm/PackageInfo', ('gids', '[I'))
+        338: aload_0
+        339: swap
+        340: putfield // ('android/content/pm/PackageInfo', ('gids', '[I'))
+        343: iload_2
+        344: bipush 64
+        346: iand
+        347: ifeq -> 361
+        350: aload_1
+        351: getfield // ('android/content/pm/PackageInfo', ('signatures', '[Landroid/content/pm/Signature;'))
+        354: aload_0
+        355: swap
+        356: putfield // ('android/content/pm/PackageInfo', ('signatures', '[Landroid/content/pm/Signature;'))
+        359: aload_0
+        360: areturn
+        361: aload_0
+        362: areturn
+

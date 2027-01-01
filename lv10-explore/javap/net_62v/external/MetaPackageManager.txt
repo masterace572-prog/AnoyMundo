@@ -1,0 +1,496 @@
+class net_62v.external.MetaPackageManager
+  super java.lang.Object
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('java/lang/Object', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> deleteAppCache(java.lang.String):void  desc=(Ljava/lang/String;)V
+    code (1 insns, max_stack=0, max_locals=1):
+          0: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> deleteAllAppCache():void  desc=()V
+    code (1 insns, max_stack=0, max_locals=1):
+          0: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getInstalledInnerApps():java.util.List  desc=()Ljava/util/List;
+    code (5 insns, max_stack=1, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '()Ljava/util/ArrayList;')) 1 0
+         14: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getInstalledPackageInfos():java.util.List  desc=()Ljava/util/List;
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: iconst_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('中台', '(I)Ljava/util/ArrayList;')) 2 0
+         15: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getInstalledApplicationInfos():java.util.List  desc=()Ljava/util/List;
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: iconst_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('落地', '(I)Ljava/util/ArrayList;')) 2 0
+         15: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> isAppInstalledAsInternal(java.lang.String):boolean  desc=(Ljava/lang/String;)Z
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('闭环', '(Ljava/lang/String;)Z')) 2 0
+         15: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> resolveIntentActivity(android.content.Intent):android.content.pm.ActivityInfo  desc=(Landroid/content/Intent;)Landroid/content/pm/ActivityInfo;
+    code (15 insns, max_stack=4, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aconst_null
+         11: iconst_0
+         12: invokeinterface // ('top/bienvenido/date_24323/铸造', ('落地', '(Landroid/content/Intent;Ljava/lang/String;I)Landroid/content/pm/ResolveInfo;')) 4 0
+         17: dup
+         18: astore_0
+         19: ifnull -> 27
+         22: aload_0
+         23: getfield // ('android/content/pm/ResolveInfo', ('activityInfo', 'Landroid/content/pm/ActivityInfo;'))
+         26: areturn
+         27: aconst_null
+         28: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> isInnerAppInstalled(java.lang.String):boolean  desc=(Ljava/lang/String;)Z
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('对标', '(Ljava/lang/String;)Z')) 2 0
+         15: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> waitForBackgroundScanner():void  desc=()V
+    code (5 insns, max_stack=1, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: invokeinterface // ('top/bienvenido/date_24323/铸造', ('沉淀', '()V')) 1 0
+         14: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> uninstallAppFully(java.lang.String):void  desc=(Ljava/lang/String;)V
+    code (7 insns, max_stack=3, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aconst_null
+         11: invokeinterface // ('top/bienvenido/date_24323/铸造', ('中台', '(Ljava/lang/String;Ljava/lang/String;)V')) 3 0
+         16: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getPackageInfo(java.lang.String):android.content.pm.PackageInfo  desc=(Ljava/lang/String;)Landroid/content/pm/PackageInfo;
+    code (7 insns, max_stack=3, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: iconst_0
+         11: invokeinterface // ('top/bienvenido/date_24323/铸造', ('中台', '(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;')) 3 0
+         16: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getApplicationInfo(java.lang.String):android.content.pm.ApplicationInfo  desc=(Ljava/lang/String;)Landroid/content/pm/ApplicationInfo;
+    code (7 insns, max_stack=3, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: iconst_0
+         11: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;')) 3 0
+         16: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getReceiverInfo(android.content.ComponentName):android.content.pm.ActivityInfo  desc=(Landroid/content/ComponentName;)Landroid/content/pm/ActivityInfo;
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('闭环', '(Landroid/content/ComponentName;)Landroid/content/pm/ActivityInfo;')) 2 0
+         15: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> acquireObtainAppSplash():void  desc=()V
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: iconst_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '(I)V')) 2 0
+         15: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> acquireReleaseAppSplash():void  desc=()V
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: iconst_1
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '(I)V')) 2 0
+         15: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> isAppSplashExists(java.lang.String):boolean  desc=(Ljava/lang/String;)Z
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('落地', '(Ljava/lang/String;)Z')) 2 0
+         15: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getInnerAppPackageInfo(java.lang.String,int):android.content.pm.PackageInfo  desc=(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
+    code (7 insns, max_stack=3, max_locals=2):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: iload_1
+         11: invokeinterface // ('top/bienvenido/date_24323/铸造', ('中台', '(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;')) 3 0
+         16: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getLaunchIntentForPackage(android.content.Intent):android.content.Intent  desc=(Landroid/content/Intent;)Landroid/content/Intent;
+    code (29 insns, max_stack=6, max_locals=2):
+          0: aload_0
+          1: invokestatic // ('net_62v/external/MetaPackageManager', ('resolveIntentActivity', '(Landroid/content/Intent;)Landroid/content/pm/ActivityInfo;'))
+          4: dup
+          5: astore_0
+          6: ifnonnull -> 11
+          9: aconst_null
+         10: areturn
+         11: new // android/content/Intent
+         14: dup
+         15: dup2
+         16: invokespecial // ('android/content/Intent', ('<init>', '()V'))
+         19: new // android/content/ComponentName
+         22: dup
+         23: astore_1
+         24: aload_0
+         25: dup
+         26: getfield // ('android/content/pm/ActivityInfo', ('packageName', 'Ljava/lang/String;'))
+         29: astore_0
+         30: getfield // ('android/content/pm/ActivityInfo', ('name', 'Ljava/lang/String;'))
+         33: aload_0
+         34: swap
+         35: invokespecial // ('android/content/ComponentName', ('<init>', '(Ljava/lang/String;Ljava/lang/String;)V'))
+         38: aload_1
+         39: invokevirtual // ('android/content/Intent', ('setComponent', '(Landroid/content/ComponentName;)Landroid/content/Intent;'))
+         42: pop
+         43: ldc // android.intent.action.MAIN
+         45: invokevirtual // ('android/content/Intent', ('setAction', '(Ljava/lang/String;)Landroid/content/Intent;'))
+         48: pop
+         49: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getInstalledUserName(java.lang.String):java.lang.String[]  desc=(Ljava/lang/String;)[Ljava/lang/String;
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('沉淀', '(Ljava/lang/String;)[Ljava/lang/String;')) 2 0
+         15: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> createEmptyUser(java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;)V
+    code (7 insns, max_stack=3, max_locals=2):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aload_1
+         11: invokeinterface // ('top/bienvenido/date_24323/铸造', ('给到', '(Ljava/lang/String;Ljava/lang/String;)V')) 3 0
+         16: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> getInstalledUserId(java.lang.String):int[]  desc=(Ljava/lang/String;)[I
+    code (92 insns, max_stack=4, max_locals=7):
+          0: aload_0
+          1: new // java/util/ArrayList
+          4: dup
+          5: astore_0
+          6: invokespecial // ('java/util/ArrayList', ('<init>', '()V'))
+          9: invokestatic // ('net_62v/external/MetaPackageManager', ('getInstalledUserName', '(Ljava/lang/String;)[Ljava/lang/String;'))
+         12: dup
+         13: astore_1
+         14: ifnull -> 101
+         17: aload_1
+         18: arraylength
+         19: istore_2
+         20: iconst_0
+         21: istore_3
+         22: iload_3
+         23: iload_2
+         24: if_icmpge -> 101
+         27: aload_1
+         28: iload_3
+         29: aaload
+         30: dup
+         31: astore 4
+         33: invokevirtual // ('java/lang/String', ('length', '()I'))
+         36: istore 5
+         38: iload 5
+         40: iconst_m1
+         41: iadd
+         42: dup
+         43: istore 5
+         45: iflt -> 74
+         48: aload 4
+         50: iload 5
+         52: invokevirtual // ('java/lang/String', ('charAt', '(I)C'))
+         55: dup
+         56: istore 6
+         58: bipush 48
+         60: if_icmplt -> 70
+         63: iload 6
+         65: bipush 57
+         67: if_icmple -> 38
+         70: iconst_0
+         71: goto -> 75
+         74: iconst_1
+         75: ifeq -> 95
+         78: aload_0
+         79: aload 4
+         81: invokestatic // ('java/lang/Integer', ('valueOf', '(Ljava/lang/String;)Ljava/lang/Integer;'))
+         84: invokevirtual // ('java/util/ArrayList', ('add', '(Ljava/lang/Object;)Z'))
+         87: pop
+         88: goto -> 95
+         91: pop
+         92: goto -> 158
+         95: iinc 3, 1
+         98: goto -> 22
+        101: aload_0
+        102: dup
+        103: invokestatic // ('java/util/Collections', ('sort', '(Ljava/util/List;)V'))
+        106: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        109: dup
+        110: istore_1
+        111: newarray 10
+        113: astore_2
+        114: iconst_0
+        115: istore_3
+        116: iload_3
+        117: aload_0
+        118: invokevirtual // ('java/util/ArrayList', ('size', '()I'))
+        121: if_icmpge -> 144
+        124: aload_2
+        125: iload_3
+        126: aload_0
+        127: iload_3
+        128: invokevirtual // ('java/util/ArrayList', ('get', '(I)Ljava/lang/Object;'))
+        131: checkcast // java/lang/Integer
+        134: invokevirtual // ('java/lang/Integer', ('intValue', '()I'))
+        137: iastore
+        138: iinc 3, 1
+        141: goto -> 116
+        144: iload_1
+        145: ifne -> 156
+        148: iconst_1
+        149: newarray 10
+        151: dup
+        152: iconst_0
+        153: iconst_0
+        154: iastore
+        155: areturn
+        156: aload_2
+        157: areturn
+        158: iconst_0
+        159: newarray 10
+        161: areturn
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4548250>, <javatools.JavaExceptionInfo object at 0x7fbfd4548290>, <javatools.JavaExceptionInfo object at 0x7fbfd45482d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4548310>, <javatools.JavaExceptionInfo object at 0x7fbfd4548350>, <javatools.JavaExceptionInfo object at 0x7fbfd4548390>, <javatools.JavaExceptionInfo object at 0x7fbfd45483d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4548410>, <javatools.JavaExceptionInfo object at 0x7fbfd4548450>, <javatools.JavaExceptionInfo object at 0x7fbfd4548490>, <javatools.JavaExceptionInfo object at 0x7fbfd45484d0>, <javatools.JavaExceptionInfo object at 0x7fbfd4548510>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> createEmptyUserById(java.lang.String):void  desc=(Ljava/lang/String;)V
+    code (18 insns, max_stack=2, max_locals=3):
+          0: aload_0
+          1: invokestatic // ('net_62v/external/MetaPackageManager', ('getInstalledUserId', '(Ljava/lang/String;)[I'))
+          4: astore_1
+          5: iconst_0
+          6: istore_2
+          7: aload_1
+          8: iload_2
+          9: invokestatic // ('java/util/Arrays', ('binarySearch', '([II)I'))
+         12: iflt -> 21
+         15: iinc 2, 1
+         18: goto -> 7
+         21: aload_0
+         22: iload_2
+         23: invokestatic // ('java/lang/String', ('valueOf', '(I)Ljava/lang/String;'))
+         26: invokestatic // ('net_62v/external/MetaPackageManager', ('createEmptyUser', '(Ljava/lang/String;Ljava/lang/String;)V'))
+         29: return
+         30: pop
+         31: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4549550>, <javatools.JavaExceptionInfo object at 0x7fbfd4549590>, <javatools.JavaExceptionInfo object at 0x7fbfd45495d0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> createEmptyUser(java.lang.String,int):void  desc=(Ljava/lang/String;I)V
+    code (12 insns, max_stack=2, max_locals=2):
+          0: aload_0
+          1: invokestatic // ('net_62v/external/MetaPackageManager', ('getInstalledUserId', '(Ljava/lang/String;)[I'))
+          4: iload_1
+          5: invokestatic // ('java/util/Arrays', ('binarySearch', '([II)I'))
+          8: ifge -> 21
+         11: aload_0
+         12: iload_1
+         13: invokestatic // ('java/lang/String', ('valueOf', '(I)Ljava/lang/String;'))
+         16: invokestatic // ('net_62v/external/MetaPackageManager', ('createEmptyUser', '(Ljava/lang/String;Ljava/lang/String;)V'))
+         19: return
+         20: pop
+         21: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd4549c90>, <javatools.JavaExceptionInfo object at 0x7fbfd4549cd0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> cleanPackageDataAsUser(java.lang.String,java.lang.String):void  desc=(Ljava/lang/String;Ljava/lang/String;)V
+    code (7 insns, max_stack=3, max_locals=2):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aload_1
+         11: invokeinterface // ('top/bienvenido/date_24323/铸造', ('中台', '(Ljava/lang/String;Ljava/lang/String;)V')) 3 0
+         16: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> cleanPackageDataAsUser(java.lang.String,int):void  desc=(Ljava/lang/String;I)V
+    code (8 insns, max_stack=3, max_locals=2):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: iload_1
+         11: invokestatic // ('java/lang/String', ('valueOf', '(I)Ljava/lang/String;'))
+         14: invokeinterface // ('top/bienvenido/date_24323/铸造', ('中台', '(Ljava/lang/String;Ljava/lang/String;)V')) 3 0
+         19: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> queryIntentActivities(android.content.Intent,java.lang.String,int):java.util.List  desc=(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;
+    code (8 insns, max_stack=4, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aload_1
+         11: iload_2
+         12: invokeinterface // ('top/bienvenido/date_24323/铸造', ('中台', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;')) 4 0
+         17: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> queryIntentReceivers(android.content.Intent,java.lang.String,int):java.util.List  desc=(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;
+    code (8 insns, max_stack=4, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aload_1
+         11: iload_2
+         12: invokeinterface // ('top/bienvenido/date_24323/铸造', ('赋能', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;')) 4 0
+         17: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> queryIntentProviders(android.content.Intent,java.lang.String,int):java.util.List  desc=(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;
+    code (8 insns, max_stack=4, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aload_1
+         11: iload_2
+         12: invokeinterface // ('top/bienvenido/date_24323/铸造', ('漏斗', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;')) 4 0
+         17: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d2f0> queryIntentServices(android.content.Intent,java.lang.String,int):java.util.List  desc=(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;
+    code (8 insns, max_stack=4, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aload_1
+         11: iload_2
+         12: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;')) 4 0
+         17: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d490> resolveActivityInfo(android.content.Intent):android.content.pm.ActivityInfo  desc=(Landroid/content/Intent;)Landroid/content/pm/ActivityInfo;
+    code (15 insns, max_stack=4, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: aconst_null
+         11: ldc // 131072
+         13: invokeinterface // ('top/bienvenido/date_24323/铸造', ('落地', '(Landroid/content/Intent;Ljava/lang/String;I)Landroid/content/pm/ResolveInfo;')) 4 0
+         18: dup
+         19: astore_0
+         20: ifnull -> 28
+         23: aload_0
+         24: getfield // ('android/content/pm/ResolveInfo', ('activityInfo', 'Landroid/content/pm/ActivityInfo;'))
+         27: areturn
+         28: aconst_null
+         29: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d490> resolveActivityInfo(android.content.ComponentName):android.content.pm.ActivityInfo  desc=(Landroid/content/ComponentName;)Landroid/content/pm/ActivityInfo;
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '(Landroid/content/ComponentName;)Landroid/content/pm/ActivityInfo;')) 2 0
+         15: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d490> getLaunchIntent(java.lang.String):android.content.Intent  desc=(Ljava/lang/String;)Landroid/content/Intent;
+    code (65 insns, max_stack=6, max_locals=4):
+          0: new // android/content/Intent
+          3: dup
+          4: astore_1
+          5: aload_0
+          6: aload_1
+          7: dup
+          8: ldc // android.intent.action.MAIN
+         10: invokespecial // ('android/content/Intent', ('<init>', '(Ljava/lang/String;)V'))
+         13: ldc // android.intent.category.INFO
+         15: invokevirtual // ('android/content/Intent', ('addCategory', '(Ljava/lang/String;)Landroid/content/Intent;'))
+         18: pop
+         19: invokevirtual // ('android/content/Intent', ('setPackage', '(Ljava/lang/String;)Landroid/content/Intent;'))
+         22: pop
+         23: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+         26: dup
+         27: astore_2
+         28: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+         31: checkcast // top/bienvenido/date_24323/铸造
+         34: aload_1
+         35: aconst_null
+         36: ldc // 131072
+         38: invokeinterface // ('top/bienvenido/date_24323/铸造', ('落地', '(Landroid/content/Intent;Ljava/lang/String;I)Landroid/content/pm/ResolveInfo;')) 4 0
+         43: dup
+         44: astore_3
+         45: ifnonnull -> 84
+         48: aload_2
+         49: aload_1
+         50: aload_0
+         51: aload_1
+         52: dup
+         53: ldc // android.intent.category.INFO
+         55: invokevirtual // ('android/content/Intent', ('removeCategory', '(Ljava/lang/String;)V'))
+         58: ldc // android.intent.category.LAUNCHER
+         60: invokevirtual // ('android/content/Intent', ('addCategory', '(Ljava/lang/String;)Landroid/content/Intent;'))
+         63: pop
+         64: invokevirtual // ('android/content/Intent', ('setPackage', '(Ljava/lang/String;)Landroid/content/Intent;'))
+         67: pop
+         68: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+         71: checkcast // top/bienvenido/date_24323/铸造
+         74: aload_1
+         75: aconst_null
+         76: ldc // 131072
+         78: invokeinterface // ('top/bienvenido/date_24323/铸造', ('落地', '(Landroid/content/Intent;Ljava/lang/String;I)Landroid/content/pm/ResolveInfo;')) 4 0
+         83: astore_3
+         84: aload_3
+         85: ifnonnull -> 90
+         88: aconst_null
+         89: areturn
+         90: aload_1
+         91: dup
+         92: aload_3
+         93: aload_1
+         94: ldc // 268435456
+         96: invokevirtual // ('android/content/Intent', ('setFlags', '(I)Landroid/content/Intent;'))
+         99: pop
+        100: getfield // ('android/content/pm/ResolveInfo', ('activityInfo', 'Landroid/content/pm/ActivityInfo;'))
+        103: dup
+        104: getfield // ('android/content/pm/ActivityInfo', ('packageName', 'Ljava/lang/String;'))
+        107: astore_0
+        108: getfield // ('android/content/pm/ActivityInfo', ('name', 'Ljava/lang/String;'))
+        111: aload_0
+        112: swap
+        113: invokevirtual // ('android/content/Intent', ('setClassName', '(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;'))
+        116: pop
+        117: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d490> fixInternalAppAndReinstall(java.lang.String):boolean  desc=(Ljava/lang/String;)Z
+    code (6 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aload_0
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '(Ljava/lang/String;)Z')) 2 0
+         15: ireturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d490> reloadAllApps():void  desc=()V
+    code (7 insns, max_stack=2, max_locals=1):
+          0: getstatic // ('top/bienvenido/date_24323/下游', ('落地', 'Ltop/bienvenido/date_24323/下游;'))
+          3: invokevirtual // ('top/bienvenido/date_24323/卡位', ('赋能', '()Ljava/lang/Object;'))
+          6: checkcast // top/bienvenido/date_24323/铸造
+          9: aconst_null
+         10: invokeinterface // ('top/bienvenido/date_24323/铸造', ('抓手', '(Ljava/lang/String;)Z')) 2 0
+         15: pop
+         16: return
+

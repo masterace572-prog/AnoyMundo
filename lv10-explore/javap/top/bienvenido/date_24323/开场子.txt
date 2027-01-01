@@ -1,0 +1,517 @@
+class top.bienvenido.date_24323.开场子
+  super top.bienvenido.mundo.common.ext.MundoAccountSession
+  interfaces android/os/IBinder$DeathRecipient, android/content/ServiceConnection
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4680f40>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 响应:top.bienvenido.date_24323.碰一下  desc=Ltop/bienvenido/date_24323/碰一下;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能:java.lang.String  desc=Ljava/lang/String;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 抓手:boolean  desc=Z
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 中台:boolean  desc=Z
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 闭环:java.lang.String  desc=Ljava/lang/String;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 落地:boolean  desc=Z
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 漏斗:boolean  desc=Z
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 沉淀:android.accounts.IAccountManagerResponse  desc=Landroid/accounts/IAccountManagerResponse;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 给到:android.accounts.IAccountAuthenticator  desc=Landroid/accounts/IAccountAuthenticator;
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 平台:top.bienvenido.mundo.common.ext.MundoServiceConnection  desc=Ltop/bienvenido/mundo/common/ext/MundoServiceConnection;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <init>(android.accounts.IAccountManagerResponse,java.lang.String,boolean,boolean,java.lang.String,boolean,boolean):void  desc=(Landroid/accounts/IAccountManagerResponse;Ljava/lang/String;ZZLjava/lang/String;ZZ)V
+    code (64 insns, max_stack=17, max_locals=8):
+          0: aload_1
+          1: aload_0
+          2: dup
+          3: aload_1
+          4: aload_0
+          5: iload 7
+          7: aload_0
+          8: iload 6
+         10: aload_0
+         11: aload 5
+         13: aload_0
+         14: iload 4
+         16: aload_0
+         17: iload_3
+         18: aload_0
+         19: aload_2
+         20: aload_0
+         21: invokespecial // ('top/bienvenido/mundo/common/ext/MundoAccountSession', ('<init>', '()V'))
+         24: putfield // ('top/bienvenido/date_24323/开场子', ('赋能', 'Ljava/lang/String;'))
+         27: putfield // ('top/bienvenido/date_24323/开场子', ('抓手', 'Z'))
+         30: putfield // ('top/bienvenido/date_24323/开场子', ('中台', 'Z'))
+         33: putfield // ('top/bienvenido/date_24323/开场子', ('闭环', 'Ljava/lang/String;'))
+         36: putfield // ('top/bienvenido/date_24323/开场子', ('落地', 'Z'))
+         39: putfield // ('top/bienvenido/date_24323/开场子', ('漏斗', 'Z'))
+         42: putfield // ('top/bienvenido/date_24323/开场子', ('沉淀', 'Landroid/accounts/IAccountManagerResponse;'))
+         45: new // top/bienvenido/mundo/common/ext/MundoServiceConnection
+         48: dup
+         49: aload_0
+         50: invokespecial // ('top/bienvenido/mundo/common/ext/MundoServiceConnection', ('<init>', '(Landroid/content/ServiceConnection;)V'))
+         53: putfield // ('top/bienvenido/date_24323/开场子', ('平台', 'Ltop/bienvenido/mundo/common/ext/MundoServiceConnection;'))
+         56: getstatic // ('top/bienvenido/date_24323/开场子', ('响应', 'Ltop/bienvenido/date_24323/碰一下;'))
+         59: dup
+         60: dup2
+         61: astore_2
+         62: aload_0
+         63: invokevirtual // ('java/lang/Object', ('toString', '()Ljava/lang/String;'))
+         66: invokevirtual // ('java/lang/String', ('hashCode', '()I'))
+         69: istore_3
+         70: monitorentry
+         71: getfield // ('top/bienvenido/date_24323/碰一下', ('赋能', 'Ltop/bienvenido/date_24323/扁平化;'))
+         74: iload_3
+         75: aload_0
+         76: invokevirtual // ('top/bienvenido/date_24323/扁平化', ('赋能', '(ILjava/lang/Object;)V'))
+         79: monitorexit
+         80: ifnull -> 108
+         83: aload_1
+         84: invokeinterface // ('android/os/IInterface', ('asBinder', '()Landroid/os/IBinder;')) 1 0
+         89: aload_0
+         90: iconst_0
+         91: invokeinterface // ('android/os/IBinder', ('linkToDeath', '(Landroid/os/IBinder$DeathRecipient;I)V')) 3 0
+         96: return
+         97: pop
+         98: aload_0
+         99: dup
+        100: aconst_null
+        101: putfield // ('top/bienvenido/date_24323/开场子', ('沉淀', 'Landroid/accounts/IAccountManagerResponse;'))
+        104: invokevirtual // ('top/bienvenido/date_24323/开场子', ('响应', '()V'))
+        107: return
+        108: return
+        109: astore_1
+        110: aload_1
+        111: aload_2
+        112: monitorexit
+        113: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45fdb50>, <javatools.JavaExceptionInfo object at 0x7fbfd45fd850>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> <clinit>():void  desc=()V
+    code (5 insns, max_stack=2, max_locals=1):
+          0: new // top/bienvenido/date_24323/碰一下
+          3: dup
+          4: invokespecial // ('top/bienvenido/date_24323/碰一下', ('<init>', '()V'))
+          7: putstatic // ('top/bienvenido/date_24323/开场子', ('响应', 'Ltop/bienvenido/date_24323/碰一下;'))
+         10: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能(android.os.Bundle):void  desc=(Landroid/os/Bundle;)V
+    code (18 insns, max_stack=3, max_locals=1):
+          0: aload_0
+          1: ldc // intent
+          3: invokevirtual // ('android/os/Bundle', ('getParcelable', '(Ljava/lang/String;)Landroid/os/Parcelable;'))
+          6: checkcast // android/content/Intent
+          9: dup
+         10: astore_0
+         11: ifnonnull -> 17
+         14: goto -> 34
+         17: aload_0
+         18: invokevirtual // ('android/content/Intent', ('getClipData', '()Landroid/content/ClipData;'))
+         21: ifnonnull -> 34
+         24: aload_0
+         25: aconst_null
+         26: aconst_null
+         27: invokestatic // ('android/content/ClipData', ('newPlainText', '(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;'))
+         30: invokevirtual // ('android/content/Intent', ('setClipData', '(Landroid/content/ClipData;)V'))
+         33: return
+         34: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 同步():android.accounts.IAccountManagerResponse  desc=()Landroid/accounts/IAccountManagerResponse;
+    code (13 insns, max_stack=2, max_locals=2):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/开场子', ('沉淀', 'Landroid/accounts/IAccountManagerResponse;'))
+          4: dup
+          5: astore_1
+          6: ifnonnull -> 15
+          9: aload_0
+         10: invokevirtual // ('top/bienvenido/date_24323/开场子', ('响应', '()V'))
+         13: aconst_null
+         14: areturn
+         15: aload_1
+         16: aload_0
+         17: invokevirtual // ('top/bienvenido/date_24323/开场子', ('响应', '()V'))
+         20: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> binderDied():void  desc=()V
+    code (6 insns, max_stack=3, max_locals=1):
+          0: aload_0
+          1: dup
+          2: aconst_null
+          3: putfield // ('top/bienvenido/date_24323/开场子', ('沉淀', 'Landroid/accounts/IAccountManagerResponse;'))
+          6: invokevirtual // ('top/bienvenido/date_24323/开场子', ('响应', '()V'))
+          9: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 平台():void  desc=()V
+    code (39 insns, max_stack=4, max_locals=3):
+          0: aload_0
+          1: getfield // ('top/bienvenido/date_24323/开场子', ('赋能', 'Ljava/lang/String;'))
+          4: getstatic // ('top/bienvenido/date_24323/格局', ('抓手', 'Ltop/bienvenido/date_24323/格局;'))
+          7: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         10: pop
+         11: getstatic // ('top/bienvenido/date_24323/格局', ('中台', 'Ltop/bienvenido/date_24323/入口;'))
+         14: getfield // ('top/bienvenido/date_24323/入口', ('抓手', 'Ljava/util/Map;'))
+         17: swap
+         18: invokeinterface // ('java/util/Map', ('get', '(Ljava/lang/Object;)Ljava/lang/Object;')) 2 0
+         23: checkcast // top/bienvenido/date_24323/预言
+         26: dup
+         27: astore_1
+         28: ifnonnull -> 34
+         31: goto -> 74
+         34: new // android/content/Intent
+         37: dup
+         38: astore_2
+         39: aload_1
+         40: aload_2
+         41: ldc // android.accounts.AccountAuthenticator
+         43: invokespecial // ('android/content/Intent', ('<init>', '(Ljava/lang/String;)V'))
+         46: getfield // ('top/bienvenido/date_24323/预言', ('赋能', 'Landroid/content/pm/ServiceInfo;'))
+         49: invokestatic // ('top/bienvenido/date_24323/打磨', ('赋能', '(Landroid/content/pm/ComponentInfo;)Landroid/content/ComponentName;'))
+         52: invokevirtual // ('android/content/Intent', ('setComponent', '(Landroid/content/ComponentName;)Landroid/content/Intent;'))
+         55: pop
+         56: getstatic // ('top/bienvenido/date_24323/合力', ('抓手', 'Ltop/bienvenido/date_24323/合力;'))
+         59: aload_2
+         60: aload_0
+         61: getfield // ('top/bienvenido/date_24323/开场子', ('平台', 'Ltop/bienvenido/mundo/common/ext/MundoServiceConnection;'))
+         64: ldc // 0
+         66: invokevirtual // ('top/bienvenido/date_24323/合力', ('抓手', '(Landroid/content/Intent;Landroid/os/IBinder;Ljava/lang/String;)I'))
+         69: iconst_m1
+         70: if_icmpeq -> 74
+         73: return
+         74: aload_0
+         75: iconst_1
+         76: ldc // bind failure
+         78: invokevirtual // ('top/bienvenido/date_24323/开场子', ('onError', '(ILjava/lang/String;)V'))
+         81: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> onServiceConnected(android.content.ComponentName,android.os.IBinder):void  desc=(Landroid/content/ComponentName;Landroid/os/IBinder;)V
+    code (13 insns, max_stack=3, max_locals=3):
+          0: aload_0
+          1: dup
+          2: aload_2
+          3: invokestatic // ('android/accounts/IAccountAuthenticator$Stub', ('asInterface', '(Landroid/os/IBinder;)Landroid/accounts/IAccountAuthenticator;'))
+          6: putfield // ('top/bienvenido/date_24323/开场子', ('给到', 'Landroid/accounts/IAccountAuthenticator;'))
+          9: invokevirtual // ('top/bienvenido/date_24323/开场子', ('对齐', '()V'))
+         12: return
+         13: pop
+         14: aload_0
+         15: iconst_1
+         16: ldc // remote exception
+         18: invokevirtual // ('top/bienvenido/date_24323/开场子', ('onError', '(ILjava/lang/String;)V'))
+         21: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45cf090>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> onServiceDisconnected(android.content.ComponentName):void  desc=(Landroid/content/ComponentName;)V
+    code (15 insns, max_stack=3, max_locals=2):
+          0: aload_0
+          1: invokevirtual // ('top/bienvenido/date_24323/开场子', ('同步', '()Landroid/accounts/IAccountManagerResponse;'))
+          4: dup
+          5: astore_0
+          6: ifnull -> 23
+          9: aload_0
+         10: iconst_1
+         11: ldc // disconnected
+         13: swap
+         14: swap
+         15: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onError', '(ILjava/lang/String;)V')) 3 0
+         20: return
+         21: pop
+         22: return
+         23: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45ce650>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 对齐():void  desc=()V
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> onResult(android.os.Bundle):void  desc=(Landroid/os/Bundle;)V
+    code (232 insns, max_stack=4, max_locals=7):
+          0: aload_1
+          1: ifnull -> 377
+          4: aload_1
+          5: dup
+          6: ldc // booleanResult
+          8: iconst_0
+          9: invokevirtual // ('android/os/Bundle', ('getBoolean', '(Ljava/lang/String;Z)Z'))
+         12: istore_2
+         13: ldc // authAccount
+         15: invokevirtual // ('android/os/Bundle', ('containsKey', '(Ljava/lang/String;)Z'))
+         18: ifeq -> 35
+         21: aload_1
+         22: ldc // accountType
+         24: invokevirtual // ('android/os/Bundle', ('containsKey', '(Ljava/lang/String;)Z'))
+         27: ifeq -> 35
+         30: iconst_1
+         31: istore_3
+         32: goto -> 37
+         35: iconst_0
+         36: istore_3
+         37: aload_0
+         38: getfield // ('top/bienvenido/date_24323/开场子', ('漏斗', 'Z'))
+         41: ifeq -> 57
+         44: iload_2
+         45: ifne -> 52
+         48: iload_3
+         49: ifeq -> 57
+         52: iconst_1
+         53: istore_2
+         54: goto -> 59
+         57: iconst_0
+         58: istore_2
+         59: iload_2
+         60: ifne -> 70
+         63: aload_0
+         64: getfield // ('top/bienvenido/date_24323/开场子', ('落地', 'Z'))
+         67: ifeq -> 377
+         70: getstatic // ('top/bienvenido/date_24323/格局', ('抓手', 'Ltop/bienvenido/date_24323/格局;'))
+         73: aload_0
+         74: dup
+         75: getfield // ('top/bienvenido/date_24323/开场子', ('闭环', 'Ljava/lang/String;'))
+         78: astore_3
+         79: getfield // ('top/bienvenido/date_24323/开场子', ('赋能', 'Ljava/lang/String;'))
+         82: astore 4
+         84: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+         87: pop
+         88: getstatic // ('top/bienvenido/date_24323/格局', ('中台', 'Ltop/bienvenido/date_24323/入口;'))
+         91: getfield // ('top/bienvenido/date_24323/入口', ('赋能', 'Ljava/util/ArrayList;'))
+         94: invokevirtual // ('java/util/ArrayList', ('iterator', '()Ljava/util/Iterator;'))
+         97: astore 5
+         99: aload 5
+        101: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+        106: ifeq -> 157
+        109: aload 5
+        111: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+        116: checkcast // top/bienvenido/date_24323/赋能
+        119: getfield // ('top/bienvenido/date_24323/赋能', ('赋能', 'Landroid/accounts/Account;'))
+        122: dup
+        123: astore 6
+        125: getfield // ('android/accounts/Account', ('type', 'Ljava/lang/String;'))
+        128: aload 4
+        130: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+        133: ifeq -> 99
+        136: aload 6
+        138: getfield // ('android/accounts/Account', ('name', 'Ljava/lang/String;'))
+        141: aload_3
+        142: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+        145: ifeq -> 99
+        148: iconst_1
+        149: istore_3
+        150: goto -> 159
+        153: pop
+        154: goto -> 148
+        157: iconst_0
+        158: istore_3
+        159: iload_2
+        160: ifeq -> 261
+        163: iload_3
+        164: ifeq -> 261
+        167: aload_0
+        168: getstatic // ('top/bienvenido/date_24323/格局', ('抓手', 'Ltop/bienvenido/date_24323/格局;'))
+        171: astore_2
+        172: new // android/accounts/Account
+        175: astore 4
+        177: getfield // ('top/bienvenido/date_24323/开场子', ('闭环', 'Ljava/lang/String;'))
+        180: dup
+        181: astore 5
+        183: ifnonnull -> 191
+        186: ldc_w // com.google
+        189: astore 5
+        191: aload_2
+        192: aload 4
+        194: aload 5
+        196: aload_0
+        197: getfield // ('top/bienvenido/date_24323/开场子', ('赋能', 'Ljava/lang/String;'))
+        200: invokespecial // ('android/accounts/Account', ('<init>', '(Ljava/lang/String;Ljava/lang/String;)V'))
+        203: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+        206: pop
+        207: getstatic // ('top/bienvenido/date_24323/格局', ('中台', 'Ltop/bienvenido/date_24323/入口;'))
+        210: getfield // ('top/bienvenido/date_24323/入口', ('赋能', 'Ljava/util/ArrayList;'))
+        213: invokevirtual // ('java/util/ArrayList', ('iterator', '()Ljava/util/Iterator;'))
+        216: astore_2
+        217: aload_2
+        218: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+        223: ifeq -> 261
+        226: aload_2
+        227: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+        232: checkcast // top/bienvenido/date_24323/赋能
+        235: dup
+        236: astore 5
+        238: getfield // ('top/bienvenido/date_24323/赋能', ('赋能', 'Landroid/accounts/Account;'))
+        241: aload 4
+        243: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+        246: ifeq -> 217
+        249: aload 5
+        251: invokestatic // ('java/lang/System', ('currentTimeMillis', '()J'))
+        254: putfield // ('top/bienvenido/date_24323/赋能', ('落地', 'J'))
+        257: goto -> 261
+        260: pop
+        261: aload_0
+        262: getfield // ('top/bienvenido/date_24323/开场子', ('落地', 'Z'))
+        265: ifeq -> 377
+        268: iload_3
+        269: ldc2_w // -1
+        272: lstore_2
+        273: ifeq -> 369
+        276: aload_0
+        277: getstatic // ('top/bienvenido/date_24323/格局', ('抓手', 'Ltop/bienvenido/date_24323/格局;'))
+        280: astore_2
+        281: new // android/accounts/Account
+        284: astore_3
+        285: getfield // ('top/bienvenido/date_24323/开场子', ('闭环', 'Ljava/lang/String;'))
+        288: dup
+        289: astore 4
+        291: ifnonnull -> 299
+        294: ldc_w // com.google
+        297: astore 4
+        299: aload_2
+        300: aload_3
+        301: aload 4
+        303: aload_0
+        304: getfield // ('top/bienvenido/date_24323/开场子', ('赋能', 'Ljava/lang/String;'))
+        307: invokespecial // ('android/accounts/Account', ('<init>', '(Ljava/lang/String;Ljava/lang/String;)V'))
+        310: invokevirtual // ('java/lang/Object', ('getClass', '()Ljava/lang/Class;'))
+        313: pop
+        314: getstatic // ('top/bienvenido/date_24323/格局', ('中台', 'Ltop/bienvenido/date_24323/入口;'))
+        317: getfield // ('top/bienvenido/date_24323/入口', ('赋能', 'Ljava/util/ArrayList;'))
+        320: invokevirtual // ('java/util/ArrayList', ('iterator', '()Ljava/util/Iterator;'))
+        323: astore_2
+        324: aload_2
+        325: invokeinterface // ('java/util/Iterator', ('hasNext', '()Z')) 1 0
+        330: ifeq -> 365
+        333: aload_2
+        334: invokeinterface // ('java/util/Iterator', ('next', '()Ljava/lang/Object;')) 1 0
+        339: checkcast // top/bienvenido/date_24323/赋能
+        342: dup
+        343: astore 4
+        345: getfield // ('top/bienvenido/date_24323/赋能', ('赋能', 'Landroid/accounts/Account;'))
+        348: aload_3
+        349: invokestatic // ('kotlin/jvm/internal/Intrinsics', ('areEqual', '(Ljava/lang/Object;Ljava/lang/Object;)Z'))
+        352: ifeq -> 324
+        355: aload 4
+        357: getfield // ('top/bienvenido/date_24323/赋能', ('落地', 'J'))
+        360: lstore_2
+        361: goto -> 369
+        364: pop
+        365: ldc2_w // -1
+        368: lstore_2
+        369: aload_1
+        370: ldc_w // lastAuthenticatedTime
+        373: lload_2
+        374: invokevirtual // ('android/os/Bundle', ('putLong', '(Ljava/lang/String;J)V'))
+        377: aload_1
+        378: ifnull -> 385
+        381: aload_1
+        382: invokestatic // ('top/bienvenido/date_24323/开场子', ('赋能', '(Landroid/os/Bundle;)V'))
+        385: aload_0
+        386: getfield // ('top/bienvenido/date_24323/开场子', ('抓手', 'Z'))
+        389: ifeq -> 413
+        392: aload_1
+        393: ifnull -> 413
+        396: aload_1
+        397: ldc // intent
+        399: invokevirtual // ('android/os/Bundle', ('containsKey', '(Ljava/lang/String;)Z'))
+        402: ifeq -> 413
+        405: aload_0
+        406: getfield // ('top/bienvenido/date_24323/开场子', ('沉淀', 'Landroid/accounts/IAccountManagerResponse;'))
+        409: astore_2
+        410: goto -> 418
+        413: aload_0
+        414: invokevirtual // ('top/bienvenido/date_24323/开场子', ('同步', '()Landroid/accounts/IAccountManagerResponse;'))
+        417: astore_2
+        418: aload_2
+        419: ifnull -> 503
+        422: aload_1
+        423: ifnonnull -> 445
+        426: aload_2
+        427: iconst_5
+        428: ldc_w // null bundle returned
+        431: swap
+        432: swap
+        433: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onError', '(ILjava/lang/String;)V')) 3 0
+        438: goto -> 503
+        441: pop
+        442: goto -> 503
+        445: aload_0
+        446: getfield // ('top/bienvenido/date_24323/开场子', ('中台', 'Z'))
+        449: ifeq -> 459
+        452: aload_1
+        453: ldc_w // authtoken
+        456: invokevirtual // ('android/os/Bundle', ('remove', '(Ljava/lang/String;)V'))
+        459: aload_1
+        460: ldc_w // errorCode
+        463: iconst_m1
+        464: invokevirtual // ('android/os/Bundle', ('getInt', '(Ljava/lang/String;I)I'))
+        467: ifle -> 496
+        470: aload_2
+        471: aload_1
+        472: dup
+        473: ldc_w // errorCode
+        476: invokevirtual // ('android/os/Bundle', ('getInt', '(Ljava/lang/String;)I'))
+        479: istore_0
+        480: ldc_w // errorMessage
+        483: invokevirtual // ('android/os/Bundle', ('getString', '(Ljava/lang/String;)Ljava/lang/String;'))
+        486: iload_0
+        487: swap
+        488: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onError', '(ILjava/lang/String;)V')) 3 0
+        493: goto -> 503
+        496: aload_2
+        497: aload_1
+        498: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onResult', '(Landroid/os/Bundle;)V')) 2 0
+        503: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45cd7d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45cd6d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45cce50>, <javatools.JavaExceptionInfo object at 0x7fbfd45cc710>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce690>, <javatools.JavaExceptionInfo object at 0x7fbfd45ccf50>, <javatools.JavaExceptionInfo object at 0x7fbfd45ccfd0>, <javatools.JavaExceptionInfo object at 0x7fbfd45cd250>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce6d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce850>, <javatools.JavaExceptionInfo object at 0x7fbfd45cd750>, <javatools.JavaExceptionInfo object at 0x7fbfd45ccb10>, <javatools.JavaExceptionInfo object at 0x7fbfd45cfe90>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce150>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce190>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce1d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45cfa50>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce2d0>, <javatools.JavaExceptionInfo object at 0x7fbfd45cfa90>, <javatools.JavaExceptionInfo object at 0x7fbfd45ce9d0>)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> onRequestContinued():void  desc=()V
+    code (1 insns, max_stack=0, max_locals=1):
+          0: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> onError(int,java.lang.String):void  desc=(ILjava/lang/String;)V
+    code (13 insns, max_stack=3, max_locals=3):
+          0: aload_0
+          1: invokevirtual // ('top/bienvenido/date_24323/开场子', ('同步', '()Landroid/accounts/IAccountManagerResponse;'))
+          4: dup
+          5: astore_0
+          6: ifnull -> 20
+          9: aload_0
+         10: iload_1
+         11: aload_2
+         12: invokeinterface // ('android/accounts/IAccountManagerResponse', ('onError', '(ILjava/lang/String;)V')) 3 0
+         17: return
+         18: pop
+         19: return
+         20: return
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45fdb50>,)
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d220> 响应():void  desc=()V
+    code (48 insns, max_stack=4, max_locals=3):
+          0: getstatic // ('top/bienvenido/date_24323/开场子', ('响应', 'Ltop/bienvenido/date_24323/碰一下;'))
+          3: dup
+          4: dup
+          5: astore_1
+          6: aload_0
+          7: invokevirtual // ('java/lang/Object', ('toString', '()Ljava/lang/String;'))
+         10: invokevirtual // ('java/lang/String', ('hashCode', '()I'))
+         13: istore_2
+         14: monitorentry
+         15: getfield // ('top/bienvenido/date_24323/碰一下', ('赋能', 'Ltop/bienvenido/date_24323/扁平化;'))
+         18: iload_2
+         19: invokevirtual // ('top/bienvenido/date_24323/扁平化', ('抓手', '(I)Z'))
+         22: aload_1
+         23: monitorexit
+         24: ifne -> 30
+         27: goto -> 82
+         30: aload_0
+         31: getfield // ('top/bienvenido/date_24323/开场子', ('沉淀', 'Landroid/accounts/IAccountManagerResponse;'))
+         34: dup
+         35: astore_1
+         36: ifnull -> 58
+         39: aload_0
+         40: aload_1
+         41: invokeinterface // ('android/os/IInterface', ('asBinder', '()Landroid/os/IBinder;')) 1 0
+         46: aload_0
+         47: iconst_0
+         48: invokeinterface // ('android/os/IBinder', ('unlinkToDeath', '(Landroid/os/IBinder$DeathRecipient;I)Z')) 3 0
+         53: pop
+         54: aconst_null
+         55: putfield // ('top/bienvenido/date_24323/开场子', ('沉淀', 'Landroid/accounts/IAccountManagerResponse;'))
+         58: aload_0
+         59: getfield // ('top/bienvenido/date_24323/开场子', ('给到', 'Landroid/accounts/IAccountAuthenticator;'))
+         62: ifnull -> 82
+         65: aload_0
+         66: aconst_null
+         67: putfield // ('top/bienvenido/date_24323/开场子', ('给到', 'Landroid/accounts/IAccountAuthenticator;'))
+         70: getstatic // ('top/bienvenido/date_24323/合力', ('抓手', 'Ltop/bienvenido/date_24323/合力;'))
+         73: aload_0
+         74: getfield // ('top/bienvenido/date_24323/开场子', ('平台', 'Ltop/bienvenido/mundo/common/ext/MundoServiceConnection;'))
+         77: invokevirtual // ('top/bienvenido/date_24323/合力', ('中台', '(Landroid/os/IBinder;)Z'))
+         80: pop
+         81: return
+         82: return
+         83: astore_0
+         84: aload_0
+         85: aload_1
+         86: monitorexit
+         87: athrow
+    exceptions: (<javatools.JavaExceptionInfo object at 0x7fbfd45ff6d0>,)
+

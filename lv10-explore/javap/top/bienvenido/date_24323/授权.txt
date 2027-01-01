@@ -1,0 +1,591 @@
+class top.bienvenido.date_24323.授权
+  super android.os.Binder
+  interfaces top/bienvenido/date_24323/铸造
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> 赋能:int  desc=I
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> <init>():void  desc=()V
+    code (7 insns, max_stack=3, max_locals=1):
+          0: aload_0
+          1: dup
+          2: invokespecial // ('android/os/Binder', ('<init>', '()V'))
+          5: aload_0
+          6: ldc // MundoPackageManagerService
+          8: invokevirtual // ('android/os/Binder', ('attachInterface', '(Landroid/os/IInterface;Ljava/lang/String;)V'))
+         11: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> asBinder():android.os.IBinder  desc=()Landroid/os/IBinder;
+    code (2 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: areturn
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d8a0> onTransact(int,android.os.Parcel,android.os.Parcel,int):boolean  desc=(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z
+    code (566 insns, max_stack=5, max_locals=6):
+          0: iload_1
+          1: ldc // MundoPackageManagerService
+          3: astore 5
+          5: iconst_1
+          6: if_icmplt -> 21
+          9: iload_1
+         10: ldc // 16777215
+         12: if_icmpgt -> 21
+         15: aload_2
+         16: aload 5
+         18: invokevirtual // ('android/os/Parcel', ('enforceInterface', '(Ljava/lang/String;)V'))
+         21: iload_1
+         22: ldc // 1598968902
+         24: if_icmpne -> 35
+         27: aload_3
+         28: aload 5
+         30: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+         33: iconst_1
+         34: ireturn
+         35: iload_1
+         36: tableswitch [164, 1, 37, [(1207,), (1184,), (1153,), (1122,), (1092,), (1062,), (1032,), (1002,), (958,), (914,), (861,), (808,), (764,), (720,), (695,), (670,), (645,), (614,), (590,), (575,), (551,), (527,), (503,), (479,), (455,), (425,), (404,), (383,), (359,), (342,), (318,), (299,), (284,), (260,), (237,), (205,), (174,)]]
+        200: aload_0
+        201: iload_1
+        202: aload_2
+        203: aload_3
+        204: iload 4
+        206: invokespecial // ('android/os/Binder', ('onTransact', '(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z'))
+        209: ireturn
+        210: getstatic // ('android/content/ComponentName', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        213: aload_2
+        214: swap
+        215: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+        218: checkcast // android/content/ComponentName
+        221: aload_0
+        222: checkcast // top/bienvenido/date_24323/边界
+        225: swap
+        226: invokevirtual // ('top/bienvenido/date_24323/边界', ('赋能', '(Landroid/content/ComponentName;)I'))
+        229: aload_3
+        230: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        233: aload_3
+        234: swap
+        235: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+        238: goto -> 1264
+        241: getstatic // ('android/content/ComponentName', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        244: aload_2
+        245: swap
+        246: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+        249: checkcast // android/content/ComponentName
+        252: aload_2
+        253: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        256: istore_1
+        257: aload_0
+        258: checkcast // top/bienvenido/date_24323/边界
+        261: swap
+        262: iload_1
+        263: invokevirtual // ('top/bienvenido/date_24323/边界', ('赋能', '(Landroid/content/ComponentName;I)V'))
+        266: aload_3
+        267: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        270: goto -> 1264
+        273: getstatic // ('android/content/pm/PackageManager$ComponentEnabledSetting', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        276: aload_2
+        277: swap
+        278: invokevirtual // ('android/os/Parcel', ('createTypedArrayList', '(Landroid/os/Parcelable$Creator;)Ljava/util/ArrayList;'))
+        281: aload_0
+        282: checkcast // top/bienvenido/date_24323/边界
+        285: swap
+        286: invokevirtual // ('top/bienvenido/date_24323/边界', ('赋能', '(Ljava/util/List;)V'))
+        289: aload_3
+        290: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        293: goto -> 1264
+        296: aload_2
+        297: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        300: aload_0
+        301: checkcast // top/bienvenido/date_24323/边界
+        304: swap
+        305: invokevirtual // ('top/bienvenido/date_24323/边界', ('落地', '(Ljava/lang/String;)Z'))
+        308: aload_3
+        309: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        312: aload_3
+        313: swap
+        314: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+        317: goto -> 1264
+        320: aload_2
+        321: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        324: aload_0
+        325: checkcast // top/bienvenido/date_24323/边界
+        328: swap
+        329: invokevirtual // ('top/bienvenido/date_24323/边界', ('抓手', '(I)V'))
+        332: goto -> 1264
+        335: aload_0
+        336: checkcast // top/bienvenido/date_24323/边界
+        339: invokevirtual // ('top/bienvenido/date_24323/边界', ('抓手', '()Ljava/util/ArrayList;'))
+        342: aload_3
+        343: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        346: aload_3
+        347: swap
+        348: invokevirtual // ('android/os/Parcel', ('writeStringList', '(Ljava/util/List;)V'))
+        351: goto -> 1264
+        354: aload_2
+        355: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        358: aload_0
+        359: checkcast // top/bienvenido/date_24323/边界
+        362: swap
+        363: invokevirtual // ('top/bienvenido/date_24323/边界', ('抓手', '(Ljava/lang/String;)Z'))
+        366: aload_3
+        367: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        370: aload_3
+        371: swap
+        372: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+        375: goto -> 1264
+        378: getstatic // ('top/bienvenido/date_24323/边界', ('落地', 'Landroid/os/ConditionVariable;'))
+        381: ldc2_w // 10000
+        384: invokevirtual // ('android/os/ConditionVariable', ('block', '(J)Z'))
+        387: pop
+        388: aload_3
+        389: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        392: goto -> 1264
+        395: aload_2
+        396: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        399: aload_0
+        400: checkcast // top/bienvenido/date_24323/边界
+        403: swap
+        404: invokevirtual // ('top/bienvenido/date_24323/边界', ('沉淀', '(Ljava/lang/String;)[Ljava/lang/String;'))
+        407: aload_3
+        408: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        411: aload_3
+        412: swap
+        413: invokevirtual // ('android/os/Parcel', ('writeStringArray', '([Ljava/lang/String;)V'))
+        416: goto -> 1264
+        419: aload_2
+        420: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        423: aload_2
+        424: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        427: astore_1
+        428: aload_0
+        429: checkcast // top/bienvenido/date_24323/边界
+        432: swap
+        433: aload_1
+        434: invokevirtual // ('top/bienvenido/date_24323/边界', ('中台', '(Ljava/lang/String;Ljava/lang/String;)V'))
+        437: goto -> 1264
+        440: aload_2
+        441: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        444: aload_2
+        445: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        448: astore_1
+        449: aload_0
+        450: checkcast // top/bienvenido/date_24323/边界
+        453: swap
+        454: aload_1
+        455: invokevirtual // ('top/bienvenido/date_24323/边界', ('给到', '(Ljava/lang/String;Ljava/lang/String;)V'))
+        458: goto -> 1264
+        461: aload_2
+        462: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        465: aload_2
+        466: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        469: istore_1
+        470: aload_0
+        471: checkcast // top/bienvenido/date_24323/边界
+        474: swap
+        475: iload_1
+        476: invokevirtual // ('top/bienvenido/date_24323/边界', ('赋能', '(Ljava/lang/String;I)I'))
+        479: aload_3
+        480: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        483: aload_3
+        484: swap
+        485: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+        488: goto -> 1264
+        491: aload_2
+        492: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        495: aload_0
+        496: checkcast // top/bienvenido/date_24323/边界
+        499: swap
+        500: invokevirtual // ('top/bienvenido/date_24323/边界', ('漏斗', '(Ljava/lang/String;)I'))
+        503: aload_3
+        504: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        507: aload_3
+        508: swap
+        509: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+        512: goto -> 1264
+        515: aload_2
+        516: invokevirtual // ('android/os/Parcel', ('createIntArray', '()[I'))
+        519: aload_0
+        520: checkcast // top/bienvenido/date_24323/边界
+        523: swap
+        524: invokevirtual // ('top/bienvenido/date_24323/边界', ('赋能', '([I)[Ljava/lang/String;'))
+        527: aload_3
+        528: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        531: aload_3
+        532: swap
+        533: invokevirtual // ('android/os/Parcel', ('writeStringArray', '([Ljava/lang/String;)V'))
+        536: goto -> 1264
+        539: aload_2
+        540: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        543: aload_0
+        544: checkcast // top/bienvenido/date_24323/边界
+        547: swap
+        548: invokevirtual // ('top/bienvenido/date_24323/边界', ('赋能', '(I)Ljava/lang/String;'))
+        551: aload_3
+        552: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        555: aload_3
+        556: swap
+        557: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+        560: goto -> 1264
+        563: aload_2
+        564: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        567: aload_0
+        568: checkcast // top/bienvenido/date_24323/边界
+        571: swap
+        572: invokevirtual // ('top/bienvenido/date_24323/边界', ('沉淀', '(I)[Ljava/lang/String;'))
+        575: aload_3
+        576: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        579: aload_3
+        580: swap
+        581: invokevirtual // ('android/os/Parcel', ('writeStringArray', '([Ljava/lang/String;)V'))
+        584: goto -> 1264
+        587: aload_2
+        588: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        591: aload_0
+        592: checkcast // top/bienvenido/date_24323/边界
+        595: swap
+        596: invokevirtual // ('top/bienvenido/date_24323/边界', ('优化', '(Ljava/lang/String;)I'))
+        599: aload_3
+        600: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        603: aload_3
+        604: swap
+        605: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+        608: goto -> 1264
+        611: aload_2
+        612: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        615: aload_0
+        616: checkcast // top/bienvenido/date_24323/边界
+        619: swap
+        620: invokevirtual // ('top/bienvenido/date_24323/边界', ('同步', '(Ljava/lang/String;)V'))
+        623: goto -> 1264
+        626: aload_2
+        627: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        630: aload_0
+        631: checkcast // top/bienvenido/date_24323/边界
+        634: swap
+        635: invokevirtual // ('top/bienvenido/date_24323/边界', ('迭代', '(Ljava/lang/String;)Ljava/lang/String;'))
+        638: aload_3
+        639: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        642: aload_3
+        643: swap
+        644: invokevirtual // ('android/os/Parcel', ('writeString', '(Ljava/lang/String;)V'))
+        647: goto -> 1264
+        650: aload_2
+        651: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        654: aload_2
+        655: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        658: astore_1
+        659: aload_0
+        660: checkcast // top/bienvenido/date_24323/边界
+        663: swap
+        664: aload_1
+        665: invokevirtual // ('top/bienvenido/date_24323/边界', ('平台', '(Ljava/lang/String;Ljava/lang/String;)Ljava/util/ArrayList;'))
+        668: aload_3
+        669: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        672: aload_3
+        673: swap
+        674: iconst_1
+        675: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Ljava/util/List;I)V'))
+        678: goto -> 1264
+        681: aload_2
+        682: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        685: aload_0
+        686: checkcast // top/bienvenido/date_24323/边界
+        689: swap
+        690: invokevirtual // ('top/bienvenido/date_24323/边界', ('给到', '(Ljava/lang/String;)Landroid/content/pm/ProviderInfo;'))
+        693: aload_3
+        694: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        697: aload_3
+        698: swap
+        699: iconst_1
+        700: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+        703: goto -> 1264
+        706: aload_2
+        707: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        710: aload_0
+        711: checkcast // top/bienvenido/date_24323/边界
+        714: swap
+        715: invokevirtual // ('top/bienvenido/date_24323/边界', ('落地', '(I)Ljava/util/ArrayList;'))
+        718: aload_3
+        719: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        722: aload_3
+        723: swap
+        724: iconst_1
+        725: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Ljava/util/List;I)V'))
+        728: goto -> 1264
+        731: aload_2
+        732: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        735: aload_0
+        736: checkcast // top/bienvenido/date_24323/边界
+        739: swap
+        740: invokevirtual // ('top/bienvenido/date_24323/边界', ('中台', '(I)Ljava/util/ArrayList;'))
+        743: aload_3
+        744: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        747: aload_3
+        748: swap
+        749: iconst_1
+        750: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Ljava/util/List;I)V'))
+        753: goto -> 1264
+        756: getstatic // ('android/content/Intent', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        759: aload_2
+        760: swap
+        761: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+        764: checkcast // android/content/Intent
+        767: aload_2
+        768: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        771: astore_1
+        772: aload_2
+        773: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        776: istore_2
+        777: aload_0
+        778: checkcast // top/bienvenido/date_24323/边界
+        781: swap
+        782: aload_1
+        783: iload_2
+        784: invokevirtual // ('top/bienvenido/date_24323/边界', ('漏斗', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;'))
+        787: aload_3
+        788: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        791: aload_3
+        792: swap
+        793: iconst_1
+        794: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Ljava/util/List;I)V'))
+        797: goto -> 1264
+        800: getstatic // ('android/content/Intent', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        803: aload_2
+        804: swap
+        805: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+        808: checkcast // android/content/Intent
+        811: aload_2
+        812: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        815: astore_1
+        816: aload_2
+        817: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        820: istore_2
+        821: aload_0
+        822: checkcast // top/bienvenido/date_24323/边界
+        825: swap
+        826: aload_1
+        827: iload_2
+        828: invokevirtual // ('top/bienvenido/date_24323/边界', ('抓手', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;'))
+        831: aload_3
+        832: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        835: aload_3
+        836: swap
+        837: iconst_1
+        838: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Ljava/util/List;I)V'))
+        841: goto -> 1264
+        844: getstatic // ('android/content/Intent', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        847: aload_2
+        848: swap
+        849: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+        852: checkcast // android/content/Intent
+        855: aload_2
+        856: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        859: astore_1
+        860: aload_2
+        861: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        864: istore_2
+        865: aload_0
+        866: checkcast // top/bienvenido/date_24323/边界
+        869: swap
+        870: aload_1
+        871: iload_2
+        872: invokevirtual // ('top/bienvenido/date_24323/边界', ('中台', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;'))
+        875: invokestatic // ('top/bienvenido/date_24323/打磨', ('赋能', '(Ljava/util/List;)Ljava/util/List;'))
+        878: invokestatic // ('kotlin/collections/CollectionsKt', ('firstOrNull', '(Ljava/util/List;)Ljava/lang/Object;'))
+        881: checkcast // android/content/pm/ResolveInfo
+        884: aload_3
+        885: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        888: aload_3
+        889: swap
+        890: iconst_1
+        891: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+        894: goto -> 1264
+        897: getstatic // ('android/content/Intent', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        900: aload_2
+        901: swap
+        902: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+        905: checkcast // android/content/Intent
+        908: aload_2
+        909: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        912: astore_1
+        913: aload_2
+        914: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        917: istore_2
+        918: aload_0
+        919: checkcast // top/bienvenido/date_24323/边界
+        922: swap
+        923: aload_1
+        924: iload_2
+        925: invokevirtual // ('top/bienvenido/date_24323/边界', ('抓手', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;'))
+        928: invokestatic // ('top/bienvenido/date_24323/打磨', ('赋能', '(Ljava/util/List;)Ljava/util/List;'))
+        931: invokestatic // ('kotlin/collections/CollectionsKt', ('firstOrNull', '(Ljava/util/List;)Ljava/lang/Object;'))
+        934: checkcast // android/content/pm/ResolveInfo
+        937: aload_3
+        938: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        941: aload_3
+        942: swap
+        943: iconst_1
+        944: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+        947: goto -> 1264
+        950: getstatic // ('android/content/Intent', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        953: aload_2
+        954: swap
+        955: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+        958: checkcast // android/content/Intent
+        961: aload_2
+        962: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+        965: astore_1
+        966: aload_2
+        967: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+        970: istore_2
+        971: aload_0
+        972: checkcast // top/bienvenido/date_24323/边界
+        975: swap
+        976: aload_1
+        977: iload_2
+        978: invokevirtual // ('top/bienvenido/date_24323/边界', ('赋能', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;'))
+        981: aload_3
+        982: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+        985: aload_3
+        986: swap
+        987: iconst_1
+        988: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Ljava/util/List;I)V'))
+        991: goto -> 1264
+        994: getstatic // ('android/content/Intent', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+        997: aload_2
+        998: swap
+        999: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+       1002: checkcast // android/content/Intent
+       1005: aload_2
+       1006: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+       1009: astore_1
+       1010: aload_2
+       1011: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+       1014: istore_2
+       1015: aload_0
+       1016: checkcast // top/bienvenido/date_24323/边界
+       1019: swap
+       1020: aload_1
+       1021: iload_2
+       1022: invokevirtual // ('top/bienvenido/date_24323/边界', ('中台', '(Landroid/content/Intent;Ljava/lang/String;I)Ljava/util/List;'))
+       1025: aload_3
+       1026: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1029: aload_3
+       1030: swap
+       1031: iconst_1
+       1032: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Ljava/util/List;I)V'))
+       1035: goto -> 1264
+       1038: getstatic // ('android/content/ComponentName', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+       1041: aload_2
+       1042: swap
+       1043: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+       1046: checkcast // android/content/ComponentName
+       1049: invokestatic // ('top/bienvenido/date_24323/边界', ('漏斗', '(Landroid/content/ComponentName;)Landroid/content/pm/ComponentInfo;'))
+       1052: checkcast // android/content/pm/ProviderInfo
+       1055: aload_3
+       1056: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1059: aload_3
+       1060: swap
+       1061: iconst_1
+       1062: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+       1065: goto -> 1264
+       1068: getstatic // ('android/content/ComponentName', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+       1071: aload_2
+       1072: swap
+       1073: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+       1076: checkcast // android/content/ComponentName
+       1079: invokestatic // ('top/bienvenido/date_24323/边界', ('漏斗', '(Landroid/content/ComponentName;)Landroid/content/pm/ComponentInfo;'))
+       1082: checkcast // android/content/pm/ServiceInfo
+       1085: aload_3
+       1086: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1089: aload_3
+       1090: swap
+       1091: iconst_1
+       1092: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+       1095: goto -> 1264
+       1098: getstatic // ('android/content/ComponentName', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+       1101: aload_2
+       1102: swap
+       1103: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+       1106: checkcast // android/content/ComponentName
+       1109: invokestatic // ('top/bienvenido/date_24323/边界', ('漏斗', '(Landroid/content/ComponentName;)Landroid/content/pm/ComponentInfo;'))
+       1112: checkcast // android/content/pm/ActivityInfo
+       1115: aload_3
+       1116: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1119: aload_3
+       1120: swap
+       1121: iconst_1
+       1122: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+       1125: goto -> 1264
+       1128: getstatic // ('android/content/ComponentName', ('CREATOR', 'Landroid/os/Parcelable$Creator;'))
+       1131: aload_2
+       1132: swap
+       1133: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Ljava/lang/Object;'))
+       1136: checkcast // android/content/ComponentName
+       1139: invokestatic // ('top/bienvenido/date_24323/边界', ('漏斗', '(Landroid/content/ComponentName;)Landroid/content/pm/ComponentInfo;'))
+       1142: checkcast // android/content/pm/ActivityInfo
+       1145: aload_3
+       1146: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1149: aload_3
+       1150: swap
+       1151: iconst_1
+       1152: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+       1155: goto -> 1264
+       1158: aload_2
+       1159: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+       1162: aload_2
+       1163: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+       1166: istore_1
+       1167: aload_0
+       1168: checkcast // top/bienvenido/date_24323/边界
+       1171: swap
+       1172: iload_1
+       1173: invokevirtual // ('top/bienvenido/date_24323/边界', ('抓手', '(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;'))
+       1176: aload_3
+       1177: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1180: aload_3
+       1181: swap
+       1182: iconst_1
+       1183: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+       1186: goto -> 1264
+       1189: aload_2
+       1190: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+       1193: aload_2
+       1194: invokevirtual // ('android/os/Parcel', ('readInt', '()I'))
+       1197: istore_1
+       1198: aload_0
+       1199: checkcast // top/bienvenido/date_24323/边界
+       1202: swap
+       1203: iload_1
+       1204: invokevirtual // ('top/bienvenido/date_24323/边界', ('中台', '(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;'))
+       1207: aload_3
+       1208: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1211: aload_3
+       1212: swap
+       1213: iconst_1
+       1214: invokestatic // ('top/bienvenido/date_24323/接入', ('赋能', '(Landroid/os/Parcel;Landroid/os/Parcelable;I)V'))
+       1217: goto -> 1264
+       1220: aload_2
+       1221: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+       1224: getstatic // ('top/bienvenido/date_24323/边界', ('中台', 'Ltop/bienvenido/date_24323/兜底;'))
+       1227: swap
+       1228: invokevirtual // ('top/bienvenido/date_24323/兜底', ('containsKey', '(Ljava/lang/Object;)Z'))
+       1231: aload_3
+       1232: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1235: aload_3
+       1236: swap
+       1237: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+       1240: goto -> 1264
+       1243: aload_2
+       1244: invokevirtual // ('android/os/Parcel', ('readString', '()Ljava/lang/String;'))
+       1247: aload_0
+       1248: checkcast // top/bienvenido/date_24323/边界
+       1251: swap
+       1252: invokevirtual // ('top/bienvenido/date_24323/边界', ('对标', '(Ljava/lang/String;)Z'))
+       1255: aload_3
+       1256: invokevirtual // ('android/os/Parcel', ('writeNoException', '()V'))
+       1259: aload_3
+       1260: swap
+       1261: invokevirtual // ('android/os/Parcel', ('writeInt', '(I)V'))
+       1264: iconst_1
+       1265: ireturn
+

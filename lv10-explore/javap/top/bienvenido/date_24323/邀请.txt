@@ -1,0 +1,48 @@
+class top.bienvenido.date_24323.邀请
+  super top.bienvenido.date_24323.集成
+  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd4682800>  version (61, 0)
+  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
+
+fields:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 抓手:top.bienvenido.date_24323.邀请  desc=Ltop/bienvenido/date_24323/邀请;
+methods:
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> <init>():void  desc=()V
+    code (3 insns, max_stack=1, max_locals=1):
+          0: aload_0
+          1: invokespecial // ('top/bienvenido/date_24323/集成', ('<init>', '()V'))
+          4: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> <clinit>():void  desc=()V
+    code (5 insns, max_stack=2, max_locals=1):
+          0: new // top/bienvenido/date_24323/邀请
+          3: dup
+          4: invokespecial // ('top/bienvenido/date_24323/邀请', ('<init>', '()V'))
+          7: putstatic // ('top/bienvenido/date_24323/邀请', ('抓手', 'Ltop/bienvenido/date_24323/邀请;'))
+         10: return
+<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d150> 赋能():void  desc=()V
+    code (25 insns, max_stack=3, max_locals=2):
+          0: ldc // com.hihonor.android.content.pm.HwPackageManager
+          2: ldc // PACKAGE_MANAGER_SINGLETON
+          4: invokestatic // ('top/bienvenido/date_24323/真香', ('抓手', '(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;'))
+          7: checkcast // android/util/Singleton
+         10: dup
+         11: astore_0
+         12: ifnonnull -> 18
+         15: goto -> 27
+         18: aload_0
+         19: invokevirtual // ('android/util/Singleton', ('get', '()Ljava/lang/Object;'))
+         22: dup
+         23: astore_1
+         24: ifnonnull -> 28
+         27: return
+         28: aload_1
+         29: getstatic // ('top/bienvenido/date_24323/走出去', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         32: pop
+         33: getstatic // ('top/bienvenido/date_24323/本我', ('中台', 'Ltop/bienvenido/date_24323/触发;'))
+         36: invokestatic // ('top/bienvenido/date_24323/围绕', ('赋能', '(Ljava/lang/Object;Ltop/bienvenido/date_24323/触达;)Ljava/lang/Object;'))
+         39: astore_1
+         40: getstatic // ('top/bienvenido/date_24323/走出去', ('赋能', 'Ltop/bienvenido/date_24323/自洽;'))
+         43: aload_0
+         44: aload_1
+         45: invokevirtual // ('top/bienvenido/date_24323/自洽', ('赋能', '(Ljava/lang/Object;Ljava/lang/Object;)V'))
+         48: return
+
