@@ -19,7 +19,7 @@ import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Best-effort bytecode patch for the bundled Via browser (5.6.1).
+ * Best-effort bytecode patch for the bundled Via browser (5.6.1 + 7.7.0 sites).
  *
  * <p>After a web login (Twitter/Discord authorize) Via redirects to the
  * game's callback URL. For a cross-domain redirect Via stops and asks
@@ -70,6 +70,30 @@ final class ViaPatch {
     // block starts right after the tab-id computation; see patchDex.
     private static final int PATCH_AT = 172;
     private static final int PATCH_END = 280;
+
+    // Second site (Via 7.7.0): Lmark/via/browser/d$q;->n(...) shows
+    // the same confirmation from its prompt block. At insns+276 it
+    // invoke-directs the Lrp; listener <init> and at insns+282 shows
+    // the prompt via ab2.t(...); replacing those two invokes with
+    // const/4 v3,#0 + invoke-static J(this, tabId, url, null)
+    // auto-confirms exactly like the 5.6.1 site above (J is the
+    // static confirm the listener's onClick calls). Byte offsets
+    // and every anchor (opcodes + both method refs) verified
+    // against the bundled 7.7.0 dex before writing.
+    private static final String TARGET2_CLASS = "Lmark/via/browser/d$q;";
+    private static final String TARGET2_METHOD = "n";
+    private static final String TARGET2_DESC = "(Lf5;Lqj3;)Z";
+    private static final String CONFIRM2_METHOD = "J";
+    private static final String CONFIRM2_DESC =
+            "(Lmark/via/browser/d$q;ILjava/lang/String;Landroid/view/View;)V";
+    private static final String LISTENER_CLASS = "Lrp;";
+    private static final String LISTENER_INIT_DESC =
+            "(Lmark/via/browser/d$q;ILjava/lang/String;)V";
+    private static final String PROMPT_CLASS = "Lab2;";
+    private static final String PROMPT_METHOD = "t";
+    private static final String PROMPT_DESC =
+            "(Landroid/content/Context;Ljava/lang/String;IILandroid/view/View$OnClickListener;)V";
+    private static final int PATCH2_AT = 276;
 
     private ViaPatch() {
     }
@@ -193,6 +217,11 @@ final class ViaPatch {
      * untouched) when anything about the expected layout differs.
      */
     private static byte[] patchDex(byte[] dex) throws Exception {
+        byte[] patched = patchDex561(dex);
+        return patched != null ? patched : patchDex77(dex);
+    }
+
+    private static byte[] patchDex561(byte[] dex) throws Exception {
         if (dex.length < 112) return null;
         if (dex[0] != 'd' || dex[1] != 'e' || dex[2] != 'x' || dex[3] != '\n') return null;
         int stringIdsSize = u32(dex, 0x38);
@@ -243,7 +272,7 @@ final class ViaPatch {
         if (u16(dex, insns + 278) != 0x010f) return null;
         if ((dex[insns + PATCH_END] & 0xff) != 0x6f) return null;
         // invoke-direct {v5=this, v6=tabId, v8=url}, confirm J(I String)
-        put16(dex, insns + PATCH_AT, 0x0370);
+        put16(dex, insns + PATCH_AT, 0x3070);
         put16(dex, insns + PATCH_AT + 2, confirmId);
         put16(dex, insns + PATCH_AT + 4, 0x0865);
         // const/4 v1, #3 ; return v1  (the dialog path's handled code)
@@ -252,6 +281,86 @@ final class ViaPatch {
         for (int p = insns + PATCH_AT + 10; p < insns + PATCH_END; p += 2) {
             put16(dex, p, 0);
         }
+        return finishDex(dex);
+    }
+
+
+    /**
+     * Via 7.7.0 site: in Lmark/via/browser/d$q;->n the prompt block
+     * builds the confirm listener (insns+272 new-instance, +276
+     * invoke-direct <init>) and shows it (+282 invoke-static
+     * ab2.t). Replacing the two invokes with const/4 v3,#0 +
+     * invoke-static J(this, tabId, url, null) opens the target app
+     * immediately and falls through to the same return-1 handled
+     * code. No branch in this method targets the replaced insns.
+     */
+    private static byte[] patchDex77(byte[] dex) throws Exception {
+        int stringIdsSize = u32(dex, 0x38);
+        int stringIdsOff = u32(dex, 0x3C);
+        int typeIdsSize = u32(dex, 0x40);
+        int typeIdsOff = u32(dex, 0x44);
+        int protoIdsOff = u32(dex, 0x4C);
+        int methodIdsSize = u32(dex, 0x58);
+        int methodIdsOff = u32(dex, 0x5C);
+        int classDefsSize = u32(dex, 0x60);
+        int classDefsOff = u32(dex, 0x64);
+        if (stringIdsSize <= 0 || typeIdsSize <= 0 || methodIdsSize <= 0
+                || classDefsSize <= 0) {
+            return null;
+        }
+        int classType = -1;
+        int classDataOff = 0;
+        for (int i = 0; i < classDefsSize; i++) {
+            int def = classDefsOff + i * 32;
+            int type = u32(dex, def);
+            if (type < typeIdsSize
+                    && TARGET2_CLASS.equals(typeName(dex, stringIdsOff, typeIdsOff, type))) {
+                classType = type;
+                classDataOff = u32(dex, def + 24);
+                break;
+            }
+        }
+        if (classType < 0 || classDataOff <= 0) return null;
+        int listenerType = findType(dex, stringIdsOff, typeIdsOff, typeIdsSize, LISTENER_CLASS);
+        int promptType = findType(dex, stringIdsOff, typeIdsOff, typeIdsSize, PROMPT_CLASS);
+        if (listenerType < 0 || promptType < 0) return null;
+        int confirmId = findMethod(dex, stringIdsOff, typeIdsOff, protoIdsOff,
+                methodIdsOff, methodIdsSize, classType, CONFIRM2_METHOD, CONFIRM2_DESC);
+        int targetId = findMethod(dex, stringIdsOff, typeIdsOff, protoIdsOff,
+                methodIdsOff, methodIdsSize, classType, TARGET2_METHOD, TARGET2_DESC);
+        int initId = findMethod(dex, stringIdsOff, typeIdsOff, protoIdsOff,
+                methodIdsOff, methodIdsSize, listenerType, "<init>", LISTENER_INIT_DESC);
+        int promptId = findMethod(dex, stringIdsOff, typeIdsOff, protoIdsOff,
+                methodIdsOff, methodIdsSize, promptType, PROMPT_METHOD, PROMPT_DESC);
+        if (confirmId < 0 || targetId < 0 || initId < 0 || promptId < 0) return null;
+        int codeOff = findCodeOff(dex, classDataOff, targetId);
+        if (codeOff <= 0) return null;
+        int registers = u16(dex, codeOff);
+        int insnsSize = u32(dex, codeOff + 12);
+        if (registers < 9 || insnsSize * 2 < PATCH2_AT + 14) return null;
+        int insns = codeOff + 16;
+        // new-instance v5, Lrp; right before the replaced invokes.
+        if (u16(dex, insns + 272) != 0x0522) return null;
+        // invoke-direct {v5,v6,v7,v8} Lrp.<init> (word count in bits 12-15).
+        if (u16(dex, insns + PATCH2_AT) != 0x4070) return null;
+        if (u16(dex, insns + PATCH2_AT + 2) != initId) return null;
+        // invoke-static {v2,v0,v3,v4,v5} ab2.t (5 words, G=v5).
+        if (u16(dex, insns + PATCH2_AT + 6) != 0x5571) return null;
+        if (u16(dex, insns + PATCH2_AT + 8) != promptId) return null;
+        // return v1 (handled) right after the prompt block.
+        if (u16(dex, insns + PATCH2_AT + 12) != 0x010f) return null;
+        // const/4 v3, #0 (null View for the confirm call)
+        put16(dex, insns + PATCH2_AT, 0x0312);
+        // invoke-static {v6,this; v7,tabId; v8,url; v3,null} J(...)
+        put16(dex, insns + PATCH2_AT + 2, 0x4071);
+        put16(dex, insns + PATCH2_AT + 4, confirmId);
+        put16(dex, insns + PATCH2_AT + 6, 0x3876);
+        put16(dex, insns + PATCH2_AT + 8, 0);
+        put16(dex, insns + PATCH2_AT + 10, 0);
+        return finishDex(dex);
+    }
+
+    private static byte[] finishDex(byte[] dex) throws Exception {
         byte[] signature = MessageDigest.getInstance("SHA-1")
                 .digest(Arrays.copyOfRange(dex, 32, dex.length));
         System.arraycopy(signature, 0, dex, 12, signature.length);
@@ -259,6 +368,14 @@ final class ViaPatch {
         adler.update(dex, 12, dex.length - 12);
         put32(dex, 8, (int) adler.getValue());
         return dex;
+    }
+
+    private static int findType(byte[] dex, int stringIdsOff, int typeIdsOff,
+                                int typeIdsSize, String name) {
+        for (int i = 0; i < typeIdsSize; i++) {
+            if (name.equals(typeName(dex, stringIdsOff, typeIdsOff, i))) return i;
+        }
+        return -1;
     }
 
     private static int findMethod(byte[] dex, int stringIdsOff, int typeIdsOff,

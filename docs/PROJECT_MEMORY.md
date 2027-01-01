@@ -499,3 +499,26 @@ navigateInternal, both delivered by deliverReturn
 (intermediary-first). WebView UA "; wv"/"Version/4.0" tokens
 stripped so the FB dialog loads (stock WebView UA got the error
 page). Twitter/non-FB unchanged on cloned Via.
+
+4.6.6 (code 60): user screenshot (Via 7.7.0, iTOP Web Login ->
+"Login success!" + bottom bar "Allow website to open BGMI? OK")
+proved the return DOES fire from Via — it stops at Via's external-
+open confirmation. User wants FB also via Via (Twitter/iTOP works
+through Via) and auto-open without the tap. RE'd Via 7.7.0 with
+androguard: Lek(WebViewClient).shouldOverrideUrlLoading delegates
+via Lek.a -> de0$a$a.a -> Lg5.n/I -> Lmark/via/browser/d$q;.n
+(Fragment). d$q.n prompt block: insn73 new-instance Lrp; (listener
+<init>(d$q,I,String) @276 invoke-direct), insn75 @282 invoke-static
+ab2.t(ctx,textStr,res,res,listener) shows the bar, insn76 return 1.
+Lrp.onClick calls static d$q.J(d$q,I,String,View) which opens the
+URL (tab-id checked) — View param unused. No branch targets
+insns 73-76 (verified by raw unit-offset walk). New ViaPatch site2
+(patchDex77): replaces insns 276..288 with const/4 v3,#0 +
+invoke-static J{v6,v7,v8,v3} + NOPs; anchors = opcodes at
+272/276/282/288 (0x0522/0x4070/0x5571/0x010f) + initId (34069) +
+promptId (351) method refs, registers=9, tries=0. Simulated in
+python on the bundled dex and re-disassembled with androguard:
+correct. Also fixed site1 invoke word-count encoding (0x0370 ->
+0x3070; count is bits 12-15 per 7.7.0 compiler bytes — site1 may
+never have applied on device, fail-open covered it). FB web login
+back to Via (contained browser + h5 capture remain fallback only).

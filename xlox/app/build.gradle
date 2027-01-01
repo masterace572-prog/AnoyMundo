@@ -136,8 +136,13 @@ android {
         // return is intercepted here and delivered like a scheme
         // callback). WebView UA WebView-tokens stripped so the FB
         // dialog loads. Twitter/non-FB stay on the cloned Via.
-        versionCode 59
-        versionName '4.6.5'
+        // 4.6.6: Via auto-open patch gains a 7.7.0 site (d$q.n
+        // prompt block -> direct confirm J call), so login returns
+        // open the game without the 'Allow website to open BGMI?'
+        // tap. Facebook web login uses Via again like Twitter;
+        // contained browser (h5 return capture) is only fallback.
+        versionCode 60
+        versionName '4.6.6'
 
         vectorDrawables {
             useSupportLibrary true
