@@ -12,3 +12,4 @@ app/build/
 *.apk.idsig
 libbgmi.so
 xlox-loader.zip
+!app/src/main/assets/via.apk

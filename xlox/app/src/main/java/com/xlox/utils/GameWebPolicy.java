@@ -26,6 +26,17 @@ public final class GameWebPolicy {
                 && !GameLoginRouter.GAME.equals(verifiedVirtualPackage) && isAuthenticationEntry(url);
     }
 
+    /**
+     * Any web link the guest game asks to open outside itself (login
+     * pages as well as ordinary links). These must never reach a host
+     * browser such as Chrome: they are opened by the cloned web
+     * helper inside the virtual space instead.
+     */
+    public static boolean isGuestWebLink(String action, String url, String targetPackage) {
+        return GameLoginRouter.VIEW.equals(action) && isWebPage(url)
+                && !GameLoginRouter.GAME.equals(targetPackage);
+    }
+
     /** Only authentication entry URLs, not news/store/ordinary game links. Values of tokens are never read. */
     public static boolean isAuthenticationEntry(String value) {
         if (!isHttps(value)) return false;

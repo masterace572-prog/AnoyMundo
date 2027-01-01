@@ -114,6 +114,34 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('webLoginSummary', browser)
         self.assertIn('MetaActivityManager.launchIntent', browser)
 
+    def test_guest_login_helpers_clone_facebook_and_via(self):
+        # Facebook app login clones the real Facebook app into the virtual
+        # space (host install, splits included); web login uses the bundled
+        # Via APK cloned the same way. Neither may fall back to host Chrome:
+        # guest web links are routed into the loader choice/helper screen.
+        guests = (JAVA / 'utils/GuestApps.java').read_text()
+        self.assertIn('com.facebook.katana', guests)
+        self.assertIn('mark.via.gp', guests)
+        self.assertIn('MetaApplicationInstaller.cloneApp', guests)
+        self.assertIn('MetaApplicationInstaller.installAppByPath', guests)
+        self.assertIn('MetaApplicationInstaller.installAppsByPath', guests)
+        self.assertIn('MetaActivityManager.launchAppWithSplash', guests)
+        self.assertIn('openLinkInVia', guests)
+        self.assertTrue((ROOT / 'app/src/main/assets/via.apk').is_file())
+        manifest = MANIFEST.read_text()
+        self.assertIn('<queries>', manifest)
+        self.assertIn('com.facebook.katana', manifest)
+        self.assertIn('com.facebook.lite', manifest)
+        routing = (JAVA / 'utils/GameWebRouting.java').read_text()
+        self.assertIn('isGuestWebLink', routing)
+        self.assertIn('EXTRA_ORIGINAL_INTENT', routing)
+        browser = (JAVA / 'GameWebLoginActivity.java').read_text()
+        self.assertIn('GuestApps.ensureFacebook', browser)
+        self.assertIn('GuestApps.ensureVia', browser)
+        self.assertIn('GuestApps.openLinkInVia', browser)
+        self.assertIn('showChoice', browser)
+        self.assertIn('gameWebFacebook', (RES / 'layout/activity_game_web_login.xml').read_text())
+
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')
         alias = next(e for e in app.findall('activity-alias')

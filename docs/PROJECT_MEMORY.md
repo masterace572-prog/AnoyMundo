@@ -237,3 +237,28 @@ Merge note: PR #15 merged arena/8caf8b48-anoymundo into main
 site deploy from main. First main build hit a Maven Central 429
 downloading a Robolectric jar (infra flake; same tree was green
 on the arena branch) — retriggered via this follow-up merge.
+
+## FB clone + Via login helper (from JALBA analysis)
+
+User uploaded JALBA.zip (another Mundo loader, normal AAR) whose
+Facebook login works by cloning the REAL Facebook app
+(com.facebook.katana/lite) into the virtual space
+(MetaApplicationInstaller.cloneApp/installAppByPath(s), splits
+staged; MetaActivityManager.launchAppWithSplash) — no WebView and
+no intent interception. LV10 exposes the identical APIs/signatures
+(verified in the AAR). Ported as utils/GuestApps in our code style.
+
+New login flow:
+- GameWebRouting now also contains EVERY guest web link
+  (GameWebPolicy.isGuestWebLink), so nothing opens in host Chrome.
+- Auth-entry links with no in-game handler open the choice screen
+  in GameWebLoginActivity (app-styled): "Facebook app login"
+  clones FB from the device then hands the original game intent
+  back to the engine (launchIntent, user "0"); "Web login" clones
+  the bundled Via APK (assets/via.apk, single-APK, no splits) into
+  the virtual space as a login helper (never a host browser) and
+  opens the link there. Clone failures show plain errors with the
+  other route still available; the contained WebView remains the
+  last-resort fallback. Manifest gained <queries> for katana/lite.
+- If Facebook app login is chosen the FB app is cloned; web login
+  does not clone Facebook at all.

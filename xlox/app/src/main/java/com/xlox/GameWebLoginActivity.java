@@ -20,16 +20,19 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.xlox.ui.Ui;
 import com.xlox.utils.GameLoginRouter;
 import com.xlox.utils.GameWebPolicy;
 import com.xlox.utils.GameWebNavigator;
+import com.xlox.utils.GuestApps;
 
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaPackageManager;
@@ -43,13 +46,22 @@ import net_62v.external.MetaPackageManager;
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
+    /** The game's original sign-in start, handed back to the engine for cloned-Facebook login. */
+    public static final String EXTRA_ORIGINAL_INTENT = "com.xlox.extra.ORIGINAL_INTENT";
     private static boolean webViewPrepared;
     private WebView web;
     private TextView origin;
     private TextView error;
     private LinearProgressIndicator progress;
+    private LinearLayout choicePanel;
+    private TextView choiceTitle;
+    private TextView choiceStatus;
+    private MaterialButton facebookButton;
+    private MaterialButton webButton;
     private boolean returned;
     private int fallbackLoads;
+    private String url;
+    private Intent originalIntent;
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -64,9 +76,18 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         origin = findViewById(R.id.gameWebOrigin);
         error = findViewById(R.id.gameWebError);
         progress = findViewById(R.id.gameWebProgress);
+        choicePanel = findViewById(R.id.gameWebChoice);
+        choiceTitle = findViewById(R.id.gameWebChoiceTitle);
+        choiceStatus = findViewById(R.id.gameWebChoiceStatus);
+        facebookButton = findViewById(R.id.gameWebFacebook);
+        webButton = findViewById(R.id.gameWebLoginWeb);
+        facebookButton.setOnClickListener(v -> onFacebookChosen());
+        webButton.setOnClickListener(v -> onWebChosen());
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
         web = findViewById(R.id.gameWebView);
         configureWebView();
+        web.setVisibility(View.GONE);
+        progress.setVisibility(View.INVISIBLE);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -75,14 +96,20 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             }
         });
         Intent intent = getIntent();
-        String url = intent == null ? null : intent.getDataString();
+        url = intent == null ? null : intent.getDataString();
+        try {
+            originalIntent = intent == null ? null : intent.getParcelableExtra(EXTRA_ORIGINAL_INTENT);
+        } catch (RuntimeException ignored) {
+            originalIntent = null;
+        }
         if (state != null || intent == null || !GameWebPolicy.ACTION.equals(intent.getAction())
-                || !GameWebPolicy.isHttps(url)) {
+                || !GameWebPolicy.isWebPage(url)) {
             showError(R.string.game_web_interrupted);
             return;
         }
         origin.setText(GameWebPolicy.origin(url));
-        web.loadUrl(url);
+        if (GameWebPolicy.isAuthenticationEntry(url)) showChoice();
+        else startWebHelperFlow(false);
     }
 
     private static synchronized void prepareWebView() {
@@ -290,6 +317,124 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static boolean isGuestHandler(ActivityInfo info) {
         return info != null && GameLoginRouter.GAME.equals(info.packageName)
                 && info.enabled && info.exported && info.name != null;
+    }
+
+    /** Auth links ask once how to sign in; every other link goes straight to the web helper. */
+    private void showChoice() {
+        choicePanel.setVisibility(View.VISIBLE);
+        choiceTitle.setVisibility(View.VISIBLE);
+        facebookButton.setVisibility(View.VISIBLE);
+        webButton.setVisibility(View.VISIBLE);
+        web.setVisibility(View.GONE);
+        progress.setVisibility(View.INVISIBLE);
+        setChoiceStatus(0);
+        setChoiceBusy(false);
+    }
+
+    private void onFacebookChosen() {
+        setChoiceBusy(true);
+        setChoiceStatus(R.string.game_login_preparing_fb);
+        progress.setIndeterminate(true);
+        progress.setVisibility(View.VISIBLE);
+        GuestApps.ensureFacebook(this, new GuestApps.Callback() {
+            @Override
+            public void onReady() {
+                if (isFinishing() || isDestroyed()) return;
+                redispatchOriginal();
+            }
+
+            @Override
+            public void onFailed(GuestApps.Failure failure) {
+                if (isFinishing() || isDestroyed()) return;
+                progress.setVisibility(View.INVISIBLE);
+                setChoiceBusy(false);
+                setChoiceStatus(failure == GuestApps.Failure.NOT_ON_DEVICE
+                        ? R.string.game_login_fb_not_found
+                        : R.string.game_login_fb_clone_failed);
+            }
+        });
+    }
+
+    private void onWebChosen() {
+        startWebHelperFlow(true);
+    }
+
+    private void startWebHelperFlow(boolean fromChoice) {
+        choicePanel.setVisibility(View.VISIBLE);
+        choiceTitle.setVisibility(View.GONE);
+        facebookButton.setVisibility(View.GONE);
+        webButton.setVisibility(View.GONE);
+        web.setVisibility(View.GONE);
+        setChoiceStatus(fromChoice ? R.string.game_login_preparing_web : R.string.game_login_opening_link);
+        progress.setIndeterminate(true);
+        progress.setVisibility(View.VISIBLE);
+        GuestApps.ensureVia(this, new GuestApps.Callback() {
+            @Override
+            public void onReady() {
+                if (isFinishing() || isDestroyed()) return;
+                if (GuestApps.openLinkInVia(GameWebLoginActivity.this, url)) {
+                    markReturned();
+                    finish();
+                } else {
+                    fallbackToWebView();
+                }
+            }
+
+            @Override
+            public void onFailed(GuestApps.Failure failure) {
+                if (isFinishing() || isDestroyed()) return;
+                fallbackToWebView();
+            }
+        });
+    }
+
+    /** Hands the game's original sign-in start back to the engine now that Facebook is cloned. */
+    private void redispatchOriginal() {
+        if (originalIntent != null) {
+            try {
+                Intent dispatch = new Intent(originalIntent);
+                dispatch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                MetaActivityManager.launchIntent(dispatch, GameLoginRouter.USER);
+                markReturned();
+                finish();
+                return;
+            } catch (RuntimeException ignored) {
+                Log.w(TAG, "Facebook redispatch unavailable");
+            }
+        }
+        String facebook = GuestApps.clonedFacebook(this);
+        if (facebook != null && GuestApps.launchGuestApp(this, facebook)) {
+            markReturned();
+            finish();
+            return;
+        }
+        progress.setVisibility(View.INVISIBLE);
+        setChoiceBusy(false);
+        setChoiceStatus(R.string.game_login_fb_launch_failed);
+    }
+
+    /** Last resort when no guest helper can serve the link: the contained WebView. */
+    private void fallbackToWebView() {
+        choicePanel.setVisibility(View.GONE);
+        progress.setIndeterminate(false);
+        showError(R.string.game_login_helper_fallback);
+        web.setVisibility(View.VISIBLE);
+        web.loadUrl(url);
+    }
+
+    private void setChoiceStatus(int message) {
+        if (message == 0) {
+            choiceStatus.setVisibility(View.GONE);
+            choiceStatus.setText(null);
+        } else {
+            choiceStatus.setText(message);
+            choiceStatus.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void setChoiceBusy(boolean busy) {
+        facebookButton.setEnabled(!busy);
+        webButton.setEnabled(!busy);
     }
 
     private void markReturned() {

@@ -77,6 +77,20 @@ public final class GameWebFlowTest {
                 require(!GameWebPolicy.contain(GameLoginRouter.VIEW, url, null));
             }
         });
+        test("any non-game web link is a guest web link; game-targeted and non-VIEW starts are not", () -> {
+            require(GameWebPolicy.isGuestWebLink(GameLoginRouter.VIEW,
+                    "https://www.facebook.com/dialog/oauth/?client_id=fixture", null));
+            require(GameWebPolicy.isGuestWebLink(GameLoginRouter.VIEW,
+                    "https://example.com/news", "com.android.chrome"));
+            require(GameWebPolicy.isGuestWebLink(GameLoginRouter.VIEW, "http://example.com/page", null));
+            require(!GameWebPolicy.isGuestWebLink(GameLoginRouter.VIEW,
+                    "https://example.com/page", GameLoginRouter.GAME));
+            require(!GameWebPolicy.isGuestWebLink("android.intent.action.SEND",
+                    "https://example.com/page", null));
+            require(!GameWebPolicy.isGuestWebLink(GameLoginRouter.VIEW,
+                    "fbconnect://cct.com.pubg.imobile", null));
+            require(!GameWebPolicy.isGuestWebLink(GameLoginRouter.VIEW, null, null));
+        });
         test("the visible origin never includes provider-token query, fragment, path or credentials", () -> {
             String display = GameWebPolicy.origin("https://api.example.com/oauth/authenticate?oauth_token=fixture#private");
             require(display.equals("https://api.example.com"));

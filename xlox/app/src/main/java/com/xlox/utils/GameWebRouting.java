@@ -66,7 +66,14 @@ public final class GameWebRouting {
         }
         ComponentName component = web.getComponent();
         String targetPackage = component == null ? web.getPackage() : component.getPackageName();
-        if (!GameWebPolicy.contain(web.getAction(), web.getDataString(), null)) return null;
+        boolean authEntry = GameWebPolicy.contain(web.getAction(), web.getDataString(), null);
+        // Every other guest web link (news, store, help pages) also stays
+        // inside the loader and opens in the cloned web helper — never in
+        // the host browser. Non-web starts (incl. the cloned Facebook
+        // app's own intents) pass through to the engine untouched.
+        if (!authEntry && !GameWebPolicy.isGuestWebLink(web.getAction(), web.getDataString(), targetPackage)) {
+            return null;
+        }
         if (GameLoginRouter.GAME.equals(targetPackage)) {
             try {
                 ActivityInfo existing = component == null ? MetaPackageManager.resolveActivityInfo(web)
@@ -77,27 +84,33 @@ public final class GameWebRouting {
             }
         }
 
-        // Prefer the game's actual embedded handler when it has one. Explicitly
-        // replace an outside-browser component/package rather than handing the
-        // unchanged Chrome/real-app target back to the SDK.
-        Intent internal = new Intent(Intent.ACTION_VIEW, web.getData()).setPackage(GameLoginRouter.GAME)
-                .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
-        try {
-            ActivityInfo info = MetaPackageManager.resolveActivityInfo(internal);
-            if (info != null && GameLoginRouter.GAME.equals(info.packageName) && info.enabled) {
-                Intent inGame = new Intent(web);
-                inGame.setSelector(null);
-                inGame.setPackage(GameLoginRouter.GAME);
-                inGame.setComponent(new ComponentName(info.packageName, info.name));
-                inGame.setFlags(inGame.getFlags() & ~Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                return inGame;
+        if (authEntry) {
+            // Prefer the game's actual embedded handler when it has one. Explicitly
+            // replace an outside-browser component/package rather than handing the
+            // unchanged Chrome/real-app target back to the SDK.
+            Intent internal = new Intent(Intent.ACTION_VIEW, web.getData()).setPackage(GameLoginRouter.GAME)
+                    .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
+            try {
+                ActivityInfo info = MetaPackageManager.resolveActivityInfo(internal);
+                if (info != null && GameLoginRouter.GAME.equals(info.packageName) && info.enabled) {
+                    Intent inGame = new Intent(web);
+                    inGame.setSelector(null);
+                    inGame.setPackage(GameLoginRouter.GAME);
+                    inGame.setComponent(new ComponentName(info.packageName, info.name));
+                    inGame.setFlags(inGame.getFlags() & ~Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    return inGame;
+                }
+            } catch (RuntimeException ignored) {
+                // The login choice screen is still safer than falling out to the OS browser.
             }
-        } catch (RuntimeException ignored) {
-            // The scoped host WebView is still safer than falling out to the OS browser.
         }
         Log.i(TAG, "Keeping a game web request inside the loader");
-        return new Intent().setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))
+        Intent routed = new Intent().setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))
                 .setAction(GameWebPolicy.ACTION).setData(web.getData())
                 .setFlags(original.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
+        // The choice screen may hand this exact start back to the engine
+        // (cloned Facebook app login), so keep the original intent with it.
+        routed.putExtra(GameWebLoginActivity.EXTRA_ORIGINAL_INTENT, web);
+        return routed;
     }
 }
