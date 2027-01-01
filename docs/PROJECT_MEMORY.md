@@ -624,3 +624,15 @@ downgrade; test version asserts updated to match. CI workflow
 and docs/ intentionally kept from the arena branch (release
 pipeline + this history). All 4.5.1-4.6.11 work remains in git
 history on this branch if ever needed again.
+
+4.5.0-67: user order — Facebook must use the same link-opening
+path as Twitter, FB's own path removed completely, then merge
+to main. Found the sole difference in the main baseline:
+GameWebRouting preferred the game's embedded handler (which
+only Facebook resolves inside BGMI, and which fails in the
+container) and let resolved game-target intents proceed
+unchanged; Twitter fell through to the loader WebView, the
+path that works. Removed both branches plus their imports:
+every authentication entry now opens GameWebLoginActivity
+identically. Test asserts inverted (no resolveActivityInfo /
+inGame preference), Java flow test renamed. versionCode 67.
