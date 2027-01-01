@@ -49,6 +49,10 @@ public final class AppManager {
     /** Container storage may not be set up on the very first call: retry this often. */
     private static final int CONTAINER_DIR_ATTEMPTS = 5;
     private static final long CONTAINER_DIR_RETRY_MS = 600L;
+    // lv10 AAR storage diagnostic: last facade result, shown in the launch error.
+    private static volatile String lastContainerRoot = "<unset>";
+    private static volatile String lastContainerError = "";
+    private static volatile boolean lastContainerHost = false;
     private static final long SPACE_MARGIN = 32L * 1024L * 1024L;
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
@@ -165,7 +169,9 @@ public final class AppManager {
         // 2. The container's own OBB folder - never the device folder.
         File destDir = readyContainerObbDir(pkg);
         if (destDir == null) {
-            error[0] = ctx.getString(R.string.obb_container_not_ready);
+            error[0] = ctx.getString(R.string.obb_container_not_ready)
+                    + " [root=" + lastContainerRoot + ", ex=" + lastContainerError
+                    + ", host=" + lastContainerHost + "]";
             return false;
         }
         Log.d(TAG, "Destination " + destDir);
@@ -334,7 +340,11 @@ public final class AppManager {
         String root;
         try {
             root = MetaStorageManager.obtainAppExternalStorageDir(pkg);
+            lastContainerRoot = String.valueOf(root);
+            lastContainerError = "";
         } catch (Throwable t) {
+            lastContainerRoot = "<throw>";
+            lastContainerError = t.getClass().getSimpleName() + ": " + t.getMessage();
             Log.w(TAG, "Container storage unavailable", t);
             return null;
         }
@@ -349,7 +359,9 @@ public final class AppManager {
     private static File readyContainerObbDir(String pkg) {
         for (int attempt = 1; attempt <= CONTAINER_DIR_ATTEMPTS; attempt++) {
             File dir = containerObbDir(pkg);
-            if (dir != null && !isHostFolder(dir, pkg)) return dir;
+            boolean host = dir != null && isHostFolder(dir, pkg);
+            lastContainerHost = host;
+            if (dir != null && !host) return dir;
             Log.w(TAG, "Container storage not ready (attempt " + attempt + "): " + dir);
             if (attempt < CONTAINER_DIR_ATTEMPTS) SystemClock.sleep(CONTAINER_DIR_RETRY_MS);
         }
