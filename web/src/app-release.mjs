@@ -22,6 +22,7 @@ import { db, isMemory } from './db.mjs';
 import { CHANNELS, assertWriteChannel, publicChannel } from './channels.mjs';
 import { config } from './config.mjs';
 import { sendJson, humanDate } from './render.mjs';
+import { unsafeOutboundUrlReason } from './url-guard.mjs';
 
 const str = (v) => String(v ?? '').trim();
 const nowIso = () => new Date().toISOString();
@@ -36,7 +37,7 @@ export function validHttpsUrl(value) {
   if (!text || text.length > 2000 || /\s/.test(text)) return false;
   try {
     const url = new URL(text);
-    return url.protocol === 'https:' && !!url.hostname;
+    return url.protocol === 'https:' && !!url.hostname && !url.username && !url.password;
   } catch { return false; }
 }
 
@@ -92,11 +93,6 @@ export function panelHosts(req) {
   return [...hosts];
 }
 
-function isPanelHost(hostname, hosts) {
-  const h = String(hostname || '').toLowerCase();
-  return hosts.includes(h) || h === 'vercel.app' || h.endsWith('.vercel.app');
-}
-
 const linkError = (reason) => `This link isn't a direct APK download (${reason}). Use the GitHub release asset link.`;
 
 /** Debug/test only (memory database): no network, "bad-<code>" in the path fails with that HTTP code. */
@@ -115,12 +111,16 @@ function stubVerify(url) {
 export async function verifyApkLink(rawUrl, { selfHosts = [], fetchImpl = globalThis.fetch } = {}) {
   let url;
   try { url = new URL(String(rawUrl)); } catch { return { ok: false, error: linkError('not a valid address') }; }
-  if (url.protocol !== 'https:') return { ok: false, error: linkError('it is not https') };
-  if (url.username || url.password) {
+  const initialReason = unsafeOutboundUrlReason(url, selfHosts);
+  if (initialReason === 'protocol') return { ok: false, error: linkError('it is not https') };
+  if (initialReason === 'credentials') {
     return { ok: false, error: linkError('use an HTTPS address without credentials') };
   }
-  if (isPanelHost(url.hostname, selfHosts)) {
+  if (initialReason === 'panel') {
     return { ok: false, error: linkError('it points at this panel, which cannot serve the APK') };
+  }
+  if (initialReason === 'private') {
+    return { ok: false, error: linkError('it points at a private or local address') };
   }
   if (isMemory && process.env.APK_VERIFY_STUB === '1') return stubVerify(url);
 
@@ -128,12 +128,16 @@ export async function verifyApkLink(rawUrl, { selfHosts = [], fetchImpl = global
   const timer = setTimeout(() => controller.abort(), APK_CHECK_TIMEOUT_MS);
   try {
     for (let hop = 0; hop <= APK_CHECK_MAX_REDIRECTS; hop++) {
-      if (url.protocol !== 'https:') return { ok: false, error: linkError('it redirects to a non-https address') };
-      if (url.username || url.password) {
+      const hopReason = unsafeOutboundUrlReason(url, selfHosts);
+      if (hopReason === 'protocol') return { ok: false, error: linkError('it redirects to a non-https address') };
+      if (hopReason === 'credentials') {
         return { ok: false, error: linkError('it redirects to an unsafe address') };
       }
-      if (isPanelHost(url.hostname, selfHosts)) {
+      if (hopReason === 'panel') {
         return { ok: false, error: linkError('it redirects to this panel, which cannot serve the APK') };
+      }
+      if (hopReason === 'private') {
+        return { ok: false, error: linkError('it redirects to a private or local address') };
       }
       let res;
       try {
@@ -213,7 +217,7 @@ export function pickLatestBuild(releases, channel = 'anoy') {
     if (!rel || rel.draft || rel.prerelease) continue;
     const m = RELEASE_TAG.exec(String(rel.tag_name || ''));
     if (!m) continue;
-    const asset = (rel.assets || []).find((a) => a && a.name === assetName && a.browser_download_url);
+    const asset = (rel.assets || []).find((a) => a && a.name === assetName && validHttpsUrl(a.browser_download_url));
     if (!asset) continue;
     return {
       version_name: m[1], version_code: Number(m[2]), tag: rel.tag_name,
@@ -229,6 +233,9 @@ export async function handleLatestBuild(res, channel = 'anoy') {
   if (isMemory && process.env.APK_VERIFY_STUB === '1') return sendJson(res, { ok: true, ...STUB_BUILD, channel,
     apk_url: STUB_BUILD.apk_url.replace(APK_ASSET_NAME, CHANNELS[channel].apkName) });
   const repo = String(process.env.GITHUB_REPO || 'masterace572-prog/AnoyMundo').trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+    return sendJson(res, { ok: false, error: 'GitHub repository setting is invalid. Enter the fields by hand.' }, 500);
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
   try {
@@ -325,10 +332,19 @@ export async function doAppReleasePost(req, res, body, user, query = null) {
   // "Remove" (2.3.2 wording; "withdraw" still accepted): phones stop being
   // offered the current update. The row is kept, only is_current changes.
   if (action === 'remove' || action === 'withdraw') {
-    const current = await currentAppRelease(channel);
+    let current = null;
+    try {
+      current = await currentAppRelease(channel);
+    } catch {
+      return sendJson(res, { ok: false, error: 'Could not read the current app update. Nothing was changed.' }, 500);
+    }
     if (!current) return sendJson(res, { ok: false, error: 'There is no published app update to remove.' }, 404);
-    const { error } = await db().from('app_release').update({ is_current: false }).eq('channel', channel).eq('id', current.id);
-    if (error) return sendJson(res, { ok: false, error: 'Could not remove the update. Nothing was changed.' }, 500);
+    try {
+      const { error } = await db().from('app_release').update({ is_current: false }).eq('channel', channel).eq('id', current.id);
+      if (error) return sendJson(res, { ok: false, error: 'Could not remove the update. Nothing was changed.' }, 500);
+    } catch {
+      return sendJson(res, { ok: false, error: 'Could not remove the update. Nothing was changed.' }, 500);
+    }
     return sendJson(res, { ok: true, removed: true, withdrawn: true, version_name: current.version_name });
   }
   if (action !== 'publish') return sendJson(res, { ok: false, error: 'Unknown action.' }, 400);
@@ -386,7 +402,13 @@ export async function doAppReleasePost(req, res, body, user, query = null) {
     for (const r of rows) if (r.channel === channel) r.is_current = false;
     rows.push({ ...row, id: Math.max(0, ...rows.map((r) => r.id)) + 1 });
   } else {
-    const { data, error } = await db().rpc('publish_app_release', { p_actor_id: user.id_users, p_release: row });
+    let data = null;
+    let error = null;
+    try {
+      ({ data, error } = await db().rpc('publish_app_release', { p_actor_id: user.id_users, p_release: row }));
+    } catch (rpcError) {
+      error = rpcError || new Error('RPC unavailable');
+    }
     let result = data;
     try { if (typeof result === 'string') result = JSON.parse(result); } catch { result = null; }
     if (error || !result?.ok) {

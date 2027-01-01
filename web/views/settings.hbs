@@ -26,7 +26,7 @@
 
         <section class="card">
             <div class="card-head">
-                <div class="tile purple">{{icon "id-card"}}</div>
+                <div class="tile">{{icon "id-card"}}</div>
                 <div><h2 class="card-title">Display name</h2><div class="card-sub">Shown in the panel</div></div>
             </div>
             <form method="post" action="/settings" class="form" novalidate data-busy-form>
@@ -44,7 +44,7 @@
 
     <section class="card">
         <div class="card-head">
-            <div class="tile green">{{icon "lock"}}</div>
+            <div class="tile">{{icon "lock"}}</div>
             <div><h2 class="card-title">Password</h2><div class="card-sub">Changing it signs out every other session.</div></div>
         </div>
         <form method="post" action="/settings" class="form" novalidate data-busy-form>
@@ -59,14 +59,14 @@
             <div class="field {{#if errors.password}}invalid{{/if}}">
                 <label class="label" for="password">New password</label>
                 <div class="input-wrap has-trail">{{icon "key-round" "lead"}}
-                <input type="password" class="input" name="password" id="password" required minlength="6" maxlength="45" autocomplete="new-password">
+                <input type="password" class="input" name="password" id="password" required minlength="8" maxlength="45" autocomplete="new-password" placeholder="8+ chars, letter &amp; number">
                 <div class="trail"><button type="button" class="icon-btn" data-toggle-password="password" aria-label="Show password" aria-pressed="false">{{icon "eye" "when-off"}}{{icon "eye-off" "when-on"}}</button></div></div>
                 {{#if errors.password}}<div class="error">{{icon "circle-alert"}}<span>{{errors.password}}</span></div>{{/if}}
             </div>
             <div class="field {{#if errors.password2}}invalid{{/if}}">
                 <label class="label" for="password2">Confirm new password</label>
                 <div class="input-wrap">{{icon "key-round" "lead"}}
-                <input type="password" class="input" name="password2" id="password2" required minlength="6" maxlength="45" autocomplete="new-password"></div>
+                <input type="password" class="input" name="password2" id="password2" required minlength="8" maxlength="45" autocomplete="new-password"></div>
                 {{#if errors.password2}}<div class="error">{{icon "circle-alert"}}<span>{{errors.password2}}</span></div>{{/if}}
             </div>
             <div><button type="submit" class="btn btn-primary" data-busy-label="Saving…">{{icon "shield-check"}}Change password</button></div>

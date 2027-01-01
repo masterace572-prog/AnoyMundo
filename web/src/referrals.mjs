@@ -3,7 +3,15 @@ import { db, isMemory } from './db.mjs';
 export function referralResult({ data, error }) {
   // Database error details can contain submitted account data. Never log them.
   if (error) throw new Error('Referral action failed. Please try again.');
-  return typeof data === 'string' ? JSON.parse(data) : data;
+  let parsed = data;
+  if (typeof parsed === 'string') {
+    try { parsed = JSON.parse(parsed); }
+    catch { throw new Error('Referral action failed. Please try again.'); }
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Referral action failed. Please try again.');
+  }
+  return parsed;
 }
 
 // Offline equivalent of PostgreSQL row/advisory locks. Registration, private
@@ -18,11 +26,17 @@ export function referralTransaction(fn) {
 const unavailable = () => ({ ok: false, message: 'This referral is invalid, expired or already used.' });
 
 export async function registerFromReferral(code, details) {
-  if (!isMemory) return referralResult(await db().rpc(Number(code.level) === 1
-    ? 'register_owner_from_referral' : 'register_account_from_referral', {
-    p_code_hash: code.code, p_username: details.username, p_fullname: details.fullname,
-    p_email: details.email, p_password_hash: details.password, p_ip: details.user_ip,
-  }));
+  if (!isMemory) {
+    try {
+      return referralResult(await db().rpc(Number(code.level) === 1
+        ? 'register_owner_from_referral' : 'register_account_from_referral', {
+        p_code_hash: code.code, p_username: details.username, p_fullname: details.fullname,
+        p_email: details.email, p_password_hash: details.password, p_ip: details.user_ip,
+      }));
+    } catch {
+      return { ok: false, message: 'Referral action failed. Please try again.' };
+    }
+  }
   return referralTransaction(async () => {
     const { data: fresh, error: readError } = await db().from('referral_code').select('*').eq('id_reff', code.id_reff).maybeSingle();
     const level = Number(fresh?.level);
@@ -56,9 +70,15 @@ export async function registerFromReferral(code, details) {
 
 export async function revokeReferral(user, id) {
   if (!Number.isSafeInteger(id) || id < 1) return { ok: false, message: 'Referral unavailable.' };
-  if (!isMemory) return referralResult(await db().rpc('revoke_referral', {
-    p_actor_id: user.id_users, p_referral_id: id,
-  }));
+  if (!isMemory) {
+    try {
+      return referralResult(await db().rpc('revoke_referral', {
+        p_actor_id: user.id_users, p_referral_id: id,
+      }));
+    } catch {
+      return { ok: false, message: 'Could not delete the referral.' };
+    }
+  }
   return referralTransaction(async () => {
     const { data: actor } = await db().from('users').select('*').eq('id_users', user.id_users).maybeSingle();
     const { data: code } = await db().from('referral_code').select('*').eq('id_reff', id).maybeSingle();

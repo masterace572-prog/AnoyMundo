@@ -8,17 +8,25 @@
 {{> msgStatus}}
 {{> release_channel}}
 
-<section class="card" style="margin-bottom:20px" id="app-current">
+<section class="card" style="margin-bottom:16px" id="app-current">
     <div class="hero">
-        <div class="tile tile-lg">{{icon "smartphone"}}</div>
         <div style="flex:1;min-width:180px">
             <div class="hero-label">Published app version</div>
             <div class="hero-value mono">{{#if appRelease}}{{appRelease.version_name}}{{else}}—{{/if}}</div>
         </div>
-        <div class="list" style="min-width:240px;flex:0 1 380px">
-            <div class="list-row"><span class="lr-label">{{icon "hash" "i-sm"}}Version code</span><span class="lr-value mono">{{#if appRelease}}{{appRelease.version_code}}{{else}}—{{/if}}</span></div>
-            <div class="list-row"><span class="lr-label">{{icon "shield" "i-sm"}}Type</span><span class="lr-value">{{#if appRelease}}{{#if appRelease.mandatory}}<span class="status warn">Mandatory</span>{{else}}Normal{{/if}}{{else}}<span class="status warn">Nothing published</span>{{/if}}</span></div>
-            <div class="list-row wrap stack-sm"><span class="lr-label">{{icon "clock" "i-sm"}}Published</span><span class="lr-value">{{#if appRelease}}{{appRelease.publishedLabel}} · {{appRelease.published_by}}{{else}}—{{/if}}</span></div>
+        <div class="hero-meta">
+            <div class="hero-meta-item">
+                <span class="hero-meta-label">Version code</span>
+                <span class="hero-meta-value mono">{{#if appRelease}}{{appRelease.version_code}}{{else}}—{{/if}}</span>
+            </div>
+            <div class="hero-meta-item">
+                <span class="hero-meta-label">Type</span>
+                <span class="hero-meta-value">{{#if appRelease}}{{#if appRelease.mandatory}}<span class="status warn">Mandatory</span>{{else}}Normal{{/if}}{{else}}<span class="status warn">Nothing published</span>{{/if}}</span>
+            </div>
+            <div class="hero-meta-item">
+                <span class="hero-meta-label">Published</span>
+                <span class="hero-meta-value">{{#if appRelease}}{{appRelease.publishedLabel}} · {{appRelease.published_by}}{{else}}—{{/if}}</span>
+            </div>
         </div>
     </div>
     {{#if appRelease}}

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { MAX_LIBRARY_MB } from './library-package.mjs';
 
 // Central configuration. Only SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY +
@@ -20,9 +21,10 @@ export const config = {
   authSecret:
     env.AUTH_SECRET ||
     env.SESSION_SECRET ||
-    // Deterministic dev fallback derived from the service key. Vercel will
-    // always have AUTH_SECRET set; this only keeps `npm run dev` usable.
-    (env.SUPABASE_SERVICE_ROLE_KEY ? `dev-${env.SUPABASE_SERVICE_ROLE_KEY.slice(-32)}` : 'local-dev-secret-change-me'),
+    // Keep existing service-key derivation when configured so deploys without
+    // AUTH_SECRET do not invalidate sessions; otherwise use an ephemeral CSPRNG
+    // secret rather than a hardcoded public string.
+    (env.SUPABASE_SERVICE_ROLE_KEY ? `dev-${env.SUPABASE_SERVICE_ROLE_KEY.slice(-32)}` : crypto.randomBytes(32).toString('hex')),
   staticWords: env.STATIC_WORDS || env.LOADER_LICENSE_SALT || 'Vm8Lk7Uj2JmsjCPVPVjrLa7zgfx3uz9E',
   brand: env.BRAND_NAME || 'Anoy',
   // Original account name retained for legacy user-management protection.

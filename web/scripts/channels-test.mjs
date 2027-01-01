@@ -66,6 +66,8 @@ before(async () => {
     const fn = (req.url || '').startsWith('/_offline/storage/') ? db().storage.handle.bind(db().storage) : handle;
     Promise.resolve(fn(req, res)).catch(e => { console.error(e); res.statusCode = 500; res.end('unhandled'); });
   });
+  server.keepAliveTimeout = 60_000;
+  server.headersTimeout = 65_000;
   server.listen(0, '0.0.0.0');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;

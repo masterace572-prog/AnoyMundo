@@ -28,7 +28,12 @@ export async function doLibUpload(req, res, body, user, query = null) {
     if (!new RegExp(`^${channel}/pending/[a-f0-9-]{36}$`).test(path)) {
       return sendJson(res, { ok: false, error: 'That temporary upload does not belong to your channel.' }, 403);
     }
-    unwrap(await storage().remove([path]));
+    try {
+      unwrap(await storage().remove([path]));
+    } catch {
+      console.warn('[panel] Could not cancel pending library upload.');
+      return sendJson(res, { ok: false, error: 'Could not remove the temporary upload. It will expire automatically.' }, 500);
+    }
     return sendJson(res, { ok: true, channel, cancelled: true });
   }
 
@@ -38,8 +43,14 @@ export async function doLibUpload(req, res, body, user, query = null) {
       return sendJson(res, { ok: false, error: `Choose a .so or ZIP file up to ${MAX_LIBRARY_MB} MB.` }, 400);
     }
     const path = `${channel}/pending/${crypto.randomUUID()}`;
-    const result = unwrap(await storage().createSignedUploadUrl(path));
-    return sendJson(res, { ok: true, channel, upload_path: path, upload_url: result.signedUrl, max_bytes: MAX_LIBRARY_BYTES });
+    try {
+      const result = unwrap(await storage().createSignedUploadUrl(path));
+      if (!result?.signedUrl) throw new Error('Missing upload URL.');
+      return sendJson(res, { ok: true, channel, upload_path: path, upload_url: result.signedUrl, max_bytes: MAX_LIBRARY_BYTES });
+    } catch {
+      console.error('[panel] Could not prepare direct library upload.');
+      return sendJson(res, { ok: false, error: 'Could not prepare the upload right now. Please try again.' }, 503);
+    }
   }
 
   const hasGame = Object.hasOwn(body, 'game_version');
@@ -82,9 +93,16 @@ export async function doLibUpload(req, res, body, user, query = null) {
   try {
     let archive = null;
     if (uploadPath || base64) {
-      const input = uploadPath
-        ? Buffer.from(await unwrap(await storage().download(uploadPath)).arrayBuffer())
-        : Buffer.from(base64.replace(/^data:[^;]+;base64,/, ''), 'base64');
+      let input;
+      if (uploadPath) {
+        input = Buffer.from(await unwrap(await storage().download(uploadPath)).arrayBuffer());
+      } else {
+        const cleanedB64 = base64.replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
+        if (!cleanedB64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(cleanedB64) || cleanedB64.length % 4 === 1) {
+          return sendJson(res, { ok: false, error: 'The uploaded file encoding is invalid.' }, 400);
+        }
+        input = Buffer.from(cleanedB64, 'base64');
+      }
       try { archive = normalizeLibrary(input); }
       catch (error) { return sendJson(res, { ok: false, error: error.message }, 400); }
       storedPath = `${channel}/releases/${crypto.randomUUID()}/libbgmi.zip`;

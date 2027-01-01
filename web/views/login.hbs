@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark">
+    <meta name="description" content="{{brand}} licence panel sign in">
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,10 +15,13 @@
 <body class="auth">
 <main class="auth-shell">
     <div class="auth-panel fade-in">
-        <div class="auth-wordmark">{{brand}} <small>Panel</small></div>
+        <div class="auth-wordmark">
+            <span class="auth-wordmark-left"><span class="brand-glyph" aria-hidden="true">A</span>{{brand}}</span>
+            <small>Panel</small>
+        </div>
         <div class="auth-card">
             <h1 class="auth-title">Login</h1>
-            <p class="lead">Welcome back. Use your panel account to continue.</p>
+            <p class="lead">Sign in with your panel account to continue.</p>
 
             {{> msgStatus}}
 
@@ -50,8 +54,8 @@
         </div>
 
         <div class="auth-foot">
-            <span>Have a referral code? <a href="/register">{{icon "user-plus" "i-sm"}}Create an account</a></span>
-            <a href="{{telegram.url}}" target="_blank" rel="noopener">{{icon "send" "i-sm"}}Support {{telegram.handle}}</a>
+            <span>Have a referral? <a href="/register">Create an account</a></span>
+            <a href="{{telegram.url}}" target="_blank" rel="noopener">{{icon "send" "i-sm"}}{{telegram.handle}}</a>
         </div>
     </div>
 </main>

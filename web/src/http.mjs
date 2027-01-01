@@ -2,10 +2,26 @@ import { setFlash } from './auth.mjs';
 
 export const MAX_BODY_BYTES = 6_000_000;
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizePlainObject(obj) {
+  const clean = {};
+  for (const key of Object.keys(obj)) {
+    if (UNSAFE_KEYS.has(key)) continue;
+    clean[key] = obj[key];
+  }
+  return clean;
+}
+
 /** Request URL helpers that behave identically on Vercel and the local server. */
 export function requestUrl(req) {
-  const host = req.headers?.host || 'localhost';
-  return new URL(req.url || '/', `http://${host}`);
+  const rawHost = String(req.headers?.host || 'localhost').split(',')[0].trim();
+  const safeHost = /^[A-Za-z0-9._:\-[\]]+$/.test(rawHost) ? rawHost : 'localhost';
+  try {
+    return new URL(req.url || '/', `http://${safeHost}`);
+  } catch {
+    throw requestError(400, 'Invalid request URL.');
+  }
 }
 
 export function pathOf(req) {
@@ -46,7 +62,7 @@ export async function parseBody(req) {
     if (Array.isArray(existing) || (prototype !== Object.prototype && prototype !== null)) {
       throw requestError(400, 'Request body must be a plain object.');
     }
-    return existing;
+    return sanitizePlainObject(existing);
   }
   // Vercel uses null for an empty/already-consumed body. Do not wait for a
   // second end event on a stream that the platform has already consumed.
@@ -67,14 +83,19 @@ export async function parseBody(req) {
       const chunks = [];
       let size = 0;
       let settled = false;
+      const cleanup = () => {
+        if (typeof req.off === 'function') req.off('data', onData);
+      };
       const succeed = () => {
         if (settled) return;
         settled = true;
+        cleanup();
         resolve(Buffer.concat(chunks).toString('utf8'));
       };
       const fail = (error) => {
         if (settled) return;
         settled = true;
+        cleanup();
         reject(error);
       };
       const onData = (chunk) => {
@@ -113,10 +134,13 @@ export async function parseBody(req) {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       throw requestError(400, 'JSON request body must be an object.');
     }
-    return parsed;
+    return sanitizePlainObject(parsed);
   }
   const out = {};
-  for (const [key, value] of new URLSearchParams(raw)) out[key] = value;
+  for (const [key, value] of new URLSearchParams(raw)) {
+    if (UNSAFE_KEYS.has(key)) continue;
+    out[key] = value;
+  }
   return out;
 }
 
@@ -133,9 +157,14 @@ export function back(req, fallback = '/dashboard') {
   if (!ref) return fallback;
   try {
     const u = new URL(ref);
-    const current = new URL(req.url || '/', `http://${req.headers?.host || 'localhost'}`);
-    if (u.host !== current.host) return fallback;
-    return u.pathname + u.search;
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return fallback;
+    const current = requestUrl(req);
+    if (u.host.toLowerCase() !== current.host.toLowerCase()) return fallback;
+    const target = u.pathname + u.search;
+    if (!target.startsWith('/') || target.startsWith('//') || target.startsWith('/\\') || /[\r\n]/.test(target)) {
+      return fallback;
+    }
+    return target;
   } catch {
     return fallback;
   }

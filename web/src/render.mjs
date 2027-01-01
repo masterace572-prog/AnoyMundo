@@ -64,7 +64,7 @@ export function escapeHtml(value) {
 
 /** Build <select> markup with an optional selected value. */
 export function buildSelect(name, id, options, selected, extraClass = '') {
-  const cls = extraClass || 'input';
+  const cls = escapeHtml(extraClass || 'input');
   const opts = Object.entries(options).map(([value, label]) => {
     const sel = String(selected ?? '') === String(value) ? ' selected' : '';
     return `<option value="${escapeHtml(value)}"${sel}>${escapeHtml(label)}</option>`;
@@ -166,7 +166,7 @@ export function durationLabel(hours) {
 function reselect(html, value) {
   const wanted = `value="${escapeHtml(value)}"`;
   if (!String(html).includes(wanted)) return html;
-  return String(html).replace(/ selected(?=>)/g, '').replace(wanted, `${wanted} selected`);
+  return String(html).replace(/ selected(?=>)/g, '').replace(wanted, () => `${wanted} selected`);
 }
 
 function humanizeDiff(ms) {
@@ -282,7 +282,13 @@ function securityHeaders(res, html, cacheControl = 'no-store') {
   res.setHeader('Cache-Control', cacheControl);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
   if (html) {
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
     // No frame restriction: the panel is shown inside the Arena live preview.
     res.setHeader('Content-Security-Policy',
       "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; " +

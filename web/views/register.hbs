@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark">
+    <meta name="description" content="Create an account on {{brand}} licence panel">
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,10 +15,13 @@
 <body class="auth">
 <main class="auth-shell">
     <div class="auth-panel fade-in">
-        <div class="auth-wordmark">{{brand}} <small>Panel</small></div>
+        <div class="auth-wordmark">
+            <span class="auth-wordmark-left"><span class="brand-glyph" aria-hidden="true">A</span>{{brand}}</span>
+            <small>Panel</small>
+        </div>
         <div class="auth-card">
             <h1 class="auth-title">Create account</h1>
-            <p class="lead">You need a referral code from an admin.</p>
+            <p class="lead">Enter your one-time referral code to get started.</p>
 
             {{> msgStatus}}
 
@@ -63,7 +67,7 @@
                     <label class="label" for="password">Password</label>
                     <div class="input-wrap has-trail">
                         {{icon "lock" "lead"}}
-                        <input class="input" type="password" name="password" id="password" autocomplete="new-password" required minlength="6" maxlength="45" placeholder="At least 6 characters">
+                        <input class="input" type="password" name="password" id="password" autocomplete="new-password" required minlength="8" maxlength="45" placeholder="8+ chars, letter &amp; number">
                         <div class="trail">
                             <button type="button" class="icon-btn" data-toggle-password="password" aria-label="Show password" aria-pressed="false">{{icon "eye" "when-off"}}{{icon "eye-off" "when-on"}}</button>
                         </div>
@@ -74,7 +78,7 @@
                     <label class="label" for="password2">Confirm password</label>
                     <div class="input-wrap">
                         {{icon "lock" "lead"}}
-                        <input class="input" type="password" name="password2" id="password2" autocomplete="new-password" required minlength="6" maxlength="45" placeholder="Repeat password">
+                        <input class="input" type="password" name="password2" id="password2" autocomplete="new-password" required minlength="8" maxlength="45" placeholder="Repeat password">
                     </div>
                     {{#if errors.password2}}<div class="error">{{icon "circle-alert"}}<span>{{errors.password2}}</span></div>{{/if}}
                 </div>

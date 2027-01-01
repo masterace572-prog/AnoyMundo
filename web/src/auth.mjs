@@ -70,9 +70,18 @@ export function createSessionToken(payload) {
   return `${body}.${sign(body)}`;
 }
 
+function passwordVersion(hash) {
+  return crypto.createHmac('sha256', config.authSecret)
+    .update(`pv:${String(hash || '')}`)
+    .digest('base64url')
+    .slice(0, 16);
+}
+
 export function readSessionToken(token) {
   if (!token || typeof token !== 'string') return null;
-  const [body, signature] = token.split('.');
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [body, signature] = parts;
   if (!body || !signature) return null;
   const expected = sign(body);
   const a = Buffer.from(signature);
@@ -80,7 +89,9 @@ export function readSessionToken(token) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   try {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (!payload.exp || payload.exp < Date.now()) return null;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+    if (!Number.isInteger(payload.uid) || payload.uid <= 0 || typeof payload.un !== 'string') return null;
+    if (!Number.isFinite(payload.exp) || payload.exp <= Date.now()) return null;
     return payload;
   } catch {
     return null;
@@ -124,9 +135,9 @@ export function setSession(res, user, remember) {
     iat: now,
     exp: now + ttlMs,
     remember: !!remember,
-    // Bind the cookie to the current password hash. Changing a password (in
-    // Settings or by the Owner) immediately invalidates every older session.
-    pv: String(user.password || '').slice(0, 12),
+    // Bind the cookie to the full password hash via HMAC so changing a password
+    // immediately invalidates older sessions without exposing hash prefixes.
+    pv: passwordVersion(user.password),
   };
   appendCookie(res, serializeCookie(SESSION_COOKIE, createSessionToken(payload), { maxAge: Math.floor(ttlMs / 1000) }));
   return payload;
@@ -149,16 +160,20 @@ export function readFlash(req, res) {
   // Flash is one-shot: clear it on the response that consumed it.
   appendCookie(res, serializeCookie(FLASH_COOKIE, '', { clear: true }));
   try {
-    return JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
+    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
 }
 
 export function getClientIp(req) {
-  const fwd = req.headers?.['x-forwarded-for'];
-  if (fwd) return String(fwd).split(',')[0].trim();
-  return req.headers?.['x-real-ip'] || req.socket?.remoteAddress || '0.0.0.0';
+  const h = req.headers || {};
+  const vercelFwd = h['x-vercel-forwarded-for'];
+  if (vercelFwd) return String(vercelFwd).split(',')[0].trim().slice(0, 100);
+  const fwd = h['x-forwarded-for'];
+  if (fwd) return String(fwd).split(',')[0].trim().slice(0, 100);
+  return String(h['x-real-ip'] || req.socket?.remoteAddress || '0.0.0.0').trim().slice(0, 100);
 }
 
 export function levelName(level, user = null) {
@@ -231,9 +246,15 @@ export async function currentUser(req) {
   if (!user) return null;
   // If an account is renamed, an old cookie must not keep its privileges.
   if (String(user.username) !== String(session.un)) return null;
-  // Sessions issued before this guard had no pv; they expire naturally. Any
-  // newer session is void as soon as the password hash changes.
-  if (session.pv && String(user.password || '').slice(0, 12) !== String(session.pv)) return null;
+  // Bind new sessions to the HMAC of the full password hash while still
+  // accepting legacy 12-char bcrypt-prefix cookies until they expire.
+  if (session.pv) {
+    const tokenPv = String(session.pv);
+    const matchesHmac = tokenPv === passwordVersion(user.password);
+    const matchesLegacy = tokenPv.startsWith('$2') && tokenPv.length === 12
+      && String(user.password || '').slice(0, 12) === tokenPv;
+    if (!matchesHmac && !matchesLegacy) return null;
+  }
   if (Number(user.status) !== 1 || Number(user.level) > 3) return null;
   if (!ownerChannel(user) && user.expiration_date && new Date(user.expiration_date).getTime() < Date.now()) return null;
   const isOwner = !!ownerChannel(user);

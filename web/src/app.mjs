@@ -79,9 +79,11 @@ function page(req, res, name, data = {}) {
 function publicBase(req) {
   if (config.baseUrl) return String(config.baseUrl).replace(/\/+$/, '');
   const h = req.headers || {};
-  const host = String(h['x-forwarded-host'] || h.host || 'localhost:3000').split(',')[0].trim();
+  const rawHost = String(h['x-forwarded-host'] || h.host || 'localhost:3000').split(',')[0].trim();
+  const host = /^[A-Za-z0-9._:\-[\]]+$/.test(rawHost) ? rawHost : 'localhost:3000';
   const local = /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
-  const proto = String(h['x-forwarded-proto'] || (local ? 'http' : 'https')).split(',')[0].trim();
+  const rawProto = String(h['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  const proto = rawProto === 'http' || rawProto === 'https' ? rawProto : (local ? 'http' : 'https');
   return `${proto}://${host}`;
 }
 
@@ -98,17 +100,30 @@ async function logAttempt(username, ip, ok) {
   } catch { /* audit table is best-effort */ }
 }
 
-/** Simple brute-force guard. Fails open if the audit table is unavailable. */
+const REGISTER_LIMIT_KEY = '__register__';
+
+/** Simple brute-force guard for sign-in. Fails open if the audit table is unavailable. */
 async function tooManyAttempts(username, ip) {
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
   try {
+    const safeUser = username === REGISTER_LIMIT_KEY ? '' : String(username).slice(0, 66);
     const [byUser, byIp] = await Promise.all([
       db().from('auth_attempt').select('id', { count: 'exact', head: true })
-        .eq('ok', false).eq('username', String(username).slice(0, 66)).gt('created_at', since),
+        .eq('ok', false).eq('username', safeUser).gt('created_at', since),
       db().from('auth_attempt').select('id', { count: 'exact', head: true })
-        .eq('ok', false).eq('ip', String(ip).slice(0, 100)).gt('created_at', since),
+        .eq('ok', false).neq('username', REGISTER_LIMIT_KEY).eq('ip', String(ip).slice(0, 100)).gt('created_at', since),
     ]);
     return (byUser.count || 0) >= 8 || (byIp.count || 0) >= 15;
+  } catch { return false; }
+}
+
+/** Per-IP throttle for failed referral registrations (never blocks globally). */
+async function tooManyRegisterAttempts(ip) {
+  const since = new Date(Date.now() - 10 * 60_000).toISOString();
+  try {
+    const byIp = await db().from('auth_attempt').select('id', { count: 'exact', head: true })
+      .eq('ok', false).eq('username', REGISTER_LIMIT_KEY).eq('ip', String(ip).slice(0, 100)).gt('created_at', since);
+    return (byIp.count || 0) >= 15;
   } catch { return false; }
 }
 
@@ -128,7 +143,7 @@ function buildDevices(text, max) {
 // ---------------------------------------------------------------------------
 function listParams(q) {
   const per = Math.min(100, Math.max(5, Math.trunc(num(q.get('per'), 25)) || 25));
-  const pageNo = Math.max(1, Math.trunc(num(q.get('page'), 1)) || 1);
+  const pageNo = Math.min(10_000, Math.max(1, Math.trunc(num(q.get('page'), 1)) || 1));
   // PostgREST `or()` syntax characters are stripped so a search can never
   // change the shape of the filter.
   const search = str(q.get('q') || '').replace(/[(),*\\%:."']/g, '').slice(0, 64);
@@ -202,6 +217,7 @@ async function dashboardData(user) {
     countKeys(user, (q) => q.lt('expired_date', now)),
     usersQuery,
   ]);
+  if (usersRes.error) throw new Error(usersRes.error.message);
   return {
     stats: {
       keys: total,
@@ -284,21 +300,26 @@ async function doLogin(req, res, body) {
   }
   if (!alnum(username, 3, 25)) errors.username = 'Enter a valid username (letters and numbers only).';
   if (password.length < 6 || password.length > 45) errors.password = 'Password must be 6-45 characters.';
+  const attemptUser = username === REGISTER_LIMIT_KEY ? '' : username;
   if (Object.keys(errors).length) {
-    await logAttempt(username, ip, false);
+    await logAttempt(attemptUser, ip, false);
     return fail(req, res, '/login', 'Please check the form.', errors, { username });
   }
   const auth = await authenticate(username, password);
   if (!auth.ok) {
-    await logAttempt(username, ip, false);
+    await logAttempt(attemptUser, ip, false);
     return fail(req, res, '/login', auth.reason, { password: auth.reason }, { username });
   }
-  await logAttempt(username, ip, true);
+  await logAttempt(attemptUser, ip, true);
   setSession(res, auth.user, remember);
   return redirect(res, '/dashboard', { msgSuccess: `Welcome back, ${displayName(auth.user)}.` });
 }
 
 async function doRegister(req, res, body) {
+  const ip = getClientIp(req);
+  if (await tooManyRegisterAttempts(ip)) {
+    return fail(req, res, '/register', 'Too many registration attempts. Wait 10 minutes and try again.', { referral: 'Temporarily locked.' });
+  }
   const email = str(body.email);
   const username = str(body.username);
   const fullname = str(body.fullname);
@@ -314,7 +335,7 @@ async function doRegister(req, res, body) {
     if (exists) errors.username = 'That username is taken.';
   }
   if (!/^[A-Za-z][A-Za-z ]{1,39}$/.test(fullname)) errors.fullname = 'Enter your name (letters and spaces, 2-40).';
-  if (password.length < 6 || password.length > 45) errors.password = 'Password must be 6-45 characters.';
+  if (password.length < 8 || password.length > 45) errors.password = 'Password must be 8-45 characters.';
   else {
     const issue = passwordIssue(password, username);
     if (issue) errors.password = issue;
@@ -328,21 +349,34 @@ async function doRegister(req, res, body) {
     if (!error && !data && referral.toUpperCase() !== referral) {
       ({ data, error } = await db().from('referral_code').select('*').eq('code', codeHash(referral)).maybeSingle());
     }
-    if (error || !data || data.revoked_at) errors.referral = 'That referral code is not valid.';
-    else if (data.used_by) errors.referral = 'This referral code has already been used.';
-    else if (data.acc_expiration && new Date(data.acc_expiration).getTime() <= Date.now()) errors.referral = 'This referral code has expired.';
-    else if (Number(data.level) === 1 || ![2, 3].includes(Number(data.level)) || Number(data.set_saldo) < 0 || Number(data.set_saldo) > 99999) {
+    if (error || !data || data.revoked_at) {
+      errors.referral = 'That referral code is not valid.';
+      await logAttempt(REGISTER_LIMIT_KEY, ip, false);
+    } else if (data.used_by) {
+      errors.referral = 'This referral code has already been used.';
+      await logAttempt(REGISTER_LIMIT_KEY, ip, false);
+    } else if (data.acc_expiration && new Date(data.acc_expiration).getTime() <= Date.now()) {
+      errors.referral = 'This referral code has expired.';
+      await logAttempt(REGISTER_LIMIT_KEY, ip, false);
+    } else if (Number(data.level) === 1 || ![2, 3].includes(Number(data.level)) || Number(data.set_saldo) < 0 || Number(data.set_saldo) > 99999) {
       // No owner invitations exist any more: the single immutable Anoy owner
       // is the only level-1 account and level-1 codes are always invalid.
       errors.referral = 'This referral code is not valid. Ask your admin for a new one.';
+      await logAttempt(REGISTER_LIMIT_KEY, ip, false);
     } else code = data;
   }
   if (Object.keys(errors).length) return fail(req, res, '/register', 'Please check the form.', errors, old);
 
-  const result = await registerFromReferral(code, {
-    email, username, fullname, password: hashPassword(password), user_ip: getClientIp(req),
-  });
+  let result;
+  try {
+    result = await registerFromReferral(code, {
+      email, username, fullname, password: hashPassword(password), user_ip: ip,
+    });
+  } catch {
+    return fail(req, res, '/register', 'Could not create the account. Please try again.', {}, old);
+  }
   if (!result?.ok) return fail(req, res, '/register', result?.message || 'Could not create the account. Please try again.', { referral: result?.message || 'Unavailable.' }, old);
+  await logAttempt(REGISTER_LIMIT_KEY, ip, true);
   return redirect(res, '/login', { msgSuccess: 'Account created. Please sign in.' });
 }
 
@@ -408,6 +442,7 @@ async function doKeyEdit(req, res, body, user) {
     if (!Number.isInteger(duration) || duration < 1 || duration > 100000) errors.duration = 'Invalid duration.';
     if (!Number.isInteger(maxDevices) || maxDevices < 1 || maxDevices > 100) errors.max_devices = 'Devices must be 1-100.';
     if (![0, 1].includes(status)) errors.status = 'Invalid status.';
+    if (!/^[A-Za-z0-9]{1,32}$/.test(registrator)) errors.registrator = 'Invalid owner username.';
     const expiredDate = str(body.expired_date) ? parseDateInput(body.expired_date) : null;
     if (str(body.expired_date) && !expiredDate) errors.expired_date = 'Invalid expired date.';
     if (Object.keys(errors).length) return fail(req, res, back(req, '/keys'), 'Please fix the highlighted fields.', errors);
@@ -422,7 +457,9 @@ async function doKeyEdit(req, res, body, user) {
     if (Object.keys(errors).length) return fail(req, res, back(req, '/keys'), 'Please fix the highlighted fields.', errors);
     patch = { status, updated_at: nowIso() };
   }
-  const { error } = await db().from('keys_code').update(patch).eq('id_keys', id);
+  let update = db().from('keys_code').update(patch).eq('id_keys', id);
+  if (!user.isOwner) update = update.eq('registrator', user.username);
+  const { error } = await update;
   if (error) {
     console.error('[anoymundo] key update failed:', error.message);
     return fail(req, res, back(req, '/keys'), 'Could not save this key. Nothing was changed.');
@@ -438,7 +475,7 @@ async function doSettings(req, res, body, user, targetUrl) {
     const errors = {};
     if (!verifyPassword(current, user.password)) errors.current = 'Wrong current password.';
     if (current === password) errors.password = 'Nothing to change.';
-    if (password.length < 6 || password.length > 45) errors.password = 'Password must be 6-45 characters.';
+    if (password.length < 6 || password.length > 45) errors.password = 'Password must be 8-45 characters.';
     else {
       const issue = passwordIssue(password, user.username);
       if (issue) errors.password = issue;
@@ -450,9 +487,13 @@ async function doSettings(req, res, body, user, targetUrl) {
     if (error) return fail(req, res, targetUrl, 'Could not save the new password. Please try again.');
     // Refresh this session so the new password does not immediately sign the
     // user out; every *other* session for this account is now invalid.
-    const { data: refreshed } = await db().from('users').select('*')
+    const { data: refreshed, error: refreshError } = await db().from('users').select('*')
       .eq('id_users', user.id_users).maybeSingle();
-    if (refreshed) setSession(res, refreshed, !!user.session?.remember);
+    if (refreshError || !refreshed) {
+      clearSession(res);
+      return redirect(res, '/login', { msgSuccess: 'Password updated. Please sign in with your new password.' });
+    }
+    setSession(res, refreshed, !!user.session?.remember);
     return redirect(res, targetUrl, { msgSuccess: 'Password updated. Other sessions are now signed out.' });
   }
   if (body.fullname_form) {
@@ -522,8 +563,9 @@ async function doReferral(req, res, body, user) {
   // tabs cannot spend the same balance twice.
   let debited = false;
   if (!isUnlimited(user) && setSaldo > 0) {
-    const { data: fresh } = await db().from('users').select('saldo').eq('id_users', user.id_users).maybeSingle();
-    const before = Number(fresh?.saldo || 0);
+    const { data: fresh, error: readErr } = await db().from('users').select('saldo').eq('id_users', user.id_users).maybeSingle();
+    if (readErr || !fresh) return fail(req, res, targetUrl, 'Could not verify your balance. Nothing was charged.');
+    const before = Number(fresh.saldo || 0);
     if (before < setSaldo) {
       return fail(req, res, targetUrl, `Not enough balance. You have ${inr(before)}.`, { set_saldo: 'More than your balance.' });
     }
@@ -534,18 +576,34 @@ async function doReferral(req, res, body, user) {
     debited = true;
   }
 
-  const code = randomCode(7);
-  const { error } = await db().from('referral_code').insert({
-    code: codeHash(code), referral: code, level: Math.max(2, Math.min(3, level)),
-    set_saldo: Math.max(0, setSaldo), used_by: '', created_by: user.username,
-    acc_expiration: new Date(Date.now() + days * 86400_000).toISOString(),
-    created_at: nowIso(), updated_at: nowIso(),
-  });
-  if (error) {
-    console.error('[anoymundo] referral insert failed');
+  let code = '';
+  let insertError = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    code = randomCode(7);
+    const { error } = await db().from('referral_code').insert({
+      code: codeHash(code), referral: code, level: Math.max(2, Math.min(3, level)),
+      set_saldo: Math.max(0, setSaldo), used_by: '', created_by: user.username,
+      acc_expiration: new Date(Date.now() + days * 86400_000).toISOString(),
+      created_at: nowIso(), updated_at: nowIso(),
+    });
+    if (!error) {
+      insertError = null;
+      break;
+    }
+    insertError = error;
+    if (error.code !== '23505') break;
+  }
+  if (insertError) {
+    console.error('[anoymundo] referral insert failed:', insertError?.message || 'error');
     if (debited) {
-      const { data: now } = await db().from('users').select('saldo').eq('id_users', user.id_users).maybeSingle();
-      await db().from('users').update({ saldo: Number(now?.saldo || 0) + setSaldo, updated_at: nowIso() }).eq('id_users', user.id_users);
+      const { data: now, error: readBackError } = await db().from('users').select('saldo').eq('id_users', user.id_users).maybeSingle();
+      const { error: refundError } = readBackError || !now
+        ? { error: readBackError || new Error('missing user') }
+        : await db().from('users').update({ saldo: Number(now.saldo || 0) + setSaldo, updated_at: nowIso() }).eq('id_users', user.id_users);
+      if (refundError) {
+        console.error(`[anoymundo] referral balance rollback failed for user ${user.id_users} amount ${setSaldo}`);
+        return fail(req, res, targetUrl, 'Could not create the referral code, and the balance refund could not be confirmed. Please contact the Owner.');
+      }
     }
     return fail(req, res, targetUrl, 'Could not create the referral code. Nothing was charged.');
   }
@@ -555,11 +613,17 @@ async function doReferral(req, res, body, user) {
 async function doUserEdit(req, res, body, user) {
   const id = num(body.user_id, 0);
   const targetUrl = `/admin/user/${id}`;
-  const target = id ? await db().from('users').select('*').eq('id_users', id).maybeSingle() : null;
-  if (!target?.data) return fail(req, res, '/admin/manage-users', 'User no longer exists.');
+  const { data: target, error: targetError } = id
+    ? await db().from('users').select('*').eq('id_users', id).maybeSingle()
+    : { data: null, error: null };
+  if (targetError) {
+    console.error('[anoymundo] user lookup failed:', targetError.message);
+    return fail(req, res, '/admin/manage-users', 'Could not load this user. Please try again.');
+  }
+  if (!target) return fail(req, res, '/admin/manage-users', 'User no longer exists.');
   // The Owner row is never editable from the user manager, and no account can
-  // be promoted to Owner. There are exactly two fixed Owner slots, enforced again in SQL.
-  if (String(target.data.username) === config.ownerUsername || Number(target.data.level) === 1) {
+  // be promoted to Owner. There is exactly one fixed Owner slot, enforced again in SQL.
+  if (String(target.username) === config.ownerUsername || Number(target.level) === 1) {
     return fail(req, res, '/admin/manage-users', 'The Owner account cannot be changed here.');
   }
   const username = str(body.username);
@@ -571,7 +635,7 @@ async function doUserEdit(req, res, body, user) {
   const expiration = parseDateInput(body.expiration);
   const errors = {};
   if (!alnum(username, 4, 25)) errors.username = 'Use 4-25 letters or numbers.';
-  else if (username.toLowerCase() !== String(target.data.username).toLowerCase() && (await getUserByUsername(username))) errors.username = 'That username is taken.';
+  else if (username.toLowerCase() !== String(target.username).toLowerCase() && (await getUserByUsername(username))) errors.username = 'That username is taken.';
   if (fullname && !/^[A-Za-z ]{4,155}$/.test(fullname)) errors.fullname = 'Only alphabetical characters and spaces.';
   if (level === 1 || !config.accLevel[level]) errors.level = 'Choose Admin or Reseller.';
   if (![1, 2, 3].includes(status)) errors.status = 'Invalid status.';
@@ -583,15 +647,21 @@ async function doUserEdit(req, res, body, user) {
   const { error } = await db().from('users').update({
     username, fullname, level, status, saldo: Math.max(0, saldo), uplink,
     expiration_date: expiration, updated_at: nowIso(),
-  }).eq('id_users', id);
+  }).eq('id_users', id).neq('level', 1);
   if (error) {
     console.error('[anoymundo] user update failed:', error.message);
     return fail(req, res, targetUrl, 'Could not save this user. Nothing was changed.');
   }
   // Keys belong to a username; keep them attached when the user is renamed.
-  if (username !== target.data.username) {
-    await db().from('keys_code').update({ registrator: username }).eq('registrator', target.data.username);
-    await db().from('users').update({ uplink: username }).eq('uplink', target.data.username);
+  if (username !== target.username) {
+    const [keysRes, uplinkRes] = await Promise.all([
+      db().from('keys_code').update({ registrator: username }).eq('registrator', target.username),
+      db().from('users').update({ uplink: username }).eq('uplink', target.username),
+    ]);
+    if (keysRes.error || uplinkRes.error) {
+      console.error('[anoymundo] user rename cascade failed:', keysRes.error?.message || uplinkRes.error?.message);
+      return redirect(res, targetUrl, { msgWarning: `Saved ${username}, but some linked keys or downline records could not be updated.` });
+    }
   }
   return redirect(res, targetUrl, { msgSuccess: `Saved ${username}.` });
 }
@@ -620,16 +690,25 @@ function sameOriginMutation(req) {
   const fetchSite = String(h['sec-fetch-site'] || '').toLowerCase();
   if (fetchSite === 'same-origin') return true; // set by the browser, cannot be forged by a page
   if (fetchSite && fetchSite !== 'none') return false;
-  // Origin is "null" for some privacy modes; fall back to the Referer then.
-  const origin = String(h.origin || '');
-  const source = origin && origin !== 'null' ? origin : String(h.referer || '');
+  // Sandboxed iframes and data: pages send literal "Origin: null". Reject if
+  // there is no Referer, while still permitting CLI callers sending neither.
+  const origin = String(h.origin || '').trim();
+  const referer = String(h.referer || '').trim();
+  if (origin === 'null' && !referer) return false;
+  const source = origin && origin !== 'null' ? origin : referer;
   if (!source) return true; // non-browser clients
   let sourceHost;
-  try { sourceHost = new URL(source).host; } catch { return false; }
+  try { sourceHost = new URL(source).host.toLowerCase(); } catch { return false; }
   const allowed = new Set();
-  for (const raw of [h['x-forwarded-host'], h.host, config.baseUrl]) {
+  const rawCandidates = [
+    ...String(h['x-forwarded-host'] || '').split(','),
+    h.host,
+    config.baseUrl,
+  ];
+  for (const rawItem of rawCandidates) {
+    const raw = String(rawItem || '').trim();
     if (!raw) continue;
-    try { allowed.add(new URL(/^https?:/.test(String(raw)) ? String(raw) : `https://${raw}`).host); }
+    try { allowed.add(new URL(/^https?:/.test(raw) ? raw : `https://${raw}`).host.toLowerCase()); }
     catch { /* ignore malformed host */ }
   }
   return allowed.has(sourceHost);
@@ -674,6 +753,7 @@ function handleFailure(req, res, p, method, error) {
     ? error.statusCode : 500;
   if (status < 500) console.warn(`[anoymundo] ${ref} request rejected on ${p}: ${error?.message || status}`);
   else console.error(`[anoymundo] ${ref} request failed on ${p}:`, error?.stack || error);
+  if (res.writableEnded || res.destroyed) return;
   if (res.headersSent) return res.end();
   const generic = 'Something went wrong. Nothing was changed. Please try again.';
   const message = status < 500 && error?.expose ? error.message : generic;
@@ -819,6 +899,9 @@ export async function handle(req, res) {
     if (lp === '/keys/edit' && method === 'POST') return doKeyEdit(req, res, body, user);
     if (lp === '/keys/reset' || lp === '/keys/resetall') {
       const userKey = str(body.userkey ?? q.get('userkey'));
+      if (userKey.length > 64) {
+        return sendJson(res, { ok: false, registered: false, error: 'Invalid key.' }, 400);
+      }
       const key = userKey ? await getKeyByUserKey(userKey) : null;
       // "Not found" and "not yours" look the same so keys cannot be probed.
       if (!key || (!user.isOwner && key.registrator !== user.username)) {
@@ -826,7 +909,9 @@ export async function handle(req, res) {
       }
       const max = Number(key.max_devices || 1);
       if (lp === '/keys/reset') {
-        const { error } = await db().from('keys_code').update({ devices: null, updated_at: nowIso() }).eq('id_keys', key.id_keys);
+        let resetQuery = db().from('keys_code').update({ devices: null, updated_at: nowIso() }).eq('id_keys', key.id_keys);
+        if (!user.isOwner) resetQuery = resetQuery.eq('registrator', user.username);
+        const { error } = await resetQuery;
         if (error) return sendJson(res, { ok: false, registered: true, error: 'Could not reset devices. Please try again.' }, 500);
         return sendJson(res, { ok: true, registered: true, keys: key.user_key, reset: true, devices_total: 0, devices_max: max });
       }
@@ -842,13 +927,18 @@ export async function handle(req, res) {
     // key is refused at sign in ("USER BLOCKED"); the app signs it out.
     if (lp === '/keys/ban' && method === 'POST') {
       const userKey = str(body.userkey);
+      if (userKey.length > 64) {
+        return sendJson(res, { ok: false, error: 'Invalid key.' }, 400);
+      }
       const key = userKey ? await getKeyByUserKey(userKey) : null;
       if (!key || (!user.isOwner && key.registrator !== user.username)) {
         return sendJson(res, { ok: false, error: 'That key no longer exists.' }, 404);
       }
       const ban = str(body.ban) !== '0';
-      const { error } = await db().from('keys_code')
+      let banQuery = db().from('keys_code')
         .update({ status: ban ? 0 : 1, updated_at: nowIso() }).eq('id_keys', key.id_keys);
+      if (!user.isOwner) banQuery = banQuery.eq('registrator', user.username);
+      const { error } = await banQuery;
       if (error) return sendJson(res, { ok: false, error: 'Could not save. Please try again.' }, 500);
       return sendJson(res, { ok: true, keys: key.user_key, banned: ban });
     }
@@ -926,7 +1016,12 @@ export async function handle(req, res) {
         res.setHeader('Allow', 'POST');
         return sendJson(res, { ok: false, error: 'Use the delete button.' }, 405);
       }
-      const result = await revokeReferral(user, Number(referralDeleteMatch[1]));
+      let result;
+      try {
+        result = await revokeReferral(user, Number(referralDeleteMatch[1]));
+      } catch {
+        return redirect(res, '/admin/create-referral', { msgDanger: 'Could not delete the referral.' });
+      }
       return redirect(res, '/admin/create-referral', result.ok
         ? { msgSuccess: 'Referral deleted.' } : { msgDanger: result.message || 'Could not delete the referral.' });
     }
@@ -947,15 +1042,21 @@ export async function handle(req, res) {
       if (!user.isOwner) return redirect(res, '/dashboard', { msgWarning: 'You do not have access to that page.' });
       const targetId = Number(userDeleteMatch[1]);
       if (targetId === user.id_users) return redirect(res, '/admin/manage-users', { msgDanger: 'You cannot delete yourself.' });
-      const { data: target } = await db().from('users').select('id_users,username,level').eq('id_users', targetId).maybeSingle();
+      const { data: target, error: targetError } = await db().from('users').select('id_users,username,level').eq('id_users', targetId).maybeSingle();
+      if (targetError) return redirect(res, '/admin/manage-users', { msgDanger: 'Could not look up this user. Nothing was deleted.' });
       if (!target) return redirect(res, '/admin/manage-users', { msgDanger: 'User no longer exists.' });
       if (Number(target.level) === 1 || target.username === config.ownerUsername) {
         return redirect(res, '/admin/manage-users', { msgDanger: 'The Owner account cannot be deleted.' });
       }
-      const { data: theirKeys } = await db().from('keys_code').select('id_keys').eq('registrator', target.username).limit(500);
+      const { data: theirKeys, count: keyCount, error: keysError } = await db().from('keys_code')
+        .select('id_keys', { count: 'exact' }).eq('registrator', target.username).limit(500);
+      if (keysError) return redirect(res, '/admin/manage-users', { msgDanger: 'Could not read this user\'s keys. Nothing was deleted.' });
+      if ((keyCount ?? 0) > 500) {
+        return redirect(res, '/admin/manage-users', { msgDanger: 'This user has more than 500 keys. Remove their keys first before deleting the account.' });
+      }
       const removed = await deleteKeysWithRefund((theirKeys || []).map((k) => k.id_keys), user);
       if (!removed.ok) return redirect(res, '/admin/manage-users', { msgDanger: 'Could not remove this user\'s keys. Nothing was deleted.' });
-      const { error } = await db().from('users').delete().eq('id_users', targetId);
+      const { error } = await db().from('users').delete().eq('id_users', targetId).neq('level', 1);
       if (error) return redirect(res, '/admin/manage-users', { msgDanger: 'Could not delete this user. Please try again.' });
       return redirect(res, '/admin/manage-users', { msgSuccess: 'User and their keys removed.' });
     }
@@ -964,7 +1065,8 @@ export async function handle(req, res) {
       if (!user.isOwner) return redirect(res, '/dashboard', { msgWarning: 'You do not have access to that page.' });
       const id = Number(userEditMatch[1]);
       if (method === 'POST') return doUserEdit(req, res, body, user);
-      const { data: target } = await db().from('users').select('*').eq('id_users', id).maybeSingle();
+      const { data: target, error: targetError } = await db().from('users').select('*').eq('id_users', id).maybeSingle();
+      if (targetError) return redirect(res, '/admin/manage-users', { msgDanger: 'Could not load this user. Please try again.' });
       if (!target) return redirect(res, '/admin/manage-users', { msgDanger: 'User no longer exists.' });
       if (Number(target.level) === 1) return redirect(res, '/admin/manage-users', { msgWarning: 'The Owner account is managed from Settings.' });
       return page(req, res, 'admin_user_edit', {

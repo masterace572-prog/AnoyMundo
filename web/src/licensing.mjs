@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import { LIBRARY_BUCKET } from './library-package.mjs';
+import { isManagedLibraryPath } from './library-storage-core.mjs';
+import { validHttpsUrl } from './app-release.mjs';
 import { config } from './config.mjs';
 import { db, getSettings, getKeyForGame, deviceList } from './db.mjs';
 import { envStatus } from './config.mjs';
@@ -15,7 +17,7 @@ export async function handleConnect(req, res, body) {
   try {
     return await connect(req, res, body);
   } catch (error) {
-    console.error('[anoymundo] /connect failed:', error);
+    console.error('[anoymundo] /connect failed:', error?.message || 'unexpected error');
     return sendJson(res, { status: false, reason: 'SERVER UNAVAILABLE' }, 503);
   }
 }
@@ -40,28 +42,76 @@ async function connect(req, res, body) {
     return sendJson(res, { status: true, reason: settings.onoff.myinput || 'Server is Under Maintenance' });
   }
 
-  const key = await getKeyForGame(userKey, game);
+  const now = new Date();
+  let key = await getKeyForGame(userKey, game);
   if (!key) return sendJson(res, { status: false, reason: 'USER OR GAME NOT REGISTERED' });
   if (Number(key.status) !== 1) return sendJson(res, { status: false, reason: 'USER BLOCKED' });
 
   let expiry = key.expired_date ? new Date(key.expired_date) : null;
-  const now = new Date();
   if (!expiry || Number.isNaN(expiry.getTime())) {
-    expiry = new Date(now.getTime() + Number(key.duration || 1) * 3600_000);
-    await db().from('keys_code').update({ expired_date: expiry.toISOString() }).eq('id_keys', key.id_keys);
-  } else if (expiry.getTime() <= now.getTime()) {
+    const candidate = new Date(now.getTime() + Number(key.duration || 1) * 3600_000).toISOString();
+    const { data: activated, error: activateError } = await db().from('keys_code')
+      .update({ expired_date: candidate, updated_at: now.toISOString() })
+      .eq('id_keys', key.id_keys)
+      .is('expired_date', null)
+      .select('expired_date');
+    if (activateError) {
+      console.error('[anoymundo] /connect expiry activation failed:', activateError.message);
+      return sendJson(res, { status: false, reason: 'SERVER UNAVAILABLE' }, 503);
+    }
+    if (activated?.length) {
+      expiry = new Date(activated[0].expired_date || candidate);
+    } else {
+      const fresh = await getKeyForGame(userKey, game);
+      if (!fresh) return sendJson(res, { status: false, reason: 'USER OR GAME NOT REGISTERED' });
+      key = fresh;
+      expiry = fresh.expired_date ? new Date(fresh.expired_date) : new Date(candidate);
+    }
+  }
+  if (expiry.getTime() <= now.getTime()) {
     return sendJson(res, { status: false, reason: 'EXPIRED KEY' });
   }
 
-  const devices = deviceList(key.devices);
-  const maxDevices = Number(key.max_devices || 1);
-  if (!devices.includes(serial)) {
+  // Optimistic concurrency prevents concurrent sign-ins from bypassing max_devices
+  // without requiring a schema change or DB migration.
+  let maxDevices = Number(key.max_devices || 1);
+  let bound = false;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (Number(key.status) !== 1) return sendJson(res, { status: false, reason: 'USER BLOCKED' });
+    maxDevices = Number(key.max_devices || 1);
+    const devices = deviceList(key.devices);
+    if (devices.includes(serial)) {
+      bound = true;
+      break;
+    }
     if (devices.length >= maxDevices) {
       return sendJson(res, { status: false, reason: 'MAX DEVICE REACHED' });
     }
     devices.push(serial);
-    await db().from('keys_code').update({ devices: devices.join(','), updated_at: new Date().toISOString() })
+    let update = db().from('keys_code')
+      .update({ devices: devices.join(','), updated_at: new Date().toISOString() })
       .eq('id_keys', key.id_keys);
+    update = key.devices == null ? update.is('devices', null) : update.eq('devices', key.devices);
+    const { data: saved, error: bindError } = await update.select('id_keys,devices');
+    if (bindError) {
+      console.error('[anoymundo] /connect device bind failed:', bindError.message);
+      return sendJson(res, { status: false, reason: 'SERVER UNAVAILABLE' }, 503);
+    }
+    if (saved?.length) {
+      bound = true;
+      break;
+    }
+    const fresh = await getKeyForGame(userKey, game);
+    if (!fresh) return sendJson(res, { status: false, reason: 'USER OR GAME NOT REGISTERED' });
+    key = fresh;
+    const freshExpiry = key.expired_date ? new Date(key.expired_date) : expiry;
+    if (freshExpiry.getTime() <= Date.now()) {
+      return sendJson(res, { status: false, reason: 'EXPIRED KEY' });
+    }
+    expiry = freshExpiry;
+  }
+  if (!bound) {
+    return sendJson(res, { status: false, reason: 'SERVER UNAVAILABLE' }, 503);
   }
 
   // The token is derived from the key exactly as the loader sent it, so the
@@ -121,20 +171,32 @@ export async function handleHealth(res, deep = false) {
     },
   };
   let ok = envOk;
+  let client = null;
+  try {
+    client = db();
+  } catch {
+    ok = false;
+    checks.database = { ok: false, detail: 'database unavailable' };
+    checks.lib_channel = { ok: false, detail: 'database unavailable' };
+    checks.schema = { ok: false, detail: 'unavailable (database not configured)' };
+    return sendJson(res, { ok, ms: Date.now() - started, driver: process.env.DB_DRIVER === 'memory' ? 'memory' : 'supabase', checks }, 500);
+  }
   const [database, libChannel] = await Promise.all([
-    db().from('onoff').select('id').eq('id', 1).maybeSingle().then((r) => r).catch((e) => ({ error: e })),
-    db().from('client_release').select('channel,version,file_name').eq('is_current', true).limit(2)
+    client.from('onoff').select('id').eq('id', 1).maybeSingle().then((r) => r).catch((e) => ({ error: e })),
+    client.from('client_release').select('channel,version,file_name').eq('is_current', true).limit(2)
       .then((r) => r).catch((e) => ({ error: e })),
   ]);
   if (database.error) {
     ok = false;
-    checks.database = { ok: false, detail: database.error.message };
+    console.error('[anoymundo] /api/health database check failed:', database.error?.message || 'error');
+    checks.database = { ok: false, detail: 'database unreachable' };
   } else {
     checks.database = { ok: true, detail: `connected · ${sqlDateTime()} IST` };
   }
   if (libChannel.error) {
     ok = false;
-    checks.lib_channel = { ok: false, detail: libChannel.error.message };
+    console.error('[anoymundo] /api/health lib_channel check failed:', libChannel.error?.message || 'error');
+    checks.lib_channel = { ok: false, detail: 'release table unavailable' };
   } else {
     checks.lib_channel = {
       ok: true,
@@ -151,7 +213,7 @@ export async function handleHealth(res, deep = false) {
     // '*' can still make PostgREST process every historical base64 release.
     const results = await Promise.all(Object.entries(expected).map(async ([table, column]) => {
       try {
-        const { error } = await db().from(table).select(column).limit(1);
+        const { error } = await client.from(table).select(column).limit(1);
         return error ? table : null;
       } catch { return table; }
     }));
@@ -160,7 +222,8 @@ export async function handleHealth(res, deep = false) {
     checks.schema = { ok: !missing.length, detail: `${present}/${total} expected tables present` + (missing.length ? ` (unavailable: ${missing.join(', ')})` : '') };
     if (missing.length) ok = false;
   } catch (e) {
-    checks.schema = { ok: false, detail: e.message };
+    console.error('[anoymundo] /api/health schema check failed:', e?.message || 'error');
+    checks.schema = { ok: false, detail: 'schema check failed' };
     ok = false;
   }
   // Optional deep probe (?rpc=1): prove the billing RPC is reachable from the
@@ -169,7 +232,7 @@ export async function handleHealth(res, deep = false) {
   // has no lasting effect on keys or balances.
   if (deep && !memory) {
     try {
-      const { data, error } = await db().rpc('create_keys_atomic', {
+      const { data, error } = await client.rpc('create_keys_atomic', {
         p_request_id: `health-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
         p_user_id: 0, p_game: 'PUBG', p_duration: 1, p_max_devices: 1,
         p_unit_price: 0, p_total_price: 0, p_keys: ['health-probe'],
@@ -177,13 +240,15 @@ export async function handleHealth(res, deep = false) {
       let result = data;
       try { if (typeof result === 'string') result = JSON.parse(result); } catch { /* keep raw */ }
       const rpcOk = !error && result?.ok === false && typeof result.code === 'string';
+      if (error) console.error('[anoymundo] /api/health rpc check failed:', error?.message || 'error');
       checks.billing_rpc = {
         ok: rpcOk,
-        detail: error ? error.message : (result?.code || 'unexpected response'),
+        detail: error ? 'billing RPC unavailable' : (result?.code || 'unexpected response'),
       };
       if (!rpcOk) ok = false;
     } catch (e) {
-      checks.billing_rpc = { ok: false, detail: e.message };
+      console.error('[anoymundo] /api/health rpc check failed:', e?.message || 'error');
+      checks.billing_rpc = { ok: false, detail: 'billing RPC unavailable' };
       ok = false;
     }
   }
@@ -200,7 +265,7 @@ export async function handleLibVersion(res, channel = 'anoy') {
   } catch (e) {
     // Never invent a version on a database error: a made-up number would
     // force every loader into a pointless (and failing) update.
-    console.error('[anoymundo] /api/lib/version failed:', e);
+    console.error('[anoymundo] /api/lib/version failed:', e?.message || 'error');
     return sendText(res, 'unavailable\n', 503);
   }
 }
@@ -236,7 +301,7 @@ export async function handleLibManifest(res, channel = 'anoy') {
       updated_at: data?.created_at || null,
     });
   } catch (e) {
-    console.error('[anoymundo] /api/lib/manifest failed:', e);
+    console.error('[anoymundo] /api/lib/manifest failed:', e?.message || 'error');
     return sendJson(res, { ok: false, error: 'Update service temporarily unavailable.' }, 503);
   }
 }
@@ -252,17 +317,23 @@ export async function handleLibDownload(req, res, channel = 'anoy') {
     // A stored file always wins. Only a release published as a pure link (the
     // /lib "Push a link" action clears content_base64) redirects, so an old
     // external URL can never shadow a freshly uploaded file.
-    res.setHeader('X-Release-Version', String(data.version || ''));
+    res.setHeader('X-Release-Version', String(data.version || '').replace(/[\r\n]/g, ''));
     if (data.storage_path) {
+      if (!isManagedLibraryPath(data.storage_path)) {
+        throw new Error('Stored library path failed validation.');
+      }
       const { data: signed, error: signError } = await db().storage.from(LIBRARY_BUCKET).createSignedUrl(data.storage_path, 60, { download: 'libbgmi.zip' });
       if (signError || !signed?.signedUrl) throw new Error('Cannot sign the library download.');
       res.statusCode = 302;
       res.setHeader('Location', signed.signedUrl);
       res.setHeader('Cache-Control', 'no-store');
-      if (data.sha256) res.setHeader('X-Content-SHA256', data.sha256);
+      if (data.sha256) res.setHeader('X-Content-SHA256', String(data.sha256).replace(/[\r\n]/g, ''));
       return res.end();
     }
     if (!data.content_base64 && data.external_url) {
+      if (!validHttpsUrl(data.external_url)) {
+        return sendText(res, 'The current release download link is invalid.', 502);
+      }
       res.statusCode = 302;
       res.setHeader('Location', data.external_url);
       res.setHeader('Cache-Control', 'no-store');
@@ -270,25 +341,46 @@ export async function handleLibDownload(req, res, channel = 'anoy') {
     }
     if (!data.content_base64) return sendText(res, 'The current release has no file attached.', 404);
     const buffer = Buffer.from(data.content_base64, 'base64');
+    const safeName = String(data.file_name || 'release.zip').replace(/[^A-Za-z0-9._-]/g, '_') || 'release.zip';
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/zip');
-    res.setHeader('Content-Disposition', `attachment; filename="${String(data.file_name || 'release.zip').replace(/["\r\n]/g, '')}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
     res.setHeader('Content-Length', buffer.length);
     res.setHeader('Cache-Control', 'no-store');
     // Lets the loader verify the file arrived complete and unmodified.
-    if (data.sha256) res.setHeader('X-Content-SHA256', String(data.sha256));
+    if (data.sha256) res.setHeader('X-Content-SHA256', String(data.sha256).replace(/[\r\n]/g, ''));
     if (String(req.method || 'GET').toUpperCase() === 'HEAD') return res.end();
     return res.end(buffer);
   } catch (e) {
-    console.error('[anoymundo] /api/lib/download failed:', e);
+    console.error('[anoymundo] /api/lib/download failed:', e?.message || 'error');
     return sendText(res, 'Download temporarily unavailable. Please try again.', 503);
   }
 }
 
 export function handleLibInfo(res, channel = 'anoy') {
   return db().from('client_release')
-    .select('id,version,file_name,file_size,sha256,external_url,notes,is_current,uploaded_by,created_at')
+    .select('id,version,file_name,file_size,sha256,external_url,notes,is_current,created_at')
     .eq('channel', channel).order('id', { ascending: false }).limit(20)
-    .then(({ data, error }) => sendJson(res, error ? { error: error.message } : { releases: data || [] }, error ? 500 : 200))
-    .catch((error) => sendJson(res, { error: error.message }, 500));
+    .then(({ data, error }) => {
+      if (error) {
+        console.error('[anoymundo] /api/lib/info failed:', error.message);
+        return sendJson(res, { ok: false, error: 'Release info temporarily unavailable.' }, 500);
+      }
+      const releases = (data || []).map((row) => ({
+        id: row.id,
+        version: row.version,
+        file_name: row.file_name,
+        file_size: Number(row.file_size || 0),
+        sha256: row.sha256 || '',
+        source: Number(row.file_size) > 0 && row.sha256 ? 'file' : row.external_url ? 'link' : 'none',
+        notes: row.notes || '',
+        is_current: !!row.is_current,
+        created_at: row.created_at,
+      }));
+      return sendJson(res, { releases }, 200);
+    })
+    .catch((error) => {
+      console.error('[anoymundo] /api/lib/info failed:', error?.message || 'error');
+      return sendJson(res, { ok: false, error: 'Release info temporarily unavailable.' }, 500);
+    });
 }

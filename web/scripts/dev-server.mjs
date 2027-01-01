@@ -41,13 +41,26 @@ const server = http.createServer((req, res) => {
     db().storage.handle(req, res).catch(() => { res.statusCode = 500; res.end(); });
     return;
   }
-  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  const candidate = path.resolve(publicDir, '.' + urlPath);
-  if (candidate.startsWith(publicDir) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-    res.setHeader('Content-Type', mime[path.extname(candidate).toLowerCase()] || 'application/octet-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    fs.createReadStream(candidate).pipe(res);
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch {
+    res.statusCode = 400;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end('Bad Request');
     return;
+  }
+  const candidate = path.resolve(publicDir, '.' + urlPath);
+  if (candidate.startsWith(publicDir + path.sep)) {
+    try {
+      if (fs.statSync(candidate).isFile()) {
+        res.setHeader('Content-Type', mime[path.extname(candidate).toLowerCase()] || 'application/octet-stream');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        fs.createReadStream(candidate).pipe(res);
+        return;
+      }
+    } catch { /* fall through to app handler */ }
   }
   Promise.resolve(handler(req, res)).catch((err) => {
     console.error(err);

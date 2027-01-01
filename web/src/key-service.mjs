@@ -272,19 +272,25 @@ export async function createKeysForUser(user, opts = {}) {
   if (isMemory) {
     result = await createLocal(fresh, plan, licenses);
   } else {
-    const { data, error } = await db().rpc('create_keys_atomic', {
-      p_request_id: plan.requestId,
-      p_user_id: fresh.id_users,
-      p_game: plan.game,
-      p_duration: plan.duration,
-      p_max_devices: plan.maxDevices,
-      p_unit_price: plan.unitPrice,
-      p_total_price: plan.total,
-      p_keys: licenses,
-    });
+    let data = null;
+    let error = null;
+    try {
+      ({ data, error } = await db().rpc('create_keys_atomic', {
+        p_request_id: plan.requestId,
+        p_user_id: fresh.id_users,
+        p_game: plan.game,
+        p_duration: plan.duration,
+        p_max_devices: plan.maxDevices,
+        p_unit_price: plan.unitPrice,
+        p_total_price: plan.total,
+        p_keys: licenses,
+      }));
+    } catch (rpcError) {
+      error = rpcError || new Error('RPC unavailable');
+    }
     if (error) {
       // FAIL CLOSED. Never fall back to a non-transactional insert.
-      console.error('[anoymundo] create_keys_atomic failed:', error.message);
+      console.error('[anoymundo] create_keys_atomic failed:', error?.message || 'unavailable');
       result = {
         ok: false, code: 'service_unavailable',
         message: 'Key generation is temporarily unavailable. No keys were created and nothing was charged.',
@@ -344,9 +350,15 @@ export async function deleteKeysWithRefund(ids, actor) {
   if (!actor?.id_users) return { ok: false, message: 'Please sign in again.' };
 
   if (!isMemory) {
-    const { data, error } = await db().rpc('delete_keys_refund', { p_ids: list, p_actor_id: actor.id_users });
+    let data = null;
+    let error = null;
+    try {
+      ({ data, error } = await db().rpc('delete_keys_refund', { p_ids: list, p_actor_id: actor.id_users }));
+    } catch (rpcError) {
+      error = rpcError || new Error('RPC unavailable');
+    }
     if (error) {
-      console.error('[anoymundo] delete_keys_refund failed:', error.message);
+      console.error('[anoymundo] delete_keys_refund failed:', error?.message || 'unavailable');
       return { ok: false, message: 'Could not delete keys. Nothing was changed.' };
     }
     let result = data;

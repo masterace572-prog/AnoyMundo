@@ -1,6 +1,7 @@
 // Replacing a stored library with a broken external link must not garbage-
 // collect the last working binary. Verify the link before any DB publication.
 import { normalizeLibrary, MAX_LIBRARY_BYTES, MAX_LIBRARY_MB } from './library-package.mjs';
+import { unsafeOutboundUrlReason } from './url-guard.mjs';
 
 export async function verifyLibraryLink(rawUrl, { selfHosts = [], fetchImpl = globalThis.fetch, timeoutMs = 10_000 } = {}) {
   const bad = reason => ({ ok: false, error: `That link is not a working library (${reason}). The current release is unchanged.` });
@@ -10,11 +11,9 @@ export async function verifyLibraryLink(rawUrl, { selfHosts = [], fetchImpl = gl
   try {
     url = new URL(rawUrl);
     for (let hop = 0; hop <= 6; hop++) {
-      const host = url.hostname.toLowerCase();
-      if (url.protocol !== 'https:' || url.username || url.password) return bad('use a public HTTPS download');
-      if (selfHosts.includes(host) || host === 'vercel.app' || host.endsWith('.vercel.app')
-          || host === 'localhost' || host.endsWith('.localhost') || host === '[::1]'
-          || /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) return bad('use a direct public file, not this panel or a local address');
+      const reason = unsafeOutboundUrlReason(url, selfHosts);
+      if (reason === 'protocol' || reason === 'credentials') return bad('use a public HTTPS download');
+      if (reason === 'panel' || reason === 'private') return bad('use a direct public file, not this panel or a local address');
       const res = await fetchImpl(url, { redirect: 'manual', signal: controller.signal, cache: 'no-store',
         headers: { Accept: 'application/zip, application/octet-stream, */*', 'User-Agent': 'AnoyPanel/2 (library link check)' } });
       if ([301, 302, 303, 307, 308].includes(res.status)) {
@@ -24,6 +23,11 @@ export async function verifyLibraryLink(rawUrl, { selfHosts = [], fetchImpl = gl
         url = new URL(location, url); continue;
       }
       if (!res.ok) { await res.body?.cancel(); return bad(`HTTP ${res.status}`); }
+      const contentType = String(res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html') || contentType.includes('application/xhtml')) {
+        await res.body?.cancel();
+        return bad('it opens a web page');
+      }
       if (Number(res.headers.get('content-length')) > MAX_LIBRARY_BYTES) { await res.body?.cancel(); return bad(`over ${MAX_LIBRARY_MB} MB`); }
       const reader = res.body?.getReader();
       if (!reader) return bad('empty download');
@@ -33,6 +37,7 @@ export async function verifyLibraryLink(rawUrl, { selfHosts = [], fetchImpl = gl
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
+          if (!value || !value.byteLength) continue;
           size += value.byteLength;
           if (size > MAX_LIBRARY_BYTES) return bad(`over ${MAX_LIBRARY_MB} MB`);
           chunks.push(Buffer.from(value));

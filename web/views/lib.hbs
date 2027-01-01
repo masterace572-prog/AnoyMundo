@@ -12,19 +12,27 @@
 {{> release_channel}}
 {{#if cleanupPending}}<p class="hint" role="status">Old files are queued for automatic cleanup. Current downloads have a short grace period.</p>{{/if}}
 
-<section class="card" style="margin-bottom:20px">
+<section class="card" style="margin-bottom:16px">
     <div class="hero">
-        <div class="tile tile-lg purple">{{icon "package"}}</div>
         <div style="flex:1;min-width:180px">
             <div class="hero-label">Current version</div>
             <div class="hero-value mono">{{#if currentVersion}}{{currentVersion}}{{else}}—{{/if}}</div>
             <button type="button" class="btn btn-secondary btn-sm" id="lib-reset" style="margin-top:12px">{{icon "rotate-ccw"}}Reset to 0.1</button>
             <div id="reset-result" aria-live="polite"></div>
         </div>
-        <div class="list" style="min-width:240px;flex:0 1 380px">
-            <div class="list-row"><span class="lr-label">{{icon "file-archive" "i-sm"}}File</span><span class="lr-value mono">{{#if release.file_name}}{{release.file_name}}{{else}}—{{/if}}</span></div>
-            <div class="list-row"><span class="lr-label">{{icon "cloud-upload" "i-sm"}}Source</span><span class="lr-value">{{#if release.external_url}}External link{{else}}{{#if release.sha256}}Stored file{{else}}<span class="status warn">Nothing published yet</span>{{/if}}{{/if}}</span></div>
-            <div class="list-row"><span class="lr-label">{{icon "user" "i-sm"}}Published by</span><span class="lr-value">{{#if release.uploaded_by}}{{release.uploaded_by}}{{else}}—{{/if}}</span></div>
+        <div class="hero-meta">
+            <div class="hero-meta-item">
+                <span class="hero-meta-label">File</span>
+                <span class="hero-meta-value mono">{{#if release.file_name}}{{release.file_name}}{{else}}—{{/if}}</span>
+            </div>
+            <div class="hero-meta-item">
+                <span class="hero-meta-label">Source</span>
+                <span class="hero-meta-value">{{#if release.external_url}}External link{{else}}{{#if release.sha256}}Stored file{{else}}<span class="status warn">Nothing published yet</span>{{/if}}{{/if}}</span>
+            </div>
+            <div class="hero-meta-item">
+                <span class="hero-meta-label">Published by</span>
+                <span class="hero-meta-value">{{#if release.uploaded_by}}{{release.uploaded_by}}{{else}}—{{/if}}</span>
+            </div>
         </div>
     </div>
 </section>

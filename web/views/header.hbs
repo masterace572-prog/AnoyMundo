@@ -22,7 +22,7 @@
         <div class="avatar" aria-hidden="true">{{initial user.fullname user.username}}</div>
         <div class="who-text">
             <div class="who">{{user.displayName}}</div>
-            <div class="who-sub">{{#if user.isOwner}}{{icon "crown"}}{{else}}{{icon "badge-check"}}{{/if}}{{user.levelName}} · {{#if user.unlimited}}Unlimited{{else}}₹{{user.saldoLabel}}{{/if}}</div>
+            <div class="who-sub">{{#if user.isOwner}}{{icon "crown"}}{{else}}{{icon "badge-check"}}{{/if}}<span>{{user.levelName}} · {{#if user.unlimited}}Unlimited{{else}}₹{{user.saldoLabel}}{{/if}}</span></div>
         </div>
         <a href="/logout" class="icon-btn danger" aria-label="Sign out" title="Sign out">{{icon "log-out"}}</a>
     </div>
