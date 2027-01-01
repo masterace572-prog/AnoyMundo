@@ -278,3 +278,13 @@ End-to-end audit of the core after the FPS-unlock round; fixes:
 - `VirtualProcessBootstrap.bootstrap()` now returns a three-state result
   so the bootstrap stub no longer shows the "failed to start" toast after
   a successful launch (or after a stub-delivered login callback).
+
+- Fix follow-up: some devices' browsers abort the Auth Tab/Custom Tab
+  launch instantly (unknown auth extras) and returned control with no
+  callback, which previously cancelled the login entirely. The bridge now
+  sends Auth Tab extras only to providers advertising the Auth Tab
+  category, pre-resolves the exact launch intent, and falls back to the
+  embedded WebView on ANY provider return without a callback / launch
+  failure — the WebView path is the known-working baseline, so the
+  external browser step can never make login worse. Bridge decisions are
+  logged to `mundo_oauth_diag.txt` in the app external files dir.

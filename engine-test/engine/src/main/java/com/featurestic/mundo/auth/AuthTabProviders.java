@@ -144,6 +144,34 @@ public final class AuthTabProviders {
         return null;
     }
 
+    public static boolean hasAuthTabCategory(Context context, String provider) {
+        if (context == null || provider == null || provider.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            PackageManager pm = context.getPackageManager();
+            if (pm == null) {
+                return false;
+            }
+            Intent serviceIntent = new Intent(ACTION_CUSTOM_TABS_CONNECTION);
+            serviceIntent.setPackage(provider);
+            List<ResolveInfo> services = pm.queryIntentServices(
+                    serviceIntent, PackageManager.GET_RESOLVED_FILTER);
+            if (services != null) {
+                for (ResolveInfo info : services) {
+                    if (info != null && info.serviceInfo != null
+                            && provider.equals(info.serviceInfo.packageName)
+                            && info.filter != null
+                            && info.filter.hasCategory(CATEGORY_AUTH_TAB)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     public static boolean isSupportedProvider(Context context, String provider, Uri authUri) {
         if (context == null || provider == null || provider.trim().isEmpty()) {
             return false;

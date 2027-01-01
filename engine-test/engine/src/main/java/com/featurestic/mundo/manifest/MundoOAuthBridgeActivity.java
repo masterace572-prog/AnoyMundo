@@ -2,6 +2,7 @@
 package com.featurestic.mundo.manifest;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -14,6 +15,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -91,6 +93,8 @@ public class MundoOAuthBridgeActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
     private boolean callbackDispatched;
+    private boolean webViewTried;
+    private long externalLaunchElapsedRealtime;
     private int webRetryCount;
 
     @Override
@@ -123,7 +127,18 @@ public class MundoOAuthBridgeActivity extends Activity {
         }
         Log.i(TAG, "OAuth bridge start host=" + authUri.getHost()
                 + " facebook=" + facebookFlow + " pkg=" + virtualPackage);
-        launchExternalOrEmbedded();
+        diag("start host=" + authUri.getHost() + " facebook=" + facebookFlow
+                + " pkg=" + virtualPackage);
+        try {
+            launchExternalOrEmbedded();
+        } catch (Throwable t) {
+            Log.w(TAG, "Bridge startup failed; falling back to WebView", t);
+            diag("startup_failed " + t.getClass().getSimpleName());
+            if (!fallbackToWebViewIfAvailable("startup_failed")) {
+                setResult(RESULT_CANCELED);
+                finish();
+            }
+        }
     }
 
     private static boolean isFacebookFlow(Uri uri) {
@@ -166,28 +181,48 @@ public class MundoOAuthBridgeActivity extends Activity {
         } catch (Throwable ignored) {
         }
         if (provider != null) {
+            boolean authTab = false;
             try {
-                launchAuthTab(authUri, expectedRedirectUri, provider);
+                authTab = AuthTabProviders.hasAuthTabCategory(this, provider);
+            } catch (Throwable ignored) {
+            }
+            diag("provider=" + provider + " authTab=" + authTab);
+            try {
+                launchAuthTab(authUri, expectedRedirectUri, provider, authTab);
                 Log.i(TAG, "OAuth launched in provider " + provider);
                 return;
             } catch (Throwable t) {
                 Log.w(TAG, "AuthTab launch failed, falling back to WebView", t);
+                diag("provider_launch_failed " + t.getClass().getSimpleName());
             }
+        } else {
+            diag("provider=null");
         }
         launchEmbeddedWebView(authUri);
     }
 
-    private void launchAuthTab(Uri uri, Uri redirectUri, String provider) {
+    private void launchAuthTab(Uri uri, Uri redirectUri, String provider, boolean authTab) {
         Intent authIntent = new Intent(Intent.ACTION_VIEW, uri);
         authIntent.addCategory(Intent.CATEGORY_BROWSABLE);
         authIntent.setPackage(provider);
-        authIntent.putExtra(AuthTabProviders.EXTRA_LAUNCH_AUTH_TAB, true);
-        String scheme = redirectUri != null ? redirectUri.getScheme() : null;
-        authIntent.putExtra(AuthTabProviders.EXTRA_REDIRECT_SCHEME,
-                scheme != null && !scheme.isEmpty() ? scheme : "fbconnect");
+        // Auth Tab extras are only sent to browsers that actually advertise
+        // the Auth Tab category. Other browsers get a plain Custom Tab
+        // launch (the same shape every CustomTabsIntent produces), because
+        // some of them abort the launch when handed unknown auth extras.
+        if (authTab) {
+            authIntent.putExtra(AuthTabProviders.EXTRA_LAUNCH_AUTH_TAB, true);
+            String scheme = redirectUri != null ? redirectUri.getScheme() : null;
+            authIntent.putExtra(AuthTabProviders.EXTRA_REDIRECT_SCHEME,
+                    scheme != null && !scheme.isEmpty() ? scheme : "fbconnect");
+        }
         Bundle session = new Bundle();
         session.putBinder(AuthTabProviders.EXTRA_CUSTOM_TABS_SESSION, null);
         authIntent.putExtras(session);
+        if (getPackageManager().resolveActivity(authIntent, 0) == null) {
+            throw new ActivityNotFoundException(
+                    "provider cannot handle auth intent: " + provider);
+        }
+        externalLaunchElapsedRealtime = SystemClock.elapsedRealtime();
         startActivityForResult(authIntent, REQUEST_AUTH_TAB);
     }
 
@@ -207,6 +242,11 @@ public class MundoOAuthBridgeActivity extends Activity {
             return;
         }
         Uri callbackUri = extractCallbackUri(data);
+        long elapsedMs = externalLaunchElapsedRealtime > 0L
+                ? SystemClock.elapsedRealtime() - externalLaunchElapsedRealtime
+                : Long.MAX_VALUE;
+        diag("provider_result code=" + resultCode + " elapsedMs=" + elapsedMs
+                + " hasUri=" + (callbackUri != null));
         if (resultCode == RESULT_OK && callbackUri != null) {
             if (facebookFlow) {
                 if (validateFacebookCallback(callbackUri)) {
@@ -214,14 +254,25 @@ public class MundoOAuthBridgeActivity extends Activity {
                 } else {
                     Log.w(TAG, "AuthTab Facebook callback rejected: "
                             + logSafe(callbackUri));
-                    cancelFlow();
+                    diag("callback_rejected " + logSafe(callbackUri));
+                    if (!fallbackToWebViewIfAvailable("callback_rejected")) {
+                        cancelFlow();
+                    }
                 }
             } else {
                 settleGenericSuccess(callbackUri);
             }
             return;
         }
-        cancelFlow();
+        // The browser handed control straight back without a callback. On
+        // devices whose Auth Tab / Custom Tab handshake fails this happens
+        // immediately after the launch. The embedded WebView is the known
+        // working path, so a provider return without a callback falls back
+        // to it instead of abandoning the login. (If the user deliberately
+        // closed the browser, one back-press in the WebView cancels.)
+        if (!fallbackToWebViewIfAvailable("provider_return_without_callback")) {
+            cancelFlow();
+        }
     }
 
     private Uri extractCallbackUri(Intent data) {
@@ -269,11 +320,45 @@ public class MundoOAuthBridgeActivity extends Activity {
         }
     }
 
+    private boolean fallbackToWebViewIfAvailable(String reason) {
+        if (webViewTried || authUri == null || isFinishing()) {
+            return false;
+        }
+        Log.w(TAG, "Falling back to embedded WebView: " + reason);
+        diag("fallback_webview reason=" + reason);
+        launchEmbeddedWebView(authUri);
+        return true;
+    }
+
+    private void diag(String msg) {
+        try {
+            java.io.File dir = getExternalFilesDir(null);
+            if (dir == null) {
+                dir = getFilesDir();
+            }
+            if (dir == null) {
+                return;
+            }
+            java.io.File file = new java.io.File(dir, "mundo_oauth_diag.txt");
+            if (file.length() > 64 * 1024) {
+                file.delete();
+            }
+            java.io.FileWriter writer = new java.io.FileWriter(file, true);
+            try {
+                writer.write(System.currentTimeMillis() + " " + msg + "\n");
+            } finally {
+                writer.close();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void settleFacebookSuccess(Uri callbackUri) {
         if (callbackDispatched) {
             return;
         }
         callbackDispatched = true;
+        diag("settle_success facebook");
         mainHandler.removeCallbacksAndMessages(null);
         if (callbackUri != null) {
             dispatchFacebookCallback(this, virtualPackage, callbackUri);
@@ -303,6 +388,7 @@ public class MundoOAuthBridgeActivity extends Activity {
         if (isFinishing()) {
             return;
         }
+        diag("cancel_flow");
         if (facebookFlow && virtualPackage != null) {
             OAuthSessionStore.clear(virtualPackage, USER_ID);
             OAuthSessionStore.setCompletionListener(null);
@@ -317,6 +403,7 @@ public class MundoOAuthBridgeActivity extends Activity {
     // ------------------------------------------------------------------
 
     private void launchEmbeddedWebView(Uri uri) {
+        webViewTried = true;
         try {
             LinearLayout root = new LinearLayout(this);
             root.setOrientation(LinearLayout.VERTICAL);
@@ -436,8 +523,10 @@ public class MundoOAuthBridgeActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
             setContentView(root);
             webView.loadUrl(uri.toString());
+            diag("webview_shown");
         } catch (Throwable t) {
             Log.w(TAG, "Embedded WebView launch failed", t);
+            diag("webview_failed " + t.getClass().getSimpleName());
             cancelFlow();
         }
     }
