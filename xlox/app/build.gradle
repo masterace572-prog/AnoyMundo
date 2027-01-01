@@ -89,11 +89,11 @@ android {
         // panel's game_version now gates Launch on a version mismatch.
         // 4.5.0: LV10 Mundo engine only (normal engine removed), Facebook
         // login cloned inside the loader, clean source release.
-        // 4.5.0-73: FB browser knob (71) + crash census (72) +
-        // native delivery gates bypassed in the bundled AAR copy.
-        // 4.5.0-74: replace four bytecode-verified native Android
-        // class-token sites with local Class constants (patch_mundo_gate.py).
-        versionCode 74
+        // Clean stable: original main 4.5.0 source (1220964)
+        // with the original unmodified Mundo LV10 engine from
+        // the project root. No Via, no Facebook clone, no
+        // custom browser layers, original routing restored.
+        versionCode 70
         versionName '4.5.0'
 
         vectorDrawables {

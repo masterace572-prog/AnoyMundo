@@ -37,60 +37,23 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn("anoyImplementation files('libs/mundo-release.aar')", gradle)
         self.assertIn("anoylv10Implementation files('libs/mundo-release-lv10_patched.aar')", gradle)
         lv10 = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
-        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '559ea1edb9cd51ca3ccfb0bdc9cde78e8a1b1f817312f667b35036310b1ceae7')
+        self.assertEqual(hashlib.sha256(lv10.read_bytes()).hexdigest(), '444ddceef8473690057a824ee36d967737861bb92d64a7619d44a9ece263f6e4')
         self.assertNotIn('test-inputs', gradle)
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 74', gradle)
+        self.assertIn('versionCode 70', gradle)
         self.assertIn("versionName '4.5.0'", gradle)
 
-    def test_mundo_native_delivery_gates_and_class_tokens_are_bypassed(self):
-        # The bundled engine has the native delivery gates (15699) bypassed
-        # and the four bytecode-verified Android class-token sites (15706)
-        # replaced with local Class constants.  The wrap can otherwise
-        # return null after browser login, and the reflective wrappers can
-        # fall back to IBinder instead of Intent.  Enforce both patch sets
-        # so a swapped/regenerated AAR fails loudly.
-        script = ROOT / 'scripts/patch_mundo_gate.py'
-        aar_name = 'mundo-release-lv10_patched.aar'
-        result = subprocess.run(
-            [sys.executable, str(script), '--check', str(ROOT / 'app/libs' / aar_name)],
-            capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, f'{aar_name}: {result.stdout} {result.stderr}')
-
-    def test_mundo_patch_is_reproducible_from_original(self):
-        original = ROOT.parent / 'lv10-explore/mundo-release-lv10-original.aar'
+    def test_mundo_engine_is_the_unmodified_original(self):
+        # Clean-stable policy: the bundled engine is the original,
+        # unmodified Mundo LV10 AAR from the project root — no gate
+        # patching, no Via/FB-clone/browser layers on top. The
+        # bundled file must stay byte-identical to the root copy.
         bundled = ROOT / 'app/libs/mundo-release-lv10_patched.aar'
-        script = ROOT / 'scripts/patch_mundo_gate.py'
-        self.assertTrue(original.is_file(), original)
-        with tempfile.TemporaryDirectory(prefix='mundo-patch-test-') as directory:
-            candidate = Path(directory) / 'mundo-release-lv10_patched.aar'
-            shutil.copyfile(original, candidate)
-            result = subprocess.run(
-                [sys.executable, str(script), str(candidate)],
-                capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0,
-                             f'patch failed: {result.stdout} {result.stderr}')
-            with ZipFile(candidate) as generated_aar, ZipFile(bundled) as bundled_aar:
-                with ZipFile(BytesIO(generated_aar.read('classes.jar'))) as generated, \
-                        ZipFile(BytesIO(bundled_aar.read('classes.jar'))) as expected:
-                    self.assertEqual(generated.namelist(), expected.namelist())
-                    for name in generated.namelist():
-                        self.assertEqual(generated.read(name), expected.read(name), name)
-            first_hash = hashlib.sha256(candidate.read_bytes()).hexdigest()
-            result = subprocess.run(
-                [sys.executable, str(script), str(candidate)],
-                capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0,
-                             f'repeated patch failed: {result.stdout} {result.stderr}')
-            self.assertEqual(hashlib.sha256(candidate.read_bytes()).hexdigest(),
-                             first_hash, 'repeated patch must not rewrite the AAR')
-            result = subprocess.run(
-                [sys.executable, str(script), '--check', str(candidate)],
-                capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0,
-                             f'check failed: {result.stdout} {result.stderr}')
+        original = ROOT.parent / 'mundo-release-lv10_patched.aar'
+        self.assertEqual(hashlib.sha256(bundled.read_bytes()).hexdigest(),
+                         hashlib.sha256(original.read_bytes()).hexdigest())
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
         # Facebook sign-in opens in the loader's contained WebView and the
@@ -103,11 +66,6 @@ class AndroidWiring(unittest.TestCase):
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
         self.assertNotIn('ProviderLogin', box)
-        # Engine FB knob enabled host-side (no AAR change).
-        self.assertIn('shouldInterpretFacebookBrowser', box)
-        self.assertIn('MetaCore.enableCrashReport()', box)
-        self.assertIn('obtainAllCrashLogs', (JAVA / 'MAct.java').read_text())
-        self.assertIn('return true;', box.split('shouldInterpretFacebookBrowser')[1].split('}')[0])
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
         self.assertIn('resolveGuestHandler(data, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)

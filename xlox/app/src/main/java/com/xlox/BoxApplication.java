@@ -60,11 +60,6 @@ public class BoxApplication extends Application
         gApp = this;
         Log.i(TAG, "Loader diagnostics: " + LibManager.diagnostics(this));
         try {
-            MetaCore.enableCrashReport();
-        } catch (Throwable ignored) {
-            // Engine crash capture is best-effort support evidence only.
-        }
-        try {
             MetaActivationManager.activateSdk(getSdkKey());
         } catch (Throwable e) {
             // getSdkKey() is native; an UnsatisfiedLinkError is an Error, not an
@@ -156,20 +151,6 @@ public class BoxApplication extends Application
     public void onInitialized() {
         if (virtualGameProcess) installGameWebRouting(true);
         if (virtualGameProcess) installGameDeviceIdentityFinal();
-    }
-
-    /**
-     * Engine Facebook knob (decompiled LV10: 段位 response path
-     * into 留存): when this returns true, the engine disables the
-     * Facebook SDK's native-app auth modes (katana, lite,
-     * instagram, get-token) for PUBG-family guests, so FB sign-in
-     * falls back to the browser interpretation that works inside
-     * the container instead of failing on a missing native
-     * Facebook app. The AAR itself stays unmodified.
-     */
-    @Override
-    public boolean shouldInterpretFacebookBrowser() {
-        return true;
     }
 
     private void installGameDeviceIdentityEarly() {

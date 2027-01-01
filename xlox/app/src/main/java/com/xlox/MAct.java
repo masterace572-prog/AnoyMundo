@@ -68,7 +68,6 @@ import java.util.regex.Pattern;
 
 import net_62v.external.MetaActivationManager;
 import net_62v.external.MetaActivityManager;
-import net_62v.external.MetaCore;
 
 /**
  * Home screen after a successful sign in. JNI: exdate / modStatus / credit
@@ -1682,7 +1681,6 @@ public class MAct extends AppCompatActivity {
                     : need == StorageAccess.Need.FILES ? "Files" : "Install unknown apps");
         }
         b.append("Access: ").append(missing.length() == 0 ? "allowed" : "missing " + missing).append('\n');
-        b.append("Engine crash logs: ").append(engineCrashSummary()).append('\n');
         // Approved privacy: an ordinary support report carries diagnostics only.
         // It must never contain the licence key, an identifier, a token, a path
         // or a raw log. Only the user-initiated HWID reset carries the full key,
@@ -1697,21 +1695,6 @@ public class MAct extends AppCompatActivity {
             }
         }
         return b.toString();
-    }
-
-    /** Engine crash-log census (counts/sizes only; log contents stay on device). */
-    private String engineCrashSummary() {
-        try {
-            File[] logs = MetaCore.obtainAllCrashLogs();
-            if (logs == null || logs.length == 0) return "none";
-            long total = 0;
-            for (File file : logs) {
-                if (file != null) total += file.length();
-            }
-            return logs.length + " file(s), " + (total / 1024) + " KB";
-        } catch (Throwable ignored) {
-            return "unavailable";
-        }
     }
 
     /** Drops keys, file paths, links and e-mail addresses from a status line and shortens it. */

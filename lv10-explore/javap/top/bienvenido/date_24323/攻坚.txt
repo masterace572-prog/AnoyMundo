@@ -1,8 +1,0 @@
-class top.bienvenido.date_24323.攻坚
-  super java.lang.Object
-  access <generator object JavaClassInfo._pretty_access_flags_gen at 0x7fbfd47c7dc0>  version (61, 0)
-  source r8-map-id-839dc9066a3f8d63ce8edbdbbaff465ad9e2df2d3507c49985a939191dfa0afd
-
-fields:
-<generator object JavaMemberInfo._pretty_access_flags_gen at 0x7fbfd451d3c0> 赋能:android.content.Context  desc=Landroid/content/Context;
-

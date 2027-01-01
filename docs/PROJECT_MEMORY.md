@@ -35,9 +35,9 @@ like they were always part of the app:
 - Prefer the Mundo public API (`MetaCore.addServiceInterpreter` chaining)
   over reflection into the closed AAR. The one sanctioned exception is
   `xlox/scripts/patch_mundo_gate.py` (see "Mundo native delivery gate"
-  below): it applies asserted gate and Android class-token bytecode sites
-  in each Mundo AAR. Any other AAR change must update the pinned SHA-256
-  values in `test_runtime_fixes.py` in the same commit.
+  below): it flips five asserted bytecode sites in each Mundo AAR. Any
+  other AAR change must update the pinned SHA-256 values in
+  `test_runtime_fixes.py` in the same commit.
 - Log only class/message kinds — never Intent data, keys, or user content.
 
 ## Hard limits (from REPO_MAP.md — never change casually)
@@ -68,13 +68,7 @@ Reverse-engineered from the compiled AARs (disassembly of the
   helper, and the `()Z` flag getters are gated on
   `Boolean.parseBoolean(MNative.get(<gate>, null).toString())`:
   gate **34597** (normal core, `ldc`) / **15699** (lv10, `sipush`);
-  class resolution uses **34604**/**15706** with hex keys. LV10 has four
-  raw-byte-verified sites whose result feeds `Class.getConstructor` and is
-  also used as its own constructor parameter type. The following casts and
-  signatures require `ComponentName` (five-argument `公关.赋能`), `ActivityInfo`
-  (the wrapper), `Intent` (`公关.响应`), and `ApplicationInfo` (`高地.赋能`).
-  These sites are replaced by their existing `Class` constants; do not patch
-  the numeric `体系.闭环` calls into class tokens.
+  class resolution uses **34604**/**15706** with hex keys.
 - A null/non-"true" answer makes the wrap return **null**; callers
   (`i6`-family `(Intent,String)V` helper, `MundoIntermediary` launch
   helper) silently return without starting anything. This is why
@@ -82,12 +76,10 @@ Reverse-engineered from the compiled AARs (disassembly of the
   BGMI, on both flavors, with no crash or log.
 - `xlox/scripts/patch_mundo_gate.py` flips each gate `ifne` to an
   unconditional `goto` past the null/-11 return and turns the `()Z`
-  getters into `iconst_1; ireturn`. It replaces each ten-byte native
-  class-token sequence with `ldc_w Class` plus seven NOPs, preserving all
-  branch and exception offsets. It asserts the exact bytes at every site,
-  aborts on drift, and is idempotent; `--check` verifies a patched AAR.
-  `test_runtime_fixes.py` enforces the pinned bundled AAR hash, `--check`,
-  and byte-for-byte reproducibility from the tracked original AAR.
+  getters into `iconst_1; ireturn`. It asserts the exact bytes at every
+  site and aborts on drift; `--check` verifies a patched AAR.
+  `test_runtime_fixes.py` enforces both the pinned AAR hashes and the
+  `--check` verification.
 - Delivery chain after the fix: app WebView return → core-owned
   `FBLoginAbility` alias → `MundoIntermediary` (fbconnect direct,
   others via `android.intent.extra.INTENT`) → `i6` wrap → stub
@@ -683,57 +675,3 @@ now restored byte-identical from original main 1220964 (embedded
 handler preferred again, resolved game targets left alone), so
 FB uses Mundo/game's own handler exactly as stock main does.
 versionCode 70; the -69 release is deleted as superseded.
-
-LV10 decompile + FB knob (4.5.0-71): proper CFR decompile now
-runs in CI (.github/workflows/decompile-lv10.yml, JDK21+CFR0.152,
-commits sources back to lv10-explore/decompiled/, 521 files).
-Exploration found the engine's own FB switch: IMundoProcessCallback
-.shouldInterpretFacebookBrowser() (default false, loader never
-overrode). When true, engine init (段位.响应 -> 留存.赋能) disables
-FB SDK LoginBehavior native modes (katana/lite/instagram/gettoken)
-for PUBG-family guests incl com.pubg.imobile, forcing browser
-fallback inside the container. Integrated host-side only:
-BoxApplication returns true; AAR remains unmodified original.
-Full findings in lv10-explore/FEATURE_REPORT.md (gate 15699
-options, MetaCore crash-log APIs as next candidate). versionCode 71.
-
-4.5.0-72: MetaCore crash-report APIs integrated from the
-decompiled sources — enableCrashReport() at host startup
-(BoxApplication, guarded), obtainAllCrashLogs() census (count +
-KB only, never contents/paths) in the allowlisted support
-snapshot (MAct.engineCrashSummary). clearAllCrashLogFiles left
-unwired. Gate-15699 AAR patch deliberately NOT re-applied:
-stock activation already delivers returns on device (TW works),
-and the clean-AAR policy stands; revisit only if FB/TW returns
-drop on the FB-knob build.
-
-4.5.0-73: device evidence after the FB knob — FB browser login
-completes, but on redirect the game lands on a blank BGMI-titled
-screen: the return is dropped at delivery gate 15699 (decompiled
-公关 wrap returns null unless MNative flag parses true). Applied
-patch_mundo_gate.py to the root original: patched classes
-verified byte-identical to the proven patched AAR (0 differing
-classes.jar entries; only aar-metadata minCompileSdk 37 vs 36 —
-build metadata gate already disabled). Bundled sha ecf1f8dc...
-versionCode 73. FB knob + crash census unchanged. The bundled `-73` AAR is
-sha256 ecf1f8dc356869ac73c2cf4cd5dc2281642524f7b70f5dc839ff377daa956c31.
-This did not fix the device redirect; do not reship `-73` unchanged.
-
-4.5.0-74 candidate (current branch, not yet device-tested): raw `jawa`
-inspection and call-site census identified four native 15706 class-token
-sites. `patch_mundo_gate.py` now patches only the four 10-byte sequences
-(ldc_w key/sipush/swap/invokestatic -> ldc_w Android Class + seven NOPs):
-ComponentName, ActivityInfo, Intent, and ApplicationInfo. The required class
-choices are supported by the raw constructor signatures, self-referential
-Class arrays, and following casts. All other native keys, including
-`体系.闭环` numeric results, remain unchanged. Also fixed the old
-constant-pool reader to unpack reference indices as two u2 values (>HH), and
-made gate recognition idempotent.
-The bundled AAR alone changed, from ecf1f8dc... to
-559ea1edb9cd51ca3ccfb0bdc9cde78e8a1b1f817312f667b35036310b1ceae7.
-Original and bundled patching paths produce identical classes.jar entries.
-The root `mundo-release-lv10_patched.aar` duplicate remains unpatched and
-is not the file referenced by Gradle. versionCode 74. Independent `javap`
-and `jawa` parsing pass; the full local runtime script still needs JDK/javac
-in CI. Awaiting the user's FB redirect device test; native behavior and the
-actual redirect remain unverified until that test.

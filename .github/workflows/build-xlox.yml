@@ -13,7 +13,7 @@ on:
         type: boolean
         default: true
   push:
-    branches: [main, arena/dda4cc57-anoymundo, arena/860ce399-anoymundo, arena/8caf8b48-anoymundo, arena/24c5568c-anoymundo, arena/19064eb9-anoymundo, arena/5be42a8a-anoymundo]
+    branches: [main, arena/dda4cc57-anoymundo, arena/860ce399-anoymundo, arena/8caf8b48-anoymundo, arena/24c5568c-anoymundo, arena/19064eb9-anoymundo]
     paths:
       - 'xlox/**'
       - 'web/**'
