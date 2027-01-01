@@ -272,3 +272,11 @@ helper) serves every non-Facebook auth link (Discord, Twitter web,
 generic OAuth) and all plain game links. Twitter APP login is
 untouched (non-web starts pass through to the engine/host as
 before). GameWebPolicy.isFacebookAuth distinguishes FB entries.
+
+Redesign landed (4.5.1, code 46, CI 53154852320 SUCCESS): choice screen
+removed; FB auth goes straight to cloned FB (redispatch original intent,
+launch fallback, proper error + Try again if FB missing/failed);
+GuestApps.prepareLoginHelpers pre-clones FB+Via at setup
+(MAct permissionsGranted + onCreate; guest_login_helpers pref remembers
+success; silent retries, never blocks setup); Via handles all non-FB web
+logins/links; Twitter app flow untouched. Awaiting user device test.
