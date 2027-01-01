@@ -108,4 +108,9 @@ Reverse-engineered from the compiled AARs (disassembly of the
   catcher (`ProviderLoginCatcherActivity`, provider OAuth paths only)
   → contained loader WebView (the built-in locked browser; no
   external browser app is bundled or used for provider login) →
-  direct guest delivery (core intermediary fallback).
+  direct guest delivery (core intermediary fallback). Install
+  outcomes and intercept hits (host names only, never URLs) surface
+  via `ProviderLoginBinderProxy.statusSummary()` in
+  `LibManager.diagnostics()` and the `MAct` support sheet
+  ("Login fix:" line) for on-device diagnosis; the proxy is also
+  re-asserted immediately before every game launch in `MAct`.

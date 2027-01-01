@@ -47,6 +47,7 @@ import com.xlox.utils.GameRunState;
 import com.xlox.utils.ConcurrentLaunchGuard;
 import com.xlox.utils.DeviceIdentity;
 import com.xlox.utils.LibManager;
+import com.xlox.utils.ProviderLoginBinderProxy;
 import com.xlox.utils.Net;
 import com.xlox.utils.CrashSignal;
 import com.xlox.utils.Prefs;
@@ -1666,6 +1667,7 @@ public class MAct extends AppCompatActivity {
         b.append("Library: ").append(library != null && !library.isEmpty() ? library : "not installed").append('\n');
         b.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         b.append("Device: ").append(deviceName()).append('\n');
+        b.append("Login fix: ").append(ProviderLoginBinderProxy.statusSummary()).append('\n');
         for (GameSession game : games) {
             String state = game.state.getText().toString().trim();
             b.append(game.target.displayName).append(": ");
@@ -2045,6 +2047,9 @@ public class MAct extends AppCompatActivity {
         boolean started = false;
         Throwable failure = null;
         try {
+            // Freshest possible re-assert: container initialization may
+            // have replaced the activity-manager singletons since startup.
+            ProviderLoginBinderProxy.installOnce();
             Intent intent = obtainLaunchIntent();
             if (intent != null) {
                 startActivity(intent);

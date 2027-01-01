@@ -16,6 +16,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * In-process intercept for provider sign-in Custom Tabs.
@@ -38,38 +39,61 @@ import java.util.Map;
  * signatures staying stable across platform versions. Installs are
  * idempotent and silent on failure; the service-interpreter hook
  * and manifest catcher remain as earlier layers.
+ *
+ * Install outcomes and intercept hits are summarized by
+ * statusSummary() for the loader support diagnostics (host names
+ * only, never paths, queries or tokens).
  */
 public final class ProviderLoginBinderProxy {
     private static final String TAG = "ProviderLogin";
+    private static volatile String amsStatus = "none";
+    private static volatile String atmStatus = "none";
+    private static volatile String lastHost = "-";
+    private static final AtomicInteger hits = new AtomicInteger();
 
     private ProviderLoginBinderProxy() { }
 
     /** Wraps both activity-manager services; safe to call repeatedly. */
     public static void installOnce() {
-        wrapService("activity", "android.app.IActivityManager",
+        amsStatus = wrapService("activity", "android.app.IActivityManager",
                 "android.app.ActivityManagerNative");
-        wrapService("activity_task", "android.app.IActivityTaskManager",
+        atmStatus = wrapService("activity_task", "android.app.IActivityTaskManager",
                 "android.app.ActivityTaskManager");
     }
 
-    private static void wrapService(String service, String ifaceName, String holderName) {
+    /** One-line diagnostic state for logs and the support sheet. */
+    public static String statusSummary() {
+        return "ams=" + amsStatus + " atm=" + atmStatus
+                + " hits=" + hits.get() + " last=" + lastHost;
+    }
+
+    private static String wrapService(String service, String ifaceName, String holderName) {
         try {
             Class<?> iface = Class.forName(ifaceName);
-            wrapSingletons(holderName, iface);
-            swapBinderCache(service, ifaceName, iface);
+            int singleton = wrapSingletons(holderName, iface);
+            int cache = swapBinderCache(service, ifaceName, iface);
+            boolean wrapped = (singleton & 1) != 0;
+            boolean swapped = (cache & 1) != 0;
+            if (wrapped && swapped) return "both";
+            if (wrapped) return "singleton";
+            if (swapped) return "cache";
+            if ((singleton & 2) != 0 || (cache & 2) != 0) return "already";
+            return "failed";
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // The platform refused this layer; the others still apply.
+            return "failed";
         }
     }
 
     /** Wraps every static Singleton in the holder whose service is this interface. */
-    private static void wrapSingletons(String holderName, Class<?> iface) {
+    private static int wrapSingletons(String holderName, Class<?> iface) {
         Class<?> holder;
         try {
             holder = Class.forName(holderName);
         } catch (ReflectiveOperationException ignored) {
-            return;
+            return 0;
         }
+        int flags = 0;
         ClassLoader loader = iface.getClassLoader();
         for (Field field : holder.getDeclaredFields()) {
             if (!Modifier.isStatic(field.getModifiers())
@@ -80,38 +104,47 @@ public final class ProviderLoginBinderProxy {
                 if (singleton == null) continue;
                 Method get = singleton.getClass().getMethod("get");
                 Object current = get.invoke(singleton);
-                if (current == null || !iface.isInstance(current) || isOurs(current)) continue;
+                if (current == null || !iface.isInstance(current)) continue;
+                if (isOurs(current)) {
+                    flags |= 2;
+                    continue;
+                }
                 Object proxy = Proxy.newProxyInstance(loader,
                         new Class<?>[] { iface }, new Handler(current));
                 Field instanceField = findField(singleton.getClass(), "mInstance");
                 instanceField.setAccessible(true);
                 instanceField.set(singleton, proxy);
+                flags |= 1;
             } catch (ReflectiveOperationException | RuntimeException ignored) {
                 // Try the next candidate field.
             }
         }
+        return flags;
     }
 
     /**
      * Replaces the cached binder so future uncached service lookups
      * resolve to our interface proxy via queryLocalInterface.
+     * Returns 1 when swapped, 2 when ours was already cached.
      */
-    private static void swapBinderCache(String service, String ifaceName, Class<?> iface)
+    private static int swapBinderCache(String service, String ifaceName, Class<?> iface)
             throws ReflectiveOperationException {
         Class<?> serviceManager = Class.forName("android.os.ServiceManager");
         Method getService = serviceManager.getMethod("getService", String.class);
         Object realBinder = getService.invoke(null, service);
-        if (!(realBinder instanceof IBinder) || isOursBinder(realBinder)) return;
+        if (!(realBinder instanceof IBinder)) return 0;
+        if (isOursBinder(realBinder)) return 2;
         Class<?> stub = Class.forName(ifaceName + "$Stub");
         Method asInterface = stub.getMethod("asInterface", IBinder.class);
         Object realIface = asInterface.invoke(null, realBinder);
-        if (realIface == null || !iface.isInstance(realIface)) return;
+        if (realIface == null || !iface.isInstance(realIface)) return 0;
         ClassLoader loader = iface.getClassLoader();
         Object ifaceProxy = Proxy.newProxyInstance(loader,
                 new Class<?>[] { iface }, new Handler(realIface));
         Object binderProxy = Proxy.newProxyInstance(loader,
                 new Class<?>[] { IBinder.class },
                 new BinderHandler((IBinder) realBinder, ifaceProxy, ifaceName));
+        int flags = 0;
         for (Field field : serviceManager.getDeclaredFields()) {
             if (!Modifier.isStatic(field.getModifiers())
                     || !Map.class.isAssignableFrom(field.getType())) continue;
@@ -122,11 +155,13 @@ public final class ProviderLoginBinderProxy {
                     @SuppressWarnings("unchecked")
                     Map<String, IBinder> map = (Map<String, IBinder>) cache;
                     map.put(service, (IBinder) binderProxy);
+                    flags |= 1;
                 }
             } catch (ReflectiveOperationException | RuntimeException ignored) {
                 // Try the next candidate cache field.
             }
         }
+        return flags;
     }
 
     private static boolean isOurs(Object current) {
@@ -163,6 +198,9 @@ public final class ProviderLoginBinderProxy {
         if (GameLoginRouter.GAME.equals(intent.getPackage())) return intent;
         Uri uri = intent.getData();
         if (uri == null || !GameWebPolicy.isAuthenticationEntry(uri.toString())) return intent;
+        String host = uri.getHost();
+        if (host != null) lastHost = host;
+        hits.incrementAndGet();
         Intent contained = new Intent();
         contained.setComponent(new ComponentName(BuildConfig.APPLICATION_ID,
                 GameWebLoginActivity.class.getName()));

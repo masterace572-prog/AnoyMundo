@@ -340,7 +340,8 @@ public final class LibManager {
                 + " align=" + minLoadAlignment(lib)
                 + " writable=" + (lib.isFile() && lib.canWrite())
                 + " game=" + game.packageName
-                + " lastError=" + lastLoadError(context, game);
+                + " lastError=" + lastLoadError(context, game)
+                + " loginFix=" + ProviderLoginBinderProxy.statusSummary();
     }
 
     private static File errorFile(Context context, GameTarget game) {

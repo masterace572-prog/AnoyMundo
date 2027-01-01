@@ -101,6 +101,9 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('GameWebPolicy.isAuthenticationEntry', proxy)
         self.assertIn('GameWebPolicy.ACTION', proxy)
         self.assertIn('method.invoke(delegate', proxy)
+        self.assertIn('statusSummary()', proxy)
+        self.assertIn('loginFix=', (JAVA / 'utils/LibManager.java').read_text())
+        self.assertIn('Login fix: ', (JAVA / 'MAct.java').read_text())
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installProviderLoginIntercept()'), 4)
 
