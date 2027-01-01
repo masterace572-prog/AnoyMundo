@@ -16,8 +16,8 @@
 //
 // 2.3.2: before saving, the link is fetched like the app will (https-only
 // redirects, a 4-byte ranged GET): it must answer 200/206 with a non-HTML
-// body that starts with "PK". The panel itself (maxDuration 30 s) can never
-// serve an APK, so links to it are refused outright.
+// body that starts with the ZIP local-file signature PK 03 04. The panel
+// itself (maxDuration 30 s) can never serve an APK, so links to it are refused.
 import { db, isMemory } from './db.mjs';
 import { CHANNELS, assertWriteChannel, publicChannel } from './channels.mjs';
 import { config } from './config.mjs';
@@ -116,6 +116,9 @@ export async function verifyApkLink(rawUrl, { selfHosts = [], fetchImpl = global
   let url;
   try { url = new URL(String(rawUrl)); } catch { return { ok: false, error: linkError('not a valid address') }; }
   if (url.protocol !== 'https:') return { ok: false, error: linkError('it is not https') };
+  if (url.username || url.password) {
+    return { ok: false, error: linkError('use an HTTPS address without credentials') };
+  }
   if (isPanelHost(url.hostname, selfHosts)) {
     return { ok: false, error: linkError('it points at this panel, which cannot serve the APK') };
   }
@@ -126,6 +129,9 @@ export async function verifyApkLink(rawUrl, { selfHosts = [], fetchImpl = global
   try {
     for (let hop = 0; hop <= APK_CHECK_MAX_REDIRECTS; hop++) {
       if (url.protocol !== 'https:') return { ok: false, error: linkError('it redirects to a non-https address') };
+      if (url.username || url.password) {
+        return { ok: false, error: linkError('it redirects to an unsafe address') };
+      }
       if (isPanelHost(url.hostname, selfHosts)) {
         return { ok: false, error: linkError('it redirects to this panel, which cannot serve the APK') };
       }
@@ -166,7 +172,7 @@ export async function verifyApkLink(rawUrl, { selfHosts = [], fetchImpl = global
       const reader = res.body?.getReader?.();
       if (reader) {
         try {
-          while (head.length < 2) {
+          while (head.length < 4) {
             const { done, value } = await reader.read();
             if (done) break;
             head = Buffer.concat([head, Buffer.from(value)]);
@@ -177,7 +183,10 @@ export async function verifyApkLink(rawUrl, { selfHosts = [], fetchImpl = global
           try { await reader.cancel(); } catch { /* already closed */ }
         }
       }
-      if (head[0] !== 0x50 || head[1] !== 0x4b) {
+      // A ZIP local-file header starts PK 03 04. Checking only the two-byte
+      // "PK" prefix would accept arbitrary text such as "PK not an archive".
+      if (head.length !== 4 || head[0] !== 0x50 || head[1] !== 0x4b
+          || head[2] !== 0x03 || head[3] !== 0x04) {
         return { ok: false, error: linkError("it isn't an APK file"), status: res.status };
       }
       return { ok: true, status: res.status, host: url.hostname };

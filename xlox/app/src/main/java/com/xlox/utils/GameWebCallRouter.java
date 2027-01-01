@@ -35,11 +35,21 @@ public final class GameWebCallRouter implements InvocationHandler {
         synchronized (this) {
             delegate = previous;
         }
-        if (delegate == null) throw new IllegalStateException("Game web routing is not ready");
+        // Registration can invoke a handler before it returns the previous
+        // one. Never turn that transient state into a game-launch crash.
+        if (delegate == null) return defaultValue(method);
         Object[] forwarded = arguments;
         if (arguments != null) {
             for (int i = 0; i < arguments.length; i++) {
-                Object replacement = redirector.redirect(arguments[i]);
+                Object replacement;
+                try {
+                    replacement = redirector.redirect(arguments[i]);
+                } catch (Throwable ignored) {
+                    // A routing hook must fail open: give the SDK its original
+                    // arguments rather than preventing the game's own call.
+                    forwarded = arguments;
+                    break;
+                }
                 if (replacement != null) {
                     forwarded = arguments.clone();
                     forwarded[i] = replacement;
@@ -52,7 +62,23 @@ public final class GameWebCallRouter implements InvocationHandler {
             // every other argument. The existing SDK still does its wrapping.
             return delegate.invoke(base, method, forwarded);
         } catch (InvocationTargetException e) {
-            throw e.getCause();
+            Throwable cause = e.getCause();
+            throw cause != null ? cause : e;
         }
+    }
+
+    /** Value a Java reflection proxy must return for an unchained primitive call. */
+    static Object defaultValue(Method method) {
+        Class<?> type = method.getReturnType();
+        if (!type.isPrimitive() || type == Void.TYPE) return null;
+        if (type == Boolean.TYPE) return false;
+        if (type == Character.TYPE) return '\0';
+        if (type == Byte.TYPE) return (byte) 0;
+        if (type == Short.TYPE) return (short) 0;
+        if (type == Integer.TYPE) return 0;
+        if (type == Long.TYPE) return 0L;
+        if (type == Float.TYPE) return 0F;
+        if (type == Double.TYPE) return 0D;
+        return null;
     }
 }

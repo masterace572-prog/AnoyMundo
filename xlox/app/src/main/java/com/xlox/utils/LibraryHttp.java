@@ -53,10 +53,16 @@ public final class LibraryHttp {
             } finally {
                 if (!handedOff) {
                     request.detach(connection);
-                    connection.disconnect();
+                    disconnect(connection);
                 }
             }
         }
         throw new ProtocolException("Too many redirects");
+    }
+
+    /** Cleanup must not replace the response or protocol error being handled. */
+    static void disconnect(HttpURLConnection connection) {
+        if (connection == null) return;
+        try { connection.disconnect(); } catch (RuntimeException ignored) { }
     }
 }

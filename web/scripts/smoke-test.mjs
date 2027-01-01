@@ -116,6 +116,12 @@ try {
   let r = await request('/api/health');
   ok(r.status === 200 && r.body.ok === true, 'GET /api/health reports all checks OK', JSON.stringify(r.body));
   ok(r.body.checks?.schema?.ok === true, 'schema check sees all tables');
+  r = await request('/login', { method: 'POST', body: '{"unterminated":', headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' } });
+  ok(r.status === 400 && r.body?.ok === false, 'malformed JSON returns a 400 instead of being treated as an empty form');
+  r = await request('/login', { method: 'POST', body: 'x'.repeat(6_000_001), headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' } });
+  ok(r.status === 413 && r.body?.ok === false, 'oversized request bodies return a 413 response', JSON.stringify({ status: r.status, body: r.body }));
+  r = await request('/login', { method: 'POST', body: 'x'.repeat(6_000_001), headers: { 'Content-Type': 'text/plain', 'sec-fetch-site': 'same-origin' } });
+  ok(r.status === 413 && /data-status="413"/.test(r.body), 'HTML client errors retain their HTTP status');
   r = await request('/');
   ok(r.status === 200 && />Login</.test(r.body) && /name="username"/.test(r.body) && /name="password"/.test(r.body), 'GET / renders the sign-in page');
   ok(/\/assets\/css\/ui\.css/.test(r.body) && !/cdn\.|jquery|bootstrap|tailwind/i.test(r.body), 'sign-in page uses only the local stylesheet (no CDN)');
@@ -470,10 +476,23 @@ try {
     ok(!v.ok && /\(HTTP 504\)/.test(v.error), 'link check: 504 reported with its code');
     v = await verifyApkLink('https://github.com/a.apk', { fetchImpl: chain([() => reply(302, { location: 'http://evil.example/a.apk' })]) });
     ok(!v.ok && /non-https/.test(v.error), 'link check: redirect to http:// refused');
+    let credentialFetches = 0;
+    v = await verifyApkLink('https://github.com/a.apk', { fetchImpl: chain([() => {
+      credentialFetches++;
+      return reply(302, { location: 'https://user:pass@github.com/a.apk' });
+    }]) });
+    ok(!v.ok && /unsafe address/.test(v.error) && credentialFetches === 1,
+      'link check: credential-bearing HTTPS redirect refused before fetching');
+    v = await verifyApkLink('https://user:pass@github.com/a.apk', { fetchImpl: chain([]) });
+    ok(!v.ok && /without credentials/.test(v.error), 'link check: credentials in the initial APK URL refused');
     v = await verifyApkLink('https://github.com/a.apk', { fetchImpl: chain([() => reply(200, { 'content-type': 'text/html; charset=utf-8' }, '<html>')]) });
     ok(!v.ok && /web page/.test(v.error), 'link check: HTML refused');
     v = await verifyApkLink('https://github.com/a.apk', { fetchImpl: chain([() => reply(200, { 'content-type': 'application/octet-stream' }, 'hello')]) });
     ok(!v.ok && /isn't an APK/.test(v.error), 'link check: non-ZIP body refused');
+    v = await verifyApkLink('https://github.com/a.apk', { fetchImpl: chain([() => reply(200, { 'content-type': 'application/octet-stream' }, new Uint8Array([0x50, 0x4b]))]) });
+    ok(!v.ok && /isn't an APK/.test(v.error), 'link check: a truncated PK prefix refused');
+    v = await verifyApkLink('https://github.com/a.apk', { fetchImpl: chain([() => reply(200, { 'content-type': 'application/octet-stream' }, new Uint8Array([0x50, 0x4b, 0, 0]))]) });
+    ok(!v.ok && /isn't an APK/.test(v.error), 'link check: a non-ZIP PKxx prefix refused');
     f = chain(Array.from({ length: 8 }, () => () => reply(302, { location: 'https://github.com/loop' })));
     v = await verifyApkLink('https://github.com/a.apk', { fetchImpl: f });
     ok(!v.ok && /too many redirects/.test(v.error) && f.seen.length === 7, 'link check: at most 6 redirects followed');

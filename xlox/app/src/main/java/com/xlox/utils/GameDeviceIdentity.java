@@ -118,7 +118,7 @@ public final class GameDeviceIdentity {
         private final Context context;
         private final String virtualId;
         private final String originalId;
-        private InvocationHandler previous;
+        private volatile InvocationHandler previous;
         private boolean confirmed;
 
         IdentityInterpreter(Context context, String virtualId, String originalId) {
@@ -130,12 +130,16 @@ public final class GameDeviceIdentity {
         @Override
         public Object invoke(Object base, Method method, Object[] arguments) throws Throwable {
             InvocationHandler delegate = previous;
-            if (delegate == null) throw new IllegalStateException("Device identity handler is not chained");
+            // Registration may re-enter before the previous handler is
+            // assigned. Fail open just like the web router instead of
+            // crashing the game's settings/service call.
+            if (delegate == null) return GameWebCallRouter.defaultValue(method);
             Object result;
             try {
                 result = delegate.invoke(base, method, arguments);
             } catch (InvocationTargetException e) {
-                throw e.getCause();
+                Throwable cause = e.getCause();
+                throw cause != null ? cause : e;
             }
             try {
                 return rewrite(method, arguments, result);

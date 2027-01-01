@@ -74,23 +74,41 @@ public final class StorageAccess {
     }
 
     public static boolean has(Context context, Need need) {
-        switch (need) {
-            case ALL_FILES:
-                // The permission only exists on Android 11+; below it the Files
-                // runtime permission gives the same access.
-                return Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager();
-            case FILES:
-                return granted(context, Manifest.permission.READ_EXTERNAL_STORAGE)
-                        && granted(context, Manifest.permission.WRITE_EXTERNAL_STORAGE);
-            case INSTALL:
-                // Per-app "Install unknown apps" exists from Android 8; before
-                // that it is a single device-wide switch, not an app permission.
-                boolean install = Build.VERSION.SDK_INT < Build.VERSION_CODES.O
-                        || context.getPackageManager().canRequestPackageInstalls();
-                if (!install) installMissingThisRun = true;
-                return install;
-            default:
-                return true;
+        if (need == null) return false;
+        try {
+            switch (need) {
+                case ALL_FILES:
+                    // The permission only exists on Android 11+; below it the Files
+                    // runtime permission gives the same access.
+                    return Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager();
+                case FILES:
+                    // Android 13 ignores the legacy READ/WRITE_EXTERNAL_STORAGE
+                    // grants. Check the media permissions this method actually
+                    // requests, otherwise a granted dialog can never clear the
+                    // Files prompt on those phones.
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        return granted(context, "android.permission.READ_MEDIA_IMAGES")
+                                && granted(context, "android.permission.READ_MEDIA_VIDEO")
+                                && granted(context, "android.permission.READ_MEDIA_AUDIO");
+                    }
+                    return granted(context, Manifest.permission.READ_EXTERNAL_STORAGE)
+                            && granted(context, Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                case INSTALL:
+                    // Per-app "Install unknown apps" exists from Android 8; before
+                    // that it is a single device-wide switch, not an app permission.
+                    boolean install = Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                            || context.getPackageManager().canRequestPackageInstalls();
+                    if (!install) installMissingThisRun = true;
+                    return install;
+                default:
+                    return false;
+            }
+        } catch (RuntimeException e) {
+            // A modified ROM or a revoked system permission must not crash the
+            // activity. Treat the need as missing so the normal settings flow
+            // can recover; never assume access after an unknown result.
+            Log.w(TAG, "Permission state unavailable for " + need.name());
+            return false;
         }
     }
 
@@ -149,8 +167,17 @@ public final class StorageAccess {
     @Nullable
     public static GameTarget consumeGameAfterRestart(Context context) {
         SharedPreferences prefs = prefs(context);
-        long at = prefs.getLong(KEY_LAUNCH_AFTER_RESTART, 0L);
-        String pkg = prefs.getString(KEY_GAME_AFTER_RESTART, GameTarget.BGMI.packageName);
+        long at;
+        String pkg;
+        try {
+            at = prefs.getLong(KEY_LAUNCH_AFTER_RESTART, 0L);
+            pkg = prefs.getString(KEY_GAME_AFTER_RESTART, GameTarget.BGMI.packageName);
+        } catch (ClassCastException e) {
+            // A corrupt/old preference value must not prevent the activity
+            // from opening. Clear the unusable one-shot marker as well.
+            prefs.edit().remove(KEY_LAUNCH_AFTER_RESTART).remove(KEY_GAME_AFTER_RESTART).apply();
+            return null;
+        }
         prefs.edit().remove(KEY_LAUNCH_AFTER_RESTART).remove(KEY_GAME_AFTER_RESTART).apply();
         long age = System.currentTimeMillis() - at;
         return at != 0L && age >= 0 && age < LAUNCH_AFTER_RESTART_MS ? GameTarget.fromPackage(pkg) : null;
@@ -202,9 +229,15 @@ public final class StorageAccess {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false; // Granted at install.
         SharedPreferences prefs = prefs(activity);
         boolean askedBefore = prefs.getBoolean(KEY_FILES_ASKED, false);
-        boolean canShowDialog = !askedBefore
-                || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.READ_EXTERNAL_STORAGE)
-                || ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        boolean canShowDialog = !askedBefore;
+        if (askedBefore) {
+            for (String permission : filesPermissions()) {
+                if (ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)) {
+                    canShowDialog = true;
+                    break;
+                }
+            }
+        }
         if (!canShowDialog) {
             Log.d(TAG, "Files permission refused for good: opening App info");
             if (open(activity, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri(activity)))) {

@@ -204,11 +204,17 @@ public final class LibManager {
             }
             closeQuietly(out);
             out = null;
-            if (target.exists() && !target.delete()) {
-                Log.w(TAG, "Could not remove previous " + target.getName());
+            // Validate the completed temporary file, not the destination.
+            // renameTo replaces an existing file on the same Android
+            // filesystem; deleting the old library first would destroy the
+            // last known-good copy if that rename fails.
+            if (!isElf(temp)) {
+                Log.e(TAG, "Staged library failed ELF validation: " + temp);
+                return false;
             }
-            if (!temp.renameTo(target)) {
-                Log.e(TAG, "Could not rename " + temp + " to " + target);
+            if (!FileReplace.replace(temp, target)) {
+                Log.e(TAG, "Could not rename " + temp + " to " + target
+                        + "; keeping the previous library");
                 return false;
             }
             return true;

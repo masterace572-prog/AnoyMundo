@@ -195,7 +195,7 @@ public final class AppUpdater {
     private static Release check(Context context, int attempts, int connectMs, int readMs) throws UpdateException {
         Context app = context.getApplicationContext();
         if (!Net.isOnline(app)) throw new UpdateException(app.getString(R.string.net_offline), true);
-        IOException last = null;
+        Exception last = null;
         for (int attempt = 1; attempt <= attempts; attempt++) {
             HttpURLConnection connection = null;
             try {
@@ -206,19 +206,32 @@ public final class AppUpdater {
                 if (code != 200) {
                     Log.w(TAG, "Update check answered HTTP " + code);
                     throw new UpdateException(code >= 500
-                            ? app.getString(R.string.update_unavailable)
-                            : app.getString(R.string.net_http, code), true);
+                                    ? app.getString(R.string.update_unavailable)
+                                    : app.getString(R.string.net_http, code),
+                            code >= 500 || code == 408 || code == 429);
                 }
                 Release found = parse(app, readBody(connection, 32 * 1024));
                 remember(app, found);
                 return found;
+            } catch (UpdateException e) {
+                last = e;
+                Log.w(TAG, "Update check attempt " + attempt + " failed: " + e.getMessage());
+                if (!e.retryable || attempt == attempts) throw e;
             } catch (IOException e) {
                 last = e;
                 Log.w(TAG, "Update check attempt " + attempt + " failed: " + e);
+                if (attempt == attempts) break;
+            } catch (RuntimeException e) {
+                last = e;
+                Log.w(TAG, "Update check attempt " + attempt + " hit a platform error");
+                if (attempt == attempts) break;
             } finally {
-                if (connection != null) connection.disconnect();
+                if (connection != null) {
+                    try { connection.disconnect(); } catch (RuntimeException ignored) { }
+                }
             }
         }
+        if (last instanceof UpdateException) throw (UpdateException) last;
         throw new UpdateException(Net.friendly(app, last), true, last);
     }
 
@@ -278,7 +291,9 @@ public final class AppUpdater {
                 if (progress != null) progress.onProgress(target.length(), target.length());
                 return target;
             } catch (UpdateException e) {
-                if (!target.delete()) Log.w(TAG, "Could not delete a stale APK");
+                // Do not delete the cached file here. The staged download will
+                // replace it only after the new APK passes the same checks.
+                Log.w(TAG, "Cached APK failed validation; downloading a replacement");
             }
         }
         if (!Net.isOnline(app)) throw new UpdateException(app.getString(R.string.net_offline), true);
@@ -286,8 +301,9 @@ public final class AppUpdater {
         UpdateException last = null;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
+                // downloadOnce validates the completed .part file before it
+                // replaces target, so a bad download cannot destroy a good APK.
                 downloadOnce(app, release, target, progress, cancel);
-                verify(app, target, release);
                 return target;
             } catch (UpdateException e) {
                 last = e;
@@ -359,17 +375,28 @@ public final class AppUpdater {
                 }
             }
             if (total > 0 && done != total) throw new UpdateException(app.getString(R.string.net_interrupted), true);
-            if (target.exists() && !target.delete()) Log.w(TAG, "Could not replace the old APK");
-            if (!part.renameTo(target)) throw new UpdateException(app.getString(R.string.app_update_storage), false);
+            // Validate the staged bytes while the previous APK is still in
+            // place. A failed package/version check therefore leaves the old
+            // update untouched and the .part file is cleaned up below.
+            verify(app, part, release);
+            if (!FileReplace.replace(part, target)) {
+                throw new UpdateException(app.getString(R.string.app_update_storage), false);
+            }
             Log.i(TAG, "APK " + release.versionName + " (" + release.versionCode + ") downloaded, " + done + " bytes");
         } catch (IOException e) {
             if (Net.isNoSpace(e)) {
                 throw new UpdateException(app.getString(R.string.app_update_storage), false, e);
             }
             throw new UpdateException(Net.friendly(app, e), Net.isRetryable(e), e);
+        } catch (RuntimeException e) {
+            throw new UpdateException(Net.friendly(app, e), false, e);
         } finally {
-            if (connection != null) connection.disconnect();
-            if (part.exists() && !part.delete()) Log.w(TAG, "Could not delete the partial APK");
+            if (connection != null) {
+                try { connection.disconnect(); } catch (RuntimeException ignored) { }
+            }
+            try {
+                if (part.exists() && !part.delete()) Log.w(TAG, "Could not delete the partial APK");
+            } catch (RuntimeException ignored) { }
         }
     }
 
@@ -510,27 +537,39 @@ public final class AppUpdater {
         String current = start;
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
             URL url = new URL(current);
-            if (!"https".equalsIgnoreCase(url.getProtocol())) {
-                throw new java.net.ProtocolException("Refusing a non-https address");
+            if (!"https".equalsIgnoreCase(url.getProtocol()) || url.getUserInfo() != null) {
+                throw new java.net.ProtocolException("Refusing a non-https or credential-bearing address");
             }
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setInstanceFollowRedirects(false);
-            connection.setConnectTimeout(connectMs);
-            connection.setReadTimeout(readMs);
-            connection.setUseCaches(false);
-            connection.setRequestProperty("User-Agent", USER_AGENT);
-            connection.setRequestProperty("Accept", accept);
-            connection.setRequestProperty("Accept-Encoding", "identity");
-            if (noCache) connection.setRequestProperty("Cache-Control", "no-cache");
-            int code = connection.getResponseCode();
-            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
-                String location = connection.getHeaderField("Location");
-                connection.disconnect();
-                if (location == null || location.isEmpty()) throw new java.net.ProtocolException("Redirect without location");
-                current = new URL(url, location).toString();
-                continue;
+            HttpURLConnection connection = null;
+            boolean handedOff = false;
+            try {
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setInstanceFollowRedirects(false);
+                connection.setConnectTimeout(connectMs);
+                connection.setReadTimeout(readMs);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("User-Agent", USER_AGENT);
+                connection.setRequestProperty("Accept", accept);
+                connection.setRequestProperty("Accept-Encoding", "identity");
+                if (noCache) connection.setRequestProperty("Cache-Control", "no-cache");
+                int code = connection.getResponseCode();
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String location = connection.getHeaderField("Location");
+                    if (location == null || location.trim().isEmpty()) {
+                        throw new java.net.ProtocolException("Redirect without location");
+                    }
+                    // Resolve before continuing; the finally block closes this
+                    // hop on malformed locations and header-read failures too.
+                    current = new URL(url, location).toString();
+                    continue;
+                }
+                handedOff = true;
+                return connection;
+            } finally {
+                if (!handedOff && connection != null) {
+                    try { connection.disconnect(); } catch (RuntimeException ignored) { }
+                }
             }
-            return connection;
         }
         throw new java.net.ProtocolException("Too many redirects");
     }

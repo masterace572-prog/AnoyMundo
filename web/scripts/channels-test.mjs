@@ -4,6 +4,7 @@ import { ownerPassword } from './offline-fixtures.mjs';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { once } from 'node:events';
+import { PassThrough } from 'node:stream';
 import { Script } from 'node:vm';
 import { test, before, after } from 'node:test';
 import crypto from 'node:crypto';
@@ -22,6 +23,7 @@ const { publicChannel, assertWriteChannel } = await import('../src/channels.mjs'
 const { cleanLibraryStorage, libraryStoragePlan } = await import('../src/library-storage.mjs');
 const { verifyLibraryLink } = await import('../src/library-link.mjs');
 const { pickLatestBuild } = await import('../src/app-release.mjs');
+const { parseBody, MAX_BODY_BYTES } = await import('../src/http.mjs');
 let base;
 let server;
 const users = () => db()._store.users;
@@ -72,6 +74,44 @@ before(async () => {
   await admin.login('TestAdmin', 'OfflineTest97');
 });
 after(async () => { server?.closeAllConnections(); if (server?.listening) await new Promise(resolve => server.close(resolve)); });
+
+test('request bodies settle with useful errors for malformed JSON and oversized streams', async () => {
+  const malformed = new PassThrough();
+  malformed.headers = { 'content-type': 'application/json' };
+  const malformedResult = parseBody(malformed);
+  malformed.end('{"unterminated":');
+  await assert.rejects(malformedResult, error => error.statusCode === 400 && /Invalid JSON/.test(error.message));
+
+  const oversized = new PassThrough();
+  oversized.headers = { 'content-type': 'text/plain' };
+  const oversizedResult = parseBody(oversized);
+  // Deliberately do not end the stream: the parser must reject at the byte
+  // limit rather than waiting for an end event that may never arrive.
+  oversized.write('x'.repeat(MAX_BODY_BYTES + 1));
+  await assert.rejects(oversizedResult, error => error.statusCode === 413 && /too large/.test(error.message));
+  oversized.end();
+
+  const valid = new PassThrough();
+  valid.headers = { 'content-type': 'application/json' };
+  const validResult = parseBody(valid);
+  valid.end('{"ok":true}');
+  assert.deepEqual(await validResult, { ok: true });
+
+  assert.deepEqual(await parseBody({ body: null, headers: {} }), {});
+  await assert.rejects(parseBody({ body: null, headers: { 'content-length': String(MAX_BODY_BYTES + 1) } }),
+    error => error.statusCode === 413);
+  await assert.rejects(parseBody({ body: [], headers: { 'content-type': 'application/json' } }),
+    error => error.statusCode === 400);
+  await assert.rejects(parseBody({ body: new Date(0), headers: {} }),
+    error => error.statusCode === 400);
+  await assert.rejects(parseBody({ body: Buffer.alloc(MAX_BODY_BYTES + 1), headers: {} }),
+    error => error.statusCode === 413);
+  const upperCaseType = new PassThrough();
+  upperCaseType.headers = { 'content-type': 'Application/JSON' };
+  const upperCaseResult = parseBody(upperCaseType);
+  upperCaseType.end('{"ok":true}');
+  assert.deepEqual(await upperCaseResult, { ok: true });
+});
 
 test('public channels default safely for old loaders and reject unknown/prototype/duplicate values', async () => {
   assert.equal(publicChannel(new URLSearchParams()), 'anoy');

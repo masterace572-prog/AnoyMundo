@@ -654,14 +654,14 @@ ${detail ? `<p class="hint mono">${escapeHtml(detail)}</p>` : ''}
 </div></main></body></html>`;
 }
 
-function errorPage(title, message, ref) {
-  return plainPage(title, message, `Reference ${ref}`, 500);
+function errorPage(title, message, ref, status = 500) {
+  return plainPage(title, message, `Reference ${ref}`, status);
 }
 
 function isJsonRoute(p, method, req) {
   const lp = p.toLowerCase();
-  const accept = String(req.headers?.accept || '');
-  const contentType = String(req.headers?.['content-type'] || '');
+  const accept = String(req.headers?.accept || '').toLowerCase();
+  const contentType = String(req.headers?.['content-type'] || '').toLowerCase();
   return lp.startsWith('/api/') || lp === '/connect' || lp === '/health' ||
     ((lp === '/lib' || lp === '/app-update') && method === 'POST') || lp === '/app-update/latest-build' ||
     lp.startsWith('/keys/reset') || lp === '/keys/ban' || lp === '/keys/api' ||
@@ -670,12 +670,20 @@ function isJsonRoute(p, method, req) {
 
 function handleFailure(req, res, p, method, error) {
   const ref = crypto.randomBytes(3).toString('hex').toUpperCase();
-  console.error(`[anoymundo] ${ref} request failed on ${p}:`, error?.stack || error);
+  const status = Number.isInteger(error?.statusCode) && error.statusCode >= 400 && error.statusCode <= 499
+    ? error.statusCode : 500;
+  if (status < 500) console.warn(`[anoymundo] ${ref} request rejected on ${p}: ${error?.message || status}`);
+  else console.error(`[anoymundo] ${ref} request failed on ${p}:`, error?.stack || error);
   if (res.headersSent) return res.end();
   const generic = 'Something went wrong. Nothing was changed. Please try again.';
+  const message = status < 500 && error?.expose ? error.message : generic;
   if (isJsonRoute(p, method, req)) {
-    return sendJson(res, { ok: false, status: false, error: generic, ref }, 500);
+    return sendJson(res, { ok: false, status: false, error: message, ref }, status);
   }
+  // Client/input errors must retain their HTTP status. Redirecting a 413 or
+  // malformed form to a 302 would hide the failure from API clients and
+  // monitoring, and can make a retry look successful.
+  if (status < 500) return sendHtml(res, errorPage('Request could not be completed', message, ref, status), status);
   if (method === 'POST') {
     const target = (p === '/login' || p === '/register') ? p : back(req, '/dashboard');
     return redirect(res, target, { msgDanger: `${generic} (Ref ${ref})` });

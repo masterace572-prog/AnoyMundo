@@ -31,16 +31,28 @@ public final class GameWebFlowTest {
 
     public static final class Platform {
         public Object startActivity(Object resultTo, Object intent, int requestCode, Object options) { return null; }
+        public boolean ready() { return true; }
+        public byte byteValue() { return 1; }
+        public short shortValue() { return 1; }
+        public int intValue() { return 1; }
+        public long longValue() { return 1; }
+        public float floatValue() { return 1; }
+        public double doubleValue() { return 1; }
+        public char charValue() { return 'x'; }
+        public void finish() { }
     }
     private static final Method START;
     static {
         try { START = Platform.class.getMethod("startActivity", Object.class, Object.class, int.class, Object.class); }
         catch (Exception e) { throw new AssertionError(e); }
     }
-    private static Object invoke(GameWebCallRouter router, Object[] args) throws Exception {
-        try { return router.invoke(new Platform(), START, args); }
+    private static Object invoke(GameWebCallRouter router, Method method, Object[] args) throws Exception {
+        try { return router.invoke(new Platform(), method, args); }
         catch (Exception e) { throw e; }
         catch (Throwable e) { throw new AssertionError(e); }
+    }
+    private static Object invoke(GameWebCallRouter router, Object[] args) throws Exception {
+        return invoke(router, START, args);
     }
 
     public static void main(String[] args) throws Exception {
@@ -151,6 +163,29 @@ public final class GameWebFlowTest {
             GameWebCallRouter empty = new GameWebCallRouter(value -> null);
             require(empty.install(handler -> (base, method, forwarded) -> { require(forwarded == null); return null; }));
             require(invoke(empty, null) == null);
+        });
+        test("a redirector failure delegates the original arguments instead of breaking the game", () -> {
+            Object[] original = {new Object(), new Object(), 71, null};
+            Object result = new Object();
+            GameWebCallRouter router = new GameWebCallRouter(value -> { throw new IllegalStateException("fixture"); });
+            require(router.install(handler -> (base, method, forwarded) -> {
+                require(forwarded == original);
+                return result;
+            }));
+            require(invoke(router, original) == result);
+        });
+        test("an unchained hook returns reflection-safe defaults without throwing", () -> {
+            GameWebCallRouter router = new GameWebCallRouter(value -> null);
+            require(invoke(router, START, null) == null);
+            require(Boolean.FALSE.equals(invoke(router, Platform.class.getMethod("ready"), null)));
+            require(Byte.valueOf((byte) 0).equals(invoke(router, Platform.class.getMethod("byteValue"), null)));
+            require(Short.valueOf((short) 0).equals(invoke(router, Platform.class.getMethod("shortValue"), null)));
+            require(Integer.valueOf(0).equals(invoke(router, Platform.class.getMethod("intValue"), null)));
+            require(Long.valueOf(0L).equals(invoke(router, Platform.class.getMethod("longValue"), null)));
+            require(Float.valueOf(0F).equals(invoke(router, Platform.class.getMethod("floatValue"), null)));
+            require(Double.valueOf(0D).equals(invoke(router, Platform.class.getMethod("doubleValue"), null)));
+            require(Character.valueOf('\0').equals(invoke(router, Platform.class.getMethod("charValue"), null)));
+            require(invoke(router, Platform.class.getMethod("finish"), null) == null);
         });
         test("the original SDK exception is preserved, not swallowed as a fake successful launch", () -> {
             IllegalArgumentException failure = new IllegalArgumentException("fixture");
