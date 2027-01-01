@@ -75,11 +75,16 @@ public final class ProviderLoginBinderProxy {
     private static volatile String instrStatus = "none";
     private static volatile String lastHost = "-";
     private static volatile String lastViewHost = "-";
+    private static volatile String lastSeenHost = "-";
+    private static volatile String lastAction = "-";
+    private static volatile String lastScheme = "-";
+    private static volatile String lastCompPkg = "-";
     private static volatile String instrChain = "-";
     private static volatile String atmChain = "-";
     private static volatile Context appContext;
     private static volatile boolean pollStarted;
     private static final AtomicInteger hits = new AtomicInteger();
+    private static final AtomicInteger starts = new AtomicInteger();
     private static final AtomicInteger wraps = new AtomicInteger();
 
     private ProviderLoginBinderProxy() { }
@@ -176,6 +181,8 @@ public final class ProviderLoginBinderProxy {
     private static String inMemorySummary() {
         return "ams=" + amsStatus + " atm=" + atmStatus + " instr=" + instrStatus
                 + " hits=" + hits.get() + " last=" + lastHost + " view=" + lastViewHost
+                + " starts=" + starts.get() + " execs=" + ProviderLoginInstrumentation.execCount()
+                + " seen=" + lastAction + "/" + lastScheme + "/" + lastSeenHost + "/" + lastCompPkg
                 + " re=" + wraps.get()
                 + " ichain=" + instrChain + " achain=" + atmChain;
     }
@@ -469,6 +476,7 @@ public final class ProviderLoginBinderProxy {
      * binder proxies and the instrumentation intercept.
      */
     static Intent redirectProviderLogin(Intent intent) {
+        recordSeen(intent);
         if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return intent;
         Uri uri = intent.getData();
         if (uri != null && "https".equalsIgnoreCase(uri.getScheme())) {
@@ -492,6 +500,42 @@ public final class ProviderLoginBinderProxy {
         return contained;
     }
 
+    /**
+     * Records the shape (action, scheme, host, target package only;
+     * never path, query or extras) of the last externally-visible
+     * start so one device tap shows exactly how the login intent
+     * arrives: policy miss vs funnel bypass. Game-internal starts
+     * (guest component, no data) are not recorded.
+     */
+    private static void recordSeen(Intent intent) {
+        if (intent == null) return;
+        try {
+            Uri uri = intent.getData();
+            String host = uri == null ? null : uri.getHost();
+            ComponentName component = intent.getComponent();
+            String compPkg = component != null ? component.getPackageName() : intent.getPackage();
+            if (host == null && GameLoginRouter.GAME.equals(compPkg)) return;
+            lastAction = sanitize(intent.getAction());
+            lastScheme = uri == null ? "-" : sanitize(uri.getScheme());
+            lastSeenHost = host == null ? "-" : host;
+            lastCompPkg = compPkg == null ? "-" : sanitize(compPkg);
+        } catch (Throwable ignored) {
+            // Diagnostics only.
+        }
+    }
+
+    private static String sanitize(String value) {
+        if (value == null || value.isEmpty()) return "-";
+        StringBuilder out = new StringBuilder(Math.min(value.length(), 48));
+        for (int i = 0; i < value.length() && out.length() < 48; i++) {
+            char c = value.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+            out.append(ok ? c : '_');
+        }
+        return out.length() == 0 ? "-" : out.toString();
+    }
+
     private static final class Handler implements InvocationHandler {
         private final Object delegate;
 
@@ -502,6 +546,7 @@ public final class ProviderLoginBinderProxy {
         @Override
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             Object[] forwarded = args;
+            if (method.getName().startsWith("startActivity")) starts.incrementAndGet();
             if (args != null && method.getName().startsWith("startActivity")) {
                 for (int i = 0; i < args.length; i++) {
                     if (args[i] instanceof Intent) {

@@ -146,3 +146,10 @@ Reverse-engineered from the compiled AARs (disassembly of the
   delegating, so surgery inside its delegate only saw translated
   stub intents — services now always take the outermost singleton
   slot, guard thread restores within 1s.
+  Device evidence round 5: guest proc, `ichain=
+  ProviderLoginInstrumentation` (keep works), `view=in-comm1.globh.com`
+  hits=0 — funnels fire for some HTTPS VIEWs but no login intent
+  matched/was seen. Round 5 adds shape diagnostics: `starts=`
+  (ATM/AMS handler count), `execs=` (instrumentation dispatch
+  count), `seen=<action>/<scheme>/<host>/<targetPkg>` for the last
+  externally-visible start (host/package only, never path/query).

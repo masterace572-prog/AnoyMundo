@@ -13,6 +13,7 @@ import android.os.PersistableBundle;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Instrumentation-level intercept for provider sign-in starts.
@@ -41,7 +42,13 @@ import java.lang.reflect.Method;
  */
 public final class ProviderLoginInstrumentation extends Instrumentation {
     private static volatile Method execMethod;
+    private static final AtomicInteger execs = new AtomicInteger();
     private final Instrumentation delegate;
+
+    /** How often the framework dispatched execStartActivity to this layer. */
+    public static int execCount() {
+        return execs.get();
+    }
 
     private ProviderLoginInstrumentation(Instrumentation delegate) {
         this.delegate = delegate;
@@ -106,6 +113,7 @@ public final class ProviderLoginInstrumentation extends Instrumentation {
     @SuppressWarnings("unused")
     public Instrumentation.ActivityResult execStartActivity(Context who, IBinder contextThread,
             IBinder token, Activity activity, Intent intent, int requestCode, Bundle options) {
+        execs.incrementAndGet();
         Intent resolved = ProviderLoginBinderProxy.redirectProviderLogin(intent);
         if (delegate == null || execMethod == null) return null;
         try {
