@@ -3,6 +3,7 @@ package com.xlox.utils;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.net.Uri;
@@ -235,6 +236,45 @@ public final class GuestApps {
         }
         out.setReadable(true, false);
         return out;
+    }
+
+    /**
+     * Setup-time pre-clone: after the loader's permissions are granted
+     * (and the app restarts for them), Facebook and the Via helper are
+     * cloned into the virtual space once, so the first in-game login
+     * attempt already works — no clone-then-retry inside the game.
+     * Silent and idempotent: successes are remembered, failures simply
+     * retry on the next setup pass. Safe to call on every home start.
+     */
+    public static void prepareLoginHelpers(Context context) {
+        Context app = context.getApplicationContext();
+        SharedPreferences prefs = app.getSharedPreferences("guest_login_helpers", Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("facebook_ready", false)) {
+            ensureFacebook(app, new Callback() {
+                @Override
+                public void onReady() {
+                    prefs.edit().putBoolean("facebook_ready", true).apply();
+                }
+
+                @Override
+                public void onFailed(Failure failure) {
+                    // Retried on the next setup pass; never shown to the user here.
+                }
+            });
+        }
+        if (!prefs.getBoolean("via_ready", false)) {
+            ensureVia(app, new Callback() {
+                @Override
+                public void onReady() {
+                    prefs.edit().putBoolean("via_ready", true).apply();
+                }
+
+                @Override
+                public void onFailed(Failure failure) {
+                    // Retried on the next setup pass; never shown to the user here.
+                }
+            });
+        }
     }
 
     /** Ensures a cloned Facebook app is ready; result arrives on the main thread. */

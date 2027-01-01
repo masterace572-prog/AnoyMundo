@@ -262,3 +262,13 @@ New login flow:
   last-resort fallback. Manifest gained <queries> for katana/lite.
 - If Facebook app login is chosen the FB app is cloned; web login
   does not clone Facebook at all.
+
+4.5.1 follow-up (same day): user removed the login choice screen.
+Facebook is now ALWAYS the cloned app (pre-cloned at setup via
+GuestApps.prepareLoginHelpers from MAct permissionsGranted/onCreate,
+so the first in-game attempt works); missing FB shows a proper
+error + Try again instead of any web variant. Web login (Via
+helper) serves every non-Facebook auth link (Discord, Twitter web,
+generic OAuth) and all plain game links. Twitter APP login is
+untouched (non-web starts pass through to the engine/host as
+before). GameWebPolicy.isFacebookAuth distinguishes FB entries.

@@ -57,7 +57,7 @@
         android:indeterminate="false" />
 
     <LinearLayout
-        android:id="@+id/gameWebChoice"
+        android:id="@+id/gameWebStatusPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -68,37 +68,20 @@
         android:visibility="gone">
 
         <TextView
-            android:id="@+id/gameWebChoiceTitle"
-            style="@style/Text.BodyS.Medium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/game_login_choice_title" />
-
-        <TextView
-            android:id="@+id/gameWebChoiceStatus"
+            android:id="@+id/gameWebStatusText"
             style="@style/Text.BodyS"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_8"
-            android:accessibilityLiveRegion="polite"
-            android:textColor="@color/danger"
-            android:visibility="gone" />
+            android:accessibilityLiveRegion="polite" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/gameWebFacebook"
-            style="@style/Widget.Anoy.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
-            android:text="@string/game_login_choice_fb" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gameWebLoginWeb"
+            android:id="@+id/gameWebRetry"
             style="@style/Widget.Anoy.Button.Tonal"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_8"
-            android:text="@string/game_login_choice_web" />
+            android:text="@string/game_login_retry"
+            android:visibility="gone" />
     </LinearLayout>
 
     <android.webkit.WebView

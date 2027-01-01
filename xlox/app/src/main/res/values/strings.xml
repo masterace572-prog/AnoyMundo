@@ -241,12 +241,10 @@
     <string name="game_web_failed">The login page couldn\'t load. Go back to the game and try again.</string>
     <string name="game_web_return_failed">Couldn\'t return this login to the virtual game. Go back and try again.</string>
     <string name="game_web_interrupted">This login was interrupted. Go back to the game and start login again.</string>
-    <string name="game_login_choice_title">How do you want to log in?</string>
-    <string name="game_login_choice_fb">Facebook app login</string>
-    <string name="game_login_choice_web">Web login</string>
     <string name="game_login_preparing_fb">Preparing Facebook in the virtual space…</string>
     <string name="game_login_preparing_web">Preparing web login…</string>
     <string name="game_login_opening_link">Opening link…</string>
+    <string name="game_login_retry">Try again</string>
     <string name="game_login_fb_not_found">Facebook app is not installed on this device. Install Facebook first, or continue with web login.</string>
     <string name="game_login_fb_clone_failed">Facebook couldn\'t be prepared. Try again, or continue with web login.</string>
     <string name="game_login_fb_launch_failed">Couldn\'t open Facebook login. Try again, or continue with web login.</string>

@@ -37,6 +37,21 @@ public final class GameWebPolicy {
                 && !GameLoginRouter.GAME.equals(targetPackage);
     }
 
+    /**
+     * A Facebook sign-in entry (dialog/oauth or login.php on a facebook.com
+     * host). Facebook login always runs in the cloned Facebook app — there
+     * is no web-login variant for it. Every other platform's web login
+     * (Discord, Twitter web, generic OAuth) uses the Via helper instead.
+     */
+    public static boolean isFacebookAuth(String url) {
+        if (!isHttps(url)) return false;
+        java.net.URI uri = parse(url);
+        if (uri == null || uri.getHost() == null) return false;
+        String host = uri.getHost().toLowerCase(java.util.Locale.US);
+        boolean facebook = "facebook.com".equals(host) || host.endsWith(".facebook.com");
+        return facebook && isAuthenticationEntry(url);
+    }
+
     /** Only authentication entry URLs, not news/store/ordinary game links. Values of tokens are never read. */
     public static boolean isAuthenticationEntry(String value) {
         if (!isHttps(value)) return false;

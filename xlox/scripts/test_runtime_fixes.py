@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 45', gradle)
-        self.assertIn("versionName '4.5.0'", gradle)
+        self.assertIn('versionCode 46', gradle)
+        self.assertIn("versionName '4.5.1'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -77,7 +77,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
         self.assertLess(browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'),
                         browser.index('Intent.EXTRA_INTENT'))
-        self.assertNotIn('gameWebRetry', browser)
+        self.assertIn('gameWebRetry', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())
@@ -115,10 +115,10 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('MetaActivityManager.launchIntent', browser)
 
     def test_guest_login_helpers_clone_facebook_and_via(self):
-        # Facebook app login clones the real Facebook app into the virtual
-        # space (host install, splits included); web login uses the bundled
-        # Via APK cloned the same way. Neither may fall back to host Chrome:
-        # guest web links are routed into the loader choice/helper screen.
+        # Setup pre-clones both helpers: Facebook app login always uses the
+        # cloned real Facebook app (host install, splits included, no web
+        # variant); every other web login/link uses the bundled Via APK
+        # cloned the same way. Neither may fall back to host Chrome.
         guests = (JAVA / 'utils/GuestApps.java').read_text()
         self.assertIn('com.facebook.katana', guests)
         self.assertIn('mark.via.gp', guests)
@@ -127,6 +127,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('MetaApplicationInstaller.installAppsByPath', guests)
         self.assertIn('MetaActivityManager.launchAppWithSplash', guests)
         self.assertIn('openLinkInVia', guests)
+        self.assertIn('prepareLoginHelpers', guests)
+        self.assertIn('prepareLoginHelpers', (JAVA / 'MAct.java').read_text())
         self.assertTrue((ROOT / 'app/src/main/assets/via.apk').is_file())
         manifest = MANIFEST.read_text()
         self.assertIn('<queries>', manifest)
@@ -139,8 +141,11 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('GuestApps.ensureFacebook', browser)
         self.assertIn('GuestApps.ensureVia', browser)
         self.assertIn('GuestApps.openLinkInVia', browser)
-        self.assertIn('showChoice', browser)
-        self.assertIn('gameWebFacebook', (RES / 'layout/activity_game_web_login.xml').read_text())
+        self.assertIn('isFacebookAuth', browser)
+        self.assertIn('startFacebookFlow', browser)
+        layout = (RES / 'layout/activity_game_web_login.xml').read_text()
+        self.assertNotIn('gameWebFacebook', layout)
+        self.assertIn('gameWebRetry', layout)
 
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')

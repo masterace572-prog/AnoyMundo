@@ -77,6 +77,19 @@ public final class GameWebFlowTest {
                 require(!GameWebPolicy.contain(GameLoginRouter.VIEW, url, null));
             }
         });
+        test("facebook entry pages are facebook-auth; other platforms and ordinary facebook pages are not", () -> {
+            require(GameWebPolicy.isFacebookAuth(
+                    "https://www.facebook.com/dialog/oauth/?client_id=fixture"));
+            require(GameWebPolicy.isFacebookAuth(
+                    "https://m.facebook.com/login.php?api_key=fixture"));
+            require(!GameWebPolicy.isFacebookAuth("https://www.facebook.com/photo/?fbid=fixture"));
+            require(!GameWebPolicy.isFacebookAuth(
+                    "https://discord.com/oauth2/authorize?client_id=fixture&response_type=code"));
+            require(!GameWebPolicy.isFacebookAuth(
+                    "https://x.com/i/oauth2/authorize?client_id=fixture&response_type=code"));
+            require(!GameWebPolicy.isFacebookAuth(null));
+            require(!GameWebPolicy.isFacebookAuth("http://www.facebook.com/dialog/oauth/"));
+        });
         test("any non-game web link is a guest web link; game-targeted and non-VIEW starts are not", () -> {
             require(GameWebPolicy.isGuestWebLink(GameLoginRouter.VIEW,
                     "https://www.facebook.com/dialog/oauth/?client_id=fixture", null));

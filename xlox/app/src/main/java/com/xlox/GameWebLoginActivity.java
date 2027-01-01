@@ -53,11 +53,9 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private TextView origin;
     private TextView error;
     private LinearProgressIndicator progress;
-    private LinearLayout choicePanel;
-    private TextView choiceTitle;
-    private TextView choiceStatus;
-    private MaterialButton facebookButton;
-    private MaterialButton webButton;
+    private LinearLayout statusPanel;
+    private TextView statusText;
+    private MaterialButton retryButton;
     private boolean returned;
     private int fallbackLoads;
     private String url;
@@ -76,13 +74,10 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         origin = findViewById(R.id.gameWebOrigin);
         error = findViewById(R.id.gameWebError);
         progress = findViewById(R.id.gameWebProgress);
-        choicePanel = findViewById(R.id.gameWebChoice);
-        choiceTitle = findViewById(R.id.gameWebChoiceTitle);
-        choiceStatus = findViewById(R.id.gameWebChoiceStatus);
-        facebookButton = findViewById(R.id.gameWebFacebook);
-        webButton = findViewById(R.id.gameWebLoginWeb);
-        facebookButton.setOnClickListener(v -> onFacebookChosen());
-        webButton.setOnClickListener(v -> onWebChosen());
+        statusPanel = findViewById(R.id.gameWebStatusPanel);
+        statusText = findViewById(R.id.gameWebStatusText);
+        retryButton = findViewById(R.id.gameWebRetry);
+        retryButton.setOnClickListener(v -> startFacebookFlow());
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
         web = findViewById(R.id.gameWebView);
         configureWebView();
@@ -108,8 +103,8 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             return;
         }
         origin.setText(GameWebPolicy.origin(url));
-        if (GameWebPolicy.isAuthenticationEntry(url)) showChoice();
-        else startWebHelperFlow(false);
+        if (GameWebPolicy.isFacebookAuth(url)) startFacebookFlow();
+        else startWebHelperFlow(GameWebPolicy.isAuthenticationEntry(url));
     }
 
     private static synchronized void prepareWebView() {
@@ -319,21 +314,16 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 && info.enabled && info.exported && info.name != null;
     }
 
-    /** Auth links ask once how to sign in; every other link goes straight to the web helper. */
-    private void showChoice() {
-        choicePanel.setVisibility(View.VISIBLE);
-        choiceTitle.setVisibility(View.VISIBLE);
-        facebookButton.setVisibility(View.VISIBLE);
-        webButton.setVisibility(View.VISIBLE);
+    /**
+     * Facebook login always runs in the cloned Facebook app: make sure the
+     * clone exists (setup normally pre-clones it), then hand the game's
+     * original sign-in start back to the engine. There is no web variant.
+     */
+    private void startFacebookFlow() {
+        statusPanel.setVisibility(View.VISIBLE);
+        retryButton.setVisibility(View.GONE);
         web.setVisibility(View.GONE);
-        progress.setVisibility(View.INVISIBLE);
-        setChoiceStatus(0);
-        setChoiceBusy(false);
-    }
-
-    private void onFacebookChosen() {
-        setChoiceBusy(true);
-        setChoiceStatus(R.string.game_login_preparing_fb);
+        setStatus(R.string.game_login_preparing_fb);
         progress.setIndeterminate(true);
         progress.setVisibility(View.VISIBLE);
         GuestApps.ensureFacebook(this, new GuestApps.Callback() {
@@ -347,25 +337,20 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             public void onFailed(GuestApps.Failure failure) {
                 if (isFinishing() || isDestroyed()) return;
                 progress.setVisibility(View.INVISIBLE);
-                setChoiceBusy(false);
-                setChoiceStatus(failure == GuestApps.Failure.NOT_ON_DEVICE
+                setStatus(failure == GuestApps.Failure.NOT_ON_DEVICE
                         ? R.string.game_login_fb_not_found
                         : R.string.game_login_fb_clone_failed);
+                retryButton.setVisibility(View.VISIBLE);
             }
         });
     }
 
-    private void onWebChosen() {
-        startWebHelperFlow(true);
-    }
-
-    private void startWebHelperFlow(boolean fromChoice) {
-        choicePanel.setVisibility(View.VISIBLE);
-        choiceTitle.setVisibility(View.GONE);
-        facebookButton.setVisibility(View.GONE);
-        webButton.setVisibility(View.GONE);
+    /** Every non-Facebook web login (Discord, Twitter web, generic OAuth, plain links) uses the Via helper. */
+    private void startWebHelperFlow(boolean authLink) {
+        statusPanel.setVisibility(View.VISIBLE);
+        retryButton.setVisibility(View.GONE);
         web.setVisibility(View.GONE);
-        setChoiceStatus(fromChoice ? R.string.game_login_preparing_web : R.string.game_login_opening_link);
+        setStatus(authLink ? R.string.game_login_preparing_web : R.string.game_login_opening_link);
         progress.setIndeterminate(true);
         progress.setVisibility(View.VISIBLE);
         GuestApps.ensureVia(this, new GuestApps.Callback() {
@@ -409,32 +394,21 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             return;
         }
         progress.setVisibility(View.INVISIBLE);
-        setChoiceBusy(false);
-        setChoiceStatus(R.string.game_login_fb_launch_failed);
+        setStatus(R.string.game_login_fb_launch_failed);
+        retryButton.setVisibility(View.VISIBLE);
     }
 
     /** Last resort when no guest helper can serve the link: the contained WebView. */
     private void fallbackToWebView() {
-        choicePanel.setVisibility(View.GONE);
+        statusPanel.setVisibility(View.GONE);
         progress.setIndeterminate(false);
         showError(R.string.game_login_helper_fallback);
         web.setVisibility(View.VISIBLE);
         web.loadUrl(url);
     }
 
-    private void setChoiceStatus(int message) {
-        if (message == 0) {
-            choiceStatus.setVisibility(View.GONE);
-            choiceStatus.setText(null);
-        } else {
-            choiceStatus.setText(message);
-            choiceStatus.setVisibility(View.VISIBLE);
-        }
-    }
-
-    private void setChoiceBusy(boolean busy) {
-        facebookButton.setEnabled(!busy);
-        webButton.setEnabled(!busy);
+    private void setStatus(int message) {
+        statusText.setText(message);
     }
 
     private void markReturned() {

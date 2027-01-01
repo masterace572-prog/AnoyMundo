@@ -50,6 +50,7 @@ import com.xlox.utils.LibManager;
 import com.xlox.utils.Net;
 import com.xlox.utils.CrashSignal;
 import com.xlox.utils.Prefs;
+import com.xlox.utils.GuestApps;
 import com.xlox.utils.StorageAccess;
 import com.xlox.utils.UpdateException;
 
@@ -489,6 +490,9 @@ public class MAct extends AppCompatActivity {
         }
         setupNavigation(savedInstanceState);
         findViewById(R.id.settingsBackButton).setOnClickListener(v -> closeSettings());
+        // Returning users (permissions granted in an earlier run) also get
+        // their login helpers cloned before the first game login attempt.
+        GuestApps.prepareLoginHelpers(this);
     }
 
     /** Status bar above both pages; the system gesture inset pads the bottom once. */
@@ -707,6 +711,9 @@ public class MAct extends AppCompatActivity {
         launchAfterStorage = false;
         askedThisRound = 0;
         Log.d(TAG, "Permissions granted" + (launch ? ": continuing the launch" : ""));
+        // Setup is complete: pre-clone the login helpers (Facebook app +
+        // Via web helper) so the first in-game login works immediately.
+        GuestApps.prepareLoginHelpers(this);
         refreshGameFiles();
         refreshPrimary();
         if (!launch) return;
