@@ -470,3 +470,14 @@ docstring in patch_mundo_gate.py, unpatched LV10 gates return
 null when the native flag is not "true" and the intermediary
 silently drops fbconnect returns — swapping to the original
 would regress Facebook delivery, so the patched AAR is kept.
+
+4.6.4 addendum: user uploaded Via_7.7.0.apk at repo root
+(ce48b50) — verified mark.via.gp 7.7.0 (verCode 20261222,
+minSdk 21) vs bundled 5.6.1. Swapped into assets/via.apk; root
+duplicate removed. ViaPatch auto-open site (h/a/v/s8$j) does not
+exist in 7.7.0 (fully re-obfuscated, 7688 classes) — tryPatch is
+fail-open and returns null, so original 7.7.0 installs and the
+auto-open confirm may need a manual tap. Added asset fingerprint
+(via-asset.stamp CRC32): existing clones refresh once when the
+bundled asset changes, and extraction never reuses the previous
+asset's file.

@@ -38,6 +38,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.CRC32;
 import java.util.zip.ZipFile;
 
 /**
@@ -437,7 +438,7 @@ public final class GuestApps {
             File helperDir = new File(context.getFilesDir(), "login-helper");
             boolean refreshForPatch = false;
             if (isCloned(context, VIA) && !isStaleClone(context, VIA)) {
-                if (!ViaPatch.needsRefresh(helperDir)) {
+                if (!ViaPatch.needsRefresh(helperDir) && !viaAssetChanged(context, helperDir)) {
                     preAgreeVia(context);
                     return null;
                 }
@@ -445,7 +446,7 @@ public final class GuestApps {
                 // replace it once (its data goes with it; the
                 // agreement is re-seeded right after) so the patched
                 // build below is what actually serves logins.
-                Log.i(TAG, "Refreshing the Via clone for the auto-open build");
+                Log.i(TAG, "Refreshing the Via clone (patch or bundled asset updated)");
                 refreshForPatch = true;
                 uninstallQuietly(VIA);
             }
@@ -453,6 +454,7 @@ public final class GuestApps {
                 CloneResult result = cloneFromHost(context, VIA);
                 if (result == CloneResult.OK) {
                     ViaPatch.markInstalled(helperDir);
+                    markViaAssetStamped(context, helperDir);
                     preAgreeVia(context);
                     return null;
                 }
@@ -463,7 +465,7 @@ public final class GuestApps {
                 Log.w(TAG, "Not enough free space for the Via helper");
                 return Failure.NO_SPACE;
             }
-            File apk = extractViaAsset(context, false);
+            File apk = extractViaAsset(context, viaAssetChanged(context, helperDir));
             if (apk == null) return Failure.INSTALL_FAILED;
             // Prefer the auto-open build of the bundled Via: after a
             // login authorize it used to stop on an "open in app?"
@@ -480,6 +482,7 @@ public final class GuestApps {
             }
             if (installViaApk(context, patched != null ? patched : apk)) {
                 ViaPatch.markInstalled(helperDir);
+                markViaAssetStamped(context, helperDir);
                 preAgreeVia(context);
                 return null;
             }
@@ -488,6 +491,7 @@ public final class GuestApps {
                 ViaPatch.disable(apk.getParentFile());
                 deleteQuietly(patched);
                 if (installViaApk(context, apk)) {
+                    markViaAssetStamped(context, helperDir);
                     preAgreeVia(context);
                     return null;
                 }
@@ -499,6 +503,7 @@ public final class GuestApps {
             File fresh = extractViaAsset(context, true);
             if (fresh != null && installViaApk(context, fresh)) {
                 ViaPatch.markInstalled(helperDir);
+                markViaAssetStamped(context, helperDir);
                 preAgreeVia(context);
                 return null;
             }
@@ -639,6 +644,59 @@ public final class GuestApps {
      * verified and only then renamed into place, so an interrupted
      * copy can never be mistaken for the real helper.
      */
+    /** Fingerprint of the bundled Via asset; changes when the asset is replaced. */
+    private static long viaAssetStamp(Context context) {
+        try (InputStream in = context.getAssets().open(VIA_ASSET)) {
+            CRC32 crc = new CRC32();
+            byte[] buffer = new byte[131072];
+            int read;
+            while ((read = in.read(buffer)) != -1) crc.update(buffer, 0, read);
+            return crc.getValue();
+        } catch (Throwable t) {
+            logAttempt(VIA, "viaAssetStamp", t);
+            return 0L;
+        }
+    }
+
+    /**
+     * True when the bundled asset differs from the one the existing
+     * clone was installed from (or no install was ever stamped, e.g.
+     * after an app update that ships a newer Via). Fail-open: an
+     * unreadable asset keeps the previous behaviour.
+     */
+    private static boolean viaAssetChanged(Context context, File helperDir) {
+        long stamp = viaAssetStamp(context);
+        if (stamp == 0L) return false;
+        try {
+            if (Long.parseLong(readText(new File(helperDir, "via-asset.stamp")).trim()) == stamp) {
+                return false;
+            }
+        } catch (Throwable ignored) {
+            // Missing/unreadable stamp counts as changed.
+        }
+        return true;
+    }
+
+    private static void markViaAssetStamped(Context context, File helperDir) {
+        long stamp = viaAssetStamp(context);
+        if (stamp == 0L || helperDir == null) return;
+        try {
+            if (!helperDir.exists()) helperDir.mkdirs();
+            File marker = new File(helperDir, "via-asset.stamp");
+            File temp = new File(helperDir, "via-asset.stamp.tmp");
+            deleteQuietly(temp);
+            try (OutputStream os = new FileOutputStream(temp)) {
+                os.write(Long.toString(stamp).getBytes(StandardCharsets.UTF_8));
+            }
+            if (!temp.renameTo(marker)) {
+                deleteQuietly(marker);
+                if (!temp.renameTo(marker)) deleteQuietly(temp);
+            }
+        } catch (Throwable t) {
+            logAttempt(VIA, "markViaAssetStamped", t);
+        }
+    }
+
     private static File extractViaAsset(Context context, boolean forceFresh) {
         try {
             File dir = new File(context.getFilesDir(), "login-helper");
