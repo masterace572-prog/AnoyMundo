@@ -81,6 +81,23 @@ class AndroidWiring(unittest.TestCase):
         self.assertLess(browser.index('deliverDirectly(candidate, data, component)'),
                         browser.index('Intent.EXTRA_INTENT'))
 
+    def test_custom_tab_provider_launches_are_intercepted_in_process(self):
+        # FB/X Custom Tabs are locked to the resolved browser package, so
+        # neither the AMS interpreter chain nor manifest resolution can
+        # keep them inside the loader once they escape the process. The
+        # loader wraps the process Instrumentation: every start funnels
+        # through execStartActivity, provider entries are rewritten to
+        # the contained WebView there, and all other starts/lifecycle
+        # calls delegate to the container's own instrumentation.
+        instrumentation = (JAVA / 'utils/ProviderLoginInstrumentation.java').read_text()
+        self.assertIn('execStartActivity', instrumentation)
+        self.assertIn('GameWebPolicy.isAuthenticationEntry', instrumentation)
+        self.assertIn('GameWebPolicy.ACTION', instrumentation)
+        self.assertIn('mInstrumentation', instrumentation)
+        self.assertIn('delegate.execStartActivity', instrumentation)
+        box = (JAVA / 'BoxApplication.java').read_text()
+        self.assertGreaterEqual(box.count('installProviderLoginIntercept()'), 4)
+
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')
         alias = next(e for e in app.findall('activity-alias')

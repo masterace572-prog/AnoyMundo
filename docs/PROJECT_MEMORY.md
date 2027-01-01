@@ -88,3 +88,18 @@ Reverse-engineered from the compiled AARs (disassembly of the
 - Open item: the Facebook app's key-hash list must contain the release
   signer's base64 SHA-1 (CI step "Print Facebook key hash for the
   release signer") or Facebook itself rejects the login.
+- Provider auth can still escape as a Custom Tab **locked to the
+  browser package** (`setPackage("com.android.chrome")`): a
+  package-locked intent cannot be preempted by chooser priority or
+  manifest filters, and the compiled core's service-interpreter chain
+  does not reliably fire for it. `utils/ProviderLoginInstrumentation`
+  therefore wraps the process `Instrumentation` (installed from host
+  startup, virtual-process start, and post-init) and rewrites
+  provider-entry VIEW intents to the contained loader WebView inside
+  `execStartActivity`, delegating every other start and lifecycle
+  call to the container's own instrumentation untouched. Layer order:
+  instrumentation intercept → AMS service-interpreter hook → manifest
+  catcher (`ProviderLoginCatcherActivity`, provider OAuth paths only)
+  → contained loader WebView (the built-in locked browser; no
+  external browser app is bundled or used for provider login) →
+  direct guest delivery (core intermediary fallback).

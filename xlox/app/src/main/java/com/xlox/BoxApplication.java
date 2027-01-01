@@ -9,6 +9,7 @@ import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameDeviceIdentity;
 import com.xlox.utils.GameWebRouting;
+import com.xlox.utils.ProviderLoginInstrumentation;
 
 import java.io.File;
 
@@ -72,6 +73,7 @@ public class BoxApplication extends Application
         // first provider auth intent. Registration is idempotent; the
         // post-initialization refresh re-chains the final handler table.
         installGameWebRouting(false);
+        installProviderLoginIntercept();
     }
 
     /**
@@ -92,6 +94,7 @@ public class BoxApplication extends Application
         // Air authentication into com.pubg.imobile when both games are open.
         virtualGameProcess = game == GameTarget.BGMI;
         if (virtualGameProcess) installGameWebRouting(false);
+        if (virtualGameProcess) installProviderLoginIntercept();
         if (virtualGameProcess) installGameDeviceIdentityEarly();
         ENABLE_IMGUI = false;
         Context ctx = gApp != null ? gApp : this;
@@ -150,6 +153,7 @@ public class BoxApplication extends Application
     @Override
     public void onInitialized() {
         if (virtualGameProcess) installGameWebRouting(true);
+        if (virtualGameProcess) installProviderLoginIntercept();
         if (virtualGameProcess) installGameDeviceIdentityFinal();
     }
 
@@ -178,6 +182,16 @@ public class BoxApplication extends Application
         } catch (Throwable ignored) {
             // Keep activation/native loading independent; never log Intent data.
             Log.w(TAG, "In-container game web routing is not available yet");
+        }
+    }
+
+    private void installProviderLoginIntercept() {
+        try {
+            ProviderLoginInstrumentation.installOnce();
+        } catch (Throwable ignored) {
+            // Keep activation/native loading independent; earlier routing
+            // layers (service interpreter, manifest catcher) still apply.
+            Log.w(TAG, "In-loader provider login intercept unavailable");
         }
     }
 
