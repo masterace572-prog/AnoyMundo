@@ -316,10 +316,13 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
         self.assertIn('top.bienvenido.mundo.manifest.MundoIntermediary', browser)
         self.assertIn('Intent.EXTRA_INTENT', browser)
-        for forbidden in ('addJavascriptInterface(', 'evaluateJavascript(', 'handler.proceed(', 'setUserAgentString(',
+        for forbidden in ('addJavascriptInterface(', 'evaluateJavascript(', 'handler.proceed(',
                           'URI_ALLOW_UNSAFE', 'FLAG_GRANT_', 'launchApp(', 'killApp'):
             self.assertNotIn(forbidden, browser)
         self.assertIn('settings.setAllowFileAccess(false)', browser)
+        # The only UA override strips WebView tokens off the stock UA
+        # so Facebook serves its login dialog; never a free-form UA.
+        self.assertIn('settings.setUserAgentString(ua.replace', browser)
         self.assertIn('settings.setAllowContentAccess(false)', browser)
         self.assertIn('WebSettings.MIXED_CONTENT_NEVER_ALLOW', browser)
         self.assertIn('handler.cancel();', browser)
