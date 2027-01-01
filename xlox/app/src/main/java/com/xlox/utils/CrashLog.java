@@ -43,22 +43,40 @@ public final class CrashLog {
 
     private CrashLog() { }
 
-    /** Writes the crash record; never throws. */
+    /**
+     * Writes the crash record; never throws. Mirrored to both the
+     * app-specific external files dir (shareable from a file manager in
+     * the host process) and the internal files dir: inside the virtual
+     * game process the external dir may be container-redirected, and
+     * the internal copy is the one that always lands in the loader's
+     * own storage.
+     */
     public static void write(Context context, Thread thread, Throwable throwable) {
         try {
             if (context == null || throwable == null) return;
             String body = format(thread, throwable);
-            File dir = externalDir(context);
-            if (dir == null) {
-                try {
-                    dir = context.getFilesDir();
-                } catch (Throwable ignored) {
-                    dir = null;
-                }
+            File external = externalDir(context);
+            if (external != null) writeRotated(external, body);
+            File internal = null;
+            try {
+                internal = context.getFilesDir();
+            } catch (Throwable ignored) {
+                internal = null;
             }
-            if (dir != null) writeRotated(dir, body);
+            if (internal != null && !samePath(external, internal)) {
+                writeRotated(internal, body);
+            }
         } catch (Throwable ignored) {
             // Recording must never be the reason a crash gets worse.
+        }
+    }
+
+    private static boolean samePath(File a, File b) {
+        if (a == null || b == null) return false;
+        try {
+            return a.getCanonicalFile().equals(b.getCanonicalFile());
+        } catch (Throwable ignored) {
+            return a.getAbsolutePath().equals(b.getAbsolutePath());
         }
     }
 

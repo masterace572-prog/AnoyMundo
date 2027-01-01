@@ -348,3 +348,16 @@ to Throwable. Support report now includes the redacted loader load error
 (LibManager.lastLoadError) for Android 17 read-only/alignment refusals;
 crash stacks stay OUT of the report per privacy rule (user shares the
 file manually). Next step needs the user's crash_last.txt / report.
+
+4.5.6 (code 51): user clarified the crash is the GAME process at launch
+on Android 17 (host fine), and no crash_last.txt was found (guest
+external dir is container-redirected; native guest crashes never reach
+the Java handler). Hardened the guest entry: BoxApplication's virtual
+process callback now runs fully inside an outer Throwable guard with
+CrashLog capture; LibManager.diagnostics can never throw and reports
+enabled=; CrashLog mirrors to internal files dir as well as external.
+Added Settings > App > "Loader library" toggle (LibManager.KEY_LIB_ENABLED,
+default on): off = game launches without System.load of the panel
+library — the bisect that separates library-native crashes from engine
+Android-17 incompatibility, and a workaround either way. Awaiting user
+bisect result + crash_last.txt (search filename in file manager).

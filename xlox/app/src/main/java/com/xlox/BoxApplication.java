@@ -5,6 +5,7 @@ import android.content.Context;
 
 import android.util.Log;
 
+import com.xlox.utils.CrashLog;
 import com.xlox.utils.CrashSignal;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
@@ -91,9 +92,21 @@ public class BoxApplication extends Application
     /**
      * Called by the virtual container when the game process starts. This is
      * where the downloaded loader library must be injected into the game.
+     * Nothing in here may escape: a throwable reaching the container's
+     * game-process callback can be treated as a fatal game boot failure,
+     * so the whole start runs inside a guard and records a crash log.
      */
     @Override
     public void onCreate(String processName, String processName2) {
+        try {
+            onVirtualProcessStartedInternal(processName, processName2);
+        } catch (Throwable t) {
+            Log.e(LOAD_TAG, "Virtual process start failed; continuing without loader setup", t);
+            CrashLog.write(this, Thread.currentThread(), t);
+        }
+    }
+
+    private void onVirtualProcessStartedInternal(String processName, String processName2) {
         Log.i(LOAD_TAG, "Virtual process started: " + processName + " / " + processName2
                 + " — " + LibManager.diagnostics(this));
         final GameTarget game = GameTarget.forProcess(processName, processName2);
@@ -138,6 +151,14 @@ public class BoxApplication extends Application
             String alignment = LibManager.alignmentProblem(lib);
             if (alignment != null) {
                 Log.e(LOAD_TAG, "ELF alignment: " + alignment);
+            }
+
+            // User bisect/workaround (Settings > Loader library): with
+            // the library off the game launches on its own, which tells
+            // a crash apart from this library on new Android releases.
+            if (!LibManager.isLibEnabled(ctx)) {
+                Log.i(LOAD_TAG, "Loader library disabled in Settings; launching the game without it");
+                return;
             }
 
             // Android 17 (API 37) refuses System.load() on a writable file.

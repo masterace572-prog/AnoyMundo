@@ -2351,6 +2351,32 @@ public class MAct extends AppCompatActivity {
                 Appearance.KEY_CANVAS, true);
         bindAppearanceSwitch(R.id.settingsRounded, R.id.settingsRoundedRow,
                 Appearance.KEY_ROUNDED, true);
+        // Loader library toggle (Settings > App): off launches the game
+        // without the native library — the bisect/workaround for a game
+        // that crashes at launch on a new Android release.
+        android.widget.Switch libraryToggle = findViewById(R.id.settingsLibrary);
+        if (libraryToggle != null) {
+            Prefs libraryPrefs = new Prefs(this);
+            libraryToggle.setChecked(libraryPrefs.getBool(LibManager.KEY_LIB_ENABLED, true));
+            libraryToggle.setOnCheckedChangeListener((button, checked) -> {
+                libraryPrefs.setBool(LibManager.KEY_LIB_ENABLED, checked);
+                Ui.snackbar(this, getString(checked
+                        ? R.string.settings_library_on : R.string.settings_library_off));
+            });
+            View libraryRow = findViewById(R.id.settingsLibraryRow);
+            if (libraryRow != null) {
+                libraryRow.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                    @Override public void onInitializeAccessibilityNodeInfo(View host,
+                            android.view.accessibility.AccessibilityNodeInfo info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        info.setClassName(android.widget.Switch.class.getName());
+                        info.setCheckable(true);
+                        info.setChecked(libraryToggle.isChecked());
+                    }
+                });
+                libraryRow.setOnClickListener(v -> libraryToggle.toggle());
+            }
+        }
         // Apply once at startup too, so the page opens in the saved shape
         // rather than only correcting itself after the first toggle.
         applyAppearanceInPlace();

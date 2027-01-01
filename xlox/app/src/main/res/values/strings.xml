@@ -387,6 +387,9 @@
     <string name="licence_card_title">Premium licence</string>
     <string name="licence_card_expiry">Expires %1$s</string>
     <string name="settings_device">Device info</string>
+    <string name="settings_library">Loader library</string>
+    <string name="settings_library_off">Loader library off. The game will launch without the loader menu; turn it back on here anytime.</string>
+    <string name="settings_library_on">Loader library on. It will load the next time the game starts.</string>
     <string name="settings_status">App status</string>
     <string name="settings_appinfo">App info</string>
     <string name="app_info_version">App version</string>

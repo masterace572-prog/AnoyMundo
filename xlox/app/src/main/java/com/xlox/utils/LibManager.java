@@ -329,18 +329,38 @@ public final class LibManager {
         return diagnostics(context, GameTarget.BGMI);
     }
 
+    /** Settings toggle: when off, the game launches without the loader library. */
+    public static final String KEY_LIB_ENABLED = "loader_lib_enabled";
+
+    /** True unless the user turned the loader library off in Settings. Never throws. */
+    public static boolean isLibEnabled(Context context) {
+        try {
+            return new Prefs(context).getBool(KEY_LIB_ENABLED, true);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
     public static String diagnostics(Context context, GameTarget game) {
-        File lib = libFile(context, game);
-        String abi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
-                ? Build.SUPPORTED_ABIS[0] : "unknown";
-        return "sdk=" + Build.VERSION.SDK_INT
-                + " abi=" + abi
-                + " page=" + pageSize()
-                + " lib=" + (lib.isFile() ? lib.length() + "B" : "missing")
-                + " align=" + minLoadAlignment(lib)
-                + " writable=" + (lib.isFile() && lib.canWrite())
-                + " game=" + game.packageName
-                + " lastError=" + lastLoadError(context, game);
+        try {
+            File lib = libFile(context, game);
+            String abi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
+                    ? Build.SUPPORTED_ABIS[0] : "unknown";
+            return "sdk=" + Build.VERSION.SDK_INT
+                    + " abi=" + abi
+                    + " page=" + pageSize()
+                    + " lib=" + (lib.isFile() ? lib.length() + "B" : "missing")
+                    + " align=" + minLoadAlignment(lib)
+                    + " writable=" + (lib.isFile() && lib.canWrite())
+                    + " enabled=" + isLibEnabled(context)
+                    + " game=" + game.packageName
+                    + " lastError=" + lastLoadError(context, game);
+        } catch (Throwable t) {
+            // Diagnostics run at the very start of the game process;
+            // they must never be able to kill it.
+            Log.w(TAG, "Diagnostics unavailable (" + t.getClass().getSimpleName() + ")");
+            return "diagnostics unavailable";
+        }
     }
 
     private static File errorFile(Context context, GameTarget game) {

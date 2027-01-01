@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 50', gradle)
-        self.assertIn("versionName '4.5.5'", gradle)
+        self.assertIn('versionCode 51', gradle)
+        self.assertIn("versionName '4.5.6'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -162,6 +162,15 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('CrashLog.write', (JAVA / 'utils/CrashSignal.java').read_text())
         self.assertIn('CrashSignal.install', (JAVA / 'BoxApplication.java').read_text())
         self.assertIn('Loader error: ', (JAVA / 'MAct.java').read_text())
+        # Game-process start can never throw into the container, and the
+        # library can be switched off in Settings (launch bisect).
+        box = (JAVA / 'BoxApplication.java').read_text()
+        self.assertIn('onVirtualProcessStartedInternal', box)
+        self.assertIn('isLibEnabled', box)
+        self.assertIn('KEY_LIB_ENABLED', (JAVA / 'utils/LibManager.java').read_text())
+        self.assertIn('settingsLibraryRow',
+                      (RES / 'layout/page_settings.xml').read_text())
+        self.assertIn('R.id.settingsLibrary', (JAVA / 'MAct.java').read_text())
         self.assertIn('R.string.game_login_no_space',
                       (JAVA / 'GameWebLoginActivity.java').read_text())
         identity = (JAVA / 'utils/DeviceIdentity.java').read_text()

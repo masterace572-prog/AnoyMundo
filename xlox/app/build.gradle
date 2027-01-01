@@ -102,10 +102,12 @@ android {
         // 4.5.5: shareable crash log (crash_last.txt) from the earliest
         // startup point + loader error in support reports, for diagnosing
         // launch crashes on new Android releases (e.g. Android 17).
-        // (CI retry notes live in the workflow, not in the app version.)
-        // Maven Central rate-limits are infra flakes; rebuilds retry.
-        versionCode 50
-        versionName '4.5.5'
+        // 4.5.6: game-process start fully guarded (nothing escapes the
+        // callback), crash log mirrored to internal storage, and a
+        // Settings > Loader library toggle to bisect game-launch crashes
+        // (library vs engine) and launch without the native library.
+        versionCode 51
+        versionName '4.5.6'
 
         vectorDrawables {
             useSupportLibrary true
