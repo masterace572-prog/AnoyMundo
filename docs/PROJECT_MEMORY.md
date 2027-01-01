@@ -163,3 +163,10 @@ Reverse-engineered from the compiled AARs (disassembly of the
   http/https VIEW, game-target excluded) applied in both the
   proxy funnel and the service-interpreter layer; auth-entry
   handling unchanged. FB/X clone parity via the same funnels.
+  Device evidence round 7: host proc `hits=14 ... seen=VIEW/https/
+  in-comm1.globh.com/com.xlox` — lock-in works, external web starts
+  now target the loader instead of Chrome. Round 7 adds WebView
+  flow counters (opens/pages/callbacks/returned/errors/last host)
+  via GameWebLoginActivity.webLoginSummary(), shown as a `Web
+  login:` support line, to verify the return dispatch completes
+  the sign-in inside the cloned game.

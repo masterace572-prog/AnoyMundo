@@ -1668,6 +1668,7 @@ public class MAct extends AppCompatActivity {
         b.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         b.append("Device: ").append(deviceName()).append('\n');
         b.append("Login fix: ").append(ProviderLoginBinderProxy.statusSummary(this)).append('\n');
+        b.append("Web login: ").append(GameWebLoginActivity.webLoginSummary()).append('\n');
         for (GameSession game : games) {
             String state = game.state.getText().toString().trim();
             b.append(game.target.displayName).append(": ");

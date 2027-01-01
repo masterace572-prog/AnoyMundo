@@ -44,6 +44,36 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
     private static boolean webViewPrepared;
+    // Flow counters for the loader support sheet (counts and last
+    // page host only; never paths, queries or tokens). They show
+    // whether sign-in stalls at page load, callback forwarding or
+    // the return dispatch to the cloned game.
+    private static final java.util.concurrent.atomic.AtomicInteger opens =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger pages =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger callbacks =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger returnedCount =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger errors =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static volatile String lastPageHost = "-";
+
+    public static String webLoginSummary() {
+        return "opens=" + opens.get() + " pages=" + pages.get()
+                + " callbacks=" + callbacks.get() + " returned=" + returnedCount.get()
+                + " errors=" + errors.get() + " last=" + lastPageHost;
+    }
+
+    private static void notePageHost(String value) {
+        try {
+            String host = value == null ? null : Uri.parse(value).getHost();
+            if (host != null) lastPageHost = host;
+        } catch (RuntimeException ignored) {
+            // Diagnostics only.
+        }
+    }
     private WebView web;
     private TextView origin;
     private TextView error;
@@ -83,6 +113,8 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             return;
         }
         origin.setText(GameWebPolicy.origin(url));
+        opens.incrementAndGet();
+        notePageHost(url);
         web.loadUrl(url);
     }
 
@@ -141,24 +173,31 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
+                pages.incrementAndGet();
+                notePageHost(url);
                 origin.setText(GameWebPolicy.origin(url));
                 error.setVisibility(View.GONE);
             }
 
             @Override
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError sslError) {
+                errors.incrementAndGet();
                 handler.cancel();
                 showError(R.string.net_ssl);
             }
 
             @Override
             public void onReceivedError(WebView view, int code, String description, String failingUrl) {
+                errors.incrementAndGet();
                 showError(R.string.game_web_failed);
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError failure) {
-                if (request.isForMainFrame()) showError(R.string.game_web_failed);
+                if (request.isForMainFrame()) {
+                    errors.incrementAndGet();
+                    showError(R.string.game_web_failed);
+                }
             }
         });
     }
@@ -193,6 +232,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             case LOAD_WEB:
                 return false;
             case RETURNED_TO_GAME:
+                callbacks.incrementAndGet();
                 return true;
             case LOAD_FALLBACK:
                 if (++fallbackLoads <= 3) {
@@ -279,6 +319,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     private void markReturned() {
+        returnedCount.incrementAndGet();
         returned = true;
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
