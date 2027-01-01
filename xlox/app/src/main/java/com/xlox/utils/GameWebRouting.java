@@ -34,7 +34,7 @@ public final class GameWebRouting {
                     if (router.install(handler -> MetaCore.addServiceInterpreter(service, method, handler))) {
                         installed.add(key);
                     }
-                } catch (RuntimeException ignored) {
+                } catch (Throwable ignored) {
                     // Never log exception text: Android may include Intent data.
                     Log.w(TAG, "A game web routing hook was unavailable");
                 }
@@ -52,7 +52,22 @@ public final class GameWebRouting {
         install();
     }
 
+    /**
+     * Entry point used by the call router inside the game's process.
+     * Routing must never break the game's own startActivity call, so
+     * any failure here degrades to "unchanged" (null) instead of
+     * throwing into the game.
+     */
     private static Object redirect(Object argument) {
+        try {
+            return redirectInternal(argument);
+        } catch (Throwable t) {
+            Log.w(TAG, "Web routing check unavailable (" + t.getClass().getSimpleName() + ")");
+            return null;
+        }
+    }
+
+    private static Object redirectInternal(Object argument) {
         if (!(argument instanceof Intent)) return null;
         Intent original = (Intent) argument;
         Intent web = original;
@@ -108,7 +123,7 @@ public final class GameWebRouting {
         Intent routed = new Intent().setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))
                 .setAction(GameWebPolicy.ACTION).setData(web.getData())
                 .setFlags(original.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
-        // The choice screen may hand this exact start back to the engine
+        // The login screen may hand this exact start back to the engine
         // (cloned Facebook app login), so keep the original intent with it.
         routed.putExtra(GameWebLoginActivity.EXTRA_ORIGINAL_INTENT, web);
         return routed;

@@ -96,8 +96,11 @@ android {
         // saves (fsync + read-back + cross-process lock).
         // 4.5.3: Via first-run welcome pre-accepted (agreement2=1 seeded
         // into the clone's settings at setup), so web logins open directly.
-        versionCode 48
-        versionName '4.5.3'
+        // 4.5.4: crash-hardening for latest Android — routing never throws
+        // into the game, lazy WebView (FB/Via paths never create one),
+        // engine calls fail open on Throwable, setup verify memoization.
+        versionCode 49
+        versionName '4.5.4'
 
         vectorDrawables {
             useSupportLibrary true

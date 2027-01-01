@@ -323,3 +323,14 @@ shared_prefs via MetaStorageManager.obtainAppDataDir(VIA, 0) (+String
 overload fallback), called on every successful installVia path
 including the already-cloned setup pass. Fail-open: any failure keeps
 the manual tap. Version 4.5.3 (48).
+
+4.5.4 crash-hardening for latest Android (code 49): GameWebRouting.redirect
+wrapped so it can never throw into the game's startActivity; GameWebCallRouter
+fails open on redirector throwables and returns primitive defaults when
+unchained; GameWebLoginActivity creates its fallback WebView lazily
+(FrameLayout container) so FB/Via paths never touch WebView (a broken
+WebView provider can no longer break login), navigate() never throws
+into clients, engine calls catch Throwable; GuestApps.prepareLoginHelpers
+memoizes successful verification for 5 min per process (login-time ensure
+still verifies for real). Host app has no FGS/receivers; CI native-alignment
+gate covers 16KB page devices. Awaiting device test.

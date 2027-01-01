@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.SslErrorHandler;
@@ -20,6 +21,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -50,6 +52,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     public static final String EXTRA_ORIGINAL_INTENT = "com.xlox.extra.ORIGINAL_INTENT";
     private static boolean webViewPrepared;
     private WebView web;
+    private FrameLayout webContainer;
     private TextView origin;
     private TextView error;
     private LinearProgressIndicator progress;
@@ -79,14 +82,16 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         retryButton = findViewById(R.id.gameWebRetry);
         retryButton.setOnClickListener(v -> startFacebookFlow());
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
-        web = findViewById(R.id.gameWebView);
-        configureWebView();
-        web.setVisibility(View.GONE);
+        // The fallback WebView is created lazily (see ensureWebView): the
+        // common paths (cloned Facebook, cloned Via) never touch WebView
+        // at all, so a device with a broken/disabled WebView provider
+        // cannot break login before it even starts.
+        webContainer = findViewById(R.id.gameWebContainer);
         progress.setVisibility(View.INVISIBLE);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack();
+                if (web != null && web.canGoBack()) web.goBack();
                 else closeToGame();
             }
         });
@@ -94,7 +99,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         url = intent == null ? null : intent.getDataString();
         try {
             originalIntent = intent == null ? null : intent.getParcelableExtra(EXTRA_ORIGINAL_INTENT);
-        } catch (RuntimeException ignored) {
+        } catch (Throwable ignored) {
             originalIntent = null;
         }
         if (state != null || intent == null || !GameWebPolicy.ACTION.equals(intent.getAction())
@@ -184,9 +189,20 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         });
     }
 
-    /** true means consumed here. There is deliberately NO ACTION_VIEW/startActivity fallback. */
+    /** true means consumed here. Never throws into the WebView client. */
     private boolean navigate(String url) {
-        if (returned) return true;
+        try {
+            return navigateInternal(url);
+        } catch (Throwable t) {
+            Log.w(TAG, "Navigation handling failed (" + t.getClass().getSimpleName() + ")");
+            if (!isDestroyed() && !isFinishing()) showError(R.string.game_web_return_failed);
+            return true;
+        }
+    }
+
+    /** There is deliberately NO ACTION_VIEW/startActivity fallback. */
+    private boolean navigateInternal(String url) {
+        if (returned || web == null || isDestroyed() || isFinishing()) return true;
         GameWebNavigator.Decision decision = GameWebNavigator.navigate(url, new GameWebNavigator.Callbacks() {
             @Override
             public boolean forwardToGame(String value) {
@@ -194,7 +210,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                     Intent candidate = value.startsWith("intent:") ? Intent.parseUri(value, Intent.URI_INTENT_SCHEME)
                             : new Intent(Intent.ACTION_VIEW, Uri.parse(value));
                     return returnToVirtualGame(candidate);
-                } catch (Exception ignored) {
+                } catch (Throwable ignored) {
                     // Never log URI/exception text: it can contain OAuth tokens.
                     Log.w(TAG, "Virtual callback resolution failed");
                     return false;
@@ -252,7 +268,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
                 markReturned();
                 return true;
-            } catch (RuntimeException ignored) {
+            } catch (Throwable ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
             }
         }
@@ -273,7 +289,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
-        } catch (RuntimeException ignored) {
+        } catch (Throwable ignored) {
             Log.w(TAG, "Core login handoff unavailable");
             return false;
         }
@@ -322,7 +338,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private void startFacebookFlow() {
         statusPanel.setVisibility(View.VISIBLE);
         retryButton.setVisibility(View.GONE);
-        web.setVisibility(View.GONE);
+        hideWebView();
         setStatus(R.string.game_login_preparing_fb);
         progress.setIndeterminate(true);
         progress.setVisibility(View.VISIBLE);
@@ -355,7 +371,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private void startWebHelperFlow(boolean authLink) {
         statusPanel.setVisibility(View.VISIBLE);
         retryButton.setVisibility(View.GONE);
-        web.setVisibility(View.GONE);
+        hideWebView();
         setStatus(authLink ? R.string.game_login_preparing_web : R.string.game_login_opening_link);
         progress.setIndeterminate(true);
         progress.setVisibility(View.VISIBLE);
@@ -389,7 +405,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 markReturned();
                 finish();
                 return;
-            } catch (RuntimeException ignored) {
+            } catch (Throwable ignored) {
                 Log.w(TAG, "Facebook redispatch unavailable");
             }
         }
@@ -409,8 +425,35 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         statusPanel.setVisibility(View.GONE);
         progress.setIndeterminate(false);
         showError(R.string.game_login_helper_fallback);
+        if (!ensureWebView()) return;
         web.setVisibility(View.VISIBLE);
         web.loadUrl(url);
+    }
+
+    private void hideWebView() {
+        if (web != null) web.setVisibility(View.GONE);
+    }
+
+    /**
+     * Creates the fallback WebView on first actual need. Devices with a
+     * missing/disabled/broken WebView provider throw from the WebView
+     * constructor; that is caught here (the error text stays visible and
+     * Close still works) instead of crashing the login screen.
+     */
+    private boolean ensureWebView() {
+        if (web != null) return true;
+        try {
+            web = new WebView(this);
+            webContainer.addView(web, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } catch (Throwable t) {
+            Log.w(TAG, "Fallback WebView unavailable (" + t.getClass().getSimpleName() + ")");
+            web = null;
+            return false;
+        }
+        configureWebView();
+        web.setVisibility(View.GONE);
+        return true;
     }
 
     private void setStatus(int message) {
@@ -452,7 +495,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             if (MetaActivityManager.isAppRunning(GameLoginRouter.GAME, GameLoginRouter.USER)) {
                 MetaActivityManager.launchActivityExistingAppProcess(GameLoginRouter.GAME, GameLoginRouter.USER);
             }
-        } catch (RuntimeException ignored) {
+        } catch (Throwable ignored) {
             Log.w(TAG, "Could not foreground the existing virtual game");
         }
         finish();

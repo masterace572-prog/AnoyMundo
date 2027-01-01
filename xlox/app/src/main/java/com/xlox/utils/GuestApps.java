@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.StatFs;
+import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.core.content.pm.PackageInfoCompat;
@@ -133,6 +134,13 @@ public final class GuestApps {
     private static final List<Callback> VIA_WAITERS = new ArrayList<>();
     private static boolean facebookRunning;
     private static boolean viaRunning;
+    // Setup verification memo (this process only): both helpers were
+    // verified ready at these uptimes. prepareLoginHelpers (called on
+    // every home creation, incl. rotations) skips re-verification
+    // inside the TTL; login-time ensure* calls always verify for real.
+    private static final long PREPARE_MEMO_TTL_MS = 5L * 60L * 1000L;
+    private static volatile long facebookReadyAtMs = -PREPARE_MEMO_TTL_MS;
+    private static volatile long viaReadyAtMs = -PREPARE_MEMO_TTL_MS;
     private static Future<?> facebookFuture;
     private static Future<?> viaFuture;
     private static int facebookRun;
@@ -682,32 +690,41 @@ public final class GuestApps {
         Context app = context.getApplicationContext();
         SharedPreferences prefs = app.getSharedPreferences(
                 "guest_login_helpers", Context.MODE_PRIVATE);
-        ensureFacebook(app, new Callback() {
-            @Override
-            public void onReady() {
-                prefs.edit().putBoolean("facebook_ready", true).apply();
-                Log.i(TAG, "Facebook login helper ready");
-            }
+        long now = SystemClock.elapsedRealtime();
+        if (now - facebookReadyAtMs >= PREPARE_MEMO_TTL_MS) {
+            ensureFacebook(app, new Callback() {
+                @Override
+                public void onReady() {
+                    facebookReadyAtMs = SystemClock.elapsedRealtime();
+                    prefs.edit().putBoolean("facebook_ready", true).apply();
+                    Log.i(TAG, "Facebook login helper ready");
+                }
 
-            @Override
-            public void onFailed(Failure failure) {
-                prefs.edit().putBoolean("facebook_ready", false).apply();
-                Log.w(TAG, "Facebook pre-clone deferred (" + failure + ")");
-            }
-        });
-        ensureVia(app, new Callback() {
-            @Override
-            public void onReady() {
-                prefs.edit().putBoolean("via_ready", true).apply();
-                Log.i(TAG, "Via login helper ready");
-            }
+                @Override
+                public void onFailed(Failure failure) {
+                    facebookReadyAtMs = 0L;
+                    prefs.edit().putBoolean("facebook_ready", false).apply();
+                    Log.w(TAG, "Facebook pre-clone deferred (" + failure + ")");
+                }
+            });
+        }
+        if (now - viaReadyAtMs >= PREPARE_MEMO_TTL_MS) {
+            ensureVia(app, new Callback() {
+                @Override
+                public void onReady() {
+                    viaReadyAtMs = SystemClock.elapsedRealtime();
+                    prefs.edit().putBoolean("via_ready", true).apply();
+                    Log.i(TAG, "Via login helper ready");
+                }
 
-            @Override
-            public void onFailed(Failure failure) {
-                prefs.edit().putBoolean("via_ready", false).apply();
-                Log.w(TAG, "Via pre-clone deferred (" + failure + ")");
-            }
-        });
+                @Override
+                public void onFailed(Failure failure) {
+                    viaReadyAtMs = 0L;
+                    prefs.edit().putBoolean("via_ready", false).apply();
+                    Log.w(TAG, "Via pre-clone deferred (" + failure + ")");
+                }
+            });
+        }
     }
 
     /** Ensures a cloned Facebook app is ready; result arrives on the main thread. */

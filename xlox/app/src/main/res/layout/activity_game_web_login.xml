@@ -84,8 +84,10 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <android.webkit.WebView
-        android:id="@+id/gameWebView"
+    <!-- The fallback WebView is added lazily (see GameWebLoginActivity.ensureWebView):
+         the normal Facebook/Via paths never create a WebView at all. -->
+    <FrameLayout
+        android:id="@+id/gameWebContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />

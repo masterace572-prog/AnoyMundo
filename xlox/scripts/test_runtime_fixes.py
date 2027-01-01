@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 48', gradle)
-        self.assertIn("versionName '4.5.3'", gradle)
+        self.assertIn('versionCode 49', gradle)
+        self.assertIn("versionName '4.5.4'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -141,6 +141,19 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('obtainAppDataDir', guests)
         self.assertIn('agreement2', guests)
         self.assertIn('settings.xml', guests)
+        # Crash-hardening: routing fails open (never throws into the
+        # game), the fallback WebView is lazy (FB/Via paths never create
+        # one), and setup verification is memoized per process.
+        self.assertIn('redirectInternal',
+                      (JAVA / 'utils/GameWebRouting.java').read_text())
+        self.assertIn('defaultResult',
+                      (JAVA / 'utils/GameWebCallRouter.java').read_text())
+        login_activity = (JAVA / 'GameWebLoginActivity.java').read_text()
+        self.assertIn('ensureWebView', login_activity)
+        self.assertIn('gameWebContainer',
+                      (RES / 'layout/activity_game_web_login.xml').read_text())
+        self.assertNotIn('R.id.gameWebView', login_activity)
+        self.assertIn('PREPARE_MEMO_TTL_MS', guests)
         self.assertIn('R.string.game_login_no_space',
                       (JAVA / 'GameWebLoginActivity.java').read_text())
         identity = (JAVA / 'utils/DeviceIdentity.java').read_text()
