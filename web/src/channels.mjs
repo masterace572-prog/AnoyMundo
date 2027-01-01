@@ -1,8 +1,9 @@
-// Exactly two release channels. Licence keys, pricing and server settings stay shared.
-// Authority comes from the DB-protected owner identity, never display name or form flags.
+// Exactly one release channel: Anoy. Licence keys, pricing and server
+// settings stay shared. Authority comes from the DB-protected owner
+// identity, never display name or form flags. The discontinued KennyPvt
+// channel is refused everywhere (unknown-channel behaviour).
 export const CHANNELS = Object.freeze({
   anoy: Object.freeze({ id: 'anoy', name: 'Anoy', packageName: 'com.xlox', apkName: 'Anoy-XLOX-loader.apk' }),
-  kenny: Object.freeze({ id: 'kenny', name: 'KennyPvt', packageName: 'com.kennypvt', apkName: 'KennyPvt-loader.apk' }),
 });
 
 export function publicChannel(query) {
@@ -15,7 +16,7 @@ export function ownerChannel(user) {
   return Number(user?.level) === 1 && Object.hasOwn(CHANNELS, user?.owner_channel || '') ? user.owner_channel : null;
 }
 
-/** The unique, immutable original Owner is above the delegated Kenny Owner. */
+/** The unique, immutable original Owner. */
 export function isRealOwner(user) {
   return ownerChannel(user) === 'anoy';
 }
@@ -23,13 +24,13 @@ export function isRealOwner(user) {
 export function managedChannels(user) {
   const own = ownerChannel(user);
   if (!own || Number(user?.status) !== 1) return [];
-  return isRealOwner(user) ? ['anoy', 'kenny'] : [own];
+  return [own];
 }
 
 /**
- * Anoy may explicitly select either fixed channel; Kenny can select only Kenny.
- * Missing selectors retain the actor's own channel for old scripts. Conflicting,
- * duplicate, null, array, object and unknown selectors always fail closed.
+ * The Owner may explicitly select the Anoy channel. Missing selectors retain
+ * the actor's own channel for old scripts. Conflicting, duplicate, null,
+ * array, object and unknown selectors always fail closed.
  */
 export function assertWriteChannel(user, body = {}, query = null) {
   const allowed = managedChannels(user);
@@ -53,7 +54,8 @@ export function releasePageContext(user, query, path) {
     releaseChannel: channel,
     releaseBrand: CHANNELS[channel].name,
     releasePath: path,
-    releaseChoices: isRealOwner(user) ? managedChannels(user).map(id => ({
+    // A channel switcher only makes sense with more than one channel.
+    releaseChoices: managedChannels(user).length > 1 ? managedChannels(user).map(id => ({
       id, name: CHANNELS[id].name, selected: id === channel,
     })) : null,
   };

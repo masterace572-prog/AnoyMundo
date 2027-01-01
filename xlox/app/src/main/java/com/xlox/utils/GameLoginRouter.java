@@ -49,12 +49,17 @@ public final class GameLoginRouter {
         }
         String scheme = uri.getScheme();
         if ("fbconnect".equals(scheme)) return Result.LEGACY;
-        if (!("imobile1450".equals(scheme) || "tencent1106545419".equals(scheme)
-                || "twittersdk".equals(scheme))) return Result.IGNORED;
+        if (!("imobile1450".equals(scheme) || "tencent1106545419".equals(scheme))) return Result.IGNORED;
         if (uri.isOpaque() || uri.getRawAuthority() == null || uri.getRawUserInfo() != null) {
             return Result.IGNORED;
         }
-        if (!container.isRunning()) return Result.NO_RUNNING_GAME;
+        // Deliberately no isRunning() gate: a browser round-trip can idle-kill
+        // the guest process, and silently dropping the return is exactly the
+        // "logged in but nothing happens in game" failure. The game's OAuth
+        // request state persists in its own storage, so forwarding anyway is
+        // safe: launchIntent cold-starts the guest handler, which completes
+        // the login from the callback URI. NO_RUNNING_GAME stays in the enum
+        // for log compatibility but is no longer produced here.
         // Air's OAuth contracts are not guessed from BGMI's. If both run,
         // reject this unbound legacy return rather than send Air data to BGMI.
         // BGMI's private, explicitly scoped WebView return path is unaffected.

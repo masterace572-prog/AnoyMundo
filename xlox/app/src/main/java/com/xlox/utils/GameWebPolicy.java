@@ -9,6 +9,17 @@ public final class GameWebPolicy {
 
     private GameWebPolicy() { }
 
+    /** Any loadable web page (http/https with a host). */
+    public static boolean isWebPage(String value) {
+        return isHttps(value) || isHttp(value);
+    }
+
+    private static boolean isHttp(String value) {
+        URI uri = parse(value);
+        return uri != null && "http".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null
+                && !uri.getHost().isEmpty() && uri.getRawUserInfo() == null && !uri.isOpaque();
+    }
+
     /** Only pass GAME as verifiedVirtualPackage after resolving the actual virtual activity. */
     public static boolean contain(String action, String url, String verifiedVirtualPackage) {
         return GameLoginRouter.VIEW.equals(action)
@@ -21,10 +32,8 @@ public final class GameWebPolicy {
         URI uri = parse(value);
         String host = uri.getHost().toLowerCase(java.util.Locale.US);
         String path = uri.getPath() == null ? "" : uri.getPath().toLowerCase(java.util.Locale.US);
-        boolean twitter = "twitter.com".equals(host) || host.endsWith(".twitter.com")
-                || "x.com".equals(host) || host.endsWith(".x.com");
-        if (twitter && (path.startsWith("/oauth/") || path.startsWith("/i/oauth")
-                || path.startsWith("/i/flow/login") || "/login".equals(path))) return true;
+        boolean facebook = "facebook.com".equals(host) || host.endsWith(".facebook.com");
+        if (facebook && (path.startsWith("/dialog/oauth") || "/login.php".equals(path))) return true;
         if (path.matches(".*/(?:web[-_]?login|web[-_]?auth|oauth|oauth2)(?:/.*)?")) return true;
         java.util.Set<String> keys = new java.util.HashSet<>();
         String query = uri.getRawQuery();

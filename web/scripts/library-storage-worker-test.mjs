@@ -13,7 +13,7 @@ async function fixture() {
   const client = createMemoryDb();
   client._store.client_release = [];
   client._store.library_storage_cleanup = [];
-  for (const channel of ['anoy', 'kenny']) {
+  for (const channel of ['anoy']) {
     const bytes = Buffer.from(`Offline binary fixture for ${channel}`);
     const path = `${channel}/releases/${crypto.randomUUID()}/libbgmi.zip`;
     await client.storage.from(LIBRARY_STORAGE_BUCKET).upload(path, bytes);
@@ -22,7 +22,7 @@ async function fixture() {
   }
   const retired = `anoy/releases/${crypto.randomUUID()}/libbgmi.zip`;
   await client.storage.from(LIBRARY_STORAGE_BUCKET).upload(retired, Buffer.from('obsolete fixture'));
-  client._store.client_release.push({ id: 3, channel: 'anoy', version: '0.1', storage_path: retired,
+  client._store.client_release.push({ id: 2, channel: 'anoy', version: '0.1', storage_path: retired,
     is_current: false, content_base64: Buffer.from('old embedded fixture').toString('base64') });
   const token = crypto.randomBytes(32).toString('hex');
   const counts = { client: 0, plan: 0, batch: 0, authorization: 0 };
@@ -61,7 +61,7 @@ test('the scheduled worker rejects public GETs, missing/malformed and incorrect 
   assert.equal((await f.request({}, crypto.randomBytes(32).toString('hex'))).status, 401);
   assert.equal(f.counts.client, 1); assert.equal(f.counts.authorization, 1);
   assert.equal(f.counts.plan, 0);
-  assert.equal(f.client._store.client_release[2].content_base64 != null, true);
+  assert.equal(f.client._store.client_release[1].content_base64 != null, true);
   assert.ok((await f.client.storage.from(LIBRARY_STORAGE_BUCKET).download(f.retired)).data);
 });
 
@@ -72,7 +72,7 @@ test('authenticated verification checks both current stored downloads and never 
   assert.equal(response.status, 200);
   const result = await response.json();
   assert.equal(result.ok, true);
-  assert.deepEqual(result.libraries.map(row => row.channel), ['anoy', 'kenny']);
+  assert.deepEqual(result.libraries.map(row => row.channel), ['anoy']);
   assert.ok(result.libraries.every(row => /^[a-f0-9]{64}$/.test(row.sha256) && row.bytes > 0));
   assert.equal(JSON.stringify(f.client._store.client_release), before);
   assert.equal(f.counts.plan, 0);
@@ -104,7 +104,7 @@ test('an unreadable/corrupt current library aborts explicit maintenance before o
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { ok: false });
   assert.equal(f.counts.plan, 0);
-  assert.notEqual(f.client._store.client_release[2].content_base64, null);
+  assert.notEqual(f.client._store.client_release[1].content_base64, null);
   assert.ok((await f.client.storage.from(LIBRARY_STORAGE_BUCKET).download(f.retired)).data);
 });
 

@@ -26,18 +26,19 @@ export async function registerFromReferral(code, details) {
   return referralTransaction(async () => {
     const { data: fresh, error: readError } = await db().from('referral_code').select('*').eq('id_reff', code.id_reff).maybeSingle();
     const level = Number(fresh?.level);
+    // Level-1 owner referrals no longer exist: there is exactly one Owner
+    // (the immutable Anoy account seeded outside referrals) and no second
+    // owner can ever be provisioned through registration.
     const owner = level === 1;
-    const expires = owner ? fresh?.invite_expires_at : fresh?.acc_expiration;
+    const expires = fresh?.acc_expiration;
     if (readError || !fresh || fresh.code !== code.code || fresh.used_by || fresh.revoked_at
-        || ![1, 2, 3].includes(level) || (expires && new Date(expires).getTime() <= Date.now())
-        || (owner && (fresh.owner_channel !== 'kenny' || !expires))
-        || (!owner && fresh.owner_channel != null)) return unavailable();
-    if (owner && db()._store.users.some(u => u.owner_channel === 'kenny')) return unavailable();
+        || owner || ![2, 3].includes(level) || (expires && new Date(expires).getTime() <= Date.now())
+        || fresh.owner_channel != null) return unavailable();
     const row = {
       username: details.username, fullname: details.fullname, email: details.email,
       password: details.password, user_ip: String(details.user_ip || '').slice(0, 155),
-      level, owner_channel: owner ? 'kenny' : null, saldo: owner ? 0 : Number(fresh.set_saldo),
-      status: 1, uplink: fresh.created_by, expiration_date: owner ? null : fresh.acc_expiration || null,
+      level, owner_channel: null, saldo: Number(fresh.set_saldo),
+      status: 1, uplink: fresh.created_by, expiration_date: fresh.acc_expiration || null,
       created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
     };
     const { data: inserted, error } = await db().from('users').insert(row).select('id_users').single();
@@ -49,7 +50,7 @@ export async function registerFromReferral(code, details) {
       if (index !== -1) db()._store.users.splice(index, 1);
       return unavailable();
     }
-    return { ok: true, user_id: inserted.id_users, ...(owner ? { channel: 'kenny' } : {}) };
+    return { ok: true, user_id: inserted.id_users };
   });
 }
 

@@ -133,7 +133,7 @@ public final class RuntimeFixesTest {
         });
 
         test("all supported game callback schemes preserve the complete return URI", () -> {
-            for (String scheme : new String[]{"twittersdk", "imobile1450", "tencent1106545419"}) {
+            for (String scheme : new String[]{"imobile1450", "tencent1106545419"}) {
                 Game game = new Game();
                 String uri = scheme + "://callback?oauth_token=fixture&oauth_verifier=fixture%2Bvalue#fragment";
                 require(game.route(uri) == GameLoginRouter.Result.FORWARDED);
@@ -145,10 +145,16 @@ public final class RuntimeFixesTest {
             require(game.route("fbconnect://cct.com.pubg.imobile?fixture=1") == GameLoginRouter.Result.LEGACY);
             require(game.resolutions == 0 && game.launches == 0);
         });
-        test("an absent/stopped game is never restarted for a login callback", () -> {
+        test("a stopped game still receives the login callback instead of dropping it", () -> {
+            // No isRunning() gate by design: a browser round-trip can
+            // idle-kill the guest process, and dropping the return was the
+            // "web login finished but nothing happened in game" failure.
+            // launchIntent cold-starts the guest handler, which completes
+            // the login from its own persisted OAuth state.
             Game game = new Game(); game.running = false;
-            require(game.route("twittersdk://callback?fixture=1") == GameLoginRouter.Result.NO_RUNNING_GAME);
-            require(game.resolutions == 0 && game.launches == 0);
+            require(game.route("imobile1450://callback?fixture=1") == GameLoginRouter.Result.FORWARDED);
+            require(game.resolutions == 1 && game.launches == 1);
+            require("imobile1450://callback?fixture=1".equals(game.returned));
         });
         test("outside apps and unexported/disabled game activities cannot receive a forwarded callback", () -> {
             for (GameLoginRouter.Target target : new GameLoginRouter.Target[]{
@@ -157,26 +163,27 @@ public final class RuntimeFixesTest {
                     new GameLoginRouter.Target(GameLoginRouter.GAME, "Login", true, false),
                     new GameLoginRouter.Target(GameLoginRouter.GAME, "", true, true)}) {
                 Game game = new Game(); game.target = target;
-                require(game.route("twittersdk://callback") == GameLoginRouter.Result.NO_HANDLER);
+                require(game.route("imobile1450://callback") == GameLoginRouter.Result.NO_HANDLER);
                 require(game.launches == 0);
             }
         });
         test("unrelated URLs, malformed data and non-VIEW intents are rejected", () -> {
-            for (String uri : new String[]{null, "", "not a uri", "https://twitter.com/oauth/authorize",
+            for (String uri : new String[]{null, "", "not a uri", "https://example.com/oauth/authorize",
                     "file:///data/private", "content://example/file", "intent://callback", "another://callback",
-                    "twittersdk:opaque", "twittersdk://user@callback", "twittersdk://callback?bad=%zz"}) {
+                    "twittersdk://callback?fixture=1",
+                    "imobile1450:opaque", "imobile1450://user@callback", "imobile1450://callback?bad=%zz"}) {
                 Game game = new Game();
                 require(game.route(uri) == GameLoginRouter.Result.IGNORED);
                 require(game.launches == 0 && game.resolutions == 0);
             }
             Game game = new Game();
-            require(GameLoginRouter.route("android.intent.action.SEND", "twittersdk://callback", game)
+            require(GameLoginRouter.route("android.intent.action.SEND", "imobile1450://callback", game)
                     == GameLoginRouter.Result.IGNORED);
             require(game.launches == 0);
         });
         test("oversized callback URIs are refused before touching the container", () -> {
             Game game = new Game();
-            require(game.route("twittersdk://callback?" + new String(new char[17 * 1024]).replace('\0', 'x'))
+            require(game.route("imobile1450://callback?" + new String(new char[17 * 1024]).replace('\0', 'x'))
                     == GameLoginRouter.Result.IGNORED);
             require(game.resolutions == 0);
         });

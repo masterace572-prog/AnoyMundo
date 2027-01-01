@@ -36,11 +36,13 @@ import net_62v.external.MetaPackageManager;
 
 /**
  * A game-initiated web page stays in this non-exported loader activity. Its
- * callback is resolved against the virtual game, never Android's outside-app
- * resolver. No JavaScript interface, token parsing, URL logging or SSL bypass.
+ * callback is delivered to the game's resolved handler inside the virtual
+ * game, with the compiled core intermediary as fallback. No JavaScript
+ * interface, token parsing, URL logging or SSL bypass.
  */
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
+    private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
     private static boolean webViewPrepared;
     private WebView web;
     private TextView origin;
@@ -48,7 +50,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private LinearProgressIndicator progress;
     private boolean returned;
     private int fallbackLoads;
-
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -211,25 +212,94 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
-        if (!MetaActivityManager.isAppRunning(GameLoginRouter.GAME, GameLoginRouter.USER)) return false;
+        // Loader-cloned delivery first: resolve the game's own callback
+        // handler and start it explicitly. The container's hooked activity
+        // service stub-wraps explicit guest components, so the return
+        // reaches the game SDK handler inside the virtual process
+        // (cold-starting it when the browser round-trip idle-killed the
+        // guest). The core intermediary remains the fallback for returns
+        // the container cannot resolve to a guest handler.
+        ComponentName target = resolveGuestHandler(data, component);
+        if (target != null) {
+            try {
+                Intent scoped = new Intent(Intent.ACTION_VIEW, data);
+                scoped.setComponent(target);
+                copyPrimitiveExtras(candidate, scoped);
+                scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
+                markReturned();
+                return true;
+            } catch (RuntimeException ignored) {
+                Log.w(TAG, "Direct guest launch unavailable");
+            }
+        }
+        // Core-owned delivery: hand the return to the engine intermediary,
+        // which resolves the guest handler and wraps it in the engine's
+        // internal stub dispatch (binder token + base bundle). The
+        // intermediary also copes with a guest process that was
+        // idle-killed during web auth: it cold-starts the handler itself.
+        try {
+            Intent handoff = new Intent(Intent.ACTION_VIEW, data)
+                    .setClassName(this, CORE_INTERMEDIARY);
+            if ("fbconnect".equals(data.getScheme())) {
+                copyPrimitiveExtras(candidate, handoff);
+            } else {
+                Intent inner = new Intent(Intent.ACTION_VIEW, data);
+                if (component != null) inner.setComponent(component);
+                copyPrimitiveExtras(candidate, inner);
+                handoff.putExtra(Intent.EXTRA_INTENT, inner);
+            }
+            startActivity(handoff);
+        } catch (RuntimeException ignored) {
+            Log.w(TAG, "Core login handoff unavailable");
+            return false;
+        }
+        markReturned();
+        return true;
+    }
 
-        Intent scoped = new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
-                .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
-        ActivityInfo target = component == null ? MetaPackageManager.resolveActivityInfo(scoped)
-                : MetaPackageManager.resolveActivityInfo(component);
-        if (target == null || !GameLoginRouter.GAME.equals(target.packageName) || !target.enabled || !target.exported) return false;
-        scoped.setComponent(new ComponentName(target.packageName, target.name));
-        copyPrimitiveExtras(candidate, scoped);
-        scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
+    /**
+     * Resolves the game's own callback handler for a return. Guest
+     * SDK activities commonly declare only DEFAULT (not BROWSABLE),
+     * so the probes degrade from strict to loose instead of failing
+     * the return outright.
+     */
+    private ComponentName resolveGuestHandler(Uri data, ComponentName component) {
+        if (component != null) {
+            ActivityInfo info = MetaPackageManager.resolveActivityInfo(component);
+            return isGuestHandler(info) ? component : null;
+        }
+        Intent[] probes = new Intent[] {
+                new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addCategory(Intent.CATEGORY_DEFAULT),
+                new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
+                        .addCategory(Intent.CATEGORY_DEFAULT),
+                new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME),
+        };
+        for (Intent probe : probes) {
+            ActivityInfo info = MetaPackageManager.resolveActivityInfo(probe);
+            if (isGuestHandler(info)) {
+                return new ComponentName(info.packageName, info.name);
+            }
+        }
+        return null;
+    }
+
+    private static boolean isGuestHandler(ActivityInfo info) {
+        return info != null && GameLoginRouter.GAME.equals(info.packageName)
+                && info.enabled && info.exported && info.name != null;
+    }
+
+    private void markReturned() {
         returned = true;
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
-        Log.i(TAG, "Web login return sent to the running virtual game");
+        Log.i(TAG, "Web login return dispatched to the game");
         // Dispatch is not proof of provider authentication: do not fabricate
         // RESULT_OK or finish before the game's callback activity can run.
         // Close only after the virtual game actually takes this screen away.
-        return true;
     }
 
     /** intent:// callbacks can carry provider data in primitive extras; never copy grant flags or parcelables. */

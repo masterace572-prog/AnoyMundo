@@ -45,8 +45,6 @@ jobs:
       - name: Newest release asset passes the panel's link check
         id: latest
         run: node scripts/verify-apk-link.mjs --latest
-      - name: KennyPvt asset also passes the panel link check
-        run: node scripts/verify-apk-link.mjs --channel=kenny --latest
       - name: Bad links are refused
         run: |
           node scripts/verify-apk-link.mjs --bad \
@@ -98,7 +96,7 @@ jobs:
           OLD=$((UPDATE_CODE - 1))
           echo "OLD_CODE=$OLD" >> "$GITHUB_ENV"
           set +e
-          ./gradlew :app:assembleAnoyDebug -PanoyQaVersionCode=$OLD --no-daemon > /tmp/assemble.log 2>&1
+          ./gradlew :app:assembleAnoylv10Debug -PanoyQaVersionCode=$OLD --no-daemon > /tmp/assemble.log 2>&1
           rc=$?
           tail -30 /tmp/assemble.log
           [ $rc -eq 0 ] || { grep -E "error:|What went wrong" /tmp/assemble.log | head -20 | sed 's/^/::error::/'; exit $rc; }
@@ -131,7 +129,7 @@ jobs:
           adb shell settings put global transition_animation_scale 0.0 || true
           adb shell settings put global animator_duration_scale 0.0 || true
 
-          APK=$(ls app/build/outputs/apk/anoy/debug/*.apk | head -1)
+          APK=$(ls app/build/outputs/apk/anoylv10/debug/*.apk | head -1)
           # The app ships arm64-v8a native code only; this emulator is x86_64.
           # As in ui_screenshots.sh, install an ABI-neutral copy re-signed with
           # a throwaway key (every JNI call is guarded; the update flow is Java).

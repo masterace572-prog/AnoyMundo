@@ -19,7 +19,7 @@ experiments remain available in history, not in the active application.
 
 ## Restored behavior
 
-- Both Anoy and KennyPvt use the original package-scoped normal APK + OBB flow:
+- Anoy uses the original package-scoped normal APK + OBB flow:
   inspect and verify/copy the selected game's OBB, then obtain the original SDK's
   splash launch intent. No custom split staging/import or native-copy repair runs.
 - Air displays **Coming soon** and is disabled when its own usable
@@ -96,10 +96,9 @@ Their published SHA-256 values are:
 
 ```text
 7342e7fb67c0f127b51bafdbfde077a0af80101c5d47fc036c250b056b44489e  Anoy-XLOX-loader.apk
-0c1c11737776a49c66b7ffe7607b504fc7c71df9a30f1fa39b187d5a28a7c438  KennyPvt-loader.apk
 ```
 
-Install the matching brand over an experimental code-21 APK if returning to
+Install the Anoy APK over an experimental code-21 APK if returning to
 this baseline; **never uninstall or clear app/container data**. The updater's
 strictly-greater-versionCode rule remains unchanged, so it will not automatically
 offer a different code-21 APK to a code-21 installation. Existing code-20 users

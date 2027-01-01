@@ -1,0 +1,233 @@
+# Project memory — permanent rules
+
+Saved once, followed on every later change. If a request conflicts with a rule
+here, flag the conflict instead of silently breaking the rule.
+
+## UI is inviolable — match it, never reinvent it
+
+The shipped UI was carefully approved screen by screen. New features must look
+like they were always part of the app:
+
+- Sheets: `@style/Sheet.Draggable` root, `SheetHandle`, `Text.TitleM` header
+  with the `@+id/sheetClose` close button (wired centrally by `Ui.sheet()` —
+  do not wire it per caller), `bg_well` cards, `Row.Dashboard` rows with
+  `RowDivider` between them.
+- Buttons: `Widget.Anoy.Button.Sheet` (primary), `Widget.Anoy.Button.Exit`
+  (danger/secondary), `Widget.Anoy.Button.Control` (neutral/cancel).
+- Text: existing `Text.*` styles only (`Text.Mono.Key` for IDs/keys,
+  `Text.Caption` for status lines, `Text.BodyS` for sheet messages).
+- Spacing: existing `space_*` dimens only. No raw framework widgets, no
+  unstyled Material defaults, no one-off colours/fonts/radii.
+- Feedback: `Ui.snackbar(...)` for transient messages, bottom sheets for
+  confirmations (mirror `confirmSignOut()`), `Ui.tap/confirm` haptics.
+- Strings: add to `xlox/app/src/main/res/values/strings.xml`, never
+  hardcoded in Java. There is a single brand (Anoy); both build variants
+  share the same resources.
+- Before pushing Android UI changes, run `ui_quality_gate.py` and
+  `check_branding.py` (CI runs both anyway).
+
+## In-container hooks fail open, always
+
+- Anything installed in the virtual game process (`BoxApplication` callbacks,
+  `utils/Game*Routing`-style classes) must be wrapped so a failure logs and
+  leaves the original SDK behaviour untouched. A hook may never block or
+  crash the game launch.
+- Prefer the Mundo public API (`MetaCore.addServiceInterpreter` chaining)
+  over reflection into the closed AAR. The one sanctioned exception is
+  `xlox/scripts/patch_mundo_gate.py` (see "Mundo native delivery gate"
+  below): it flips five asserted bytecode sites in each Mundo AAR. Any
+  other AAR change must update the pinned SHA-256 values in
+  `test_runtime_fixes.py` in the same commit.
+- Log only class/message kinds — never Intent data, keys, or user content.
+
+## Hard limits (from REPO_MAP.md — never change casually)
+
+- Licensing protocol and `POST /connect`; JNI/native contract
+  (`jni/`, `panel_config.h`); launch flow and OBB copy; container SDK;
+  `targetSdk 28`, `minSdk 21`; application IDs and the signing key.
+- Two and only two immutable Owner channels; CI never publishes to the panel
+  or promotes a live release by itself.
+
+## Working habits
+
+- Mirror the neighbouring code's style (helpers in `utils/`, state through
+  `Prefs` or a small dedicated class, `Log` tags per class).
+- Every new util gets a Robolectric unit test under `xlox/app/src/test/`.
+- Version bumps (`versionCode`/`versionName`) happen at release time, not
+  while a feature is being device-tested.
+- Cross-process state (host ↔ virtual game process) must be read fresh from
+  disk each time — SharedPreferences in-memory copies are per-process.
+
+## Mundo native delivery gate (34597 / 15699) — login returns
+
+Reverse-engineered from the compiled AARs (disassembly of the
+`date_24323` engine classes):
+
+- Every activity-launch wrap (`(Intent,String,IBinder,ActivityInfo)`),
+  the stub-pool allocator `(String,String,String)`, one `(String,I)I`
+  helper, and the `()Z` flag getters are gated on
+  `Boolean.parseBoolean(MNative.get(<gate>, null).toString())`:
+  gate **34597** (normal core, `ldc`) / **15699** (lv10, `sipush`);
+  class resolution uses **34604**/**15706** with hex keys.
+- A null/non-"true" answer makes the wrap return **null**; callers
+  (`i6`-family `(Intent,String)V` helper, `MundoIntermediary` launch
+  helper) silently return without starting anything. This is why
+  FB/Twitter web-login completed in the browser but nothing landed in
+  BGMI, on both flavors, with no crash or log.
+- `xlox/scripts/patch_mundo_gate.py` flips each gate `ifne` to an
+  unconditional `goto` past the null/-11 return and turns the `()Z`
+  getters into `iconst_1; ireturn`. It asserts the exact bytes at every
+  site and aborts on drift; `--check` verifies a patched AAR.
+  `test_runtime_fixes.py` enforces both the pinned AAR hashes and the
+  `--check` verification.
+- Delivery chain after the fix: app WebView return → core-owned
+  `FBLoginAbility` alias → `MundoIntermediary` (fbconnect direct,
+  others via `android.intent.extra.INTENT`) → `i6` wrap → stub
+  `ActivityInfo` + binder transplant (`x0` extras
+  `mundo_base_bundle`/`mundo_base_string`) → guest activity.
+- Open item: the Facebook app's key-hash list must contain the release
+  signer's base64 SHA-1 (CI step "Print Facebook key hash for the
+  release signer") or Facebook itself rejects the login.
+- Provider auth can still escape as a Custom Tab **locked to the
+  browser package** (`setPackage("com.android.chrome")`): a
+  package-locked intent cannot be preempted by chooser priority or
+  manifest filters, and the compiled core's service-interpreter chain
+  does not reliably fire for it. `utils/ProviderLoginBinderProxy`
+  therefore wraps both activity managers — `IActivityManager`
+  (`gDefault`) and `IActivityTaskManager` (generic static-Singleton
+  scan; modern Android routes starts through `activity_task`) —
+  plus the `ServiceManager` binder cache, with reflective proxies
+  (installed from host startup,
+  virtual-process start, and post-init) and rewrites provider-entry
+  VIEW intents in `startActivity*` to the contained loader WebView,
+  delegating every other call untouched (the container's stub swap
+  still runs in the delegate). Fully reflective on purpose: the
+  compileSdk 36 stubs already changed the `Instrumentation` method
+  signatures, so subclassing them is not version-stable. Layer order:
+  binder-proxy intercept → AMS service-interpreter hook → manifest
+  catcher (`ProviderLoginCatcherActivity`, provider OAuth paths only)
+  → contained loader WebView (the built-in locked browser; no
+  external browser app is bundled or used for provider login) →
+  direct guest delivery (core intermediary fallback). Install
+  outcomes and intercept hits (host names only, never URLs) surface
+  via `ProviderLoginBinderProxy.statusSummary()` in
+  `LibManager.diagnostics()` and the `MAct` support sheet
+  ("Login fix:" line) for on-device diagnosis; the proxy is also
+  re-asserted immediately before every game launch in `MAct`.
+  On-device evidence (Android 17 / API 37, SM-S921B): proxies
+  installed (`already`) yet zero hits — the container core can
+  capture the real service before the wrap, so
+  `utils/ProviderLoginInstrumentation` adds the same rewrite at
+  `execStartActivity` (runtime-probed reflective delegate; the
+  compileSdk 36 stubs no longer expose it). Status is persisted to
+  `login_fix_status.txt` (process name + pid + counters) so the host
+  support sheet can report the guest process state: `seen/view`
+  hosts distinguish "never reached the funnel" from policy misses.
+  Device evidence round 2 (same device): guest process
+  `com.pubg.imobile` reported all layers `already` with hits/view
+  still zero — the core captured the real services before the wraps.
+  Both layers therefore also splice into delegate fields of proxies
+  the core already installed (order-independent), and the status
+  line carries outermost chain class names (`ichain`/`achain`).
+  Device evidence round 3: `ichain=w achain=$Proxy12`, still
+  hits/view zero — `w` is not in either Mundo AAR (guest-SDK/core
+  dex loaded at runtime) and late init overwrites one-shot wraps
+  (presence in a delegate field does not guarantee invocation).
+  Round 3: instrumentation always takes the outermost slot and a
+  1s guard thread in the guest process re-asserts all layers plus
+  periodic service-interpreter re-chaining; status gains `re=`
+  (wrap-event count) and depth-4 chain walks.
+  Device evidence round 4: `proc=com.xlox:stub2 ... ichain=w
+  achain=$Proxy15>出击>$Proxy4 re=2 hits=0`. Root causes found:
+  (1) release R8 renamed ProviderLoginInstrumentation to `w` and
+  renamed its hidden execStartActivity override, so ART never
+  dispatched to it (superclass impl ran) — fixed with a proguard
+  keep; (2) the engine handler (`出击`) translates intents before
+  delegating, so surgery inside its delegate only saw translated
+  stub intents — services now always take the outermost singleton
+  slot, guard thread restores within 1s.
+  Device evidence round 5: guest proc, `ichain=
+  ProviderLoginInstrumentation` (keep works), `view=in-comm1.globh.com`
+  hits=0 — funnels fire for some HTTPS VIEWs but no login intent
+  matched/was seen. Round 5 adds shape diagnostics: `starts=`
+  (ATM/AMS handler count), `execs=` (instrumentation dispatch
+  count), `seen=<action>/<scheme>/<host>/<targetPkg>` for the last
+  externally-visible start (host/package only, never path/query).
+  Device evidence round 6: guest `seen=VIEW/https/
+  in-comm1.globh.com/com.android.chrome starts=6 execs=3 hits=0` —
+  Chrome-targeted VIEW starts DO traverse both funnels, but the
+  SDK broker host is no provider domain so policy passed it
+  through to Chrome. User directed full lock-in: no external
+  browser for guest web starts. Round 6: GameWebPolicy.
+  isLockedExternalWeb (known browser packages or untargeted
+  http/https VIEW, game-target excluded) applied in both the
+  proxy funnel and the service-interpreter layer; auth-entry
+  handling unchanged. FB/X clone parity via the same funnels.
+  Device evidence round 7: host proc `hits=14 ... seen=VIEW/https/
+  in-comm1.globh.com/com.xlox` — lock-in works, external web starts
+  now target the loader instead of Chrome. Round 7 adds WebView
+  flow counters (opens/pages/callbacks/returned/errors/last host)
+  via GameWebLoginActivity.webLoginSummary(), shown as a `Web
+  login:` support line, to verify the return dispatch completes
+  the sign-in inside the cloned game.
+
+ROUND8: device `Web login: opens=5 pages=6 callbacks=5 returned=5
+errors=0 last=in-comm1.globh.com`, game still not logged in. Pages
+never left the broker host: https broker redirects were consumed
+as callbacks (mayBeCallback allows https) and dispatched returns
+before the provider page loaded. Fix: http/https always LOAD_WEB
+in the loader WebView (isWebPage guard in GameWebNavigator); only
+app-scheme callbacks forward to the game. Summary gains direct=/
+inter= delivery counters and cb=<scheme>://<host> last-callback
+shape. GameWebFlowTest updated accordingly.
+
+ROUND9: device `opens=1 pages=6 callbacks=1 returned=1 direct=0
+inter=1 cb=itoptwitter1450://twitter-auth` — real X callback
+scheme is itoptwitter1450 (not twittersdk), direct probe missed
+(BROWSABLE category), intermediary handoff taken. Round 9:
+multi-probe guest-handler resolution (BROWSABLE+DEFAULT, DEFAULT
+only, unpackaged) with probe=ok1/ok2/ok3/none diagnostic; direct
+delivery first when a handler resolves, intermediary fallback.
+
+ROUND10: device `cb=itoptwitter1450://twitter-auth probe=none
+direct=0 inter=1`, game still not logged in. Full RE of the
+delivery chain (normal + lv10 AARs): MundoIntermediary dispatcher
+(EXTRA_INTENT inner + java.lang.String user extra, o5.query,
+single-candidate launch helper i6 wrap only when user non-null,
+multi-candidate AlertDialog), o5 core query (component static /
+package map / all-packages via Function4 e5 -> i0 impl y1 ->
+IntentResolver port v0 with scheme/type/action indexes), and
+MetaPackageManager.resolveActivityInfo delegating to the same o5
+query. Implicit query returns none for the SDK callback on device
+despite correct shapes. Round 10 restores the device-verified
+f4e6ec9 mechanism (resolve handler, explicit component,
+NEW_TASK|SINGLE_TOP, MetaActivityManager.launchIntent) with a
+proper resolution sweep: 7 intent-shape query variants with hit
+counts (q=), activity-list name scan fallback (act=/named=),
+probe= records the winning shape; intermediary remains fallback.
+Proper error handling: 7s watchdog after dispatch surfaces the
+existing styled error + new Try again button (same
+Widget.Anoy.Button.Text style) that reloads the initial login URL;
+close button unchanged.
+
+## 4.5.0 clean release (X/Twitter dropped, LV10 permanent)
+
+User decision: abandon all X/Twitter login work (rounds 3-10
+login-fix hacks never achieved device-verified in-game X login).
+Deleted: ProviderLoginBinderProxy, ProviderLoginInstrumentation,
+ProviderLoginCatcherActivity, browser-lock (isLockedExternalWeb/
+BROWSERS), resolution sweep + watchdog + diagnostics counters in
+GameWebLoginActivity, "Login fix:"/"Web login:" support lines.
+GameWebLoginActivity reverted to the clean baseline: resolve the
+guest handler (BROWSABLE+DEFAULT -> DEFAULT -> bare probes),
+primitive extras, NEW_TASK|SINGLE_TOP, delivery via
+MetaActivityManager.launchIntent(scoped, USER), core intermediary
+fallback for fbconnect. Twitter hosts/schemes removed from
+GameWebPolicy/GameLoginRouter/manifest alias; Facebook clone in
+the loader WebView is the baseline flow again.
+Removed the normal 'anoy' flavor + mundo-release.aar permanently:
+'anoylv10' is the only flavor (versionCode 45 / versionName 4.5.0).
+patch_mundo_gate.py is LV10-only (gate 15699 sipush). CI builds one
+signed APK; the release asset keeps the panel-expected name
+Anoy-XLOX-loader.apk (content is the LV10 build), so the panel
+update flow is unchanged. Device-ID changer untouched.

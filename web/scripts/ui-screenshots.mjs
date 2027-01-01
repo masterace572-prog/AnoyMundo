@@ -1,4 +1,4 @@
-import { ownerPassword, randomReferral } from './offline-fixtures.mjs';
+import { ownerPassword } from './offline-fixtures.mjs';
 // Captures the panel at desktop and phone sizes for visual review.
 // Runs in CI (.github/workflows/web-ui-qa.yml): starts the offline dev server
 // (memory DB), signs in as the Owner and saves PNGs to docs/ui-redesign/web.
@@ -15,13 +15,12 @@ const root = path.resolve(here, '..');
 const out = path.resolve(root, '..', 'docs', 'ui-redesign', 'web');
 mkdirSync(out, { recursive: true });
 
-const kennyReferral = randomReferral();
 const PORT = 3177;
 const BASE = `http://127.0.0.1:${PORT}`;
 const { chromium } = await import('playwright');
 
 const server = spawn(process.execPath, ['scripts/dev-server.mjs', '--memory'], {
-  cwd: root, env: { ...process.env, DB_DRIVER: 'memory', APK_VERIFY_STUB: '1', MEMORY_KENNY_REFERRAL: kennyReferral, PORT: String(PORT) }, stdio: 'inherit',
+  cwd: root, env: { ...process.env, DB_DRIVER: 'memory', APK_VERIFY_STUB: '1', PORT: String(PORT) }, stdio: 'inherit',
 });
 const stop = () => { try { server.kill('SIGTERM'); } catch { /* gone */ } };
 process.on('exit', stop);
@@ -253,7 +252,7 @@ try {
     }
     await ctx.close();
   }
-  await channelBrowserTests(browser, BASE, out, { kennyReferral });
+  await channelBrowserTests(browser, BASE, out);
   await browser.close();
 } finally {
   stop();

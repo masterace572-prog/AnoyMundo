@@ -2,7 +2,7 @@
 // user data, Storage bytes or signed URLs are written to logs.
 export const LIBRARY_STORAGE_BUCKET = 'loader-releases';
 export const LIBRARY_DOWNLOAD_GRACE_MS = 180_000; // signed downloads last 60s; allow an extra request/transfer margin
-const MANAGED = /^(anoy|kenny)\/(?:releases\/[a-f0-9-]{36}\/libbgmi\.zip|pending\/[a-f0-9-]{36})$/;
+const MANAGED = /^anoy\/(?:releases\/[a-f0-9-]{36}\/libbgmi\.zip|pending\/[a-f0-9-]{36})$/;
 export const isManagedLibraryPath = path => typeof path === 'string' && MANAGED.test(path);
 export function libraryUrlReferencesPath(url, path) {
   if (!path) return false;
@@ -20,7 +20,7 @@ export const storageResult = ({ data, error }) => {
   return typeof data === 'string' ? JSON.parse(data) : data;
 };
 export function validCleanupChannel(channel) {
-  if (channel !== null && !['anoy', 'kenny'].includes(channel)) throw new Error('Unknown release channel.');
+  if (channel !== null && channel !== 'anoy') throw new Error('Unknown release channel.');
 }
 
 export async function storageCleanupPlan(client, channel = null, apply = false) {

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 // Safe live checks: no Owner registration and NO publication/reset of a live
 // release. Only a private temporary Storage upload is created, then removed.
 export async function publicChannelChecks(request, ok) {
-  for (const channel of ['anoy', 'kenny']) {
+  for (const channel of ['anoy']) {
     const manifest = await request(`/api/lib/manifest?channel=${channel}`);
     ok(manifest.status === 200 && manifest.body?.ok === true && manifest.body.channel === channel,
       `${channel}: manifest explicitly identifies its own channel`);
@@ -44,12 +44,12 @@ export async function publicChannelChecks(request, ok) {
 
 export async function ownerStorageChecks(request, ok, base, { fetchImpl = globalThis.fetch } = {}) {
   const page = await request('/lib');
-  const channel = /data-release-channel="(anoy|kenny)"/.exec(String(page.body))?.[1];
+  const channel = /data-release-channel="(anoy)"/.exec(String(page.body))?.[1];
   ok(!!channel, 'signed-in release page derives a fixed Owner channel');
   if (!channel) return;
-  // Anoy is the Real Owner and CAN manage both real channels. Never probe
-  // authority by resetting a real release: that would change a live selection.
-  const selections = () => Promise.all(['anoy', 'kenny'].flatMap(name => [
+  // Never probe authority by resetting a real release: that would change a
+  // live selection.
+  const selections = () => Promise.all(['anoy'].flatMap(name => [
     `/api/lib/manifest?channel=${name}`, `/api/app/update?channel=${name}&code=0`,
   ]).map(async route => (await request(route)).body));
   const before = await selections();
@@ -90,6 +90,6 @@ export async function ownerStorageChecks(request, ok, base, { fetchImpl = global
   }
   const after = await selections();
   const unchanged = JSON.stringify(before) === JSON.stringify(after);
-  ok(unchanged, 'both live libraries and APK selections stay byte-for-byte unchanged during upload check');
+  ok(unchanged, 'the live library and APK selection stay byte-for-byte unchanged during upload check');
   return uploaded && cleaned && unchanged && forbidden.status === 403 && oversize.status === 400;
 }

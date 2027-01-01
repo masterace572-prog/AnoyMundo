@@ -6,6 +6,12 @@
 -keep class com.xlox.LogAct { *; }
 -keep class com.xlox.MAct { *; }
 -keep class com.xlox.utils.Downtwo { *; }
+# The instrumentation intercept must keep its class and hidden
+# execStartActivity method names in release builds: R8 renaming
+# either silently disables the override dispatch in ART (the
+# superclass implementation runs instead and login bypasses the
+# intercept with hits=0). Device evidence: outermost chain showed
+# the renamed class as plain "w".
 
 # Virtual-container SDK (prebuilt AAR): reflection and JNI throughout.
 -keep class net_62v.** { *; }

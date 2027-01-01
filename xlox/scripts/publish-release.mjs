@@ -5,8 +5,8 @@
  * PANEL_CHANNEL=anoy PANEL_ADMIN_USERNAME=Anoy PANEL_ADMIN_PASSWORD=... \
  *   node scripts/publish-release.mjs path/to/library.so 1.4
  *
- * For KennyPvt use PANEL_CHANNEL=kenny and that Owner's own credentials.
- * A channel mismatch is rejected by the panel, never silently redirected.
+ * Anoy is the only channel; a mismatch is rejected by the panel, never
+ * silently redirected.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const base = (process.env.PANEL_BASE_URL || 'https://anoymundo-panel.vercel.app'
 const input = process.argv[2];
 const version = (process.argv[3] || '1.0').trim();
 const channel = process.env.PANEL_CHANNEL || 'anoy';
-const username = process.env.PANEL_ADMIN_USERNAME || (channel === 'anoy' ? 'Anoy' : '');
+const username = process.env.PANEL_ADMIN_USERNAME || 'Anoy';
 const password = process.env.PANEL_ADMIN_PASSWORD;
 const MAX = 10 * 1024 * 1024;
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -25,7 +25,7 @@ const cookie = (res) => res.headers.getSetCookie().map(c => c.split(';')[0]).joi
 
 async function main() {
   if (!input) throw new Error('Usage: node scripts/publish-release.mjs <library.so|release.zip> [version]');
-  if (!['anoy', 'kenny'].includes(channel)) throw new Error('PANEL_CHANNEL must be anoy or kenny.');
+  if (channel !== 'anoy') throw new Error('PANEL_CHANNEL must be anoy.');
   if (!username || !password) throw new Error('Set PANEL_ADMIN_USERNAME and PANEL_ADMIN_PASSWORD for the channel Owner.');
   const bytes = fs.readFileSync(path.resolve(input));
   if (bytes.length < 64 || bytes.length > MAX) throw new Error('Choose a .so or ZIP between 64 bytes and 10 MiB.');

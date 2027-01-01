@@ -47,34 +47,46 @@ public final class GameWebFlowTest {
         test("a game HTTPS browser request is contained even with an explicit outside browser package", () -> {
             for (String target : new String[]{null, "com.android.chrome", "org.mozilla.firefox"}) {
                 require(GameWebPolicy.contain(GameLoginRouter.VIEW,
-                        "https://api.twitter.com/oauth/authenticate?oauth_token=fixture", target));
+                        "https://api.example.com/oauth/authenticate?oauth_token=fixture", target));
             }
         });
+        test("facebook and generic OAuth entry pages are contained, ordinary provider pages are not", () -> {
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://m.facebook.com/dialog/oauth/?client_id=fixture&redirect_uri=fbconnect%3A%2F%2Fsuccess", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://www.facebook.com/login.php?api_key=fixture&next=dialog%2Foauth", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://example.com/i/oauth2/authorize?client_id=fixture&redirect_uri=fixture%3A%2F%2Freturn&response_type=code&state=fixture", null));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://api.example.com/oauth/authenticate?oauth_token=fixture", null));
+            require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://www.facebook.com/photo/?fbid=fixture", null));
+            require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://example.com/someuser/status/123", null));
+        });
         test("existing game-owned embedded activities and unrelated actions are left alone", () -> {
-            require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://api.twitter.com/oauth/authenticate", GameLoginRouter.GAME));
-            require(!GameWebPolicy.contain("android.intent.action.SEND", "https://twitter.com", null));
-            require(!GameWebPolicy.contain(GameWebPolicy.ACTION, "https://twitter.com", null));
+            require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://api.example.com/oauth/authenticate", GameLoginRouter.GAME));
+            require(!GameWebPolicy.contain("android.intent.action.SEND", "https://example.com", null));
+            require(!GameWebPolicy.contain(GameWebPolicy.ACTION, "https://example.com", null));
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://www.pubgmobile.com/news", null));
             require(!GameWebPolicy.contain(GameLoginRouter.VIEW, "https://payments.example/checkout?order=fixture", null));
             require(GameWebPolicy.contain(GameLoginRouter.VIEW, "https://game.example/web_login?channel=fixture", null));
             require(GameWebPolicy.contain(GameLoginRouter.VIEW, "https://account.example/authorize?client_id=fixture&redirect_uri=fixture%3A%2F%2Freturn&response_type=code", null));
         });
         test("only well-formed HTTPS entry pages can reach the contained WebView", () -> {
-            for (String url : new String[]{null, "", "http://twitter.com", "https://user:pass@twitter.com", "https:opaque",
-                    "file:///data/private", "javascript:alert(1)", "intent://callback", "https://twitter.com/%zz"}) {
+            for (String url : new String[]{null, "", "http://example.com", "https://user:pass@example.com", "https:opaque",
+                    "file:///data/private", "javascript:alert(1)", "intent://callback", "https://example.com/%zz"}) {
                 require(!GameWebPolicy.contain(GameLoginRouter.VIEW, url, null));
             }
         });
         test("the visible origin never includes provider-token query, fragment, path or credentials", () -> {
-            String display = GameWebPolicy.origin("https://api.twitter.com/oauth/authenticate?oauth_token=fixture#private");
-            require(display.equals("https://api.twitter.com"));
-            require(GameWebPolicy.origin("https://user:pass@twitter.com").isEmpty());
+            String display = GameWebPolicy.origin("https://api.example.com/oauth/authenticate?oauth_token=fixture#private");
+            require(display.equals("https://api.example.com"));
+            require(GameWebPolicy.origin("https://user:pass@example.com").isEmpty());
             require(GameWebPolicy.origin("https://login.example:8443/path?fixture=1").equals("https://login.example:8443"));
         });
         test("ordinary provider-page navigation stays within WebView", () -> {
             Page page = new Page();
-            require(page.open("https://twitter.com/i/flow/login").action == GameWebNavigator.Action.LOAD_WEB);
-            require(page.calls == 1);
+            require(page.open("https://example.com/i/flow/login").action == GameWebNavigator.Action.LOAD_WEB);
+            require(page.calls == 0);
         });
         test("the actual game callback scheme is resolved dynamically, not guessed from three scheme names", () -> {
             Page page = new Page(); page.ownedByVirtualGame = true;
@@ -82,10 +94,13 @@ public final class GameWebFlowTest {
             require(page.open(original).action == GameWebNavigator.Action.RETURNED_TO_GAME);
             require(original.equals(page.received) && page.calls == 1);
         });
-        test("an HTTPS game App Link also returns to the virtual handler", () -> {
+        test("HTTPS navigation always loads in the WebView, even when a game handler exists", () -> {
+            // Device evidence: broker-to-provider https redirects were
+            // consumed as returns before sign-in could happen.
             Page page = new Page(); page.ownedByVirtualGame = true;
             require(page.open("https://game.example/return?state=fixture&code=fixture").action
-                    == GameWebNavigator.Action.RETURNED_TO_GAME);
+                    == GameWebNavigator.Action.LOAD_WEB);
+            require(page.calls == 0);
         });
         test("intent-style callbacks are consumed by virtual dispatch without an OS/outside-app fallback", () -> {
             Page page = new Page(); page.ownedByVirtualGame = true;
@@ -94,7 +109,7 @@ public final class GameWebFlowTest {
             require(page.received.equals(value) && page.calls == 1);
         });
         test("a browser fallback remains a WebView HTTPS load, never another Android activity", () -> {
-            Page page = new Page(); page.fallback = "https://twitter.com/oauth/authorize?oauth_token=fixture";
+            Page page = new Page(); page.fallback = "https://example.com/oauth/authorize?oauth_token=fixture";
             GameWebNavigator.Decision decision = page.open("intent://unavailable#Intent;end");
             require(decision.action == GameWebNavigator.Action.LOAD_FALLBACK && decision.fallback.equals(page.fallback));
             for (String unsafe : new String[]{"http://outside.example", "javascript:bad()", "https://u:p@outside.example", null}) {

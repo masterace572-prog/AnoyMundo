@@ -1,5 +1,14 @@
 # Anoy Loader — changelog
 
+## Unreleased — changeable game Android ID (device testing)
+
+- Settings > Device info now shows the Android ID the in-container game
+  presents. Change ID asks for a 10-second confirmation showing the current
+  and proposed IDs; confirming saves the new ID and the app restarts to
+  apply it (after the restart only the new ID is shown). Restore original
+  returns to the device's own ID. Default remains the original ID,
+  untouched.
+
 ## 2.4.4 — back to the 2.4.3 UI, BGMI only (versionCode 34)
 
 - Liquid Glass experiment fully removed; the app is exactly the 2.4.3 UI again.

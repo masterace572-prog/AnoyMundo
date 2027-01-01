@@ -510,7 +510,7 @@ public class LogAct extends AppCompatActivity {
 
     private void updateVersionFooter() {
         TextView footer = findViewById(R.id.versionFooter);
-        // Approved login footer: the app version only ("v2.4.4"). The library
+        // Approved login footer: the app version only (e.g. "v4.5.0"). The library
         // version belongs to the update gate, which reports it where it matters;
         // the sign-in screen carries one version, not two.
         footer.setText(getString(R.string.splash_version, BuildConfig.VERSION_NAME));

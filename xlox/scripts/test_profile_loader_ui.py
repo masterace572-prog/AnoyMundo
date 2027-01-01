@@ -35,8 +35,8 @@ class FrameStatsParserTest(unittest.TestCase):
         data += block('com.xlox/com.xlox.GameWebActivity', [row(3_000_000_000, 50_000_000)])
         self.assertEqual(parse_framestats(data)['rendered_frames'], 1)
 
-    def test_kenny_host_activity_uses_the_shared_java_namespace(self):
-        data = block('com.kennypvt/com.xlox.LogAct', [row(1_000_000_000, 16_000_000)])
+    def test_host_activity_uses_the_shared_java_namespace(self):
+        data = block('com.xlox/com.xlox.LogAct', [row(1_000_000_000, 16_000_000)])
         self.assertEqual(parse_framestats(data)['rendered_frames'], 1)
 
     def test_flagged_unfinished_and_malformed_rows_do_not_skew_the_measurement(self):

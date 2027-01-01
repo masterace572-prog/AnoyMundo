@@ -5,16 +5,16 @@ import { libraryStoragePlan, cleanLibraryStorage } from '../src/library-storage.
 import { verifyStoredLibraries } from '../src/library-storage-worker.mjs';
 
 const args = process.argv.slice(2);
-if (args.some(arg => !['--apply', '--channel=anoy', '--channel=kenny'].includes(arg))
+if (args.some(arg => !['--apply', '--channel=anoy'].includes(arg))
     || args.filter(arg => arg.startsWith('--channel=')).length > 1) {
-  console.error('Usage: npm run storage:cleanup -- [--apply] [--channel=anoy|kenny]');
+  console.error('Usage: npm run storage:cleanup -- [--apply] [--channel=anoy]');
   process.exit(1);
 }
 const apply = args.includes('--apply');
 const channel = args.find(arg => arg.startsWith('--channel='))?.split('=')[1] || null;
 try {
   const plan = await libraryStoragePlan({ channel });
-  console.log(JSON.stringify({ mode: apply ? 'apply' : 'dry-run', channel: channel || 'both', plan }));
+  console.log(JSON.stringify({ mode: apply ? 'apply' : 'dry-run', channel: channel || 'all', plan }));
   if (apply) {
     const before = await verifyStoredLibraries(db());
     const cleanup = await cleanLibraryStorage({ channel, maxBatches: 50 });

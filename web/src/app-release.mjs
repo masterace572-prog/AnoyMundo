@@ -232,7 +232,7 @@ export async function handleLatestBuild(res, channel = 'anoy') {
     }
     const build = pickLatestBuild(await r.json(), channel);
     if (!build) {
-      return sendJson(res, { ok: false, error: `No dual-brand GitHub release named loaders-v<version>-<code> with ${CHANNELS[channel].apkName} was found.` }, 404);
+      return sendJson(res, { ok: false, error: `No loaders-v<version>-<code> GitHub release with ${CHANNELS[channel].apkName} was found.` }, 404);
     }
     return sendJson(res, { ok: true, channel, ...build });
   } catch (error) {

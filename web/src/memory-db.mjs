@@ -11,7 +11,6 @@ const fixtureHash = value => crypto.createHash('md5').update(config.passwordSalt
 
 const seed = () => {
   const password = process.env.MEMORY_OWNER_PASSWORD;
-  const ownerReferral = process.env.MEMORY_KENNY_REFERRAL;
   return ({
   users: [{
     // Offline-only account; no production password or usable default.
@@ -29,11 +28,7 @@ const seed = () => {
   referral_code: [{
     id_reff: 1, code: 'f36d16b166f38a1a148a2069a74c866c', referral: 'WELCOME', level: 3,
     set_saldo: 1000, used_by: '', created_by: 'Anoy', acc_expiration: '2030-01-01T00:00:00Z', revoked_at: null,
-  }, ...(ownerReferral ? [{
-    id_reff: 2, code: fixtureHash(ownerReferral), referral: ownerReferral, level: 1,
-    owner_channel: 'kenny', set_saldo: 0, used_by: '', created_by: 'Anoy',
-    acc_expiration: null, invite_expires_at: new Date(Date.now() + 7 * 86400_000).toISOString(), revoked_at: null,
-  }] : [])],
+  }],
   feature: [{ id: 1, esp: 'on', item: 'on', silentaim: 'on', aim: 'on', bullettrack: 'on', memory: 'on', floating: 'on', setting: 'on' }],
   modname: [{ id: 1, modname: 'VIP MOD' }],
   onoff: [{ id: 1, status: 'off', myinput: '' }],
@@ -148,7 +143,7 @@ class Query {
         if (table === 'users' && this.store.users.some((u) => u.username.toLowerCase() === String(record.username).toLowerCase())) {
           return { data: null, error: { message: 'duplicate key value violates unique constraint "users_username_key"', code: '23505' }, count: null };
         }
-        if (table === 'users' && ((Number(record.level) === 1 && (record.expiration_date != null || !['anoy', 'kenny'].includes(record.owner_channel) || this.store.users.some(u => u.owner_channel === record.owner_channel))) || (Number(record.level) !== 1 && record.owner_channel))) {
+        if (table === 'users' && ((Number(record.level) === 1 && (record.expiration_date != null || record.owner_channel !== 'anoy' || this.store.users.some(u => u.owner_channel === record.owner_channel))) || (Number(record.level) !== 1 && record.owner_channel))) {
           return { data: null, error: { message: 'Owner channel is invalid or already occupied', code: '23505' }, count: null };
         }
         if (table === 'referral_code' && this.store.referral_code.some(r => r.code === record.code || r.referral.toLowerCase() === String(record.referral).toLowerCase())) {

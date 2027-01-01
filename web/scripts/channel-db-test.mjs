@@ -177,7 +177,7 @@ try {
   const legacySiteMigration = siteMigration.replace('not between 1 and 22020096', 'not between 1 and 11534336');
   await db.exec(legacySiteMigration);
   await verifyPublicationLimitMigration(publicationLimit, 'Real Owner + retention RPC');
-  await verifyLargeSqlPublication(call, anoy.id_users, 'kenny', 'Real Owner + retention RPC');
+  await verifyLargeSqlPublication(call, anoy.id_users, 'anoy', 'Real Owner + retention RPC');
   await db.exec(siteMigration); // fresh/idempotent installer must also keep the larger guard
   await db.exec(siteMigration);
   ok((await rows("select pg_get_functiondef('public.publish_library_release(integer,jsonb)'::regprocedure) as definition"))[0].definition.includes('not between 1 and 22020096'),
@@ -186,8 +186,8 @@ try {
   ok(JSON.stringify(appsBefore) === JSON.stringify(await rows('select * from public.app_release where is_current order by channel')), 'new site migration preserves both current app updates');
   ok((await rows('select password from public.users where username=$1', ['Anoy']))[0].password === before, 'Real Owner capability does not reset credentials or numeric billing role');
   ok(await call('authorized_release_channel', [anoy.id_users, '{}']) === 'anoy', 'old Real Owner scripts still default to Anoy');
-  ok(await call('authorized_release_channel', [anoy.id_users, '{"channel":"kenny"}']) === 'kenny', 'Real Owner may explicitly manage Kenny');
-  await rejects(() => call('authorized_release_channel', [kenny.id_users, '{"channel":"anoy"}']), 'delegated Owner cannot select the Real Owner channel');
+  await rejects(() => call('authorized_release_channel', [anoy.id_users, '{"channel":"kenny"}']), 'the discontinued Kenny channel can no longer be selected');
+  await rejects(() => call('authorized_release_channel', [kenny.id_users, '{"channel":"anoy"}']), 'a non-Anoy owner identity cannot select any channel');
   for (const value of ['{"channel":null}', '{"channel":"third"}', '{"channel":["anoy"]}', '{"channel":"kenny","owner_channel":"anoy"}']) {
     await rejects(() => call('authorized_release_channel', [anoy.id_users, value]), 'SQL refuses invalid/conflicting channel selectors');
   }
@@ -203,15 +203,17 @@ try {
   ok(JSON.stringify(snapshotBeforeFailure) === JSON.stringify(await rows('select id, is_current, content_base64 from public.client_release order by id')), 'failed publish cannot clear old bytes or change active releases');
   ok((await rows('select count(*)::int n from public.library_storage_cleanup'))[0].n === 0, 'failed publication creates no deletion jobs');
   const kennyLive = (await rows("select storage_path from public.client_release where channel='kenny' and is_current"))[0].storage_path;
-  ok((await pub(anoy.id_users, 'kenny', '0.2')).ok, 'Real Owner can publish Kenny library in the SQL transaction');
-  ok((await rows('select count(*)::int n from public.library_storage_cleanup where storage_path=$1 and deleted_at is null', [kennyLive]))[0].n === 1, 'successful replacement enqueues the previous file only after the new current exists');
+  await rejects(() => pub(anoy.id_users, 'kenny', '0.2'), 'the discontinued Kenny channel rejects library publication');
+  ok((await rows('select count(*)::int n from public.library_storage_cleanup where storage_path=$1 and deleted_at is null', [kennyLive]))[0].n === 0, 'rejected Kenny publication enqueues nothing and leaves the historical row untouched');
   ok((await rows("select content_base64 from public.client_release where channel='anoy' and is_current"))[0].content_base64 === originalInline, 'Kenny cleanup preserves Anoy current inline bytes');
+  const retiredPath = `anoy/releases/${crypto.randomUUID()}/libbgmi.zip`;
+  ok((await call('publish_library_release', [anoy.id_users, JSON.stringify({ channel: 'anoy', version: '3.0s', file_size: 100, sha256: 'a'.repeat(64), storage_path: retiredPath, game_version: '4.7.0' })])).ok, 'stored Anoy publication succeeds for retirement checks');
   ok((await pub(anoy.id_users, 'anoy', '3.1')).ok, 'Real Owner can still publish Anoy');
   ok((await rows("select count(*)::int n from public.client_release where not is_current and content_base64 is not null"))[0].n === 0, 'retired inline library payloads are cleared, audit rows retained');
   ok((await rows('select count(*)::int n from public.client_release where is_current'))[0].n === 2, 'one active release per channel remains');
-  await rejects(() => db.query('update public.client_release set is_current=true where storage_path=$1', [kennyLive]), 'a retired file cannot be reactivated during cleanup');
+  await rejects(() => db.query('update public.client_release set is_current=true where storage_path=$1', [retiredPath]), 'a retired file cannot be reactivated during cleanup');
   await rejects(() => call('publish_library_release', [anoy.id_users, JSON.stringify({ channel:'kenny', version:'99', file_size:100, sha256:'a'.repeat(64), storage_path:kennyLive })]), 'a queued/old path cannot be republished');
-  await rejects(() => call('publish_library_release', [anoy.id_users, JSON.stringify({ channel:'anoy', version:'99', external_url:'https://storage.example/storage/v1/object/sign/loader-releases/' + kennyLive + '?token=fixture' })]), 'retired objects cannot be revived through an external URL in the other channel');
+  await rejects(() => call('publish_library_release', [anoy.id_users, JSON.stringify({ channel:'anoy', version:'99', external_url:'https://storage.example/storage/v1/object/sign/loader-releases/' + retiredPath + '?token=fixture' })]), 'retired objects cannot be revived through an external URL');
   const livePaths = await rows('select storage_path from public.client_release where is_current');
   const pendingPath = `anoy/pending/${crypto.randomUUID()}`;
   const stalePath = `anoy/pending/${crypto.randomUUID()}`;
@@ -228,9 +230,9 @@ try {
   const currentKenny = livePaths.find(row => row.storage_path.startsWith('kenny/')).storage_path;
   const externalReference = 'https://storage.example/storage/v1/object/sign/loader-releases/' + currentKenny;
   ok((await call('publish_library_release', [anoy.id_users, JSON.stringify({channel:'anoy',version:'3.2',external_url:externalReference})])).ok, 'a live managed file may still be referenced by another active channel');
-  await pub(kenny.id_users,'kenny','0.3');
+  await rejects(() => pub(kenny.id_users, 'kenny', '0.3'), 'the discontinued Kenny owner cannot publish after retention tightening');
   ok(!(await rows('select * from public.library_storage_cleanup_batch(null,100)')).some(row => row.storage_path===currentKenny), 'an active cross-channel external reference prevents physical deletion');
-  ok((await app(anoy.id_users,'kenny',2)).ok, 'Real Owner can publish Kenny APK update');
+  await rejects(() => app(anoy.id_users, 'kenny', 2), 'the discontinued Kenny channel rejects APK publication');
   await rejects(() => app(kenny.id_users,'anoy',99), 'Kenny still cannot publish Anoy APK update');
   await rejects(() => app(anoy.id_users,'kenny',2), 'cross-channel authority never bypasses increasing version codes');
   const sitePermissions = await rows("select proname, has_function_privilege('anon',p.oid,'EXECUTE') a, has_function_privilege('authenticated',p.oid,'EXECUTE') u, has_function_privilege('service_role',p.oid,'EXECUTE') s from pg_proc p where proname in ('authorized_release_channel','plan_library_storage_cleanup','library_storage_cleanup_batch')");
@@ -284,7 +286,7 @@ try {
   const requestsBefore = (await rows('select count(*)::int n from net.offline_requests'))[0].n;
   ok(await call('request_library_storage_cleanup',['cleanup']) === null, 'idle scheduler sends no HTTP request or repeated downloads');
   ok((await rows('select count(*)::int n from net.offline_requests'))[0].n === requestsBefore, 'idle scheduling adds no Edge invocation or file egress');
-  const scheduledOrphan = `kenny/pending/${crypto.randomUUID()}`;
+  const scheduledOrphan = `anoy/pending/${crypto.randomUUID()}`;
   await db.query("insert into storage.objects(bucket_id,name,created_at) values('loader-releases',$1,now()-interval '2 days')",[scheduledOrphan]);
   ok(await call('request_library_storage_cleanup',['cleanup']) === null, 'expired orphan is queued automatically but not deleted inside grace');
   await db.query("update public.library_storage_cleanup set delete_after=now()-interval '1 second' where storage_path=$1",[scheduledOrphan]);
@@ -296,5 +298,23 @@ try {
   ok(JSON.stringify(await rows('select * from public.client_release order by id')) === releaseSnapshot
     && JSON.stringify(await rows('select * from public.users order by id_users')) === accountSnapshot
     && JSON.stringify(await rows('select * from public.app_release order by id')) === appSnapshot, 'scheduler setup and requests never change library metadata, accounts or APK selections');
+  // Discontinued KennyPvt channel removal: data deleted, constraints
+  // tightened to Anoy-only, owner-invite RPCs fail closed. Idempotent.
+  const removal = await fs.readFile(new URL('../../supabase/migrations/20261231_remove_kenny_channel.sql', import.meta.url), 'utf8');
+  await db.exec(removal);
+  await db.exec(removal); // deliberately re-run to verify idempotence
+  ok((await rows("select count(*)::int n from public.users where owner_channel='kenny'"))[0].n === 0, 'removal deletes the Kenny owner account');
+  ok((await rows("select count(*)::int n from public.users where level=1"))[0].n === 1, 'exactly one (Anoy) owner remains');
+  for (const [table, cond] of [['client_release', "channel='kenny'"], ['app_release', "channel='kenny'"], ['lib', "channel='kenny'"], ['library_storage_cleanup', "channel='kenny'"], ['referral_code', "owner_channel='kenny'"]]) {
+    ok((await rows(`select count(*)::int n from public.${table} where ${cond}`))[0].n === 0, `removal deletes every kenny row from ${table}`);
+  }
+  ok((await rows("select count(*)::int n from storage.objects where name like 'kenny/%'"))[0].n === 0, 'removal deletes kenny storage objects');
+  ok(!(await call('create_owner_invite', [anoy.id_users, 'd'.repeat(32), 'NEWOWN1'])).ok, 'owner invitations are fail-closed after removal');
+  ok(!(await call('register_owner_from_referral', ['d'.repeat(32), 'SecondBoss', 'Second Boss', 'boss@example.com', '$2a$08$' + 'x'.repeat(53), '127.0.0.1'])).ok, 'owner registration is fail-closed after removal');
+  await rejects(() => db.query("insert into public.users(username,password,level,owner_channel) values('BossTwo','hash',1,'kenny')"), 'users constraint rejects a kenny owner after removal');
+  await rejects(() => db.query("insert into public.client_release(channel,version,file_name,file_size,sha256,is_current,uploaded_by) values('kenny','9.9','libbgmi.so',1,'" + 'a'.repeat(64) + "',true,'Anoy')"), 'client_release constraint rejects the kenny channel after removal');
+  await rejects(() => call('authorized_release_channel', [anoy.id_users, '{"channel":"kenny"}']), 'channel authorization rejects kenny after removal');
+  await rejects(() => pub(anoy.id_users, 'kenny', '9.9'), 'library publication to kenny is rejected after removal');
+  ok((await rows("select count(*)::int n from public.client_release where channel='anoy' and is_current"))[0].n === 1, 'the Anoy current library survives removal');
   console.log(`\n${checks} PostgreSQL checks passed`);
 } finally { await db.close(); }

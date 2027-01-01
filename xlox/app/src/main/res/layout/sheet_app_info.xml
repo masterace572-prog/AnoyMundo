@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Approved "App info" sheet (Settings > App > App info):
-    panel [ App version | 2.4.4 ] [ Updates | Up to date ]
+    panel [ App version | 4.5.0 ] [ Updates | Up to date ]
     row "Check for app updates" + "Last checked ..." caption
     standalone "Open-source licences"
 

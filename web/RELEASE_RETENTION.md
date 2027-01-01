@@ -43,14 +43,16 @@ does not publish a replacement library or APK.
 
 ## Ownership
 
-- The two immutable Owner slots remain permanent, with their existing numeric
-  role, credentials and unlimited billing behavior.
-- **Anoy is Real Owner**: Library and App update offer an Anoy / KennyPvt switch.
-  Anoy can publish/manage either channel, including the correctly branded latest
-  GitHub APK lookup. Audit fields record the actual actor, not an impersonated user.
-- Kenny remains Owner of Kenny only. Both HTTP authorization and the publication
-  SQL functions reject Kenny targeting Anoy. Display names and form flags confer
-  no authority. Missing selectors preserve each Owner's previous default channel.
+- The single immutable Owner slot (Anoy) remains permanent, with its existing
+  numeric role, credentials and unlimited billing behavior. The discontinued
+  second channel/owner was removed on 2026-12-31
+  (`supabase/migrations/20261231_remove_kenny_channel.sql`).
+- **Anoy is the Owner**: Library and App update serve the one Anoy channel,
+  including the correctly branded latest GitHub APK lookup. Audit fields
+  record the actual actor, not an impersonated user. HTTP authorization and
+  the publication SQL functions reject unknown/discontinued channels and
+  non-owners targeting releases. Display names and form flags confer no
+  authority. Missing selectors default to the Owner's own channel.
 - Licence keys, devices, referrals, pricing and general settings stay shared.
 
 ## Retention and safety
@@ -124,16 +126,16 @@ Storage errors, acknowledgement retries, worker authentication, and scheduling.
 The scheduler's SQL control flow is exercised with offline extension stubs; live
 cron/HTTP behavior is checked separately during rollout.
 
-The existing offline Chromium browser flow also exercises Anoy publishing Kenny's
-library, the correctly branded latest-APK lookup, publishing/removing Kenny's APK,
-Kenny's restrictions, and desktop/390px phone layouts. It never uses live accounts.
+The existing offline Chromium browser flow also exercises Anoy publishing a
+20 MiB library, the correctly branded latest-APK lookup, publishing/removing
+the APK selection, discontinued-channel refusal, and desktop/390px phone
+layouts. It never uses live accounts.
 
 Optional operator CLI in the site's privately configured environment:
 
 ```sh
 npm run storage:cleanup                      # read-only plan
 npm run storage:cleanup -- --apply           # verify before/after; respect grace
-npm run storage:cleanup -- --apply --channel=kenny
 ```
 
 Database payload removal makes that space reusable; physical database size/quota
@@ -147,7 +149,7 @@ counters may lag autovacuum. It is distinct from reclaimed Storage bucket bytes.
   (27,361,931 bytes reclaimed from Storage).
 - 43 retired inline payloads (170,753,180 base64 bytes) were cleared; all 60
   release-history rows were retained. No current object entered the deletion queue.
-- Actual private downloads for Anoy 2.2 and Kenny 0.2 matched their saved length
+- Actual private downloads for Anoy 2.2 matched their saved length
   and SHA256 before and after cleanup. The authorized verification returned 200;
   the real unauthenticated worker POST returned 401.
 - The job remains enabled, has a confirmed successful automatic deletion run,

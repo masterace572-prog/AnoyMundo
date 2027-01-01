@@ -55,8 +55,8 @@ they had not exercised dragging the bottom control. This does not prove that it
 was the only cause on the user's physical phone.
 
 The expanded host suite has 28 navigation/presentation, 9 Login/Splash and 8 read-only OBB
-cases per Android version and brand: **180 checks total** across API 21/28 and
-Anoy/KennyPvt. It covers root-dispatched gestures, partial tracking, cancellation,
+cases per Android version and Anoy variant: **180 checks total** across API 21/28 and
+the old-mundo/lv10 variants. It covers root-dispatched gestures, partial tracking, cancellation,
 vertical scroll/button safety, both tap/drag directions, 2dp selector geometry,
 header wrapping, icon hit targets, long keys/large fonts, visibility semantics,
 font/selection/IME stability, status reuse, Splash frame properties and reduced
@@ -71,9 +71,9 @@ python3 -B scripts/test_runtime_fixes.py
 python3 -B scripts/test_profile_loader_ui.py  # parser fixtures, NOT a measurement
 python3 -B scripts/prepare_robolectric.py --dir ../.cache/xlox-robolectric
 export XLOX_ROBOLECTRIC_DIR="$(cd ../.cache/xlox-robolectric && pwd)"
-./gradlew :app:testAnoyDebugUnitTest :app:testKennyDebugUnitTest \
-  :app:assembleAnoyRelease :app:assembleKennyRelease \
-  :app:lintAnoyRelease :app:lintKennyRelease --no-daemon
+./gradlew :app:testAnoyDebugUnitTest :app:testAnoylv10DebugUnitTest \
+  :app:assembleAnoyRelease :app:assembleAnoylv10Release \
+  :app:lintAnoyRelease :app:lintAnoylv10Release --no-daemon
 ```
 
 A `[verify-2.4.3]` push runs both brands' tests/build/lint/compiled APK/signature
@@ -103,18 +103,17 @@ that publication does not change live panel selections or certify device FPS.
 source **`5e15155fb476402c4eaf092762641e583ef797c8`**, passed. Build job
 **138581657343**, panel checks **138581370733**:
 
-- **176/176** host Android checks; zero failures, errors or skips. Both brands'
+- **176/176** host Android checks; zero failures, errors or skips. Both variants'
   suites were present and enforced, including the previously failing capsule
   gesture and the explicit large-status wrap case. The wrap fixture supplies
   intrinsic width minima because host legacy glyph metrics are not phone metrics.
 - Both release APKs assembled/linted and passed compiled version, package/brand,
-  permission, callback, Kenny artwork and native-alignment gates. Version stays
+  permission, callback, brand artwork and native-alignment gates. Version stays
   **2.4.3 (21), minSdk 21 / targetSdk 28 / compileSdk 36**.
 - Both new APKs and both archived current-release APKs match the original signer
   SHA-256 **77f05d53ce8bf1855caef38ce87f13a8bb2b1b2cdd2d48da9d3ba897eac4549e**.
-- Signed verification bundles: **Anoy-APK** artifact **14937984704**;
-  **KennyPvt-APK** artifact **14937714878**. Each is a ZIP containing its APK,
-  retained through **2026-12-08**. Artifact ZIP sizes are not APK sizes/digests.
+- Signed verification bundle: **Anoy-APK** artifact **14937984704**. It is a ZIP containing its APK,
+  retained through **2026-12-08**. Artifact ZIP size is not the APK size/digest.
 - Test reports **14938704406** and lint reports **14938514487** are on the run.
   The verified backup **14939621572** archives current release **456953450** /
   source **96356a5**, with its downloaded asset hashes checked and both original
@@ -168,7 +167,7 @@ cd xlox
 # With the matching original APK already installed and Home in the foreground:
 python3 -B scripts/profile_loader_ui.py --package com.xlox --seconds 15 \
   --output ../qa-logs/loader-frames-anoy
-# KennyPvt: use --package com.kennypvt and a separate output directory.
+# The lv10 variant uses the same package; capture it in its own run if needed.
 ```
 
 During capture manually exercise page and capsule drags; stay inside the loader

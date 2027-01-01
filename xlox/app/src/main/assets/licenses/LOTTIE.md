@@ -25,11 +25,7 @@ re-author it: it is the visual authority for the maintenance screen.
 
 The main splash film uses real TextViews (`SplashActivity`); only the small
 status line uses Lottie. Anoy's launcher/system-splash wordmarks retain their
-original bundled Inter outlines (SIL OFL 1.1, see `OFL-Inter.txt`). KennyPvt
-instead uses project-owner-supplied image artwork for its launcher and initial
-startup badge; its flavor includes separate provenance in `KENNY_ARTWORK.md`.
-`xlox/scripts/kenny_icons.py` prepares only that flavor's images; the historical
-`brand_wordmark.py` entry point delegates to it and cannot restore old vectors.
+original bundled Inter outlines (SIL OFL 1.1, see `OFL-Inter.txt`).
 
 Art direction: stroke only (1.75–2 dp), off-white on the near-black canvas,
 amber `#FFB016` only for the done check; no fills, glow, bounce or overshoot; 60 fps, simple paths

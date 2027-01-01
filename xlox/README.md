@@ -1,9 +1,9 @@
-# Anoy / KennyPvt loaders (Android)
+# Anoy loaders (Android)
 
-Two Android arm64-v8a flavors, **Anoy** (`com.xlox`, channel `anoy`) and
-**KennyPvt** (`com.kennypvt`, channel `kenny`), built together against one panel.
-Each downloads only its own Owner's library and APK updates; licence keys,
-billing and general settings remain shared. minSdk 21, targetSdk 28, compileSdk 36. The current version is in
+Two Android arm64-v8a build variants of **Anoy** (`com.xlox`, channel `anoy`)
+against one panel: `anoy` links the original mundo AAR, `anoylv10` links the
+lv10 mundo AAR. Both download the Anoy Owner's library and APK updates;
+licence keys, billing and general settings are shared. minSdk 21, targetSdk 28, compileSdk 36. The current version is in
 `app/build.gradle` (`versionName` / `versionCode`); history in
 [CHANGELOG.md](CHANGELOG.md).
 
@@ -18,7 +18,7 @@ SplashActivity ──► (AppUpdateActivity) ──► LogAct ──► MAct
 | Screen | Code / layout | What it does |
 |---|---|---|
 | **Splash** (launcher) | `SplashActivity`, `activity_splash` | Manrope wordmark film (~3 s, reduced motion respected), a blue final Hax and a quiet fade-through word change, plus a status line while `AppUpdater.check` asks `GET /api/app/update`. A newer version code opens the update screen; "up to date" continues on its own; a failed check shows the reason and **Retry**. |
-| **App update** | `AppUpdateActivity`, `activity_app_update`, `item_changelog` | Changelog, **Update now** (and **Not now** unless mandatory). `AppUpdater` downloads over https (redirects https-only, retries for 5xx/408/429), checks the APK matches the running app's package (`com.xlox` or `com.kennypvt`) with the announced, higher version code, then commits it to a `PackageInstaller` session. Errors are shown inline with **Try again**. |
+| **App update** | `AppUpdateActivity`, `activity_app_update`, `item_changelog` | Changelog, **Update now** (and **Not now** unless mandatory). `AppUpdater` downloads over https (redirects https-only, retries for 5xx/408/429), checks the APK matches the running app's package (`com.xlox`) with the announced, higher version code, then commits it to a `PackageInstaller` session. Errors are shown inline with **Try again**. |
 | **Library gate** | `ui/UpdateGate`, `dialog_update` (bottom sheet) | Checks `GET /api/lib/manifest`. When a newer library exists, or none is installed, the only action is **Update now**; Back closes the app; sign in stays blocked until the download is verified (size + SHA-256) and installed. Also re-runs silently when the app returns to the foreground, and backs Settings → Re-download library. |
 | **Sign in** | `LogAct`, `activity_login` | Home-matched typography, a fitted single-line key field, clipboard icon and explicit show/hide control. Visibility changes keep the text, selection and keyboard input type; backgrounding masks again. The native code calls `POST /connect` and verifies the token. Readable errors for unknown / expired / blocked keys, device limit, clock, maintenance, offline, timeout, VPN. |
 | **Home** | `MAct`, `activity_main`, `page_home` | Smaller Welcome back greeting; compact top-right expiry with baseline-aligned Active/Safe statuses that wrap when needed (exact IST date in Settings). The BGMI card contains its logo, installed game version, readiness/OBB hint and its own Launch/Stop/Install, feedback and progress. No pinned game-action bar or library-filename paragraphs. The persistent blue Home / Settings capsule supports taps and selector dragging; its blue decoration is only 2dp inset, with 48dp label targets. The pages also support horizontal/diagonal swipes over scrollable content/buttons. Launch verifies/copies only the BGMI OBB (`utils/AppManager`). Launch is allowed only while the installed BGMI version matches the panel's supported version. |
@@ -113,17 +113,16 @@ Native endpoints live in `app/src/main/jni/panel_config.h` and are compiled
 per Gradle flavor. Java's matching fallback base/channel/brand are in
 `app/build.gradle` (`BuildConfig.PANEL_BASE_URL`, `RELEASE_CHANNEL`,
 `DISPLAY_BRAND`). `ANOY_STATIC_WORDS` and the JNI namespace `com.xlox` stay
-unchanged; the salt must equal the panel's `STATIC_WORDS`. KennyPvt overrides
-all visible Anoy strings and launcher/system-splash wordmarks in
-`app/src/kenny/res/`; class/resource names are deliberately not renamed.
+unchanged; the salt must equal the panel's `STATIC_WORDS`. There is no second
+brand flavor: both variants share strings, wordmarks and class/resource names.
 
 ## Panel contract used by the app
 
-- `GET /api/lib/manifest?channel=anoy|kenny` → `{ ok, version, available, size, sha256, … }`.
-- `GET /api/lib/download?channel=anoy|kenny` → ZIP containing `libbgmi.so` (or legacy `lib.so`),
+- `GET /api/lib/manifest?channel=anoy` → `{ ok, version, available, size, sha256, … }`.
+- `GET /api/lib/download?channel=anoy` → ZIP containing `libbgmi.so` (or legacy `lib.so`),
   headers `X-Release-Version` and `X-Content-SHA256`; 302 for signed private Storage or external files;
   404 when nothing is published.
-- `GET /api/app/update?channel=anoy|kenny&code=<installed>` → your own branded APK metadata.
+- `GET /api/app/update?channel=anoy&code=<installed>` → Anoy APK metadata.
 - `POST /connect` with `game=PUBG&user_key=…&serial=…` →
   `{ status, data: { token, EXP, mod_status, credit, rng, … }, reason }`.
 
@@ -135,11 +134,11 @@ loads it inside the `com.pubg.imobile` virtual process.
 Upload a raw arm64 `.so` **or** ZIP at **Library** in your signed-in Owner
 panel, up to **10 MiB input and expanded contents**. Whatever the input's
 filename, the main installed file is **libbgmi.so**. Valid sibling `.so`
-dependencies in a ZIP are kept. Each Owner can publish only to their own
-immutable channel. For scripted publication:
+dependencies in a ZIP are kept. Only the signed-in Owner can publish, to
+the Anoy channel. For scripted publication:
 
 ```bash
-export PANEL_CHANNEL=anoy   # kenny for the other Owner
+export PANEL_CHANNEL=anoy   # the only channel
 export PANEL_ADMIN_USERNAME=Anoy
 # Set PANEL_ADMIN_PASSWORD securely in the environment, never in Git/logs.
 node scripts/publish-release.mjs my-own-filename.so 1.4
@@ -150,12 +149,12 @@ The script signs in, checks the session's channel, obtains a signed private
 Storage PUT ticket, uploads binary bytes directly, then sends a small `/lib`
 publication descriptor. It follows the final signed download and verifies
 the **normalized** manifest size/SHA-256 (not the input ZIP's hash, which can
-change during canonicalization). Old clients with no channel parameter stay
-on Anoy; Kenny never falls back to Anoy. Installed clients must accept their
+change during canonicalization). Clients with no channel parameter use
+Anoy; unknown channels are refused. Installed clients must accept their
 own channel's new library before signing in.
 
 `loader-stub/bgmi_stub.c` is an optional harmless test library (`JNI_OnLoad`
-only), **not** a game library. CI does not upload it to either live channel.
+only), **not** a game library. CI does not upload it to the live channel.
 
 ## Android 16 / 17 (API 36 / 37): "lib not loaded / ImGui menu does not show"
 
@@ -263,14 +262,14 @@ and NDK 24.0.8215888):
 
 ```bash
 cd xlox
-./gradlew :app:assembleAnoyRelease :app:assembleKennyRelease
-./gradlew :app:lintAnoyRelease :app:lintKennyRelease
+./gradlew :app:assembleAnoyRelease :app:assembleAnoylv10Release
+./gradlew :app:lintAnoyRelease :app:lintAnoylv10Release
 ```
 
 CI (`.github/workflows/build-xlox.yml`) runs panel/SQL tests, static UI and
-two-brand isolation gates, **both** release builds/lint tasks, compiled APK
+brand gates, **both** release builds/lint tasks, compiled APK
 permissions/package/branding checks, native alignment and signatures. It
-uploads separate `Anoy-APK` and `KennyPvt-APK` artifacts (14 days) and one
+uploads separate `Anoy-APK` and `AnoyLv10-APK` artifacts (14 days) and one
 **`loaders-v<versionName>-<versionCode>`** GitHub release with both APKs and
 SHA256SUMS. **No old releases/tags are deleted**, and neither live library nor
 APK-update choice is automatically changed. A different source commit may
