@@ -117,8 +117,13 @@ android {
         // transaction; direct launch is only a fallback), and the
         // Facebook setting collapses to one switch: on = clone
         // installs, off = clone uninstalls.
-        versionCode 55
-        versionName '4.6.1'
+        // 4.6.2: Facebook web login moves to a Chrome Custom Tab
+        // (Facebook rejects OAuth in embedded WebViews); the
+        // fbconnect:// redirect is captured by the core FBLoginAbility
+        // alias (MundoIntermediary) and delivered like any other
+        // callback. Scheme-only callback logs added.
+        versionCode 56
+        versionName '4.6.2'
 
         vectorDrawables {
             useSupportLibrary true
@@ -215,6 +220,7 @@ dependencies {
     // Material 1.13.0 is the newest release that still supports minSdk 21
     // (1.14 needs 23). It requires appcompat 1.7.0.
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.browser:browser:1.8.0'
     // Two opaque pages, real touch-driven offset, minSdk-compatible; no Fragment rewrite.
     implementation 'androidx.viewpager:viewpager:1.0.0'
     implementation 'com.google.android.material:material:1.13.0'

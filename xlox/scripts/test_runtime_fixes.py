@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 55', gradle)
-        self.assertIn("versionName '4.6.1'", gradle)
+        self.assertIn('versionCode 56', gradle)
+        self.assertIn("versionName '4.6.2'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -219,6 +219,12 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('gameWebClose', layout)
         self.assertIn('gameWebBack', layout)
         self.assertIn('displayUrl', (JAVA / 'utils/GameWebPolicy.java').read_text())
+        self.assertIn('CustomTabsIntent', browser)
+        self.assertIn('startCustomTabFlow', browser)
+        self.assertIn('deliverReturn', browser)
+        # No app-side fbconnect catcher: the core alias owns returns.
+        self.assertFalse((JAVA / 'FbReturnActivity.java').exists())
+        self.assertIn('top.bienvenido.mundo.FBLoginAbility', MANIFEST.read_text())
 
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')

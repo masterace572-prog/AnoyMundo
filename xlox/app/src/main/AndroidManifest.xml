@@ -171,6 +171,7 @@
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize" />
 
+
         <!-- Provider returns are owned by the compiled core: the AAR's
              FBLoginAbility alias targets MundoIntermediary, which resolves
              the guest handler and delivers the callback with the engine's

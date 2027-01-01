@@ -1,6 +1,7 @@
 package com.xlox;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -27,6 +28,8 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.browser.customtabs.CustomTabsClient;
+import androidx.browser.customtabs.CustomTabsIntent;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -56,6 +59,8 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private TextView origin;
     private MaterialButton backButton;
     private boolean facebookAuth;
+    private long tabLaunchedAtMs;
+    private boolean tabPaused;
     private TextView error;
     private LinearProgressIndicator progress;
     private LinearLayout statusPanel;
@@ -121,6 +126,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         // the user enabled it in Settings. Every other web login
         // (Twitter, Discord, generic links) uses the browser too.
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else if (facebookAuth) startCustomTabFlow();
         else startBrowserFlow();
     }
 
@@ -262,23 +268,26 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     private boolean returnToVirtualGame(Intent candidate) {
+        if (!deliverReturn(this, candidate)) return false;
+        markReturned();
+        return true;
+    }
+
+    /**
+     * Delivers an auth callback (fbconnect or another game scheme)
+     * into the virtual game. Core intermediary first (preserves the
+     * pending login transaction), direct guest-handler launch as
+     * fallback. Only the scheme is ever logged.
+     */
+    static boolean deliverReturn(Activity activity, Intent candidate) {
         ComponentName component = candidate.getComponent();
         if ((component != null && !GameLoginRouter.GAME.equals(component.getPackageName()))
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
-        // Core-owned delivery first: the engine intermediary wraps the
-        // return in its stub dispatch (binder token + base bundle), so
-        // the game's pending login transaction (the activity-result
-        // linkage its SDK is waiting on) survives the browser
-        // round-trip — including when the guest process was idle-killed
-        // meanwhile, since the intermediary cold-starts the handler
-        // itself. A plain direct launch of the resolved handler loses
-        // that transaction (device evidence: the callback arrived and
-        // the game opened, but nobody stayed logged in).
         try {
             Intent handoff = new Intent(Intent.ACTION_VIEW, data)
-                    .setClassName(this, CORE_INTERMEDIARY);
+                    .setClassName(activity, CORE_INTERMEDIARY);
             if ("fbconnect".equals(data.getScheme())) {
                 copyPrimitiveExtras(candidate, handoff);
             } else {
@@ -287,15 +296,12 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 copyPrimitiveExtras(candidate, inner);
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
-            startActivity(handoff);
-            markReturned();
+            activity.startActivity(handoff);
+            Log.i(TAG, "Auth callback via core intermediary (scheme=" + data.getScheme() + ")");
             return true;
         } catch (Throwable ignored) {
             Log.w(TAG, "Core login handoff unavailable");
         }
-        // Fallback: launch the game's own resolved callback handler
-        // directly (the container's hooked activity service stub-wraps
-        // explicit guest components).
         ComponentName target = resolveGuestHandler(data, component);
         if (target != null) {
             try {
@@ -305,7 +311,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                markReturned();
+                Log.i(TAG, "Auth callback via direct guest launch (scheme=" + data.getScheme() + ")");
                 return true;
             } catch (Throwable ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
@@ -320,7 +326,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
      * so the probes degrade from strict to loose instead of failing
      * the return outright.
      */
-    private ComponentName resolveGuestHandler(Uri data, ComponentName component) {
+    private static ComponentName resolveGuestHandler(Uri data, ComponentName component) {
         if (component != null) {
             ActivityInfo info = MetaPackageManager.resolveActivityInfo(component);
             return isGuestHandler(info) ? component : null;
@@ -385,13 +391,43 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     /**
-     * The built-in login browser: the default for Facebook web login
-     * and for every other platform (Twitter, Discord, generic OAuth,
-     * plain links). The page stays contained in this activity; auth
-     * redirects (fbconnect and other game schemes) are handed back
-     * to the virtual game by {@link #navigate(String)}. The address
-     * bar is read-only text — the user sees where they are but the
-     * login page cannot be swapped by typing.
+     * Facebook web login via a Chrome Custom Tab: Facebook rejects
+     * OAuth inside embedded WebViews, and Custom Tabs are the
+     * supported path. The fbconnect:// redirect is captured by the
+     * core FBLoginAbility alias (MundoIntermediary), which delivers
+     * it into the guest with the login transaction intact;
+     * with no Custom Tab provider available we fall back to the
+     * contained browser.
+     */
+    private void startCustomTabFlow() {
+        statusPanel.setVisibility(View.GONE);
+        progress.setIndeterminate(false);
+        try {
+            if (CustomTabsClient.getPackageName(this, null) == null) {
+                startBrowserFlow();
+                return;
+            }
+            tabLaunchedAtMs = System.currentTimeMillis();
+            new CustomTabsIntent.Builder()
+                    .setUrlBarHidingEnabled(true)
+                    .build()
+                    .launchUrl(this, Uri.parse(url));
+        } catch (Throwable t) {
+            Log.w(TAG, "Custom Tab launch unavailable");
+            tabLaunchedAtMs = 0;
+            startBrowserFlow();
+        }
+    }
+
+    /**
+     * The built-in login browser: the default for every non-Facebook
+     * web login (Twitter, Discord, generic OAuth, plain links) and
+     * the fallback when no Custom Tab provider is available. The page
+     * stays contained in this activity; auth redirects (fbconnect
+     * and other game schemes) are handed back to the virtual game by
+     * {@link #navigate(String)}. The address bar is read-only text —
+     * the user sees where they are but the login page cannot be
+     * swapped by typing.
      */
     private void startBrowserFlow() {
         statusPanel.setVisibility(View.GONE);
@@ -406,6 +442,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private void retryCurrentFlow() {
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
+        else if (facebookAuth) startCustomTabFlow();
         else startBrowserFlow();
     }
 
@@ -511,6 +548,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        if (tabLaunchedAtMs != 0) tabPaused = true;
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -519,6 +557,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        if (tabPaused) {
+            // Returning from the Facebook Custom Tab: any callback
+            // was already delivered by the core alias while paused;
+            // a plain back-out likewise just closes to the game.
+            tabPaused = false;
+            tabLaunchedAtMs = 0;
+            closeToGame();
+        }
     }
 
     @Override

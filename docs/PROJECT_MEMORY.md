@@ -422,3 +422,16 @@ FB weblogin "token" error exact text still unconfirmed (asked user
 for screenshot/wording; a relay prompt for an external AI was also
 provided) — if it persists after this delivery fix, next suspects
 are FB dialog requirements in embedded WebView (display/app settings).
+
+4.6.2 (code 56): Facebook web login now uses a Chrome Custom Tab
+(androidx.browser 1.8.0) — FB rejects OAuth in embedded WebViews
+(external review consensus). The fbconnect:// redirect is captured
+by the existing core FBLoginAbility alias (MundoIntermediary), which
+delivers it into the guest with the transaction intact; an app-side
+capture activity was considered and rejected as a duplicate handler.
+GameWebLoginActivity stays non-exported (compiled-manifest checks
+unchanged); deliverReturn extracted as a shared static. Scheme-only
+callback logs (intermediary vs direct) added for device diagnosis —
+no tokens/URLs logged. Twitter session fix (4.6.1 intermediary-first)
+awaits user retest; if still lost, next suspects per external review:
+guest process idle-kill during the browser round-trip.
