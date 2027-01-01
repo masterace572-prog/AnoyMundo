@@ -40,7 +40,7 @@ public final class GameLoginCallbackActivity extends Activity {
         try {
             String action = incoming == null ? null : incoming.getAction();
             String value = incoming == null ? null : incoming.getDataString();
-            GameLoginRouter.Result result = GameLoginRouter.route(action, value, new GameLoginRouter.Container() {
+            GameLoginRouter.Container container = new GameLoginRouter.Container() {
                 @Override
                 public boolean isRunning() {
                     return MetaActivityManager.isAppRunning(GameLoginRouter.GAME, GameLoginRouter.USER);
@@ -79,7 +79,8 @@ public final class GameLoginCallbackActivity extends Activity {
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                     MetaActivityManager.launchIntent(intent, GameLoginRouter.USER);
                 }
-            });
+            };
+            GameLoginRouter.Result result = GameLoginRouter.route(action, value, container);
             if (result == GameLoginRouter.Result.LEGACY) {
                 // Facebook keeps exactly the original SDK handler. Construct a
                 // fresh explicit intent: do not propagate untrusted extras,

@@ -211,12 +211,29 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
-        if (!MetaActivityManager.isAppRunning(GameLoginRouter.GAME, GameLoginRouter.USER)) return false;
+        // Deliberately no isRunning gate: minutes of web auth can idle-kill
+        // the guest process, and refusing the return then guarantees the
+        // "web login succeeded but the game login fails" outcome. The launch
+        // below cold-starts the guest handler, which completes the login
+        // from its own persisted OAuth state.
 
         Intent scoped = new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME)
                 .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
-        ActivityInfo target = component == null ? MetaPackageManager.resolveActivityInfo(scoped)
-                : MetaPackageManager.resolveActivityInfo(component);
+        // The guest handler may declare fewer categories than the ideal
+        // BROWSABLE+DEFAULT probe (SDK activities commonly declare only
+        // DEFAULT). Degrade gracefully instead of failing the return.
+        ActivityInfo target = component == null ? null : MetaPackageManager.resolveActivityInfo(component);
+        if (target == null || !GameLoginRouter.GAME.equals(target.packageName)) {
+            target = MetaPackageManager.resolveActivityInfo(scoped);
+        }
+        if (target == null || !GameLoginRouter.GAME.equals(target.packageName)) {
+            target = MetaPackageManager.resolveActivityInfo(new Intent(Intent.ACTION_VIEW, data)
+                    .addCategory(Intent.CATEGORY_DEFAULT).setPackage(GameLoginRouter.GAME));
+        }
+        if (target == null || !GameLoginRouter.GAME.equals(target.packageName)) {
+            target = MetaPackageManager.resolveActivityInfo(new Intent(Intent.ACTION_VIEW, data)
+                    .setPackage(GameLoginRouter.GAME));
+        }
         if (target == null || !GameLoginRouter.GAME.equals(target.packageName) || !target.enabled || !target.exported) return false;
         scoped.setComponent(new ComponentName(target.packageName, target.name));
         copyPrimitiveExtras(candidate, scoped);
