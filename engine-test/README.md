@@ -247,3 +247,34 @@ End-to-end audit of the core after the FPS-unlock round; fixes:
   distinguishes "library loaded but hooks refused" (e.g. the binary's
   post-2026 date cutoff, after which only the Java fallback runs)
   from a load failure (16 KB-page devices).
+
+
+## Social login round (Facebook Chrome-first + Google hardening)
+
+- New `MundoOAuthBridgeActivity`: guest web-login VIEW intents are routed
+  here instead of a bare WebView. Facebook launches a real browser
+  (stable Chrome preferred via Auth-Tab capability detection, reusing the
+  Chrome Facebook session) and only falls back to an embedded WebView when
+  no provider exists. Twitter/X/Discord/Apple/etc. keep the same bridge
+  with generic result delivery.
+- New `OAuthSessionStore` + `OAuthCallbackValidator`: the bridge registers
+  the expected `fbconnect://cct.<guest>` redirect (15-minute TTL, also
+  mirrored to SharedPreferences so a process restart while Chrome is open
+  still validates). Callbacks are claimed only on scheme/authority/state
+  match.
+- New exported `MundoFacebookCallbackActivity` (`fbconnect` /
+  `itopfacebook*`): validates and completes the session, then the bridge
+  (or the callback activity itself if the bridge is gone) hands the
+  callback to the guest Facebook CustomTabMain/CustomTab activity through
+  the stub pipeline, plus as the bridge activity result.
+- `FacebookWebViewViewportFix` applied to guest Facebook/CustomTab
+  activities so in-guest WebView verification stays usable.
+- Google: guest-bundled `SignInHubActivity` is no longer hijacked (it must
+  run in-process to save the account); genuine GMS sign-in/account-picker
+  intents are intercepted. Server client-id/scopes fall back to the values
+  captured during intent preparation (deep extras scan), so token exchange
+  no longer depends on the config-parcel path. Back navigation in the auth
+  WebView goes back instead of cancelling.
+- `VirtualProcessBootstrap.bootstrap()` now returns a three-state result
+  so the bootstrap stub no longer shows the "failed to start" toast after
+  a successful launch (or after a stub-delivered login callback).

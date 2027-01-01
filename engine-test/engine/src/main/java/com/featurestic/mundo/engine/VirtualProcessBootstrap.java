@@ -61,6 +61,13 @@ public final class VirtualProcessBootstrap {
     private static final int GET_PACKAGE_FLAGS = PackageManager.GET_ACTIVITIES
             | PackageManager.GET_META_DATA | PackageManager.MATCH_DISABLED_COMPONENTS;
 
+    /** bootstrap() failed; the stub must report the failure and finish. */
+    public static final int BOOTSTRAP_FAILED = 0;
+    /** bootstrap() spawned the final stub; this stub finishes quietly. */
+    public static final int BOOTSTRAP_SPAWNED_FINAL = 1;
+    /** This stub is the final stub hosting the guest activity; it stays. */
+    public static final int BOOTSTRAP_STAY = 2;
+
     private static volatile boolean sBootstrapped;
     private static volatile String sBootstrappedPackage = "";
     private static volatile Application sVirtualApplication;
@@ -86,14 +93,16 @@ public final class VirtualProcessBootstrap {
     /**
      * Entry point called from {@link MundoStubActivity#onCreate(Bundle)}.
      *
-     * @return true if the current stub activity should stay alive, false if it
-     * should finish (it has spawned the final stub or bootstrapping failed).
+     * @return {@link #BOOTSTRAP_STAY} if this stub hosts the guest activity
+     * and should stay alive, {@link #BOOTSTRAP_SPAWNED_FINAL} if the final
+     * stub was spawned and this stub should finish quietly, or
+     * {@link #BOOTSTRAP_FAILED} on failure.
      */
-    public static synchronized boolean bootstrap(MundoStubActivity stub, String targetPkg,
+    public static synchronized int bootstrap(MundoStubActivity stub, String targetPkg,
                                                  String sourceDir, String nativeLibDir,
                                                  int userId, Intent realIntent) {
         if (stub == null || targetPkg == null || targetPkg.trim().isEmpty()) {
-            return false;
+            return BOOTSTRAP_FAILED;
         }
         final String guestPkg = targetPkg.trim();
         sProcessContext = stub.getApplicationContext() != null
@@ -173,7 +182,7 @@ public final class VirtualProcessBootstrap {
                 }
                 sBootstrapped = previousBootstrapped;
                 sBootstrappedPackage = previousPackage;
-                return false;
+                return BOOTSTRAP_FAILED;
             }
         }
         // Re-apply on every bootstrap (idempotent while applied): after a
@@ -442,7 +451,7 @@ public final class VirtualProcessBootstrap {
         }
     }
 
-    private static boolean launchFinalStub(MundoStubActivity stub, String guestPkg,
+    private static int launchFinalStub(MundoStubActivity stub, String guestPkg,
                                            String sourceDir, String nativeLibDir,
                                            int userId, Intent realIntent,
                                            boolean wasBootstrapped) {
@@ -453,7 +462,7 @@ public final class VirtualProcessBootstrap {
             // The final stub reached onCreate() even though the virtual loader was
             // already active. Avoid an endless relaunch loop.
             Log.w(TAG, "Final stub fell back to stub activity; not relaunching");
-            return true;
+            return BOOTSTRAP_STAY;
         }
 
         Intent launch = realIntent;
@@ -465,7 +474,7 @@ public final class VirtualProcessBootstrap {
         }
         if (launch == null) {
             Log.e(TAG, "No launch Intent available for " + guestPkg);
-            return alreadyFinal;
+            return alreadyFinal ? BOOTSTRAP_STAY : BOOTSTRAP_FAILED;
         }
 
         // Use a different proxy slot than the bootstrap stub: stubs share one
@@ -484,10 +493,10 @@ public final class VirtualProcessBootstrap {
         next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             stub.startActivity(next);
-            return false;
+            return BOOTSTRAP_SPAWNED_FINAL;
         } catch (Throwable t) {
             Log.e(TAG, "launchFinalStub failed", t);
-            return false;
+            return BOOTSTRAP_FAILED;
         }
     }
 

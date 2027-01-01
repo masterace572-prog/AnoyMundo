@@ -20,6 +20,23 @@
 
     <queries>
         <package android:name="com.pubg.imobile" />
+        <package android:name="com.google.android.gms" />
+        <package android:name="com.google.android.gsf" />
+        <package android:name="com.google.android.play.games" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.orca" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.android.chrome" />
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="com.microsoft.emmx" />
+        <package android:name="com.opera.browser" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -88,7 +105,7 @@
             android:label="Facebook Login"
             android:enabled="true"
             android:exported="true"
-            android:targetActivity="com.featurestic.mundo.manifest.MundoIntermediaryActivity">
+            android:targetActivity="com.featurestic.mundo.manifest.MundoFacebookCallbackActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -126,6 +143,28 @@
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
+
+        <activity
+            android:name="com.featurestic.mundo.manifest.MundoOAuthBridgeActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
+
+        <activity
+            android:name="com.featurestic.mundo.manifest.MundoFacebookCallbackActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fbconnect" />
+                <data android:scheme="itopfacebook" />
+                <data android:scheme="itopfacebook1450" />
+            </intent-filter>
+        </activity>
 
         <provider
             android:name="com.featurestic.mundo.supervisor.MundoSupervisorProvider"
