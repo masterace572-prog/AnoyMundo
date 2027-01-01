@@ -145,10 +145,16 @@ public final class RuntimeFixesTest {
             require(game.route("fbconnect://cct.com.pubg.imobile?fixture=1") == GameLoginRouter.Result.LEGACY);
             require(game.resolutions == 0 && game.launches == 0);
         });
-        test("an absent/stopped game is never restarted for a login callback", () -> {
+        test("a stopped game still receives the login callback instead of dropping it", () -> {
+            // No isRunning() gate by design: a browser round-trip can
+            // idle-kill the guest process, and dropping the return was the
+            // "web login finished but nothing happened in game" failure.
+            // launchIntent cold-starts the guest handler, which completes
+            // the login from its own persisted OAuth state.
             Game game = new Game(); game.running = false;
-            require(game.route("twittersdk://callback?fixture=1") == GameLoginRouter.Result.NO_RUNNING_GAME);
-            require(game.resolutions == 0 && game.launches == 0);
+            require(game.route("twittersdk://callback?fixture=1") == GameLoginRouter.Result.FORWARDED);
+            require(game.resolutions == 1 && game.launches == 1);
+            require("twittersdk://callback?fixture=1".equals(game.returned));
         });
         test("outside apps and unexported/disabled game activities cannot receive a forwarded callback", () -> {
             for (GameLoginRouter.Target target : new GameLoginRouter.Target[]{
