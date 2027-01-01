@@ -146,8 +146,13 @@ android {
         // never refreshed, so the open-app prompt stayed. Patch
         // state is now stamped per bundled-asset fingerprint: one
         // refresh per asset, no retry loop when patching fails.
-        versionCode 61
-        versionName '4.6.7'
+        // 4.6.8: login lifecycle diagnostics (external review:
+        // Twitter opening BGMI without a session points at
+        // transaction loss when the game process dies/restarts
+        // during the browser round-trip). Scheme/PID/flags only
+        // — never URLs or tokens. No behaviour change.
+        versionCode 62
+        versionName '4.6.8'
 
         vectorDrawables {
             useSupportLibrary true

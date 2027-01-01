@@ -541,3 +541,24 @@ Tab authorize — loader equivalents remain Via clone (web) and FB
 clone (native, toggle ON). Chrome cloning rejected: same VA
 return-delivery problem plus heavy footprint; contained browser
 already exists as fallback.
+
+4.6.8 (code 62): Astra 6.3 max review relayed by user. Verdict
+cross-checked against codebase: our Via->guest return IS the
+guest-to-guest path (a) Astra prefers; auto-confirm fires the
+identical intent as the manual tap (verified in Via bytecode:
+listener onClick -> static J), so transaction semantics are
+unchanged by removing the tap. Host WebView (b) already demoted
+to fallback; Chrome Custom Tab (c) already removed per user
+order + VA App-Link limits. New evidence needed per Astra:
+transaction lifetime / activity recreation — Twitter OAuth1
+request-token secret lives in the game process, so a process
+death during the Via round-trip opens BGMI without a session;
+Android 17 BAL also limits auto-foreground. Added non-sensitive
+lifecycle diagnostics only: Web login start (fb/clone/user/PID),
+Via helper ready/unavailable, contained-browser use, callback
+delivery (scheme/gameRunning/gamePid) in GameWebLoginActivity,
+callback-scheme sightings in game process (GameWebRouting).
+No URLs/tokens logged; no behaviour change. Next: user tests
+4.6.7/4.6.8 — prompt gone? PID stable across login? If PID
+changes, keep-alive mitigation is the follow-up; if PID stable
+but callback scheme never seen in game, back to delivery path.

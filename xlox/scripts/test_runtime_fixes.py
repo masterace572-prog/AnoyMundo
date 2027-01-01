@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 61', gradle)
-        self.assertIn("versionName '4.6.7'", gradle)
+        self.assertIn('versionCode 62', gradle)
+        self.assertIn("versionName '4.6.8'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -202,6 +202,11 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('patchDex77', (JAVA / 'utils/ViaPatch.java').read_text())
         self.assertIn('needsPatchRefresh', guests)
         self.assertIn('markPatched', guests)
+        # Lifecycle diagnostics stay free of URLs/tokens (the
+        # token-log guard in the WebView test scans these lines).
+        self.assertIn('guestGamePid', browser)
+        self.assertIn('isCallbackScheme',
+                      (JAVA / 'utils/GameWebRouting.java').read_text())
         manifest = MANIFEST.read_text()
         self.assertIn('<queries>', manifest)
         self.assertIn('com.facebook.katana', manifest)

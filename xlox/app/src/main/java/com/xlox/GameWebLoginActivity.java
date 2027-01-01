@@ -2,6 +2,7 @@ package com.xlox;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -117,6 +118,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         }
         origin.setText(GameWebPolicy.displayUrl(url));
         facebookAuth = GameWebPolicy.isFacebookAuth(url);
+        // Lifecycle diagnosis (numbers/flags only, never the URL): a
+        // gamePid change across one login means the game process
+        // died mid-login and its in-memory OAuth transaction
+        // (e.g. Twitter request-token secret) was lost with it.
+        Log.i(TAG, "Web login start (fb=" + facebookAuth
+                + ", clone=" + GuestApps.isFacebookAppEnabled(this)
+                + ", user=" + GameLoginRouter.USER
+                + ", gamePid=" + guestGamePid(this) + ")");
         // Every web login opens in the cloned Via helper; the
         // auto-open patch makes Via confirm the return into the
         // game immediately (no "open BGMI?" tap). The cloned
@@ -305,6 +314,16 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri uri = candidate.getData();
         if (uri == null || !GameWebPolicy.mayBeCallback(uri.toString())) return false;
+        boolean gameRunning = false;
+        try {
+            gameRunning = MetaActivityManager.isAppRunning(
+                    GameLoginRouter.GAME, GameLoginRouter.USER);
+        } catch (Throwable ignored) {
+            // Diagnostics only; delivery below still proceeds.
+        }
+        Log.i(TAG, "Callback delivery (scheme=" + uri.getScheme()
+                + ", gameRunning=" + gameRunning
+                + ", gamePid=" + guestGamePid(activity) + ")");
         try {
             Intent handoff = new Intent(Intent.ACTION_VIEW, uri)
                     .setClassName(activity, CORE_INTERMEDIARY);
@@ -431,6 +450,8 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             @Override
             public void onReady() {
                 if (isFinishing() || isDestroyed()) return;
+                Log.i(TAG, "Via helper ready (gamePid="
+                        + guestGamePid(GameWebLoginActivity.this) + ")");
                 if (GuestApps.openLinkInVia(GameWebLoginActivity.this, url)) {
                     markReturned();
                     finish();
@@ -442,6 +463,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             @Override
             public void onFailed(GuestApps.Failure failure) {
                 if (isFinishing() || isDestroyed()) return;
+                Log.w(TAG, "Via helper unavailable (" + failure + ")");
                 fallbackToWebView();
             }
         });
@@ -449,6 +471,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     /** Last resort when the Via helper cannot serve the link: the contained browser. */
     private void fallbackToWebView() {
+        Log.i(TAG, "Using contained browser instead");
         statusPanel.setVisibility(View.GONE);
         progress.setIndeterminate(false);
         showError(R.string.game_login_helper_fallback);
@@ -485,6 +508,27 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         progress.setVisibility(View.INVISIBLE);
         setStatus(R.string.game_login_fb_launch_failed);
         retryButton.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * PID of the guest game process, or -1 when not running/API&lt;22.
+     * Lifecycle diagnosis only: comparing it at login start versus
+     * callback delivery shows whether the process survived the
+     * browser round-trip.
+     */
+    private static int guestGamePid(Activity activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP_MR1) return -1;
+        try {
+            ActivityManager manager =
+                    (ActivityManager) activity.getSystemService(ACTIVITY_SERVICE);
+            if (manager == null) return -1;
+            for (ActivityManager.RunningAppProcessInfo info : manager.getRunningAppProcesses()) {
+                if (GameLoginRouter.GAME.equals(info.processName)) return info.pid;
+            }
+        } catch (Throwable ignored) {
+            // Diagnostics only; never let logging break login.
+        }
+        return -1;
     }
 
     private void hideWebView() {

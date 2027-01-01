@@ -67,6 +67,14 @@ public final class GameWebRouting {
         }
     }
 
+    private static boolean isCallbackScheme(String scheme) {
+        return "fbconnect".equalsIgnoreCase(scheme)
+                || "imobile1450".equalsIgnoreCase(scheme)
+                || "tencent1106545419".equalsIgnoreCase(scheme)
+                || "itopfacebook".equalsIgnoreCase(scheme)
+                || "itopfacebook1450".equalsIgnoreCase(scheme);
+    }
+
     private static Object redirectInternal(Object argument) {
         if (!(argument instanceof Intent)) return null;
         Intent original = (Intent) argument;
@@ -81,6 +89,14 @@ public final class GameWebRouting {
         }
         ComponentName component = web.getComponent();
         String targetPackage = component == null ? web.getPackage() : component.getPackageName();
+        String scheme = web.getData() == null ? null : web.getData().getScheme();
+        if (scheme != null && isCallbackScheme(scheme)) {
+            // Lifecycle diagnosis only: this game process is alive
+            // and saw a callback-scheme start. Scheme only, never
+            // the URL or any credential it carries.
+            Log.i(TAG, "Callback scheme seen in game (scheme=" + scheme
+                    + ", toGame=" + GameLoginRouter.GAME.equals(targetPackage) + ")");
+        }
         boolean authEntry = GameWebPolicy.contain(web.getAction(), web.getDataString(), null);
         // Every other guest web link (news, store, help pages) also stays
         // inside the loader and opens in the cloned web helper — never in
