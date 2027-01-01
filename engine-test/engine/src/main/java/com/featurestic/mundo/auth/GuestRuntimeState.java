@@ -29,7 +29,6 @@ public final class GuestRuntimeState {
         if (callbackInstalled) {
             return;
         }
-        callbackInstalled = true;
         try {
             Class<?> cls = Class.forName("android.app.ActivityThread");
             Method currentActivityThread = cls.getDeclaredMethod("currentActivityThread");
@@ -53,6 +52,7 @@ public final class GuestRuntimeState {
                     return GuestRuntimeState.handleMessage(callback, message);
                 }
             });
+            callbackInstalled = true;
             Log.i("MundoRuntime", "Installed ActivityThread.mH GoogleSignIn result callback");
         } catch (Throwable th) {
             Log.w("MundoRuntime", "installHCallback failed", th);

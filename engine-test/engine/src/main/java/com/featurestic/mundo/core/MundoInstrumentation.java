@@ -24,6 +24,7 @@ import com.featurestic.mundo.auth.GoogleSignInHelper;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Locale;
 
 // reverse by :- ZervexTeam Baap Of Featurestic xhut
 /**
@@ -202,6 +203,7 @@ public final class MundoInstrumentation extends Instrumentation {
                         "com.featurestic.mundo.manifest.MundoGoogleAuthActivity");
                 google.putExtra("mundo_google_target_pkg", targetPkg);
                 try {
+                    GoogleSignInHelper.captureClientIdFromIntent(intent);
                     GoogleSignInHelper.a(intent, targetPkg, hostPkg);
                     String clientId = GoogleSignInHelper.a;
                     if (clientId != null && !clientId.isEmpty()) {
@@ -584,29 +586,54 @@ public final class MundoInstrumentation extends Instrumentation {
         }
     }
 
-    private static boolean isGoogleSignInIntent(Intent intent, String pkg,
-                                                ComponentName component) {
+    private boolean isGoogleSignInIntent(Intent intent, String pkg,
+                                         ComponentName component) {
         if (intent == null) {
             return false;
         }
         if (component == null) {
             component = intent.getComponent();
         }
-        String action = intent.getAction();
-        if (action != null && (action.startsWith("com.google.android.gms.auth.")
-                || action.toLowerCase().contains("signin")
-                || "com.google.android.gms.common.account.CHOOSE_ACCOUNT".equals(action))) {
-            return true;
-        }
         String className = (component == null || component.getClassName() == null)
                 ? "" : component.getClassName();
-        return className.contains("SignInHubActivity")
-                || className.contains("SignInChimeraActivity")
+        // The guest's own bundled SignInHubActivity must launch inside the
+        // guest process: its onActivityResult saves the signed-in account.
+        // It fires the real GMS intent itself, which we intercept on the
+        // next hop. Only a GMS-package SignInHubActivity is hijacked here.
+        if (className.endsWith("SignInHubActivity")
+                && targetPkg != null && targetPkg.equals(pkg)) {
+            return false;
+        }
+        String action = intent.getAction();
+        if (action != null) {
+            String lowerAct = action.toLowerCase(Locale.US);
+            if (lowerAct.contains("google_sign_in")
+                    || lowerAct.contains("gms.auth.api.signin")
+                    || lowerAct.contains("choose_account")
+                    || lowerAct.contains("gms.games.sign_in")
+                    || lowerAct.startsWith("com.google.android.gms.auth.")) {
+                return true;
+            }
+            // Generic sign-in actions are only hijacked when they do not
+            // target a guest-internal activity.
+            boolean guestInternal = component != null && targetPkg != null
+                    && targetPkg.equals(pkg);
+            if (!guestInternal && lowerAct.contains("signin")) {
+                return true;
+            }
+        }
+        String lowerCls = className.toLowerCase(Locale.US);
+        if ("com.google.android.gms".equals(pkg)
+                && (lowerCls.contains("signin") || lowerCls.contains("accountpicker")
+                || lowerCls.contains("chooseaccount"))) {
+            return true;
+        }
+        boolean gmsPkg = "com.google.android.gms".equals(pkg)
+                || (pkg != null && pkg.startsWith("com.google.android.gms.auth"));
+        return gmsPkg && (className.contains("SignIn") || className.contains("Auth")
                 || className.contains("GoogleSignIn")
                 || className.contains(".auth.api.signin")
-                || (("com.google.android.gms".equals(pkg)
-                || (pkg != null && pkg.startsWith("com.google.android.gms.auth")))
-                && (className.contains("SignIn") || className.contains("Auth")));
+                || lowerCls.contains("accountpicker"));
     }
 
     private static boolean isOAuthHost(String host) {

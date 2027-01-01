@@ -314,3 +314,14 @@ End-to-end audit of the core after the FPS-unlock round; fixes:
   lifecycle hooks in instrumentation/bootstrap (MundoDisplayProfile
   itself is retained; re-integrating FPS hooks cleanly is the next step
   once the #12 login baseline is re-confirmed on device).
+
+- Google login round (on the verified #12 baseline; FB/Twitter WebView
+  routing untouched): the guest's bundled `SignInHubActivity` is no
+  longer hijacked (it must run in-process to save the account); genuine
+  GMS sign-in/account-picker intents are intercepted on the next hop.
+  Server client-id/scopes now have fallbacks (deep extras scan at
+  capture time + activity-level fallbacks to the captured values), the
+  stale `oauth_token` cookie is cleared at the domain root too, back
+  navigation in the auth WebView goes back instead of cancelling, and
+  the ActivityThread result-callback install flag is only set after a
+  successful install (so a transient failure retries next bootstrap).
