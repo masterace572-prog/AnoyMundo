@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 64', gradle)
-        self.assertIn("versionName '4.6.10'", gradle)
+        self.assertIn('versionCode 65', gradle)
+        self.assertIn("versionName '4.6.11'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -118,18 +118,18 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('MetaActivityManager.launchIntent', browser)
 
     def test_guest_login_helpers_clone_facebook_and_via(self):
-        # Setup pre-clones both helpers: Facebook app login always uses the
-        # cloned real Facebook app (host install, splits included, no web
-        # variant); every other web login/link uses the bundled Via APK
-        # cloned the same way. Neither may fall back to host Chrome.
+        # Setup pre-clones the Facebook app helper when enabled;
+        # web logins (Facebook web, Twitter/iTOP, generic) all run in
+        # the loader's own login browser. No bundled guest browser
+        # clone remains, and host Chrome is never involved.
         guests = (JAVA / 'utils/GuestApps.java').read_text()
         self.assertIn('com.facebook.katana', guests)
-        self.assertIn('mark.via.gp', guests)
+        self.assertNotIn('mark.via.gp', guests)
         self.assertIn('MetaApplicationInstaller.cloneApp', guests)
         self.assertIn('MetaApplicationInstaller.installAppByPath', guests)
         self.assertIn('MetaApplicationInstaller.installAppsByPath', guests)
         self.assertIn('MetaActivityManager.launchAppWithSplash', guests)
-        self.assertIn('openLinkInVia', guests)
+        self.assertNotIn('openLinkInVia', guests)
         # Proper clone error handling: stale clones refresh (inner copy
         # uninstalled first, never the game), missing space and a hung
         # clone are reported distinctly instead of spinning forever.
@@ -137,13 +137,10 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('isStaleClone', guests)
         self.assertIn('NO_SPACE', guests)
         self.assertIn('TIMED_OUT', guests)
-        self.assertIn('verifyApk', guests)
-        # Via's first-run welcome is pre-accepted (agreement2=1 in the
-        # clone's settings.xml) so web logins open without a manual tap.
-        self.assertIn('preAgreeVia', guests)
-        self.assertIn('obtainAppDataDir', guests)
-        self.assertIn('agreement2', guests)
-        self.assertIn('settings.xml', guests)
+        self.assertNotIn('verifyApk', guests)
+        # The removed Via helper's welcome pre-seeding is gone too.
+        self.assertNotIn('preAgreeVia', guests)
+        self.assertNotIn('agreement2', guests)
         # Facebook app login is optional (default weblogin in the
         # built-in browser): the clone is gated by a Settings pref
         # and can be installed/removed manually from Settings.
@@ -196,19 +193,18 @@ class AndroidWiring(unittest.TestCase):
                       (JAVA / 'MAct.java').read_text())
         self.assertIn('prepareLoginHelpers', guests)
         self.assertIn('prepareLoginHelpers', (JAVA / 'MAct.java').read_text())
-        self.assertTrue((ROOT / 'app/src/main/assets/via.apk').exists())
-        self.assertTrue((JAVA / 'utils/ViaPatch.java').exists())
-        # Auto-open patch covers the bundled Via 7.7.0 prompt site.
-        self.assertIn('patchDex77', (JAVA / 'utils/ViaPatch.java').read_text())
-        self.assertIn('needsPatchRefresh', guests)
-        self.assertIn('markPatched', guests)
-        self.assertIn('viaCloneState', guests)
-        self.assertIn('viaCloneState', (JAVA / 'MAct.java').read_text())
+        # Via helper removed: no bundled browser asset or patcher,
+        # and no Via machinery left in GuestApps.
+        self.assertFalse((ROOT / 'app/src/main/assets/via.apk').exists())
+        self.assertFalse((JAVA / 'utils/ViaPatch.java').exists())
+        self.assertNotIn('ensureVia', guests)
+        self.assertNotIn('openLinkInVia', guests)
+        self.assertNotIn('markPatched', guests)
         # Lifecycle diagnostics stay free of URLs/tokens (the
         # token-log guard in the WebView test scans these lines).
         self.assertIn('guestGamePid', (JAVA / 'GameWebLoginActivity.java').read_text())
-        # Facebook web login runs in the loader's own browser;
-        # Twitter/generic stay on the cloned Via helper.
+        # Every web login (Facebook web, Twitter/iTOP, generic)
+        # runs in the loader's own browser.
         login_browser = (JAVA / 'LoginBrowserActivity.java').read_text()
         self.assertIn('startLoginBrowser', (JAVA / 'GameWebLoginActivity.java').read_text())
         self.assertIn('isGameWebReturn', login_browser)
@@ -226,8 +222,9 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('EXTRA_ORIGINAL_INTENT', routing)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
         self.assertIn('GuestApps.ensureFacebook', browser)
-        self.assertIn('GuestApps.ensureVia', browser)
-        self.assertIn('GuestApps.openLinkInVia', browser)
+        self.assertNotIn('GuestApps.ensureVia', browser)
+        self.assertNotIn('GuestApps.openLinkInVia', browser)
+        self.assertNotIn('startWebHelperFlow', browser)
         self.assertIn('GuestApps.isFacebookAppEnabled', browser)
         self.assertIn('fallbackToWebView', browser)
         self.assertNotIn('startBrowserFlow', browser)

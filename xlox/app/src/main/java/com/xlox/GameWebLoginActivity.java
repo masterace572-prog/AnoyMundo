@@ -126,18 +126,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 + ", clone=" + GuestApps.isFacebookAppEnabled(this)
                 + ", user=" + GameLoginRouter.USER
                 + ", gamePid=" + guestGamePid(this) + ")");
-        // Twitter and generic web logins open in the cloned Via
-        // helper; the auto-open patch makes Via confirm the return
-        // into the game immediately (no "open BGMI?" tap). The
-        // cloned Facebook app runs only when the user enabled it
-        // in Settings; Facebook web login otherwise runs in the
-        // loader's own browser, which intercepts the game's https
-        // return host that a plain browser clone strands. The
-        // contained browser is only the fallback when a helper
-        // cannot be prepared or launched.
+        // Every web login opens in the loader's own browser: it
+        // intercepts the game's https return host and app schemes
+        // and hands them straight to the virtual game. The cloned
+        // Facebook app remains the optional Facebook path when the
+        // user enabled it in Settings. The contained browser is
+        // only the fallback when the loader browser cannot launch.
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
-        else if (facebookAuth) startLoginBrowser();
-        else startWebHelperFlow();
+        else startLoginBrowser();
     }
 
     static synchronized void prepareWebView() {
@@ -247,7 +243,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         if (facebookAuth && GameWebPolicy.isGameWebReturn(url)) {
             // The Facebook return lands on BGMI's verified https App
             // Link host: loading it here would strand the login in
-            // the browser (an unpatched Via clone strands it the same way),
+            // the browser page,
             // so hand it to the game like any other callback.
             try {
                 if (returnToVirtualGame(new Intent(Intent.ACTION_VIEW, Uri.parse(url)))) {
@@ -433,48 +429,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         return R.string.game_login_fb_clone_failed;
     }
 
-    /**
-     * Twitter, Discord, generic OAuth and plain links open in the
-     * cloned Via helper inside the virtual space — the path that
-     * demonstrably completed logins on device (the built-in browser
-     * finished the provider page but the game session was never
-     * established). Facebook web login uses the loader's own
-     * browser instead (see startLoginBrowser). The contained
-     * browser is only the fallback when the helper cannot be
-     * prepared or launched.
-     */
-    private void startWebHelperFlow() {
-        statusPanel.setVisibility(View.VISIBLE);
-        retryButton.setVisibility(View.GONE);
-        hideWebView();
-        setStatus(GameWebPolicy.isAuthenticationEntry(url)
-                ? R.string.game_login_preparing_web : R.string.game_login_opening_link);
-        progress.setIndeterminate(true);
-        progress.setVisibility(View.VISIBLE);
-        GuestApps.ensureVia(this, new GuestApps.Callback() {
-            @Override
-            public void onReady() {
-                if (isFinishing() || isDestroyed()) return;
-                Log.i(TAG, "Via helper ready (gamePid="
-                        + guestGamePid(GameWebLoginActivity.this) + ")");
-                if (GuestApps.openLinkInVia(GameWebLoginActivity.this, url)) {
-                    markReturned();
-                    finish();
-                } else {
-                    fallbackToWebView();
-                }
-            }
-
-            @Override
-            public void onFailed(GuestApps.Failure failure) {
-                if (isFinishing() || isDestroyed()) return;
-                Log.w(TAG, "Via helper unavailable (" + failure + ")");
-                fallbackToWebView();
-            }
-        });
-    }
-
-    /** Last resort when the Via helper cannot serve the link: the contained browser. */
+    /** Last resort when the loader browser cannot launch: the contained browser. */
     private void fallbackToWebView() {
         Log.i(TAG, "Using contained browser instead");
         statusPanel.setVisibility(View.GONE);
@@ -487,13 +442,12 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private void retryCurrentFlow() {
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
-        else if (facebookAuth) startLoginBrowser();
-        else startWebHelperFlow();
+        else startLoginBrowser();
     }
 
-    /** Facebook web login in the loader's own browser (no external browser app involved). */
+    /** Web login in the loader's own browser (no external browser app involved). */
     private void startLoginBrowser() {
-        Log.i(TAG, "Opening Facebook login in loader browser");
+        Log.i(TAG, "Opening web login in loader browser");
         try {
             Intent browser = new Intent(this, LoginBrowserActivity.class);
             browser.putExtra(LoginBrowserActivity.EXTRA_URL, url);

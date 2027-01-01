@@ -155,12 +155,12 @@ android {
         // the auto-open patch is pending, plus a one-time forced
         // refresh for clones poisoned by earlier marker logic.
         // Support report gains a Via clone patch-state line.
-        // 4.6.10: dedicated loader login browser for Facebook
-        // web login (popup hosting, browser UA, h5/fbconnect
-        // returns delivered to the game). Twitter stays on the
-        // cloned Via helper that already works on device.
-        versionCode 64
-        versionName '4.6.10'
+        // 4.6.11: Via helper removed entirely (asset, patcher and
+        // clone machinery). Every web login — Facebook web,
+        // Twitter/iTOP, generic — now opens in the loader's own
+        // login browser; the cloned Facebook app remains optional.
+        versionCode 65
+        versionName '4.6.11'
 
         vectorDrawables {
             useSupportLibrary true

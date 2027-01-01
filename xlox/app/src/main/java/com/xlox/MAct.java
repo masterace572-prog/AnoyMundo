@@ -711,8 +711,8 @@ public class MAct extends AppCompatActivity {
         launchAfterStorage = false;
         askedThisRound = 0;
         Log.d(TAG, "Permissions granted" + (launch ? ": continuing the launch" : ""));
-        // Setup is complete: pre-clone the login helpers (Facebook app +
-        // Via web helper) so the first in-game login works immediately.
+        // Setup is complete: pre-clone the Facebook app helper (when
+        // enabled) so the first in-game login works immediately.
         GuestApps.prepareLoginHelpers(this);
         refreshGameFiles();
         refreshPrimary();
@@ -1709,7 +1709,7 @@ public class MAct extends AppCompatActivity {
             if (loadError != null && !loadError.isEmpty()) {
                 b.append("\nLoader error: ").append(redactStatus(loadError));
             }
-            b.append("\nVia clone: ").append(GuestApps.viaCloneState(this));
+
         } catch (RuntimeException ignored) {
             // Diagnostics are best effort.
         }

@@ -31,16 +31,15 @@ import com.xlox.utils.GameWebNavigator;
 import com.xlox.utils.GameWebPolicy;
 
 /**
- * The loader's own login browser, used for Facebook web login when
- * the cloned Facebook app is switched off. It is a plain in-app
+ * The loader's own login browser for every web login: Facebook
+ * web login (when the cloned Facebook app is switched off),
+ * Twitter/iTOP and generic OAuth links alike. It is a plain in-app
  * WebView surface (Close button + read-only address line, no
  * external browser involved): popup windows opened by the provider
  * dialog are hosted inside this activity, and auth returns
  * (fbconnect schemes and BGMI's verified https host) are handed
  * straight back to the virtual game instead of loading here.
  *
- * Twitter and generic web logins keep using the cloned Via helper,
- * which is the path that demonstrably completes logins on device.
  * Only the scheme of a return is ever logged by the delivery path;
  * URLs here are shown to the user but never written to the log.
  */

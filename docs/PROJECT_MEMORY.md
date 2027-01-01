@@ -598,3 +598,18 @@ Manifest entry non-exported, mirroring GameWebLoginActivity.
 If FB still does not log in on device, per user order FB web
 login is dropped entirely (FB = clone switch only) — TW path
 untouched either way.
+
+4.6.11 (code 65): user order — remove Via entirely and run
+Twitter/iTOP login in the loader login browser too. Deleted
+assets/via.apk, ViaPatch.java, and all Via machinery in
+GuestApps (installVia/ensureVia/openLinkInVia/preAgreeVia/
+asset stamps/watchdog twins/unused imports); prepareLoginHelpers
+now pre-clones only the optional Facebook helper; support-report
+Via line removed. GameWebLoginActivity routing: cloned-Facebook
+(when enabled) else LoginBrowserActivity for EVERY web login
+(Facebook web, Twitter/iTOP, generic); contained WebView stays
+last-resort fallback. Branding gate inverted (Via absent).
+Note for device retest: host-browser Twitter sessions failed in
+the 4.6.0 era; the new browser adds popup hosting the old
+contained one lacked. If TW session drops again, the remaining
+fixes are guest-side delivery or restoring Via — user call.
