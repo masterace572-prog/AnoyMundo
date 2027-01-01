@@ -405,8 +405,8 @@ public final class MundoDisplayProfile {
                 if (view instanceof SurfaceView) {
                     try {
                         Surface surface = ((SurfaceView) view).getHolder().getSurface();
-                        if (surface != null && surface.isValid()) {
-                            surface.setPreferredDisplayModeId(modeId);
+                        if (surface != null && surface.isValid()
+                                && setSurfacePreferredMode(surface, modeId)) {
                             applied++;
                         }
                     } catch (Throwable ignored) {
@@ -423,6 +423,39 @@ public final class MundoDisplayProfile {
                 }
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    // Surface.setPreferredDisplayModeId is likewise absent from the
+    // public SDK stub, so it is resolved reflectively once.
+    private static volatile java.lang.reflect.Method sSurfaceSetModeMethod;
+    private static volatile boolean sSurfaceSetModeResolved;
+
+    private static boolean setSurfacePreferredMode(Surface surface, int modeId) {
+        try {
+            java.lang.reflect.Method method = sSurfaceSetModeMethod;
+            if (method == null && !sSurfaceSetModeResolved) {
+                synchronized (MundoDisplayProfile.class) {
+                    if (!sSurfaceSetModeResolved) {
+                        try {
+                            java.lang.reflect.Method found = Surface.class.getMethod(
+                                    "setPreferredDisplayModeId", Integer.TYPE);
+                            found.setAccessible(true);
+                            sSurfaceSetModeMethod = found;
+                        } catch (Throwable ignored) {
+                        }
+                        sSurfaceSetModeResolved = true;
+                    }
+                    method = sSurfaceSetModeMethod;
+                }
+            }
+            if (method == null) {
+                return false;
+            }
+            method.invoke(surface, Integer.valueOf(modeId));
+            return true;
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
