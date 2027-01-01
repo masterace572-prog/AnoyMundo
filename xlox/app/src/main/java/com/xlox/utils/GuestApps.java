@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -183,15 +184,25 @@ public final class GuestApps {
      * than trusted, because its splits may no longer match the host.
      */
     private static boolean isStaleClone(Context context, String packageName) {
-        ApplicationInfo host = hostInfo(context, packageName);
-        if (host == null) return false;
-        ApplicationInfo guest;
+        long hostVersion = hostVersionCode(context, packageName);
+        if (hostVersion < 0) return false;
+        PackageInfo guest;
         try {
-            guest = MetaPackageManager.getApplicationInfo(packageName);
+            guest = MetaPackageManager.getPackageInfo(packageName);
         } catch (Throwable ignored) {
             return false;
         }
-        return guest != null && guest.versionCode < host.versionCode;
+        return guest != null && guest.longVersionCode < hostVersion;
+    }
+
+    /** Host versionCode for stale checks; -1 when the package is not installed. */
+    private static long hostVersionCode(Context context, String packageName) {
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(packageName, 0);
+            return info == null ? -1L : info.longVersionCode;
+        } catch (Throwable ignored) {
+            return -1L;
+        }
     }
 
     // ------------------------------------------------------------ cloning

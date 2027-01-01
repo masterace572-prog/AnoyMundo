@@ -294,14 +294,14 @@ public final class DeviceIdentity {
 
     /** Best-effort fsync of a directory so a rename itself survives a crash. */
     private static void syncDirectory(File dir) {
-        int fd = -1;
+        java.io.FileDescriptor fd = null;
         try {
             fd = android.system.Os.open(dir.getAbsolutePath(), android.system.OsConstants.O_RDONLY, 0);
             android.system.Os.fsync(fd);
         } catch (Throwable ignored) {
             // Best effort only.
         } finally {
-            if (fd >= 0) {
+            if (fd != null) {
                 try {
                     android.system.Os.close(fd);
                 } catch (Throwable ignored) {
