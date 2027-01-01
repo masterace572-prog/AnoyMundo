@@ -60,6 +60,11 @@ public class BoxApplication extends Application
         gApp = this;
         Log.i(TAG, "Loader diagnostics: " + LibManager.diagnostics(this));
         try {
+            MetaCore.enableCrashReport();
+        } catch (Throwable ignored) {
+            // Engine crash capture is best-effort support evidence only.
+        }
+        try {
             MetaActivationManager.activateSdk(getSdkKey());
         } catch (Throwable e) {
             // getSdkKey() is native; an UnsatisfiedLinkError is an Error, not an

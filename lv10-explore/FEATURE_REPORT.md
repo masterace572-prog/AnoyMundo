@@ -60,9 +60,10 @@ From `net_62v/external/MetaCore.java` (loader currently uses
 `addServiceInterpreter` via `GameWebRouting`/`GameDeviceIdentity`):
 
 - `enableCrashReport()` / `obtainAllCrashLogs()` /
-  `clearAllCrashLogFiles()` — engine-side crash logs. Strong
-  candidate: surface them in the in-app support flow so device
-  crash evidence no longer depends on logcat.
+  `clearAllCrashLogFiles()` — engine-side crash logs.
+  **Integrated in 4.5.0-72**: enabled at host startup, and the
+  support snapshot carries a count/size census (contents stay
+  on device). `clearAllCrashLogFiles()` not wired yet.
 - `getHostContext()`, `registerCoreCallback(Runnable)`,
   `attachMetaBase(Context)` — lifecycle helpers; check overlap
   with current `BoxApplication` wiring before adopting.

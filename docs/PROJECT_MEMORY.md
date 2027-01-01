@@ -688,3 +688,13 @@ fallback inside the container. Integrated host-side only:
 BoxApplication returns true; AAR remains unmodified original.
 Full findings in lv10-explore/FEATURE_REPORT.md (gate 15699
 options, MetaCore crash-log APIs as next candidate). versionCode 71.
+
+4.5.0-72: MetaCore crash-report APIs integrated from the
+decompiled sources — enableCrashReport() at host startup
+(BoxApplication, guarded), obtainAllCrashLogs() census (count +
+KB only, never contents/paths) in the allowlisted support
+snapshot (MAct.engineCrashSummary). clearAllCrashLogFiles left
+unwired. Gate-15699 AAR patch deliberately NOT re-applied:
+stock activation already delivers returns on device (TW works),
+and the clean-AAR policy stands; revisit only if FB/TW returns
+drop on the FB-knob build.
