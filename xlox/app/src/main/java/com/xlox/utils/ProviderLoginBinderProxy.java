@@ -1,6 +1,6 @@
 package com.xlox.utils;
 
-import android.app.Application;
+import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -150,11 +150,18 @@ public final class ProviderLoginBinderProxy {
 
     private static String processName() {
         try {
-            String name = Application.getProcessName();
-            return name != null ? name : "-";
+            Context context = appContext;
+            if (context != null) {
+                Object service = context.getSystemService(Context.ACTIVITY_SERVICE);
+                if (service instanceof ActivityManager) {
+                    String name = ((ActivityManager) service).getProcessName(Process.myPid());
+                    if (name != null) return name;
+                }
+            }
         } catch (Throwable ignored) {
-            return "-";
+            // Diagnostics only.
         }
+        return "-";
     }
 
     private static String wrapService(String service, String ifaceName, String holderName) {
