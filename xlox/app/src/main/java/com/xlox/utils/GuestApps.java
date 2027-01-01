@@ -13,6 +13,8 @@ import android.os.Looper;
 import android.os.StatFs;
 import android.util.Log;
 
+import androidx.core.content.pm.PackageInfoCompat;
+
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaApplicationInstaller;
 import net_62v.external.MetaPackageManager;
@@ -192,14 +194,14 @@ public final class GuestApps {
         } catch (Throwable ignored) {
             return false;
         }
-        return guest != null && guest.longVersionCode < hostVersion;
+        return guest != null && PackageInfoCompat.getLongVersionCode(guest) < hostVersion;
     }
 
     /** Host versionCode for stale checks; -1 when the package is not installed. */
     private static long hostVersionCode(Context context, String packageName) {
         try {
             PackageInfo info = context.getPackageManager().getPackageInfo(packageName, 0);
-            return info == null ? -1L : info.longVersionCode;
+            return info == null ? -1L : PackageInfoCompat.getLongVersionCode(info);
         } catch (Throwable ignored) {
             return -1L;
         }
