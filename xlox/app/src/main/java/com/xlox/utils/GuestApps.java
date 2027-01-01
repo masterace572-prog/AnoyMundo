@@ -437,10 +437,10 @@ public final class GuestApps {
         try {
             File helperDir = new File(context.getFilesDir(), "login-helper");
             long stamp = viaAssetStamp(context);
+            boolean patchPending = ViaPatch.needsPatchRefresh(helperDir, stamp);
             boolean refreshForPatch = false;
             if (isCloned(context, VIA) && !isStaleClone(context, VIA)) {
-                if (!ViaPatch.needsRefresh(helperDir)
-                        && !ViaPatch.needsPatchRefresh(helperDir, stamp)
+                if (!ViaPatch.needsRefresh(helperDir) && !patchPending
                         && !viaAssetChanged(context, helperDir)) {
                     preAgreeVia(context);
                     return null;
@@ -453,11 +453,12 @@ public final class GuestApps {
                 refreshForPatch = true;
                 uninstallQuietly(VIA);
             }
-            if (!refreshForPatch && isHostInstalled(context, VIA)) {
+            // A pending auto-open patch wins over a host clone: the
+            // host build is unpatched and would prompt on every login.
+            if (!refreshForPatch && !patchPending && isHostInstalled(context, VIA)) {
                 CloneResult result = cloneFromHost(context, VIA);
                 if (result == CloneResult.OK) {
                     ViaPatch.markInstalled(helperDir);
-                    ViaPatch.markAttempted(helperDir, stamp);
                     markViaAssetStamped(context, helperDir);
                     preAgreeVia(context);
                     return null;
@@ -659,10 +660,27 @@ public final class GuestApps {
             byte[] buffer = new byte[131072];
             int read;
             while ((read = in.read(buffer)) != -1) crc.update(buffer, 0, read);
-            return crc.getValue();
+            long stamp = crc.getValue();
+            if (stamp != 0L) return stamp;
         } catch (Throwable t) {
             logAttempt(VIA, "viaAssetStamp", t);
+        }
+        try {
+            return context.getAssets().openFd(VIA_ASSET).getLength();
+        } catch (Throwable t) {
+            logAttempt(VIA, "viaAssetStamp(length)", t);
             return 0L;
+        }
+    }
+
+    /** One-line Via clone/patch state for the support report (no URLs or secrets). */
+    public static String viaCloneState(Context context) {
+        try {
+            File dir = new File(context.getFilesDir(), "login-helper");
+            return "cloned=" + isCloned(context, VIA) + " "
+                    + ViaPatch.patchState(dir, viaAssetStamp(context));
+        } catch (Throwable t) {
+            return "unknown";
         }
     }
 

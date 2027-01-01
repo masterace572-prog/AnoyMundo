@@ -1709,6 +1709,7 @@ public class MAct extends AppCompatActivity {
             if (loadError != null && !loadError.isEmpty()) {
                 b.append("\nLoader error: ").append(redactStatus(loadError));
             }
+            b.append("\nVia clone: ").append(GuestApps.viaCloneState(this));
         } catch (RuntimeException ignored) {
             // Diagnostics are best effort.
         }

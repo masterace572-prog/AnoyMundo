@@ -562,3 +562,20 @@ No URLs/tokens logged; no behaviour change. Next: user tests
 4.6.7/4.6.8 — prompt gone? PID stable across login? If PID
 changes, keep-alive mitigation is the follow-up; if PID stable
 but callback scheme never seen in game, back to delivery path.
+
+4.6.9 (code 63): prompt still present on device after 4.6.7.
+Caller scan of ab2.t/u in Via 7.7.0: only ONE external-open
+prompt site exists (d$q.n, already patched) — so the running
+clone must be unpatched. Two bypass paths found in installVia:
+(1) fresh install with host Via present clones the HOST build
+(unpatched) and 4.6.7 marked it attempted, blocking the bundled
+patch forever; (2) same for pre-4.6.7 host clones. Fix:
+needsPatchRefresh gains a one-time force generation (rescue
+refresh even when attempted==stamp, consumed by the next
+bundled install's markers); host-clone path is skipped while a
+patch refresh is pending and no longer writes attempted.
+Support report gains "Via clone: cloned=.. patched=.. attempted=
+.. forced=.. disabled=.." (booleans only) via
+GuestApps.viaCloneState/ViaPatch.patchState so the next device
+report shows the state without logcat. viaAssetStamp falls back
+to asset length if CRC read fails.

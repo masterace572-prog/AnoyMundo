@@ -58,6 +58,8 @@ final class ViaPatch {
     private static final String INSTALLED_NAME = "via-ao.installed";
     private static final String PATCHED_MARKER = "via-ao.patched";
     private static final String ATTEMPTED_MARKER = "via-ao.attempted";
+    private static final String FORCE_MARKER = "via-ao.force";
+    private static final long FORCE_GEN = 1L;
     private static final String DEX_ENTRY = "classes.dex";
 
     // The navigation handler that shows the confirmation dialog.
@@ -211,20 +213,41 @@ final class ViaPatch {
         try {
             if (dir == null || stamp == 0L || isDisabled(dir)) return false;
             if (readStamp(dir, PATCHED_MARKER) == stamp) return false;
-            return readStamp(dir, ATTEMPTED_MARKER) != stamp;
+            if (readStamp(dir, ATTEMPTED_MARKER) != stamp) return true;
+            // One-time rescue: clones installed by builds that
+            // marked a host/original install as "attempted" before
+            // this state existed never retry the bundled patch.
+            // Refresh once to the bundled build; the attempt/force
+            // markers written by that install stop any loop.
+            return readStamp(dir, FORCE_MARKER) < FORCE_GEN;
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    /** Compact patch state for the in-app support report (booleans only). */
+    public static String patchState(File dir, long stamp) {
+        try {
+            boolean patched = stamp != 0L && readStamp(dir, PATCHED_MARKER) == stamp;
+            boolean attempted = stamp != 0L && readStamp(dir, ATTEMPTED_MARKER) == stamp;
+            boolean forced = readStamp(dir, FORCE_MARKER) >= FORCE_GEN;
+            return "patched=" + patched + " attempted=" + attempted
+                    + " forced=" + forced + " disabled=" + isDisabled(dir);
+        } catch (Throwable t) {
+            return "patched=? attempted=? forced=? disabled=?";
         }
     }
 
     /** Records that the current clone came from the auto-open patched build. */
     static void markPatched(File dir, long stamp) {
         writeMarkerText(dir, PATCHED_MARKER, stamp);
+        writeMarkerText(dir, FORCE_MARKER, FORCE_GEN);
     }
 
     /** Records that a patch install was attempted for this asset fingerprint. */
     static void markAttempted(File dir, long stamp) {
         writeMarkerText(dir, ATTEMPTED_MARKER, stamp);
+        writeMarkerText(dir, FORCE_MARKER, FORCE_GEN);
     }
 
     private static long readStamp(File dir, String name) {

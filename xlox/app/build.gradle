@@ -151,8 +151,12 @@ android {
         // transaction loss when the game process dies/restarts
         // during the browser round-trip). Scheme/PID/flags only
         // — never URLs or tokens. No behaviour change.
-        versionCode 62
-        versionName '4.6.8'
+        // 4.6.9: bundled patched Via wins over a host clone while
+        // the auto-open patch is pending, plus a one-time forced
+        // refresh for clones poisoned by earlier marker logic.
+        // Support report gains a Via clone patch-state line.
+        versionCode 63
+        versionName '4.6.9'
 
         vectorDrawables {
             useSupportLibrary true
