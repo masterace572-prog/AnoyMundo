@@ -1,0 +1,76 @@
+name: Decompile LV10 (CFR)
+
+# Decompiles the bundled original Mundo LV10 AAR (lv10-explore/) into
+# readable Java sources with CFR on a real JDK, then commits the
+# result back to this branch under lv10-explore/decompiled/.
+# Triggered by changes to the AAR copy or this workflow; the
+# commit-back message carries [skip ci] so it cannot loop.
+# The sandbox has no javac, which is why this runs on GitHub.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/5be42a8a-anoymundo]
+    paths:
+      - 'lv10-explore/mundo-release-lv10-original.aar'
+      - '.github/workflows/decompile-lv10.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: decompile-lv10-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download CFR
+        run: |
+          curl -fsSL "https://github.com/leibnitz27/cfr/releases/download/0.152/cfr-0.152.jar" -o /tmp/cfr.jar
+          java -jar /tmp/cfr.jar --help | head -3
+
+      - name: Extract classes.jar from the AAR copy
+        run: |
+          mkdir -p lv10-explore/work
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('lv10-explore/mundo-release-lv10-original.aar') as z:
+              open('lv10-explore/work/classes.jar', 'wb').write(z.read('classes.jar'))
+          print('classes.jar extracted')
+          PY
+
+      - name: Decompile with CFR
+        run: |
+          java -jar /tmp/cfr.jar lv10-explore/work/classes.jar \
+            --outputdir lv10-explore/decompiled 2>&1 | tail -5
+          echo "decompiled files: $(find lv10-explore/decompiled -name '*.java' | wc -l)"
+
+      - name: Upload decompiled sources as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lv10-decompiled-java
+          path: lv10-explore/decompiled
+          retention-days: 30
+
+      - name: Commit decompiled sources back
+        run: |
+          rm -rf lv10-explore/work
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add lv10-explore/decompiled
+          if git diff --cached --quiet; then
+            echo "No decompile changes to commit."
+          else
+            git commit -m "Decompiled LV10 Java sources (CFR 0.152) [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "Decompiled sources pushed."
+          fi
