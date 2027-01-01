@@ -64,13 +64,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static final java.util.concurrent.atomic.AtomicInteger intermediaryCount =
             new java.util.concurrent.atomic.AtomicInteger();
     private static volatile String lastCallback = "-";
+    private static volatile String lastProbe = "-";
 
     public static String webLoginSummary() {
         return "opens=" + opens.get() + " pages=" + pages.get()
                 + " callbacks=" + callbacks.get() + " returned=" + returnedCount.get()
                 + " errors=" + errors.get() + " last=" + lastPageHost
                 + " direct=" + directCount.get() + " inter=" + intermediaryCount.get()
-                + " cb=" + lastCallback;
+                + " cb=" + lastCallback + " probe=" + lastProbe;
     }
 
     private static void noteCallback(String value) {
@@ -322,14 +323,10 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private boolean deliverDirectly(Intent candidate, Uri data, ComponentName component) {
         ComponentName target = component;
         if (target == null) {
-            Intent probe = new Intent(Intent.ACTION_VIEW, data)
-                    .setPackage(GameLoginRouter.GAME)
-                    .addCategory(Intent.CATEGORY_BROWSABLE)
-                    .addCategory(Intent.CATEGORY_DEFAULT);
-            ActivityInfo info = MetaPackageManager.resolveActivityInfo(probe);
-            if (info == null || !GameLoginRouter.GAME.equals(info.packageName)
-                    || !info.enabled || info.name == null) return false;
-            target = new ComponentName(info.packageName, info.name);
+            target = resolveGuestHandler(data);
+            if (target == null) return false;
+        } else {
+            lastProbe = "comp";
         }
         Intent explicit = new Intent(candidate);
         explicit.setComponent(target);
@@ -337,6 +334,37 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         explicit.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(explicit);
         return true;
+    }
+
+    /**
+     * Resolves the guest callback handler with progressively looser
+     * probes. The first probe demands BROWSABLE, which guest SDK
+     * callback filters often lack (device evidence: callback reached
+     * the intermediary because every direct probe missed). Records
+     * which probe hit (ok1/ok2/ok3/none) for the support sheet.
+     */
+    private ComponentName resolveGuestHandler(Uri data) {
+        Intent[] probes = new Intent[] {
+                new Intent(Intent.ACTION_VIEW, data)
+                        .setPackage(GameLoginRouter.GAME)
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addCategory(Intent.CATEGORY_DEFAULT),
+                new Intent(Intent.ACTION_VIEW, data)
+                        .setPackage(GameLoginRouter.GAME)
+                        .addCategory(Intent.CATEGORY_DEFAULT),
+                new Intent(Intent.ACTION_VIEW, data)
+                        .addCategory(Intent.CATEGORY_DEFAULT),
+        };
+        for (int i = 0; i < probes.length; i++) {
+            ActivityInfo info = MetaPackageManager.resolveActivityInfo(probes[i]);
+            if (info != null && GameLoginRouter.GAME.equals(info.packageName)
+                    && info.enabled && info.name != null) {
+                lastProbe = "ok" + (i + 1);
+                return new ComponentName(info.packageName, info.name);
+            }
+        }
+        lastProbe = "none";
+        return null;
     }
 
     private void markReturned() {

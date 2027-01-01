@@ -77,7 +77,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
         self.assertIn('deliverDirectly(candidate, data, component)', browser)
-        self.assertIn('MetaPackageManager.resolveActivityInfo(probe)', browser)
+        self.assertIn('MetaPackageManager.resolveActivityInfo(probes[i])', browser)
         self.assertLess(browser.index('deliverDirectly(candidate, data, component)'),
                         browser.index('Intent.EXTRA_INTENT'))
 
@@ -123,6 +123,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('Web login: ', (JAVA / 'MAct.java').read_text())
         self.assertIn('webLoginSummary', (JAVA / 'GameWebLoginActivity.java').read_text())
         self.assertIn('isWebPage', (JAVA / 'utils/GameWebNavigator.java').read_text())
+        self.assertIn('resolveGuestHandler', (JAVA / 'GameWebLoginActivity.java').read_text())
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installProviderLoginIntercept()'), 4)
 

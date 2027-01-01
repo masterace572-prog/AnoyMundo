@@ -180,3 +180,11 @@ in the loader WebView (isWebPage guard in GameWebNavigator); only
 app-scheme callbacks forward to the game. Summary gains direct=/
 inter= delivery counters and cb=<scheme>://<host> last-callback
 shape. GameWebFlowTest updated accordingly.
+
+ROUND9: device `opens=1 pages=6 callbacks=1 returned=1 direct=0
+inter=1 cb=itoptwitter1450://twitter-auth` — real X callback
+scheme is itoptwitter1450 (not twittersdk), direct probe missed
+(BROWSABLE category), intermediary handoff taken. Round 9:
+multi-probe guest-handler resolution (BROWSABLE+DEFAULT, DEFAULT
+only, unpackaged) with probe=ok1/ok2/ok3/none diagnostic; direct
+delivery first when a handler resolves, intermediary fallback.
