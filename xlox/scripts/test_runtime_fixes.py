@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 49', gradle)
-        self.assertIn("versionName '4.5.4'", gradle)
+        self.assertIn('versionCode 50', gradle)
+        self.assertIn("versionName '4.5.5'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -154,6 +154,14 @@ class AndroidWiring(unittest.TestCase):
                       (RES / 'layout/activity_game_web_login.xml').read_text())
         self.assertNotIn('R.id.gameWebView', login_activity)
         self.assertIn('PREPARE_MEMO_TTL_MS', guests)
+        # Crash diagnostics: a sanitized, shareable stack log written by
+        # the crash handler installed at Application startup, plus the
+        # loader load error (redacted) in support reports.
+        self.assertTrue((JAVA / 'utils/CrashLog.java').is_file())
+        self.assertIn('crash_last.txt', (JAVA / 'utils/CrashLog.java').read_text())
+        self.assertIn('CrashLog.write', (JAVA / 'utils/CrashSignal.java').read_text())
+        self.assertIn('CrashSignal.install', (JAVA / 'BoxApplication.java').read_text())
+        self.assertIn('Loader error: ', (JAVA / 'MAct.java').read_text())
         self.assertIn('R.string.game_login_no_space',
                       (JAVA / 'GameWebLoginActivity.java').read_text())
         identity = (JAVA / 'utils/DeviceIdentity.java').read_text()

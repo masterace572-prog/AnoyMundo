@@ -99,8 +99,11 @@ android {
         // 4.5.4: crash-hardening for latest Android — routing never throws
         // into the game, lazy WebView (FB/Via paths never create one),
         // engine calls fail open on Throwable, setup verify memoization.
-        versionCode 49
-        versionName '4.5.4'
+        // 4.5.5: shareable crash log (crash_last.txt) from the earliest
+        // startup point + loader error in support reports, for diagnosing
+        // launch crashes on new Android releases (e.g. Android 17).
+        versionCode 50
+        versionName '4.5.5'
 
         vectorDrawables {
             useSupportLibrary true

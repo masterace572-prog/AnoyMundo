@@ -1701,6 +1701,17 @@ public class MAct extends AppCompatActivity {
                         .append(redactStatus(game.message.getText().toString()));
             }
         }
+        // The last loader-library load error (Android 17 read-only /
+        // alignment refusals land here), with paths redacted like every
+        // other status line in this report.
+        try {
+            String loadError = LibManager.lastLoadError(this);
+            if (loadError != null && !loadError.isEmpty()) {
+                b.append("\nLoader error: ").append(redactStatus(loadError));
+            }
+        } catch (RuntimeException ignored) {
+            // Diagnostics are best effort.
+        }
         return b.toString();
     }
 

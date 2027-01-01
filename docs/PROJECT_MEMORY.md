@@ -334,3 +334,17 @@ into clients, engine calls catch Throwable; GuestApps.prepareLoginHelpers
 memoizes successful verification for 5 min per process (login-time ensure
 still verifies for real). Host app has no FGS/receivers; CI native-alignment
 gate covers 16KB page devices. Awaiting device test.
+
+4.5.5 crash diagnostics for Android 17 launch crashes (code 50): user on
+Android 17 / Samsung S24 sees BGMI launch crash + host "Something went
+wrong with Anoy" dialog. No stack was obtainable before (CrashSignal
+records only a marker, prompt suppressed in loops). Added CrashLog:
+sanitized (URLs redacted, truncated) stack to crash_last.txt in the
+app-specific external files dir (crash_prev.txt rotation), written by
+the CrashSignal handler now installed at Application startup in every
+process (double-install guarded; crash counter resets on clean start).
+BoxApplication static lib load + attachBaseContext engine call broadened
+to Throwable. Support report now includes the redacted loader load error
+(LibManager.lastLoadError) for Android 17 read-only/alignment refusals;
+crash stacks stay OUT of the report per privacy rule (user shares the
+file manually). Next step needs the user's crash_last.txt / report.

@@ -5,6 +5,7 @@ import android.content.Context;
 
 import android.util.Log;
 
+import com.xlox.utils.CrashSignal;
 import com.xlox.utils.LibManager;
 import com.xlox.utils.GameTarget;
 import com.xlox.utils.GameDeviceIdentity;
@@ -26,10 +27,12 @@ public class BoxApplication extends Application
     static {
         try {
             System.loadLibrary("XloX");
-        } catch (UnsatisfiedLinkError e) {
+        } catch (Throwable e) {
             // Do not swallow this: every JNI call below (Version/Link/Check)
             // depends on libXloX.so. A silent failure used to look like a
-            // "lib not loading" bug with no useful log.
+            // "lib not loading" bug with no useful log. Throwable (not just
+            // UnsatisfiedLinkError) so a class-initialization failure on a
+            // new Android release cannot kill the process before any UI.
             Log.e(TAG, "libXloX.so failed to load", e);
         }
     }
@@ -51,13 +54,24 @@ public class BoxApplication extends Application
         // SharedPreferences this early would also NPE, the Application object is
         // not attached yet).
         super.attachBaseContext(base);
-        MetaCore.setProcessLifecycleCallback(this);
+        try {
+            MetaCore.setProcessLifecycleCallback(this);
+        } catch (Throwable t) {
+            // A container callback failure must not kill the process at
+            // startup on a device/Android version the SDK dislikes.
+            Log.e(TAG, "Process lifecycle callback unavailable", t);
+        }
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
         gApp = this;
+        // Crash diagnostics from the earliest safe point, in every
+        // process (host and virtual game): records the marker and a
+        // shareable sanitized stack trace, then chains to the platform
+        // handler unchanged.
+        CrashSignal.install(this);
         Log.i(TAG, "Loader diagnostics: " + LibManager.diagnostics(this));
         try {
             MetaActivationManager.activateSdk(getSdkKey());
