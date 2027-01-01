@@ -450,3 +450,23 @@ fallback (helper unavailable -> game_login_helper_fallback text +
 built-in page). FB paths unchanged (Custom Tab default, clone
 optional via switch) — FB without clone still shows the same red
 warning per user; exact error screenshot still requested.
+
+4.6.4 (code 58): Chrome Custom Tab removed entirely per user
+report (Chrome caused the login failure on device). Facebook web
+login (clone OFF) now uses the cloned Via helper like Twitter;
+contained browser only as fallback. androidx.browser dependency
+dropped; startCustomTabFlow/startBrowserFlow deleted
+(fallbackToWebView supersedes).
+Also checked per user: (a) tuyafeng/Via on GitHub is a
+localization-only repo (no releases, no APK in tree) — latest Via
+APK is only distributed via via-browser.com, unreachable from the
+sandbox; user to upload latest via.apk into the repo (root or
+incoming/) and it will be swapped in. Current bundled Via 5.6.1
+stays (proven on user device).
+(b) Root mundo-release-lv10_patched.aar verified as the UNPATCHED
+original (patch_mundo_gate --check fails: goto bypass missing at
+pc 36); xlox/app/libs AAR is the gate-patched build. Per the RE
+docstring in patch_mundo_gate.py, unpatched LV10 gates return
+null when the native flag is not "true" and the intermediary
+silently drops fbconnect returns — swapping to the original
+would regress Facebook delivery, so the patched AAR is kept.

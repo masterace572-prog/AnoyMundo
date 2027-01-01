@@ -28,8 +28,6 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.browser.customtabs.CustomTabsClient;
-import androidx.browser.customtabs.CustomTabsIntent;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -59,8 +57,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private TextView origin;
     private MaterialButton backButton;
     private boolean facebookAuth;
-    private long tabLaunchedAtMs;
-    private boolean tabPaused;
     private TextView error;
     private LinearProgressIndicator progress;
     private LinearLayout statusPanel;
@@ -121,12 +117,11 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         }
         origin.setText(GameWebPolicy.displayUrl(url));
         facebookAuth = GameWebPolicy.isFacebookAuth(url);
-        // Facebook login defaults to the built-in browser (no clone,
-        // no crash surface); the cloned Facebook app runs only when
-        // the user enabled it in Settings. Every other web login
-        // (Twitter, Discord, generic links) uses the browser too.
+        // Web logins open in the cloned Via helper (Facebook
+        // included): Chrome and the built-in browser both failed to
+        // complete login on device. The cloned Facebook app runs
+        // only when the user enabled it in Settings.
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
-        else if (facebookAuth) startCustomTabFlow();
         else startWebHelperFlow();
     }
 
@@ -391,58 +386,9 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     /**
-     * Facebook web login via a Chrome Custom Tab: Facebook rejects
-     * OAuth inside embedded WebViews, and Custom Tabs are the
-     * supported path. The fbconnect:// redirect is captured by the
-     * core FBLoginAbility alias (MundoIntermediary), which delivers
-     * it into the guest with the login transaction intact;
-     * with no Custom Tab provider available we fall back to the
-     * contained browser.
-     */
-    private void startCustomTabFlow() {
-        statusPanel.setVisibility(View.GONE);
-        progress.setIndeterminate(false);
-        try {
-            if (CustomTabsClient.getPackageName(this, null) == null) {
-                startBrowserFlow();
-                return;
-            }
-            tabLaunchedAtMs = System.currentTimeMillis();
-            new CustomTabsIntent.Builder()
-                    .setUrlBarHidingEnabled(true)
-                    .build()
-                    .launchUrl(this, Uri.parse(url));
-        } catch (Throwable t) {
-            Log.w(TAG, "Custom Tab launch unavailable");
-            tabLaunchedAtMs = 0;
-            startBrowserFlow();
-        }
-    }
-
-    /**
-     * The built-in login browser: the default for every non-Facebook
-     * web login (Twitter, Discord, generic OAuth, plain links) and
-     * the fallback when no Custom Tab provider is available. The page
-     * stays contained in this activity; auth redirects (fbconnect
-     * and other game schemes) are handed back to the virtual game by
-     * {@link #navigate(String)}. The address bar is read-only text —
-     * the user sees where they are but the login page cannot be
-     * swapped by typing.
-     */
-    private void startBrowserFlow() {
-        statusPanel.setVisibility(View.GONE);
-        progress.setIndeterminate(false);
-        if (!ensureWebView()) {
-            showError(R.string.game_web_failed);
-            return;
-        }
-        web.setVisibility(View.VISIBLE);
-        web.loadUrl(url);
-    }
-
-    /**
-     * Every non-Facebook web login (Twitter, Discord, generic OAuth,
-     * plain links) opens in the cloned Via helper inside the virtual
+     * Every web login that does not use the cloned Facebook app
+     * (Facebook included: Twitter, Discord, generic OAuth, plain
+     * links) opens in the cloned Via helper inside the virtual
      * space — the path that demonstrably completed logins on device
      * (the built-in browser finished the provider page but the game
      * session was never established). The contained browser is only
@@ -488,7 +434,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private void retryCurrentFlow() {
         if (facebookAuth && GuestApps.isFacebookAppEnabled(this)) startFacebookFlow();
-        else if (facebookAuth) startCustomTabFlow();
         else startWebHelperFlow();
     }
 
@@ -594,7 +539,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
-        if (tabLaunchedAtMs != 0) tabPaused = true;
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -603,14 +547,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
-        if (tabPaused) {
-            // Returning from the Facebook Custom Tab: any callback
-            // was already delivered by the core alias while paused;
-            // a plain back-out likewise just closes to the game.
-            tabPaused = false;
-            tabLaunchedAtMs = 0;
-            closeToGame();
-        }
     }
 
     @Override

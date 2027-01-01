@@ -127,8 +127,12 @@ android {
         // and the game session was never established; the cloned
         // Via path demonstrably logs in). Contained browser stays
         // as the fallback when the helper is unavailable.
-        versionCode 57
-        versionName '4.6.3'
+        // 4.6.4: Chrome Custom Tab removed entirely — on device
+        // Chrome caused the login failure. Facebook web login now
+        // uses the cloned Via helper like every other web login;
+        // the contained browser is only the fallback.
+        versionCode 58
+        versionName '4.6.4'
 
         vectorDrawables {
             useSupportLibrary true
@@ -225,7 +229,6 @@ dependencies {
     // Material 1.13.0 is the newest release that still supports minSdk 21
     // (1.14 needs 23). It requires appcompat 1.7.0.
     implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.browser:browser:1.8.0'
     // Two opaque pages, real touch-driven offset, minSdk-compatible; no Fragment rewrite.
     implementation 'androidx.viewpager:viewpager:1.0.0'
     implementation 'com.google.android.material:material:1.13.0'

@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 57', gradle)
-        self.assertIn("versionName '4.6.3'", gradle)
+        self.assertIn('versionCode 58', gradle)
+        self.assertIn("versionName '4.6.4'", gradle)
 
     def test_mundo_native_delivery_gates_are_bypassed(self):
         # The LV10 core gates activity-launch delivery behind a native flag
@@ -210,7 +210,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('GuestApps.ensureVia', browser)
         self.assertIn('GuestApps.openLinkInVia', browser)
         self.assertIn('GuestApps.isFacebookAppEnabled', browser)
-        self.assertIn('startBrowserFlow', browser)
+        self.assertIn('fallbackToWebView', browser)
         self.assertIn('isFacebookAuth', browser)
         self.assertIn('startFacebookFlow', browser)
         layout = (RES / 'layout/activity_game_web_login.xml').read_text()
@@ -219,8 +219,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('gameWebClose', layout)
         self.assertIn('gameWebBack', layout)
         self.assertIn('displayUrl', (JAVA / 'utils/GameWebPolicy.java').read_text())
-        self.assertIn('CustomTabsIntent', browser)
-        self.assertIn('startCustomTabFlow', browser)
+        self.assertNotIn('CustomTabsIntent', browser)
+        self.assertNotIn('startCustomTabFlow', browser)
         self.assertIn('deliverReturn', browser)
         # No app-side fbconnect catcher: the core alias owns returns.
         self.assertFalse((JAVA / 'FbReturnActivity.java').exists())
