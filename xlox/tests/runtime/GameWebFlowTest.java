@@ -235,10 +235,10 @@ public final class GameWebFlowTest {
             require(GameWebPolicy.hostOnly("https://IN-COMM1.globh.com/secret?token=HIDDEN").equals("in-comm1.globh.com"));
             require(GameWebPolicy.callbackKeyNames("fbconnect://cct.com.pubg.imobile#access_token=SECRET&state=XYZ&extra=NO").equals("access_token,state"));
             require(!GameWebPolicy.callbackKeyNames("fbconnect://cct.com.pubg.imobile#access_token=SECRET").contains("SECRET"));
-            require(GameWebPolicy.preferExternalBrowser("https://in-comm1.globh.com/v2/auth/start?seq=fixture"));
-            require(GameWebPolicy.preferExternalBrowser("https://api.twitter.com/oauth/authenticate"));
-            require(GameWebPolicy.preferExternalBrowser("https://x.com/i/oauth2/authorize"));
-            require(GameWebPolicy.preferExternalBrowser("https://accounts.google.com/o/oauth2/v2/auth"));
+            require(!GameWebPolicy.preferExternalBrowser("https://in-comm1.globh.com/v2/auth/start?seq=fixture"));
+            require(!GameWebPolicy.preferExternalBrowser("https://api.twitter.com/oauth/authenticate"));
+            require(!GameWebPolicy.preferExternalBrowser("https://x.com/i/oauth2/authorize"));
+            require(!GameWebPolicy.preferExternalBrowser("https://accounts.google.com/o/oauth2/v2/auth"));
             require(!GameWebPolicy.preferExternalBrowser("https://m.facebook.com/dialog/oauth?client_id=fixture"));
             require(!GameWebPolicy.preferExternalBrowser("http://x.com/i/oauth2/authorize"));
             require(!GameWebPolicy.preferExternalBrowser("https://user:pass@x.com/i/oauth2/authorize"));

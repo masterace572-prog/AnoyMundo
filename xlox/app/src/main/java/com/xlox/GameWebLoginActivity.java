@@ -58,8 +58,10 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
     private static boolean webViewPrepared;
 
+    private static final int MENU_RELOAD = 1;
+    private static final int MENU_CHROME = 2;
+
     private WebView web;
-    private View externalPanel;
     private TextView origin;
     private View errorRow;
     private TextView error;
@@ -68,7 +70,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private IBinder guestBridge;
     private String initialUrl;
     private String lastTraceHost;
-    private boolean inAppLoaded;
     private boolean returned;
     private int fallbackLoads;
 
@@ -89,32 +90,28 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         error = findViewById(R.id.gameWebError);
         returnButton = findViewById(R.id.gameWebReturnButton);
         progress = findViewById(R.id.gameWebProgress);
-        externalPanel = findViewById(R.id.gameWebExternalPanel);
         web = findViewById(R.id.gameWebView);
 
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
+        findViewById(R.id.gameWebMenu).setOnClickListener(this::showMenu);
         returnButton.setOnClickListener(v -> closeToGame());
         findViewById(R.id.gameWebRetry).setOnClickListener(v -> {
-            if (web != null && inAppLoaded) {
+            if (web != null) {
                 hideError();
                 if (web.getUrl() != null && !web.getUrl().isEmpty() && !"about:blank".equals(web.getUrl())) {
                     web.reload();
                 } else if (GameWebPolicy.isHttps(initialUrl)) {
                     web.loadUrl(initialUrl);
                 }
-            } else if (GameWebPolicy.isHttps(initialUrl)) {
-                startInAppLogin();
             }
         });
-        findViewById(R.id.gameWebExternalOpen).setOnClickListener(v -> openExternally());
-        findViewById(R.id.gameWebTryInApp).setOnClickListener(v -> startInAppLogin());
 
         configureWebView();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (inAppLoaded && web != null && web.canGoBack()) web.goBack();
+                if (web != null && web.canGoBack()) web.goBack();
                 else closeToGame();
             }
         });
@@ -140,31 +137,32 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         String startHost = GameWebPolicy.hostOnly(url);
         lastTraceHost = startHost;
         GameWebTrace.append(this, "open:" + startHost + ":b=" + (guestBridge != null ? 1 : 0));
-        if (GameWebPolicy.preferExternalBrowser(url)) {
-            showExternalPanel();
-            if (!openInCustomTab(url)) {
-                GameWebTrace.append(this, "ext:nowv=0");
-                startInAppLogin();
-            }
+        if (GameWebPolicy.preferExternalBrowser(url) && openInCustomTab(url)) {
             return;
         }
-        startInAppLogin();
+        web.loadUrl(url);
     }
 
-    private void showExternalPanel() {
-        inAppLoaded = false;
-        if (externalPanel != null) externalPanel.setVisibility(View.VISIBLE);
-        if (web != null) web.setVisibility(View.GONE);
-        if (progress != null) progress.setVisibility(View.INVISIBLE);
-    }
-
-    private void startInAppLogin() {
-        if (!GameWebPolicy.isHttps(initialUrl) || web == null) return;
-        inAppLoaded = true;
-        hideError();
-        if (externalPanel != null) externalPanel.setVisibility(View.GONE);
-        web.setVisibility(View.VISIBLE);
-        web.loadUrl(initialUrl);
+    private void showMenu(View anchor) {
+        androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(this, anchor);
+        menu.getMenu().add(0, MENU_RELOAD, 0, R.string.game_web_reload);
+        menu.getMenu().add(0, MENU_CHROME, 1, R.string.game_web_chrome);
+        menu.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == MENU_RELOAD) {
+                if (web != null) {
+                    hideError();
+                    web.reload();
+                }
+                return true;
+            }
+            if (id == MENU_CHROME) {
+                openExternally();
+                return true;
+            }
+            return false;
+        });
+        menu.show();
     }
 
     private static synchronized void prepareWebView() {
@@ -354,7 +352,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     /** Opens sign-in in a real Custom Tab (preferring Chrome) while keeping the guest bridge ready. */
     private void openExternally() {
-        String current = inAppLoaded && web != null ? web.getUrl() : initialUrl;
+        String current = web != null ? web.getUrl() : initialUrl;
         String target = GameWebPolicy.isHttps(current) ? current : initialUrl;
         if (!GameWebPolicy.isHttps(target)) return;
         GameWebCallbackBridge.rememberPendingHostBridge(guestBridge);

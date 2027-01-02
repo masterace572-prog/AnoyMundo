@@ -55,10 +55,20 @@
             </LinearLayout>
 
             <ImageButton
+                android:id="@+id/gameWebMenu"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:layout_marginStart="@dimen/space_4"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/game_web_menu"
+                android:padding="@dimen/space_12"
+                app:srcCompat="@drawable/ah_menu"
+                app:tint="@color/text_primary" />
+
+            <ImageButton
                 android:id="@+id/gameWebClose"
                 android:layout_width="@dimen/touch_target"
                 android:layout_height="@dimen/touch_target"
-                android:layout_marginStart="@dimen/space_8"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/game_web_close"
                 android:padding="@dimen/space_12"
@@ -118,67 +128,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:indeterminate="false" />
-
-    <LinearLayout
-        android:id="@+id/gameWebExternalPanel"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="@dimen/space_24"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_well"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/space_24">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ah_shield_checked"
-                app:tint="@color/accent" />
-
-            <TextView
-                style="@style/Text.Dashboard.Title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
-                android:gravity="center"
-                android:text="@string/game_web_title"
-                android:textColor="@color/text_primary" />
-
-            <TextView
-                style="@style/Text.BodyS"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_8"
-                android:gravity="center"
-                android:text="@string/game_web_browser_hint"
-                android:textColor="@color/text_secondary" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/gameWebExternalOpen"
-                style="@style/Widget.Anoy.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_20"
-                android:text="@string/game_web_chrome" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/gameWebTryInApp"
-                style="@style/Widget.Anoy.Button.Text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_8"
-                android:text="@string/game_web_try_in_app" />
-        </LinearLayout>
-    </LinearLayout>
 
     <android.webkit.WebView
         android:id="@+id/gameWebView"

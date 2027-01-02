@@ -54,17 +54,12 @@ public final class GameWebPolicy {
     ));
 
     /**
-     * Providers such as X/Twitter (including iTOP's globh.com broker) and Google
-     * reject or restrict password sign-in inside embedded WebViews; open them in
-     * a real Custom Tab instead. Facebook stays in the verified in-app WebView.
+     * All OAuth providers default to the contained in-app WebView (no system
+     * chooser popup and clean automatic return to the virtual game). Real
+     * Chrome remains available on demand from the web login menu.
      */
     public static boolean preferExternalBrowser(String value) {
-        if (!isHttps(value)) return false;
-        String host = hostOnly(value);
-        return matchesHost(host, "globh.com")
-                || matchesHost(host, "twitter.com")
-                || matchesHost(host, "x.com")
-                || "accounts.google.com".equals(host);
+        return false;
     }
 
     /** Exact allowlist for schemes handled by GameAuthReturnActivity (non-AAR schemes). */
