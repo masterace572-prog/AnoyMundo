@@ -233,6 +233,8 @@ public final class GameWebFlowTest {
             require(GameWebPolicy.contain(GameLoginRouter.VIEW,
                     "https://login.igamecj.com/page?channelid=2", "com.android.chrome"));
             require(GameWebPolicy.hostOnly("https://IN-COMM1.globh.com/secret?token=HIDDEN").equals("in-comm1.globh.com"));
+            require(GameWebPolicy.callbackKeyNames("fbconnect://cct.com.pubg.imobile#access_token=SECRET&state=XYZ&extra=NO").equals("access_token,state"));
+            require(!GameWebPolicy.callbackKeyNames("fbconnect://cct.com.pubg.imobile#access_token=SECRET").contains("SECRET"));
         });
         System.out.println(passed + " contained-web-login regression groups passed");
     }

@@ -50,6 +50,8 @@ public final class GameWebCallbackBridge {
     private static volatile WeakReference<Activity> resumedActivity = new WeakReference<>(null);
     private static volatile WeakReference<Activity> startedActivity = new WeakReference<>(null);
     private static volatile IBinder bridgeBinder;
+    private static volatile long traceUntilMs;
+    private static volatile int traceEventsLeft;
 
     private GameWebCallbackBridge() { }
 
@@ -81,7 +83,9 @@ public final class GameWebCallbackBridge {
             try {
                 app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                     @Override
-                    public void onActivityCreated(Activity activity, Bundle savedInstanceState) { }
+                    public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                        traceLifecycle("cr", activity);
+                    }
 
                     @Override
                     public void onActivityStarted(Activity activity) {
@@ -96,6 +100,7 @@ public final class GameWebCallbackBridge {
                             resumedActivity = new WeakReference<>(activity);
                             startedActivity = new WeakReference<>(activity);
                         }
+                        traceLifecycle("rs", activity);
                     }
 
                     @Override
@@ -128,6 +133,17 @@ public final class GameWebCallbackBridge {
                 return false;
             }
         }
+    }
+
+    private static void traceLifecycle(String kind, Activity activity) {
+        if (activity == null || traceEventsLeft <= 0) return;
+        if (System.currentTimeMillis() > traceUntilMs) {
+            traceEventsLeft = 0;
+            return;
+        }
+        traceEventsLeft--;
+        GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                kind + ":" + activity.getClass().getSimpleName());
     }
 
     private static void clearIfMatch(WeakReference<Activity> ref, Activity target, boolean isResumed) {
@@ -254,6 +270,15 @@ public final class GameWebCallbackBridge {
         ComponentName target = resolveInGuest(ctx, uri, explicit, requireMatchOnly);
         if (target == null) return STATUS_NO_HANDLER;
 
+        String keys = GameWebPolicy.callbackKeyNames(uriText);
+        String shortClass = target.getClassName();
+        int dot = shortClass.lastIndexOf('.');
+        if (dot >= 0 && dot + 1 < shortClass.length()) shortClass = shortClass.substring(dot + 1);
+        traceUntilMs = System.currentTimeMillis() + 5000L;
+        traceEventsLeft = 6;
+        GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                "tgt:" + shortClass + (keys.isEmpty() ? "" : ":k=" + keys));
+
         Intent callback = new Intent(Intent.ACTION_VIEW, uri);
         callback.setPackage(GameLoginRouter.GAME);
         callback.setComponent(target);
@@ -267,7 +292,9 @@ public final class GameWebCallbackBridge {
             ctx.startActivity(callback);
             Log.i(TAG, "Callback dispatched inside guest process");
             return ctx == activity ? STATUS_ACTIVITY : STATUS_APP;
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException e) {
+            GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                    "ex:" + e.getClass().getSimpleName());
             Log.w(TAG, "Guest in-process callback launch failed");
             return STATUS_FAILED;
         }

@@ -166,18 +166,39 @@ public final class GameWebPolicy {
         return uri.getScheme() + "://" + host;
     }
 
-    private static boolean hasAnyKey(String raw, java.util.Set<String> wanted) {
-        if (raw == null || raw.isEmpty()) return false;
+    /** Safe allowlisted OAuth parameter key names only — NEVER parameter values. */
+    public static String callbackKeyNames(String value) {
+        if (value == null) return "";
+        URI uri = parse(value);
+        if (uri == null) return "";
+        java.util.Set<String> found = new java.util.TreeSet<>();
+        collectKeys(uri.getRawQuery(), CALLBACK_KEY_NAMES, found);
+        collectKeys(uri.getRawFragment(), CALLBACK_KEY_NAMES, found);
+        StringBuilder sb = new StringBuilder();
+        for (String key : found) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(key);
+        }
+        return sb.toString();
+    }
+
+    private static void collectKeys(String raw, java.util.Set<String> wanted, java.util.Set<String> out) {
+        if (raw == null || raw.isEmpty()) return;
         for (String part : raw.split("&")) {
             String key = part.split("=", 2)[0];
             try {
                 String decoded = java.net.URLDecoder.decode(key, "UTF-8").toLowerCase(java.util.Locale.US);
-                if (wanted.contains(decoded)) return true;
+                if (wanted.contains(decoded)) out.add(decoded);
             } catch (java.io.UnsupportedEncodingException | IllegalArgumentException ignored) {
-                return false;
+                return;
             }
         }
-        return false;
+    }
+
+    private static boolean hasAnyKey(String raw, java.util.Set<String> wanted) {
+        java.util.Set<String> found = new java.util.HashSet<>();
+        collectKeys(raw, wanted, found);
+        return !found.isEmpty();
     }
 
     public static boolean mayBeCallback(String value) {

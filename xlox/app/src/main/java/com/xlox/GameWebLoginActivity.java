@@ -201,6 +201,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                     private void forwardPopup(WebView popup, String target) {
                         if (handled[0] || target == null || target.isEmpty() || "about:blank".equals(target)) return;
                         handled[0] = true;
+                        GameWebTrace.append(GameWebLoginActivity.this, "pop:" + GameWebPolicy.callbackSummary(target));
                         if (!navigate(target) && web != null && GameWebPolicy.isHttps(target)) {
                             web.loadUrl(target);
                         }
@@ -256,6 +257,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                             || "data".equals(scheme) || "blob".equals(scheme)) {
                         return false;
                     }
+                    GameWebTrace.append(GameWebLoginActivity.this, "sub:" + GameWebPolicy.callbackSummary(target));
                     if (target.startsWith("intent:") || GameWebPolicy.mayBeCallback(target)) {
                         return navigate(target);
                     }
@@ -267,6 +269,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
+                if (returned) return;
                 traceHost(url);
                 if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
@@ -276,10 +279,24 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                if (returned) return;
                 traceHost(url);
                 if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 updateNavButtons();
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                            android.webkit.WebResourceResponse errorResponse) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && request != null
+                        && request.isForMainFrame() && errorResponse != null) {
+                    int code = errorResponse.getStatusCode();
+                    if (code >= 400) {
+                        GameWebTrace.append(GameWebLoginActivity.this,
+                                "http=" + code + ":" + GameWebPolicy.hostOnly(request.getUrl().toString()));
+                    }
+                }
             }
 
             @Override

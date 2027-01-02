@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 74', gradle)
-        self.assertIn("versionName '4.5.4'", gradle)
+        self.assertIn('versionCode 75', gradle)
+        self.assertIn("versionName '4.5.5'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,

@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
  */
 public final class GameWebTrace {
     private static final String FILE_NAME = "web_auth_trace.txt";
-    private static final int MAX_BYTES = 480;
+    private static final int MAX_BYTES = 760;
     private static final Object LOCK = new Object();
 
     private GameWebTrace() { }
