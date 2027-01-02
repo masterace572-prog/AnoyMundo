@@ -24,7 +24,6 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -61,13 +60,10 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     private WebView web;
     private View externalPanel;
-    private View navBar;
     private TextView origin;
     private View errorRow;
     private TextView error;
     private View returnButton;
-    private ImageButton navBack;
-    private ImageButton navForward;
     private LinearProgressIndicator progress;
     private IBinder guestBridge;
     private String initialUrl;
@@ -92,23 +88,12 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         errorRow = findViewById(R.id.gameWebErrorRow);
         error = findViewById(R.id.gameWebError);
         returnButton = findViewById(R.id.gameWebReturnButton);
-        navBack = findViewById(R.id.gameWebBack);
-        navForward = findViewById(R.id.gameWebForward);
         progress = findViewById(R.id.gameWebProgress);
         externalPanel = findViewById(R.id.gameWebExternalPanel);
-        navBar = findViewById(R.id.gameWebNavBar);
         web = findViewById(R.id.gameWebView);
 
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
         returnButton.setOnClickListener(v -> closeToGame());
-        findViewById(R.id.gameWebReload).setOnClickListener(v -> {
-            if (web != null && inAppLoaded) {
-                hideError();
-                web.reload();
-            } else if (GameWebPolicy.isHttps(initialUrl)) {
-                openExternally();
-            }
-        });
         findViewById(R.id.gameWebRetry).setOnClickListener(v -> {
             if (web != null && inAppLoaded) {
                 hideError();
@@ -121,18 +106,10 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 startInAppLogin();
             }
         });
-        findViewById(R.id.gameWebOpenChrome).setOnClickListener(v -> openExternally());
         findViewById(R.id.gameWebExternalOpen).setOnClickListener(v -> openExternally());
         findViewById(R.id.gameWebTryInApp).setOnClickListener(v -> startInAppLogin());
-        navBack.setOnClickListener(v -> {
-            if (web != null && web.canGoBack()) web.goBack();
-        });
-        navForward.setOnClickListener(v -> {
-            if (web != null && web.canGoForward()) web.goForward();
-        });
 
         configureWebView();
-        updateNavButtons();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -178,7 +155,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         inAppLoaded = false;
         if (externalPanel != null) externalPanel.setVisibility(View.VISIBLE);
         if (web != null) web.setVisibility(View.GONE);
-        if (navBar != null) navBar.setVisibility(View.GONE);
         if (progress != null) progress.setVisibility(View.INVISIBLE);
     }
 
@@ -188,7 +164,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         hideError();
         if (externalPanel != null) externalPanel.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
-        if (navBar != null) navBar.setVisibility(View.VISIBLE);
         web.loadUrl(initialUrl);
     }
 
@@ -312,7 +287,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 hideError();
-                updateNavButtons();
             }
 
             @Override
@@ -321,7 +295,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 traceHost(url);
                 if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
-                updateNavButtons();
             }
 
             @Override
@@ -376,19 +349,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         if (!host.isEmpty() && !host.equals(lastTraceHost)) {
             lastTraceHost = host;
             GameWebTrace.append(this, "h:" + host);
-        }
-    }
-
-    private void updateNavButtons() {
-        boolean back = web != null && web.canGoBack();
-        boolean fwd = web != null && web.canGoForward();
-        if (navBack != null) {
-            navBack.setEnabled(back);
-            navBack.setAlpha(back ? 1f : 0.35f);
-        }
-        if (navForward != null) {
-            navForward.setEnabled(fwd);
-            navForward.setAlpha(fwd ? 1f : 0.35f);
         }
     }
 

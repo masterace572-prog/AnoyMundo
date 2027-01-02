@@ -86,6 +86,7 @@ public final class GameAuthReturnActivity extends Activity {
                 Log.i(TAG, "External OAuth return delivered in guest process");
                 GameWebTrace.append(this, "extbs=" + bridgeStatus + ":via=bridge");
                 GameWebCallbackBridge.markExternalReturnHandled();
+                bringGameToFront(bridge);
                 return true;
             }
             Log.w(TAG, "Guest bridge status=" + bridgeStatus);
@@ -118,6 +119,32 @@ public final class GameAuthReturnActivity extends Activity {
         }
         GameWebTrace.append(this, "extbs=" + bridgeStatus + ":via=none");
         return false;
+    }
+
+    /** Brings the waiting virtual BGMI task in front of the Custom Tab immediately. */
+    private void bringGameToFront(IBinder bridge) {
+        int taskId = GameWebCallbackBridge.getGuestTaskId(bridge);
+        if (taskId > 0) {
+            try {
+                android.app.ActivityManager am =
+                        (android.app.ActivityManager) getSystemService(android.content.Context.ACTIVITY_SERVICE);
+                if (am != null) {
+                    am.moveTaskToFront(taskId, 0);
+                    GameWebTrace.append(this, "fg=t" + taskId);
+                    return;
+                }
+            } catch (RuntimeException | Error ignored) {
+                // Fall back to container foregrounding below.
+            }
+        }
+        try {
+            if (MetaActivityManager.isAppRunning(GameLoginRouter.GAME, GameLoginRouter.USER)) {
+                MetaActivityManager.launchActivityExistingAppProcess(GameLoginRouter.GAME, GameLoginRouter.USER);
+                GameWebTrace.append(this, "fg=proc");
+            }
+        } catch (RuntimeException ignored) {
+            GameWebTrace.append(this, "fg=none");
+        }
     }
 
     private ComponentName resolveGuestHandler(Uri uri) {

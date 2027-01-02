@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 79', gradle)
-        self.assertIn("versionName '4.5.9'", gradle)
+        self.assertIn('versionCode 80', gradle)
+        self.assertIn("versionName '4.6.0'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,
@@ -81,6 +81,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('getPendingHostBridge()', bridge)
         self.assertIn('deliverDirectOnNewIntent(', bridge)
         self.assertIn('findExactAliveActivity(', bridge)
+        self.assertIn('getGuestTaskId(', bridge)
         routing = (JAVA / 'utils/GameWebRouting.java').read_text()
         self.assertIn('customTab && GameLoginRouter.VIEW.equals(web.getAction()) && GameWebPolicy.isHttps(dataString)', routing)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
@@ -103,6 +104,7 @@ class AndroidWiring(unittest.TestCase):
         ext_ret = (JAVA / 'GameAuthReturnActivity.java').read_text()
         self.assertIn('isExternalReturnScheme(', ext_ret)
         self.assertIn('GameWebCallbackBridge.deliver(', ext_ret)
+        self.assertIn('bringGameToFront(', ext_ret)
         self.assertNotIn('FLAG_GRANT_', ext_ret)
         self.assertNotIn('URI_ALLOW_UNSAFE', ext_ret)
         for line in ext_ret.splitlines():

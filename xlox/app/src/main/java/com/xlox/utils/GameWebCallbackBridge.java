@@ -37,6 +37,7 @@ public final class GameWebCallbackBridge {
     private static final String DESCRIPTOR = "com.xlox.GameWebCallbackBridge";
     public static final String EXTRA_BRIDGE = "com.xlox.extra.GUEST_CALLBACK_BRIDGE";
     private static final int TRANSACTION_DELIVER = IBinder.FIRST_CALL_TRANSACTION;
+    private static final int TRANSACTION_GET_TASK_ID = IBinder.FIRST_CALL_TRANSACTION + 1;
 
     public static final int STATUS_UNAVAILABLE = 0;
     public static final int STATUS_ACTIVITY = 1;
@@ -330,6 +331,26 @@ public final class GameWebCallbackBridge {
         }
     }
 
+    /** Host-side IPC query returning the live virtual BGMI taskId, or -1 if unavailable. */
+    public static int getGuestTaskId(IBinder binder) {
+        if (binder == null) return -1;
+        Parcel parcel = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            parcel.writeInterfaceToken(DESCRIPTOR);
+            if (!binder.transact(TRANSACTION_GET_TASK_ID, parcel, reply, 0)) {
+                return -1;
+            }
+            reply.readException();
+            return reply.readInt();
+        } catch (RemoteException | RuntimeException ignored) {
+            return -1;
+        } finally {
+            reply.recycle();
+            parcel.recycle();
+        }
+    }
+
     private static Application resolveGuestApplication() {
         Application cached = guestApplication;
         if (cached != null) return cached;
@@ -364,6 +385,20 @@ public final class GameWebCallbackBridge {
     private static final class Stub extends Binder {
         @Override
         protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
+            if (code == TRANSACTION_GET_TASK_ID) {
+                if (Binder.getCallingUid() != Process.myUid()) {
+                    throw new SecurityException("Cross-UID query rejected");
+                }
+                data.enforceInterface(DESCRIPTOR);
+                Activity act = activeForegroundActivity();
+                if (act == null) act = findAliveTaskActivity("GameActivity");
+                int tid = act != null ? act.getTaskId() : -1;
+                if (reply != null) {
+                    reply.writeNoException();
+                    reply.writeInt(tid);
+                }
+                return true;
+            }
             if (code != TRANSACTION_DELIVER) {
                 return super.onTransact(code, data, reply, flags);
             }
