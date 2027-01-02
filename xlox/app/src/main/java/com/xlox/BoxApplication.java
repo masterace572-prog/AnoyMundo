@@ -92,6 +92,7 @@ public class BoxApplication extends Application
         // Air authentication into com.pubg.imobile when both games are open.
         virtualGameProcess = game == GameTarget.BGMI;
         if (virtualGameProcess) installGameWebRouting(false);
+        if (virtualGameProcess) installGameWebCallbackBridge();
         if (virtualGameProcess) installGameDeviceIdentityEarly();
         ENABLE_IMGUI = false;
         Context ctx = gApp != null ? gApp : this;
@@ -150,7 +151,16 @@ public class BoxApplication extends Application
     @Override
     public void onInitialized() {
         if (virtualGameProcess) installGameWebRouting(true);
+        if (virtualGameProcess) installGameWebCallbackBridge();
         if (virtualGameProcess) installGameDeviceIdentityFinal();
+    }
+
+    private void installGameWebCallbackBridge() {
+        try {
+            com.xlox.utils.GameWebCallbackBridge.ensureInstalled();
+        } catch (Throwable ignored) {
+            Log.w(TAG, "Guest callback bridge unavailable");
+        }
     }
 
     private void installGameDeviceIdentityEarly() {

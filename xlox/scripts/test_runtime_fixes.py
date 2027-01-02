@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 71', gradle)
-        self.assertIn("versionName '4.5.1'", gradle)
+        self.assertIn('versionCode 72', gradle)
+        self.assertIn("versionName '4.5.2'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,
@@ -57,16 +57,18 @@ class AndroidWiring(unittest.TestCase):
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
         # Web sign-in (Facebook, X/Twitter, Discord, iTOP, Google) opens in
-        # the loader's contained WebView and hands callbacks to MundoIntermediary
-        # FIRST so the container attaches its real binder token + stub wrapper,
-        # with MetaActivityManager.launchIntent retained as fallback.
+        # the loader's contained WebView and delivers callbacks through the
+        # same-UID guest process bridge first, then MundoIntermediary, with
+        # MetaActivityManager.launchIntent retained as fallback.
         app = ET.parse(MANIFEST).getroot().find('application')
         names = [e.get(ANDROID + 'name') for e in app]
         self.assertNotIn('.ProviderLoginCatcherActivity', names)
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
+        self.assertIn('GameWebCallbackBridge.ensureInstalled()', box)
         self.assertNotIn('ProviderLogin', box)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
+        self.assertIn('GameWebCallbackBridge.deliver(', browser)
         self.assertIn('resolveGuestHandler(data, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)
         self.assertIn('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)', browser)
@@ -74,12 +76,14 @@ class AndroidWiring(unittest.TestCase):
                         browser.index('MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER)'))
         self.assertIn('gameWebRetry', browser)
         self.assertIn('onCreateWindow(', browser)
+        self.assertIn('onCloseWindow(', browser)
         self.assertIn('CookieManager.getInstance().flush()', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())
         policy = (JAVA / 'utils/GameWebPolicy.java').read_text()
         self.assertIn('isBrowserPackage', policy)
+        self.assertIn('isGameHttpsCallback', policy)
         self.assertIn('twitter.com', policy)
         self.assertIn('discord.com', policy)
         self.assertIn('intlgame.com', policy)

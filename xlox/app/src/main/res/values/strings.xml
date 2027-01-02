@@ -245,6 +245,7 @@
     <string name="game_web_returning">Returning to game…</string>
     <string name="game_web_failed">The login page couldn\'t load. Check your connection and retry.</string>
     <string name="game_web_return_failed">Couldn\'t return this login to the virtual game. Go back and try again.</string>
+    <string name="game_web_return_failed_detail">Couldn\'t deliver %1$s to the virtual game.</string>
     <string name="game_web_interrupted">This login was interrupted. Go back to the game and start login again.</string>
 
     <!-- AppManager -->

@@ -110,6 +110,60 @@ public final class GameWebPolicy {
         return "https://" + uri.getHost() + (uri.getPort() < 0 || uri.getPort() == 443 ? "" : ":" + uri.getPort());
     }
 
+    private static final java.util.Set<String> CALLBACK_KEY_NAMES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "code", "access_token", "oauth_token", "oauth_verifier", "id_token",
+            "ticket", "openid", "token", "error", "error_code", "state", "sig", "session_key"
+    ));
+
+    /**
+     * True for verified BGMI HTTPS App Link return URLs carrying OAuth result
+     * parameters (query or fragment). Parameter values are never read or logged.
+     */
+    public static boolean isGameHttpsCallback(String value) {
+        if (!isHttps(value)) return false;
+        URI uri = parse(value);
+        if (uri == null || uri.getHost() == null) return false;
+        String host = uri.getHost().toLowerCase(java.util.Locale.US);
+        if (!"h5.battlegroundsmobileindia.com".equals(host)) return false;
+        return hasAnyKey(uri.getRawQuery(), CALLBACK_KEY_NAMES)
+                || hasAnyKey(uri.getRawFragment(), CALLBACK_KEY_NAMES);
+    }
+
+    /** Safe scheme://host label only — never path, query, fragment, or userinfo. */
+    public static String callbackSummary(String value) {
+        if (value == null) return "";
+        String candidate = value;
+        if (candidate.startsWith("intent:")) {
+            int schemeIdx = candidate.indexOf("scheme=");
+            if (schemeIdx >= 0) {
+                int end = candidate.indexOf(';', schemeIdx);
+                String s = candidate.substring(schemeIdx + 7, end < 0 ? candidate.length() : end);
+                if (s.matches("[a-zA-Z][a-zA-Z0-9+.\\-]{0,40}")) return s + "://intent";
+            }
+            return "intent://callback";
+        }
+        URI uri = parse(candidate);
+        if (uri == null || uri.getScheme() == null) return "";
+        String host = uri.getHost();
+        if (host == null || host.isEmpty()) host = uri.getRawAuthority();
+        if (host == null || host.isEmpty() || uri.getRawUserInfo() != null) return uri.getScheme() + "://";
+        return uri.getScheme() + "://" + host;
+    }
+
+    private static boolean hasAnyKey(String raw, java.util.Set<String> wanted) {
+        if (raw == null || raw.isEmpty()) return false;
+        for (String part : raw.split("&")) {
+            String key = part.split("=", 2)[0];
+            try {
+                String decoded = java.net.URLDecoder.decode(key, "UTF-8").toLowerCase(java.util.Locale.US);
+                if (wanted.contains(decoded)) return true;
+            } catch (java.io.UnsupportedEncodingException | IllegalArgumentException ignored) {
+                return false;
+            }
+        }
+        return false;
+    }
+
     public static boolean mayBeCallback(String value) {
         URI uri = parse(value);
         if (uri == null || uri.getScheme() == null || uri.getRawUserInfo() != null) return false;

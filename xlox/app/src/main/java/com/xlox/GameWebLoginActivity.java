@@ -5,12 +5,14 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
@@ -33,11 +35,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.xlox.ui.Ui;
 import com.xlox.utils.GameLoginRouter;
+import com.xlox.utils.GameWebCallbackBridge;
 import com.xlox.utils.GameWebNavigator;
 import com.xlox.utils.GameWebPolicy;
 
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaPackageManager;
+
+import java.util.List;
 
 /**
  * In-app web login browser for game authentication (Facebook, X/Twitter,
@@ -54,6 +59,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
     private static final long RETURN_FALLBACK_MS = 2500L;
+    private static final long FINISH_AFTER_BRIDGE_MS = 350L;
     private static boolean webViewPrepared;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -65,6 +71,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private ImageButton navBack;
     private ImageButton navForward;
     private LinearProgressIndicator progress;
+    private IBinder guestBridge;
     private String initialUrl;
     private boolean returned;
     private int fallbackLoads;
@@ -73,6 +80,9 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         if (returned && !isFinishing() && !isDestroyed() && returnButton != null) {
             returnButton.setVisibility(View.VISIBLE);
         }
+    };
+    private final Runnable finishAfterReturn = () -> {
+        if (returned && !isFinishing() && !isDestroyed()) finish();
     };
 
     @Override
@@ -141,6 +151,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             return;
         }
         initialUrl = url;
+        Bundle extras = intent.getExtras();
+        if (extras != null) {
+            try {
+                guestBridge = extras.getBinder(GameWebCallbackBridge.EXTRA_BRIDGE);
+            } catch (RuntimeException ignored) {
+                guestBridge = null;
+            }
+        }
         origin.setText(GameWebPolicy.origin(url));
         web.loadUrl(url);
     }
@@ -221,26 +239,43 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 resultMsg.sendToTarget();
                 return true;
             }
+
+            @Override
+            public void onCloseWindow(WebView window) {
+                if (returned) return;
+                if (returnButton != null) returnButton.setVisibility(View.VISIBLE);
+            }
         });
 
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (tryHttpsGameCallback(url)) return true;
                 return navigate(url);
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String target = request.getUrl().toString();
                 if (!request.isForMainFrame()) {
+                    if (tryHttpsGameCallback(target)) return true;
                     String scheme = request.getUrl().getScheme();
-                    return !("https".equalsIgnoreCase(scheme) || "about".equals(scheme)
-                            || "data".equals(scheme) || "blob".equals(scheme));
+                    if ("https".equalsIgnoreCase(scheme) || "about".equals(scheme)
+                            || "data".equals(scheme) || "blob".equals(scheme)) {
+                        return false;
+                    }
+                    if (target.startsWith("intent:") || GameWebPolicy.mayBeCallback(target)) {
+                        return navigate(target);
+                    }
+                    return true;
                 }
-                return navigate(request.getUrl().toString());
+                if (tryHttpsGameCallback(target)) return true;
+                return navigate(target);
             }
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
+                if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 hideError();
                 updateNavButtons();
@@ -248,6 +283,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 updateNavButtons();
             }
@@ -260,12 +296,23 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onReceivedError(WebView view, int code, String description, String failingUrl) {
-                if (!returned) showError(R.string.game_web_failed);
+                if (returned) return;
+                if (code == WebViewClient.ERROR_UNSUPPORTED_SCHEME && failingUrl != null && navigate(failingUrl)) {
+                    return;
+                }
+                showError(R.string.game_web_failed);
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError failure) {
-                if (request.isForMainFrame() && !returned) showError(R.string.game_web_failed);
+                if (!request.isForMainFrame() || returned) return;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        && failure != null
+                        && failure.getErrorCode() == WebViewClient.ERROR_UNSUPPORTED_SCHEME
+                        && navigate(request.getUrl().toString())) {
+                    return;
+                }
+                showError(R.string.game_web_failed);
             }
         });
     }
@@ -296,6 +343,22 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         } catch (ActivityNotFoundException | SecurityException ignored) {
             showError(R.string.game_web_failed);
         }
+    }
+
+    private boolean tryHttpsGameCallback(String url) {
+        if (returned || !GameWebPolicy.isGameHttpsCallback(url) || guestBridge == null) return false;
+        try {
+            Uri uri = Uri.parse(url);
+            int status = GameWebCallbackBridge.deliver(guestBridge, uri, null, null, true);
+            if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
+                Log.i(TAG, "Verified HTTPS OAuth return delivered inside guest process");
+                markReturned(true);
+                return true;
+            }
+        } catch (RuntimeException ignored) {
+            Log.w(TAG, "Verified HTTPS OAuth return probe failed");
+        }
+        return false;
     }
 
     /** true means consumed here. There is deliberately NO automatic ACTION_VIEW fallback. */
@@ -338,7 +401,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             default:
                 break;
         }
-        showError(R.string.game_web_return_failed);
+        String summary = GameWebPolicy.callbackSummary(url);
+        if (!summary.isEmpty()) {
+            error.setText(getString(R.string.game_web_return_failed_detail, summary));
+            errorRow.setVisibility(View.VISIBLE);
+            progress.setVisibility(View.INVISIBLE);
+        } else {
+            showError(R.string.game_web_return_failed);
+        }
         return true;
     }
 
@@ -349,23 +419,44 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
 
-        // Primary path: deliver through the engine's MundoIntermediary FIRST so
-        // it attaches the real binder token and stub wrapper. Direct
-        // MetaActivityManager.launchIntent drops OAuth callback transactions on
-        // several providers (fbconnect / iTOP / X / Discord).
+        // Primary path: invoke our same-UID Binder bridge INSIDE the virtual
+        // game's live process so startActivity executes directly inside the
+        // container's task/process boundary with no host-to-virtual drop.
+        if (guestBridge != null) {
+            Bundle safeExtras = toPrimitiveBundle(candidate);
+            int status = GameWebCallbackBridge.deliver(guestBridge, data, component, safeExtras, false);
+            if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
+                Log.i(TAG, "OAuth return delivered in guest process");
+                markReturned(true);
+                return true;
+            }
+            Log.w(TAG, "Guest bridge status=" + status);
+        }
+
+        // Secondary path: MundoIntermediary with explicit user extra, categories,
+        // package scope, and task flags so callbacks match cleanly without a picker.
         try {
             Intent handoff = new Intent(Intent.ACTION_VIEW, data)
                     .setClassName(this, CORE_INTERMEDIARY);
+            handoff.putExtra(String.class.getName(), GameLoginRouter.USER);
             if ("fbconnect".equals(data.getScheme())) {
+                handoff.addCategory(Intent.CATEGORY_DEFAULT);
+                handoff.addCategory(Intent.CATEGORY_BROWSABLE);
                 copyPrimitiveExtras(candidate, handoff);
             } else {
                 Intent inner = new Intent(Intent.ACTION_VIEW, data);
                 if (component != null) inner.setComponent(component);
+                else inner.setPackage(GameLoginRouter.GAME);
+                inner.addCategory(Intent.CATEGORY_DEFAULT);
+                inner.addCategory(Intent.CATEGORY_BROWSABLE);
+                inner.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 copyPrimitiveExtras(candidate, inner);
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
-            markReturned();
+            markReturned(false);
             return true;
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Core login handoff unavailable");
@@ -377,10 +468,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             try {
                 Intent scoped = new Intent(Intent.ACTION_VIEW, data);
                 scoped.setComponent(target);
+                scoped.addCategory(Intent.CATEGORY_DEFAULT);
+                scoped.addCategory(Intent.CATEGORY_BROWSABLE);
                 copyPrimitiveExtras(candidate, scoped);
-                scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                markReturned();
+                markReturned(false);
                 return true;
             } catch (RuntimeException ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
@@ -404,6 +499,18 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME),
         };
         for (Intent probe : probes) {
+            try {
+                List<ResolveInfo> list = MetaPackageManager.queryIntentActivities(probe, GameLoginRouter.USER, 0);
+                if (list != null) {
+                    for (ResolveInfo resolve : list) {
+                        if (resolve != null && isGuestHandler(resolve.activityInfo)) {
+                            return new ComponentName(resolve.activityInfo.packageName, resolve.activityInfo.name);
+                        }
+                    }
+                }
+            } catch (RuntimeException ignored) {
+                // Fall back to resolveActivityInfo below.
+            }
             ActivityInfo info = MetaPackageManager.resolveActivityInfo(probe);
             if (isGuestHandler(info)) {
                 return new ComponentName(info.packageName, info.name);
@@ -417,13 +524,17 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 && info.enabled && info.exported && info.name != null;
     }
 
-    private void markReturned() {
+    private void markReturned(boolean deliveredInGuest) {
         returned = true;
         flushCookies();
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
         main.removeCallbacks(showReturnFallback);
+        main.removeCallbacks(finishAfterReturn);
         main.postDelayed(showReturnFallback, RETURN_FALLBACK_MS);
+        if (deliveredInGuest) {
+            main.postDelayed(finishAfterReturn, FINISH_AFTER_BRIDGE_MS);
+        }
         Log.i(TAG, "Web login return dispatched to the game");
     }
 
@@ -435,6 +546,21 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         } catch (RuntimeException ignored) {
             // Best-effort persistence only.
         }
+    }
+
+    private static Bundle toPrimitiveBundle(Intent source) {
+        Bundle extras = source.getExtras();
+        if (extras == null) return null;
+        Bundle out = new Bundle();
+        for (String key : extras.keySet()) {
+            if (key.startsWith("android.") || key.startsWith("androidx.") || "browser_fallback_url".equals(key)) continue;
+            Object obj = extras.get(key);
+            if (obj instanceof String) out.putString(key, (String) obj);
+            else if (obj instanceof Boolean) out.putBoolean(key, ((Boolean) obj).booleanValue());
+            else if (obj instanceof Integer) out.putInt(key, ((Integer) obj).intValue());
+            else if (obj instanceof Long) out.putLong(key, ((Long) obj).longValue());
+        }
+        return out.isEmpty() ? null : out;
     }
 
     /** intent:// callbacks can carry provider data in primitive extras; never copy grant flags or parcelables. */
@@ -494,6 +620,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         main.removeCallbacks(showReturnFallback);
+        main.removeCallbacks(finishAfterReturn);
         if (web != null) {
             web.stopLoading();
             web.setWebChromeClient(null);

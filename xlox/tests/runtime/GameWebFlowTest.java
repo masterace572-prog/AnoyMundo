@@ -219,6 +219,16 @@ public final class GameWebFlowTest {
             GameWebCallRouter absent = new GameWebCallRouter(value -> null);
             require(!absent.install(handler -> null));
         });
+        test("verified BGMI HTTPS OAuth returns are detected by key name only and summaries hide secrets", () -> {
+            require(GameWebPolicy.isGameHttpsCallback("https://h5.battlegroundsmobileindia.com/auth/cb?code=secret&state=xyz"));
+            require(GameWebPolicy.isGameHttpsCallback("https://h5.battlegroundsmobileindia.com/fb#access_token=secret"));
+            require(!GameWebPolicy.isGameHttpsCallback("https://h5.battlegroundsmobileindia.com/news/patch"));
+            require(!GameWebPolicy.isGameHttpsCallback("https://example.com/auth/cb?code=secret&state=xyz"));
+            require(GameWebPolicy.callbackSummary("fbconnect://cct.com.pubg.imobile?code=secret#frag").equals("fbconnect://cct.com.pubg.imobile"));
+            require(GameWebPolicy.callbackSummary("itoptwitter1450://twitter-auth?oauth_token=secret").equals("itoptwitter1450://twitter-auth"));
+            require(GameWebPolicy.callbackSummary("intent://return#Intent;scheme=itopfacebook1450;package=com.pubg.imobile;end").equals("itopfacebook1450://intent"));
+            require(!GameWebPolicy.callbackSummary("https://h5.battlegroundsmobileindia.com/secret?code=HIDDEN").contains("HIDDEN"));
+        });
         System.out.println(passed + " contained-web-login regression groups passed");
     }
 }

@@ -101,8 +101,21 @@ public final class GameWebRouting {
             }
         }
         Log.i(TAG, "Keeping a game web request inside the loader");
-        return new Intent().setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))
-                .setAction(GameWebPolicy.ACTION).setData(web.getData())
+        Intent target = new Intent()
+                .setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))
+                .setAction(GameWebPolicy.ACTION)
+                .setData(web.getData())
                 .setFlags(original.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            android.os.IBinder binder = GameWebCallbackBridge.getBinder();
+            if (binder != null) {
+                android.os.Bundle extras = new android.os.Bundle();
+                extras.putBinder(GameWebCallbackBridge.EXTRA_BRIDGE, binder);
+                target.putExtras(extras);
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back cleanly to intermediary/direct launch if bridge unavailable.
+        }
+        return target;
     }
 }

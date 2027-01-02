@@ -163,6 +163,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity="com.xlox.webauth"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Provider returns are owned by the compiled core: the AAR's
