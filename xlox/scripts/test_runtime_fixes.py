@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 78', gradle)
-        self.assertIn("versionName '4.5.8'", gradle)
+        self.assertIn('versionCode 79', gradle)
+        self.assertIn("versionName '4.5.9'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,
@@ -79,6 +79,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('ActivityInfo fallback = null;', bridge)
         self.assertIn('rememberPendingHostBridge(', bridge)
         self.assertIn('getPendingHostBridge()', bridge)
+        self.assertIn('deliverDirectOnNewIntent(', bridge)
+        self.assertIn('findExactAliveActivity(', bridge)
         routing = (JAVA / 'utils/GameWebRouting.java').read_text()
         self.assertIn('customTab && GameLoginRouter.VIEW.equals(web.getAction()) && GameWebPolicy.isHttps(dataString)', routing)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()

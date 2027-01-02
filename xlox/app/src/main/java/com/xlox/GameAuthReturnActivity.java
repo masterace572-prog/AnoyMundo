@@ -37,28 +37,37 @@ public final class GameAuthReturnActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        handleReturn(getIntent());
-        finish();
+        boolean delivered = handleReturn(getIntent());
+        closeTrampoline(delivered);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        handleReturn(intent);
-        finish();
+        boolean delivered = handleReturn(intent);
+        closeTrampoline(delivered);
     }
 
-    private void handleReturn(Intent intent) {
-        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+    private void closeTrampoline(boolean delivered) {
+        if (delivered) {
+            finishAffinity();
+        } else {
+            finish();
+        }
+        overridePendingTransition(0, 0);
+    }
+
+    private boolean handleReturn(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return false;
         Uri data = intent.getData();
         if (data == null || data.isOpaque() || data.getEncodedUserInfo() != null
                 || data.getEncodedAuthority() == null || data.getEncodedAuthority().isEmpty()) {
-            return;
+            return false;
         }
         String scheme = data.getScheme();
         String raw = data.toString();
         if (!GameWebPolicy.isExternalReturnScheme(scheme) || !GameWebPolicy.mayBeCallback(raw)) {
-            return;
+            return false;
         }
 
         String summary = GameWebPolicy.callbackSummary(raw);
@@ -77,14 +86,14 @@ public final class GameAuthReturnActivity extends Activity {
                 Log.i(TAG, "External OAuth return delivered in guest process");
                 GameWebTrace.append(this, "extbs=" + bridgeStatus + ":via=bridge");
                 GameWebCallbackBridge.markExternalReturnHandled();
-                return;
+                return true;
             }
             Log.w(TAG, "Guest bridge status=" + bridgeStatus);
         }
 
         if (bridgeStatus == GameWebCallbackBridge.STATUS_NO_HANDLER) {
             GameWebTrace.append(this, "extbs=" + bridgeStatus + ":via=nohandler");
-            return;
+            return false;
         }
 
         ComponentName target = resolveGuestHandler(data);
@@ -102,12 +111,13 @@ public final class GameAuthReturnActivity extends Activity {
                 Log.i(TAG, "External OAuth return delivered via direct virtual launch");
                 GameWebTrace.append(this, "extbs=" + bridgeStatus + ":via=direct");
                 GameWebCallbackBridge.markExternalReturnHandled();
-                return;
+                return true;
             } catch (RuntimeException ignored) {
                 Log.w(TAG, "Direct external OAuth return unavailable");
             }
         }
         GameWebTrace.append(this, "extbs=" + bridgeStatus + ":via=none");
+        return false;
     }
 
     private ComponentName resolveGuestHandler(Uri uri) {

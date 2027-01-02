@@ -184,6 +184,20 @@ public final class GameWebCallbackBridge {
         }
     }
 
+    private static Activity findExactAliveActivity(String exactClassName) {
+        if (exactClassName == null || exactClassName.isEmpty()) return null;
+        synchronized (LOCK) {
+            pruneDeadActivitiesLocked();
+            for (int i = aliveTaskActivities.size() - 1; i >= 0; i--) {
+                Activity a = aliveTaskActivities.get(i).get();
+                if (a != null && exactClassName.equals(a.getClass().getName())) {
+                    return a;
+                }
+            }
+            return null;
+        }
+    }
+
     private static String aliveStackSummary() {
         StringBuilder sb = new StringBuilder();
         synchronized (LOCK) {
@@ -384,7 +398,7 @@ public final class GameWebCallbackBridge {
         if (taskActivity == null) {
             taskActivity = findAliveTaskActivity(isFb ? "CustomTabMainActivity" : null);
         }
-        boolean hasCtm = findAliveTaskActivity("CustomTabMainActivity") != null;
+        boolean hasCtm = findExactAliveActivity("com.facebook.CustomTabMainActivity") != null;
         Application app = resolveGuestApplication();
         Context ctx = taskActivity != null ? taskActivity : app;
         if (ctx == null) return STATUS_UNAVAILABLE;
@@ -414,9 +428,8 @@ public final class GameWebCallbackBridge {
         // Deliver the verified callback Intent straight to the waiting instance's
         // onNewIntent() so it returns RESULT_OK to its original parent Activity.
         if (isFb) {
-            Activity ctm = findAliveTaskActivity("CustomTabMainActivity");
-            if (ctm != null && "com.facebook.CustomTabMainActivity".equals(ctm.getClass().getName())
-                    && deliverToCustomTabMainActivity(ctm, uri, uriText)) {
+            Activity ctm = findExactAliveActivity("com.facebook.CustomTabMainActivity");
+            if (ctm != null && deliverToCustomTabMainActivity(ctm, uri, uriText)) {
                 return STATUS_DIRECT_DELIVERED;
             }
         }
@@ -427,6 +440,16 @@ public final class GameWebCallbackBridge {
         callback.addCategory(Intent.CATEGORY_DEFAULT);
         callback.addCategory(Intent.CATEGORY_BROWSABLE);
         copySafeExtras(extras, callback);
+
+        // Same issue for single-activity Custom Tab handlers (e.g. ITOPCustomTabActivity):
+        // launching the target across Mundo's stub slots creates a duplicate instance
+        // instead of invoking onNewIntent() on the waiting Activity holding the auth state.
+        if (!isFb) {
+            Activity waiting = findExactAliveActivity(target.getClassName());
+            if (waiting != null && deliverDirectOnNewIntent(waiting, callback)) {
+                return STATUS_DIRECT_DELIVERED;
+            }
+        }
         if (taskActivity != null) {
             // Same-task launch: keeps the waiting CustomTabMainActivity / provider login
             // activity at the root of the task so onNewIntent() + RESULT_OK deliver instead
@@ -456,6 +479,51 @@ public final class GameWebCallbackBridge {
             Log.w(TAG, "Guest in-process callback launch failed");
             return STATUS_FAILED;
         }
+    }
+
+    private static boolean deliverDirectOnNewIntent(final Activity waiting, final Intent callback) {
+        final boolean hasOnNewIntent = declaresOnNewIntent(waiting.getClass());
+        final boolean[] delivered = {false};
+        final boolean[] finished = {false};
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        waiting.runOnUiThread(() -> {
+            try {
+                if (waiting.isFinishing() || waiting.isDestroyed()) return;
+                new android.app.Instrumentation().callActivityOnNewIntent(waiting, callback);
+                delivered[0] = true;
+                finished[0] = waiting.isFinishing();
+            } catch (Throwable err) {
+                GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                        "dniEx:" + err.getClass().getSimpleName());
+                Log.w(TAG, "Direct onNewIntent delivery unavailable");
+            } finally {
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await(1500L, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                "dni=" + (delivered[0] ? 1 : 0) + ":oni=" + (hasOnNewIntent ? 1 : 0)
+                        + ":fin=" + (finished[0] ? 1 : 0));
+        return delivered[0];
+    }
+
+    private static boolean declaresOnNewIntent(Class<?> cls) {
+        Class<?> cur = cls;
+        while (cur != null && cur != Activity.class && cur != Object.class) {
+            try {
+                cur.getDeclaredMethod("onNewIntent", Intent.class);
+                return true;
+            } catch (NoSuchMethodException ignored) {
+                cur = cur.getSuperclass();
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static boolean deliverToCustomTabMainActivity(final Activity ctm, final Uri uri, final String uriText) {
