@@ -51,8 +51,8 @@ public final class GameAuthReturnActivity extends Activity {
     private void handleReturn(Intent intent) {
         if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
         Uri data = intent.getData();
-        if (data == null || data.isOpaque() || data.getRawUserInfo() != null
-                || data.getRawAuthority() == null) {
+        if (data == null || data.isOpaque() || data.getEncodedUserInfo() != null
+                || data.getEncodedAuthority() == null || data.getEncodedAuthority().isEmpty()) {
             return;
         }
         String scheme = data.getScheme();
