@@ -66,9 +66,19 @@ public final class GameWebRouting {
         }
         ComponentName component = web.getComponent();
         String targetPackage = component == null ? web.getPackage() : component.getPackageName();
+        String dataString = web.getDataString();
         boolean customTab = web.hasExtra("android.support.customtabs.extra.SESSION");
         boolean browserTarget = customTab || GameWebPolicy.isBrowserPackage(targetPackage);
-        if (!GameWebPolicy.contain(web.getAction(), web.getDataString(), null)) return null;
+        boolean shouldContain = GameWebPolicy.contain(web.getAction(), dataString, null)
+                || (customTab && GameLoginRouter.VIEW.equals(web.getAction()) && GameWebPolicy.isHttps(dataString));
+        if (!shouldContain) {
+            if (browserTarget && GameLoginRouter.VIEW.equals(web.getAction()) && GameWebPolicy.isWebPage(dataString)) {
+                GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                        "pass:" + GameWebPolicy.hostOnly(dataString)
+                                + (customTab ? ":ct" : ":br"));
+            }
+            return null;
+        }
         if (!browserTarget && GameLoginRouter.GAME.equals(targetPackage)) {
             try {
                 ActivityInfo existing = component == null ? MetaPackageManager.resolveActivityInfo(web)
@@ -82,7 +92,7 @@ public final class GameWebRouting {
         // For non-browser implicit auth intents, prefer the game's actual
         // embedded handler if one exists. Browser/Custom Tab requests go
         // straight into our contained loader browser so the redirect returns
-        // cleanly into the virtual game via MundoIntermediary.
+        // cleanly into the virtual game.
         if (!browserTarget) {
             Intent internal = new Intent(Intent.ACTION_VIEW, web.getData()).setPackage(GameLoginRouter.GAME)
                     .addCategory(Intent.CATEGORY_BROWSABLE).addCategory(Intent.CATEGORY_DEFAULT);
@@ -101,20 +111,25 @@ public final class GameWebRouting {
             }
         }
         Log.i(TAG, "Keeping a game web request inside the loader");
+        android.os.IBinder binder = null;
+        try {
+            binder = GameWebCallbackBridge.getBinder();
+        } catch (RuntimeException ignored) {
+            // Fall back cleanly to intermediary/direct launch if bridge unavailable.
+        }
+        GameWebTrace.reset(net_62v.external.MetaCore.getHostContext(),
+                "rt:" + GameWebPolicy.hostOnly(dataString)
+                        + (customTab ? ":ct" : browserTarget ? ":br" : ":in")
+                        + ":b=" + (binder != null ? 1 : 0));
         Intent target = new Intent()
                 .setComponent(new ComponentName(BuildConfig.APPLICATION_ID, GameWebLoginActivity.class.getName()))
                 .setAction(GameWebPolicy.ACTION)
                 .setData(web.getData())
                 .setFlags(original.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            android.os.IBinder binder = GameWebCallbackBridge.getBinder();
-            if (binder != null) {
-                android.os.Bundle extras = new android.os.Bundle();
-                extras.putBinder(GameWebCallbackBridge.EXTRA_BRIDGE, binder);
-                target.putExtras(extras);
-            }
-        } catch (RuntimeException ignored) {
-            // Fall back cleanly to intermediary/direct launch if bridge unavailable.
+        if (binder != null) {
+            android.os.Bundle extras = new android.os.Bundle();
+            extras.putBinder(GameWebCallbackBridge.EXTRA_BRIDGE, binder);
+            target.putExtras(extras);
         }
         return target;
     }

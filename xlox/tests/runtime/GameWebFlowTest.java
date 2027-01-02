@@ -228,6 +228,11 @@ public final class GameWebFlowTest {
             require(GameWebPolicy.callbackSummary("itoptwitter1450://twitter-auth?oauth_token=secret").equals("itoptwitter1450://twitter-auth"));
             require(GameWebPolicy.callbackSummary("intent://return#Intent;scheme=itopfacebook1450;package=com.pubg.imobile;end").equals("itopfacebook1450://intent"));
             require(!GameWebPolicy.callbackSummary("https://h5.battlegroundsmobileindia.com/secret?code=HIDDEN").contains("HIDDEN"));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://in-comm1.globh.com/v2/auth/start?seq=fixture", "com.android.chrome"));
+            require(GameWebPolicy.contain(GameLoginRouter.VIEW,
+                    "https://login.igamecj.com/page?channelid=2", "com.android.chrome"));
+            require(GameWebPolicy.hostOnly("https://IN-COMM1.globh.com/secret?token=HIDDEN").equals("in-comm1.globh.com"));
         });
         System.out.println(passed + " contained-web-login regression groups passed");
     }

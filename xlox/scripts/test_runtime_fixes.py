@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 73', gradle)
-        self.assertIn("versionName '4.5.3'", gradle)
+        self.assertIn('versionCode 74', gradle)
+        self.assertIn("versionName '4.5.4'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,
@@ -77,6 +77,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('onActivityStopped(', bridge)
         self.assertIn('info.exported', bridge)
         self.assertNotIn('ActivityInfo fallback = null;', bridge)
+        routing = (JAVA / 'utils/GameWebRouting.java').read_text()
+        self.assertIn('customTab && GameLoginRouter.VIEW.equals(web.getAction()) && GameWebPolicy.isHttps(dataString)', routing)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
         self.assertNotIn('queryIntentActivities(probe, GameLoginRouter.USER', browser)
         self.assertIn('queryVirtualActivities(probe, null, flags)', browser)
@@ -91,6 +93,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('onCreateWindow(', browser)
         self.assertIn('onCloseWindow(', browser)
         self.assertIn('CookieManager.getInstance().flush()', browser)
+        self.assertIn('GameWebTrace.append(', browser)
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())
@@ -100,6 +103,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('twitter.com', policy)
         self.assertIn('discord.com', policy)
         self.assertIn('intlgame.com', policy)
+        self.assertIn('globh.com', policy)
 
     def test_no_login_fix_hacks_remain(self):
         # Clean-source rule: no binder proxy, no instrumentation, no watchdog

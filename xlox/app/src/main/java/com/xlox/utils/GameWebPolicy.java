@@ -65,8 +65,11 @@ public final class GameWebPolicy {
         }
         if ((matchesHost(host, "intlgame.com") || matchesHost(host, "proximabeta.com")
                 || matchesHost(host, "levelinfinite.com") || matchesHost(host, "krafton.com")
+                || matchesHost(host, "globh.com") || matchesHost(host, "igamecj.com")
+                || matchesHost(host, "battlegroundsmobileindia.com")
                 || "msdk.qq.com".equals(host))
-                && (path.contains("login") || path.contains("oauth") || path.contains("auth"))) {
+                && (path.contains("login") || path.contains("oauth") || path.contains("auth")
+                || path.contains("comm") || path.contains("broker") || path.contains("pass"))) {
             return true;
         }
         if ("accounts.google.com".equals(host)
@@ -80,17 +83,30 @@ public final class GameWebPolicy {
             for (String part : query.split("&")) {
                 String key = part.split("=", 2)[0];
                 try {
-                    keys.add(java.net.URLDecoder.decode(key, "UTF-8"));
+                    keys.add(java.net.URLDecoder.decode(key, "UTF-8").toLowerCase(java.util.Locale.US));
                 } catch (java.io.UnsupportedEncodingException | IllegalArgumentException ignored) {
                     return false;
                 }
             }
         }
+        boolean brokerHost = matchesHost(host, "globh.com") || matchesHost(host, "igamecj.com")
+                || matchesHost(host, "intlgame.com") || matchesHost(host, "proximabeta.com")
+                || matchesHost(host, "battlegroundsmobileindia.com");
         return keys.contains("oauth_token")
                 || keys.contains("code_challenge")
                 || (keys.contains("client_id") && keys.contains("redirect_uri")
                 && (keys.contains("response_type") || keys.contains("state")))
-                || (keys.contains("game_id") && (keys.contains("openid") || keys.contains("redirect_uri")));
+                || (keys.contains("game_id") && (keys.contains("openid") || keys.contains("redirect_uri")))
+                || (brokerHost && (keys.contains("game_id") || keys.contains("gameid")
+                || keys.contains("channel") || keys.contains("channelid")
+                || keys.contains("openid") || keys.contains("seq") || keys.contains("redirect_uri")));
+    }
+
+    /** Lowercase host only (never scheme, path, query, fragment, or userinfo). */
+    public static String hostOnly(String value) {
+        URI uri = parse(value);
+        if (uri == null || uri.getHost() == null || uri.getRawUserInfo() != null) return "";
+        return uri.getHost().toLowerCase(java.util.Locale.US);
     }
 
     private static boolean matchesHost(String host, String domain) {

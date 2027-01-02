@@ -1694,6 +1694,10 @@ public class MAct extends AppCompatActivity {
                         .append(redactStatus(game.message.getText().toString()));
             }
         }
+        String authTrace = com.xlox.utils.GameWebTrace.read(this);
+        if (!authTrace.isEmpty()) {
+            b.append("\nAuth trace: ").append(authTrace);
+        }
         return b.toString();
     }
 

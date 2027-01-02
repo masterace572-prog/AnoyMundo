@@ -36,6 +36,7 @@ import com.xlox.utils.GameLoginRouter;
 import com.xlox.utils.GameWebCallbackBridge;
 import com.xlox.utils.GameWebNavigator;
 import com.xlox.utils.GameWebPolicy;
+import com.xlox.utils.GameWebTrace;
 
 import net_62v.external.MetaActivityManager;
 import net_62v.external.MetaPackageManager;
@@ -68,6 +69,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private LinearProgressIndicator progress;
     private IBinder guestBridge;
     private String initialUrl;
+    private String lastTraceHost;
     private boolean returned;
     private int fallbackLoads;
 
@@ -146,6 +148,9 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             }
         }
         origin.setText(GameWebPolicy.origin(url));
+        String startHost = GameWebPolicy.hostOnly(url);
+        lastTraceHost = startHost;
+        GameWebTrace.append(this, "open:" + startHost + ":b=" + (guestBridge != null ? 1 : 0));
         web.loadUrl(url);
     }
 
@@ -228,6 +233,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onCloseWindow(WebView window) {
+                GameWebTrace.append(GameWebLoginActivity.this, "close=1");
                 if (returned) return;
                 if (returnButton != null) returnButton.setVisibility(View.VISIBLE);
             }
@@ -261,6 +267,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
+                traceHost(url);
                 if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 hideError();
@@ -269,6 +276,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                traceHost(url);
                 if (tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 updateNavButtons();
@@ -276,6 +284,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError sslError) {
+                GameWebTrace.append(GameWebLoginActivity.this, "sslErr");
                 handler.cancel();
                 showError(R.string.net_ssl);
             }
@@ -286,6 +295,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 if (code == WebViewClient.ERROR_UNSUPPORTED_SCHEME && failingUrl != null && navigate(failingUrl)) {
                     return;
                 }
+                GameWebTrace.append(GameWebLoginActivity.this, "err=" + code);
                 showError(R.string.game_web_failed);
             }
 
@@ -298,9 +308,20 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                         && navigate(request.getUrl().toString())) {
                     return;
                 }
+                int code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && failure != null
+                        ? failure.getErrorCode() : -1;
+                GameWebTrace.append(GameWebLoginActivity.this, "err=" + code);
                 showError(R.string.game_web_failed);
             }
         });
+    }
+
+    private void traceHost(String url) {
+        String host = GameWebPolicy.hostOnly(url);
+        if (!host.isEmpty() && !host.equals(lastTraceHost)) {
+            lastTraceHost = host;
+            GameWebTrace.append(this, "h:" + host);
+        }
     }
 
     private void updateNavButtons() {
@@ -332,15 +353,26 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     private boolean tryHttpsGameCallback(String url) {
-        if (returned || !GameWebPolicy.isGameHttpsCallback(url) || guestBridge == null) return false;
+        if (returned || !GameWebPolicy.isGameHttpsCallback(url)) return false;
         try {
             Uri uri = Uri.parse(url);
-            int status = GameWebCallbackBridge.deliver(guestBridge, uri, null, null, true);
-            if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
-                Log.i(TAG, "Verified HTTPS OAuth return delivered inside guest process");
-                markReturned("bridge", GameWebPolicy.callbackSummary(url));
-                return true;
+            if (guestBridge != null) {
+                int status = GameWebCallbackBridge.deliver(guestBridge, uri, null, null, true);
+                if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
+                    Log.i(TAG, "Verified HTTPS OAuth return delivered inside guest process");
+                    GameWebTrace.append(this, "hcb:" + GameWebPolicy.hostOnly(url) + ":bs=" + status);
+                    markReturned("bridge", GameWebPolicy.callbackSummary(url));
+                    return true;
+                }
+                GameWebTrace.append(this, "hcb:" + GameWebPolicy.hostOnly(url) + ":bs=" + status);
+                return false;
             }
+            ComponentName target = resolveGuestHandler(uri, null);
+            if (target != null) {
+                GameWebTrace.append(this, "hcb:" + GameWebPolicy.hostOnly(url) + ":fb");
+                return returnToVirtualGame(new Intent(Intent.ACTION_VIEW, uri).setComponent(target));
+            }
+            GameWebTrace.append(this, "hcb:" + GameWebPolicy.hostOnly(url) + ":no");
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Verified HTTPS OAuth return probe failed");
         }
@@ -388,6 +420,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 break;
         }
         String summary = GameWebPolicy.callbackSummary(url);
+        GameWebTrace.append(this, "blk:" + (summary.isEmpty() ? "unknown" : summary));
         if (!summary.isEmpty()) {
             error.setText(getString(R.string.game_web_return_failed_detail, summary));
             errorRow.setVisibility(View.VISIBLE);
@@ -409,15 +442,17 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         // Primary path: invoke our same-UID Binder bridge INSIDE the virtual
         // game's live process so startActivity executes directly inside the
         // container's task/process boundary with no host-to-virtual drop.
+        int bridgeStatus = -1;
         if (guestBridge != null) {
             Bundle safeExtras = toPrimitiveBundle(candidate);
-            int status = GameWebCallbackBridge.deliver(guestBridge, data, component, safeExtras, false);
-            if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
+            bridgeStatus = GameWebCallbackBridge.deliver(guestBridge, data, component, safeExtras, false);
+            if (bridgeStatus == GameWebCallbackBridge.STATUS_ACTIVITY || bridgeStatus == GameWebCallbackBridge.STATUS_APP) {
                 Log.i(TAG, "OAuth return delivered in guest process");
+                GameWebTrace.append(this, "cb:" + summary + ":bs=" + bridgeStatus + ":via=bridge");
                 markReturned("bridge", summary);
                 return true;
             }
-            Log.w(TAG, "Guest bridge status=" + status);
+            Log.w(TAG, "Guest bridge status=" + bridgeStatus);
         }
 
         // Secondary path: MundoIntermediary with explicit user extra, categories,
@@ -443,6 +478,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
+            GameWebTrace.append(this, "cb:" + summary + ":bs=" + bridgeStatus + ":via=core");
             markReturned("core", summary);
             return true;
         } catch (RuntimeException ignored) {
@@ -462,12 +498,14 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                         | Intent.FLAG_ACTIVITY_SINGLE_TOP
                         | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
+                GameWebTrace.append(this, "cb:" + summary + ":bs=" + bridgeStatus + ":via=direct");
                 markReturned("direct", summary);
                 return true;
             } catch (RuntimeException ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
             }
         }
+        GameWebTrace.append(this, "cb:" + summary + ":bs=" + bridgeStatus + ":via=none");
         return false;
     }
 
