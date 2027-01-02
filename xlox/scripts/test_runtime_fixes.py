@@ -220,6 +220,24 @@ class AndroidWiring(unittest.TestCase):
             if 'Log.' in line:
                 self.assertNotRegex(line, r'\b(url|value|candidate|data|parsed|ignored|fallback)\b')
 
+    def test_web_return_keeps_manual_exit_available_until_stopped(self):
+        browser = (JAVA / 'GameWebLoginActivity.java').read_text()
+        presentation = browser.split('private void markReturned() {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('returned = true;', presentation)
+        self.assertIn('main.postDelayed(showReturnFallback, RETURN_FALLBACK_MS);', presentation)
+        self.assertNotIn('finish()', presentation)
+        self.assertIn('web.setVisibility(View.INVISIBLE)', presentation)
+        self.assertIn('if (!returned && web != null && web.canGoBack())', browser)
+        # No competing delayed finish may close the visible screen before the button appears.
+        self.assertEqual(re.findall(r'main\.postDelayed\((\w+),', presentation), ['showReturnFallback'])
+        fallback = browser.split('Runnable showReturnFallback =', 1)[1].split('\n    };', 1)[0]
+        self.assertIn('returnButton.setVisibility(View.VISIBLE)', fallback)
+        self.assertIn('returnButton.setOnClickListener(v -> closeToGame())', browser)
+        stopped = browser.split('protected void onStop() {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('if (returned && !isFinishing()) finish();', stopped)
+        destroyed = browser.split('protected void onDestroy() {', 1)[1]
+        self.assertIn('main.removeCallbacks(showReturnFallback);', destroyed)
+
     def test_compiled_browser_parser_refuses_exported_or_globally_registered_webview(self):
         private = '    E: activity (line=8)\n      A: android:name(0x01010003)="com.xlox.GameWebLoginActivity"\n      A: android:exported(0x01010010)=(type 0x12)0x0\n'
         verify_contained_browser(private)

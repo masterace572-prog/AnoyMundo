@@ -50,16 +50,13 @@ import java.util.List;
  * strict HTTPS/SSL checks, popup-window support in the same session, and
  * cookie persistence.
  *
- * <p>OAuth callbacks are handed to {@code MundoIntermediary} FIRST so the
- * container engine attaches its real binder token and stub wrapper (avoiding
- * dropped callback transactions), with {@code MetaActivityManager.launchIntent}
- * retained as a fallback.</p>
+ * <p>A dispatched return does not confirm a game session. The browser
+ * closes when stopped and offers a manual exit if it stays visible.</p>
  */
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
     private static final long RETURN_FALLBACK_MS = 2500L;
-    private static final long FINISH_AFTER_BRIDGE_MS = 350L;
     private static boolean webViewPrepared;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -80,9 +77,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         if (returned && !isFinishing() && !isDestroyed() && returnButton != null) {
             returnButton.setVisibility(View.VISIBLE);
         }
-    };
-    private final Runnable finishAfterReturn = () -> {
-        if (returned && !isFinishing() && !isDestroyed()) finish();
     };
 
     @Override
@@ -138,7 +132,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (web != null && web.canGoBack()) web.goBack();
+                if (!returned && web != null && web.canGoBack()) web.goBack();
                 else closeToGame();
             }
         });
@@ -196,6 +190,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int value) {
+                if (returned) return;
                 progress.setVisibility(value < 100 ? View.VISIBLE : View.INVISIBLE);
                 progress.setProgressCompat(value, false);
             }
@@ -275,7 +270,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap icon) {
-                if (tryHttpsGameCallback(url)) return;
+                if (returned || tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 hideError();
                 updateNavButtons();
@@ -283,7 +278,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (tryHttpsGameCallback(url)) return;
+                if (returned || tryHttpsGameCallback(url)) return;
                 origin.setText(GameWebPolicy.origin(url));
                 updateNavButtons();
             }
@@ -291,7 +286,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             @Override
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError sslError) {
                 handler.cancel();
-                showError(R.string.net_ssl);
+                if (!returned) showError(R.string.net_ssl);
             }
 
             @Override
@@ -352,7 +347,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             int status = GameWebCallbackBridge.deliver(guestBridge, uri, null, null, true);
             if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
                 Log.i(TAG, "Verified HTTPS OAuth return delivered inside guest process");
-                markReturned(true);
+                markReturned();
                 return true;
             }
         } catch (RuntimeException ignored) {
@@ -427,7 +422,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             int status = GameWebCallbackBridge.deliver(guestBridge, data, component, safeExtras, false);
             if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
                 Log.i(TAG, "OAuth return delivered in guest process");
-                markReturned(true);
+                markReturned();
                 return true;
             }
             Log.w(TAG, "Guest bridge status=" + status);
@@ -456,7 +451,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
-            markReturned(false);
+            markReturned();
             return true;
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Core login handoff unavailable");
@@ -475,7 +470,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                         | Intent.FLAG_ACTIVITY_SINGLE_TOP
                         | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                markReturned(false);
+                markReturned();
                 return true;
             } catch (RuntimeException ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
@@ -524,17 +519,22 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 && info.enabled && info.exported && info.name != null;
     }
 
-    private void markReturned(boolean deliveredInGuest) {
+    // Dispatch can finish while the browser is still the foreground activity.
+    // Let onStop close it once hidden. Otherwise keep Back to game reachable.
+    private void markReturned() {
         returned = true;
         flushCookies();
+        hideError();
+        // Keep a stale authorization page from accepting a second tap.
+        if (web != null) web.setVisibility(View.INVISIBLE);
+        navBack.setEnabled(false);
+        navForward.setEnabled(false);
+        findViewById(R.id.gameWebReload).setEnabled(false);
+        findViewById(R.id.gameWebOpenChrome).setEnabled(false);
         origin.setText(R.string.game_web_returning);
         progress.setVisibility(View.INVISIBLE);
         main.removeCallbacks(showReturnFallback);
-        main.removeCallbacks(finishAfterReturn);
         main.postDelayed(showReturnFallback, RETURN_FALLBACK_MS);
-        if (deliveredInGuest) {
-            main.postDelayed(finishAfterReturn, FINISH_AFTER_BRIDGE_MS);
-        }
         Log.i(TAG, "Web login return dispatched to the game");
     }
 
@@ -620,7 +620,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         main.removeCallbacks(showReturnFallback);
-        main.removeCallbacks(finishAfterReturn);
         if (web != null) {
             web.stopLoading();
             web.setWebChromeClient(null);
