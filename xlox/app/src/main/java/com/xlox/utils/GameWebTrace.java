@@ -90,7 +90,7 @@ public final class GameWebTrace {
         }
         try {
             FileReplace.replace(tmp, target);
-        } catch (IOException | RuntimeException ignored) {
+        } catch (RuntimeException ignored) {
             // Best-effort diagnostics only.
             //noinspection ResultOfMethodCallIgnored
             tmp.delete();
