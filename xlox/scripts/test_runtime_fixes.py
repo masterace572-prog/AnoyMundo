@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 72', gradle)
-        self.assertIn("versionName '4.5.2'", gradle)
+        self.assertIn('versionCode 73', gradle)
+        self.assertIn("versionName '4.5.3'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,
@@ -66,8 +66,21 @@ class AndroidWiring(unittest.TestCase):
         box = (JAVA / 'BoxApplication.java').read_text()
         self.assertGreaterEqual(box.count('installGameWebRouting(false)'), 2)
         self.assertIn('GameWebCallbackBridge.ensureInstalled()', box)
+        self.assertIn('completeVirtualInitIfReady()', box)
+        self.assertIn('volatile boolean virtualGameProcess', box)
+        self.assertIn('volatile boolean coreInitialized', box)
         self.assertNotIn('ProviderLogin', box)
+        bridge = (JAVA / 'utils/GameWebCallbackBridge.java').read_text()
+        self.assertNotIn('queryIntentActivities(probe, GameLoginRouter.USER', bridge)
+        self.assertIn('queryVirtualActivities(probe, null, flags)', bridge)
+        self.assertIn('onActivityPaused(', bridge)
+        self.assertIn('onActivityStopped(', bridge)
+        self.assertIn('info.exported', bridge)
+        self.assertNotIn('ActivityInfo fallback = null;', bridge)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
+        self.assertNotIn('queryIntentActivities(probe, GameLoginRouter.USER', browser)
+        self.assertIn('queryVirtualActivities(probe, null, flags)', browser)
+        self.assertNotIn('FINISH_AFTER_BRIDGE_MS', browser)
         self.assertIn('GameWebCallbackBridge.deliver(', browser)
         self.assertIn('resolveGuestHandler(data, component)', browser)
         self.assertIn('MetaPackageManager.resolveActivityInfo', browser)

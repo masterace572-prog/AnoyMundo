@@ -11,9 +11,7 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
 import android.os.IBinder;
-import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
 import android.view.View;
@@ -58,11 +56,8 @@ import java.util.List;
 public final class GameWebLoginActivity extends AppCompatActivity {
     private static final String TAG = "GameWebLogin";
     private static final String CORE_INTERMEDIARY = "top.bienvenido.mundo.manifest.MundoIntermediary";
-    private static final long RETURN_FALLBACK_MS = 2500L;
-    private static final long FINISH_AFTER_BRIDGE_MS = 350L;
     private static boolean webViewPrepared;
 
-    private final Handler main = new Handler(Looper.getMainLooper());
     private WebView web;
     private TextView origin;
     private View errorRow;
@@ -75,15 +70,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private String initialUrl;
     private boolean returned;
     private int fallbackLoads;
-
-    private final Runnable showReturnFallback = () -> {
-        if (returned && !isFinishing() && !isDestroyed() && returnButton != null) {
-            returnButton.setVisibility(View.VISIBLE);
-        }
-    };
-    private final Runnable finishAfterReturn = () -> {
-        if (returned && !isFinishing() && !isDestroyed()) finish();
-    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -352,7 +338,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             int status = GameWebCallbackBridge.deliver(guestBridge, uri, null, null, true);
             if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
                 Log.i(TAG, "Verified HTTPS OAuth return delivered inside guest process");
-                markReturned(true);
+                markReturned("bridge", GameWebPolicy.callbackSummary(url));
                 return true;
             }
         } catch (RuntimeException ignored) {
@@ -418,6 +404,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 || (candidate.getPackage() != null && !GameLoginRouter.GAME.equals(candidate.getPackage()))) return false;
         Uri data = candidate.getData();
         if (data == null || !GameWebPolicy.mayBeCallback(data.toString())) return false;
+        String summary = GameWebPolicy.callbackSummary(data.toString());
 
         // Primary path: invoke our same-UID Binder bridge INSIDE the virtual
         // game's live process so startActivity executes directly inside the
@@ -427,7 +414,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
             int status = GameWebCallbackBridge.deliver(guestBridge, data, component, safeExtras, false);
             if (status == GameWebCallbackBridge.STATUS_ACTIVITY || status == GameWebCallbackBridge.STATUS_APP) {
                 Log.i(TAG, "OAuth return delivered in guest process");
-                markReturned(true);
+                markReturned("bridge", summary);
                 return true;
             }
             Log.w(TAG, "Guest bridge status=" + status);
@@ -456,7 +443,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 handoff.putExtra(Intent.EXTRA_INTENT, inner);
             }
             startActivity(handoff);
-            markReturned(false);
+            markReturned("core", summary);
             return true;
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Core login handoff unavailable");
@@ -475,7 +462,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                         | Intent.FLAG_ACTIVITY_SINGLE_TOP
                         | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 MetaActivityManager.launchIntent(scoped, GameLoginRouter.USER);
-                markReturned(false);
+                markReturned("direct", summary);
                 return true;
             } catch (RuntimeException ignored) {
                 Log.w(TAG, "Direct guest launch unavailable");
@@ -498,19 +485,27 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                         .addCategory(Intent.CATEGORY_DEFAULT),
                 new Intent(Intent.ACTION_VIEW, data).setPackage(GameLoginRouter.GAME),
         };
-        for (Intent probe : probes) {
-            try {
-                List<ResolveInfo> list = MetaPackageManager.queryIntentActivities(probe, GameLoginRouter.USER, 0);
-                if (list != null) {
-                    for (ResolveInfo resolve : list) {
-                        if (resolve != null && isGuestHandler(resolve.activityInfo)) {
-                            return new ComponentName(resolve.activityInfo.packageName, resolve.activityInfo.name);
+        int[] flagOrder = new int[] {
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY, 0
+        };
+        for (int flags : flagOrder) {
+            for (Intent probe : probes) {
+                try {
+                    // Untyped URI: pass null MIME type (NOT GameLoginRouter.USER).
+                    List<ResolveInfo> list = GameWebCallbackBridge.queryVirtualActivities(probe, null, flags);
+                    if (list != null) {
+                        for (ResolveInfo resolve : list) {
+                            if (resolve != null && isGuestHandler(resolve.activityInfo)) {
+                                return new ComponentName(resolve.activityInfo.packageName, resolve.activityInfo.name);
+                            }
                         }
                     }
+                } catch (RuntimeException ignored) {
+                    // Fall back to resolveActivityInfo below.
                 }
-            } catch (RuntimeException ignored) {
-                // Fall back to resolveActivityInfo below.
             }
+        }
+        for (Intent probe : probes) {
             ActivityInfo info = MetaPackageManager.resolveActivityInfo(probe);
             if (isGuestHandler(info)) {
                 return new ComponentName(info.packageName, info.name);
@@ -520,22 +515,24 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     private static boolean isGuestHandler(ActivityInfo info) {
-        return info != null && GameLoginRouter.GAME.equals(info.packageName)
-                && info.enabled && info.exported && info.name != null;
+        return GameWebCallbackBridge.isEligibleHandler(info);
     }
 
-    private void markReturned(boolean deliveredInGuest) {
+    private void markReturned(String route, String summary) {
         returned = true;
         flushCookies();
-        origin.setText(R.string.game_web_returning);
-        progress.setVisibility(View.INVISIBLE);
-        main.removeCallbacks(showReturnFallback);
-        main.removeCallbacks(finishAfterReturn);
-        main.postDelayed(showReturnFallback, RETURN_FALLBACK_MS);
-        if (deliveredInGuest) {
-            main.postDelayed(finishAfterReturn, FINISH_AFTER_BRIDGE_MS);
+        if (summary != null && !summary.isEmpty()) {
+            origin.setText(route + " · " + summary);
+        } else {
+            origin.setText(R.string.game_web_returning);
         }
-        Log.i(TAG, "Web login return dispatched to the game");
+        progress.setVisibility(View.INVISIBLE);
+        // Keep manual recovery available while this screen remains visible —
+        // dispatching a launch intent does not prove the owning SDK accepted it.
+        if (returnButton != null) {
+            returnButton.setVisibility(View.VISIBLE);
+        }
+        Log.i(TAG, "Web login return dispatched via " + route);
     }
 
     private static void flushCookies() {
@@ -619,8 +616,6 @@ public final class GameWebLoginActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        main.removeCallbacks(showReturnFallback);
-        main.removeCallbacks(finishAfterReturn);
         if (web != null) {
             web.stopLoading();
             web.setWebChromeClient(null);

@@ -21,7 +21,10 @@ public class BoxApplication extends Application
 
     private static final String TAG = "BoxApplication";
     private static final String LOAD_TAG = "Load";
-    private boolean virtualGameProcess;
+    private final Object initLock = new Object();
+    private volatile boolean virtualGameProcess;
+    private volatile boolean coreInitialized;
+    private boolean finalVirtualInitDone;
 
     static {
         try {
@@ -94,6 +97,7 @@ public class BoxApplication extends Application
         if (virtualGameProcess) installGameWebRouting(false);
         if (virtualGameProcess) installGameWebCallbackBridge();
         if (virtualGameProcess) installGameDeviceIdentityEarly();
+        if (virtualGameProcess) completeVirtualInitIfReady();
         ENABLE_IMGUI = false;
         Context ctx = gApp != null ? gApp : this;
         try {
@@ -150,6 +154,15 @@ public class BoxApplication extends Application
 
     @Override
     public void onInitialized() {
+        coreInitialized = true;
+        completeVirtualInitIfReady();
+    }
+
+    private void completeVirtualInitIfReady() {
+        synchronized (initLock) {
+            if (!coreInitialized || !virtualGameProcess || finalVirtualInitDone) return;
+            finalVirtualInitDone = true;
+        }
         if (virtualGameProcess) installGameWebRouting(true);
         if (virtualGameProcess) installGameWebCallbackBridge();
         if (virtualGameProcess) installGameDeviceIdentityFinal();

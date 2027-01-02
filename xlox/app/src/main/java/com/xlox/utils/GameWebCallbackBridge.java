@@ -22,17 +22,15 @@ import net_62v.external.MetaPackageManager;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Same-UID Binder bridge allowing the loader's private login browser to deliver
  * OAuth callbacks directly from INSIDE the virtual game's own process.
  *
- * <p>Calling {@code startActivity} from the virtual game's process keeps the
- * callback inside the container's own task/process boundary instead of crossing
- * host-to-virtual through {@code MundoIntermediary}. Only URIs permitted by
- * {@link GameWebPolicy#mayBeCallback(String)} targeting {@link GameLoginRouter#GAME}
- * are ever dispatched, and no URL/token values are logged.</p>
+ * <p>Enforces consistent package, enabled, exported, and URI checks across
+ * both guest and host queries, tracks foreground activity state across
+ * pause/stop/destroy, and separates MIME type (null for untyped URIs) from
+ * virtual user identity when calling {@link MetaPackageManager#queryIntentActivities}.</p>
  */
 public final class GameWebCallbackBridge {
     private static final String TAG = "GameWebBridge";
@@ -46,65 +44,109 @@ public final class GameWebCallbackBridge {
     public static final int STATUS_NO_HANDLER = 3;
     public static final int STATUS_FAILED = 4;
 
-    private static final AtomicBoolean installed = new AtomicBoolean(false);
+    private static final Object LOCK = new Object();
+    private static boolean lifecycleRegistered;
     private static volatile Application guestApplication;
-    private static volatile WeakReference<Activity> topGameActivity = new WeakReference<>(null);
+    private static volatile WeakReference<Activity> resumedActivity = new WeakReference<>(null);
+    private static volatile WeakReference<Activity> startedActivity = new WeakReference<>(null);
     private static volatile IBinder bridgeBinder;
 
     private GameWebCallbackBridge() { }
 
+    /**
+     * Typed wrapper around {@link MetaPackageManager#queryIntentActivities(Intent, String, int)}.
+     * The second String argument is a resolved MIME type (NOT a virtual user ID);
+     * passing a non-null user ID causes IntentFilter.match to reject URI-only filters.
+     */
+    public static List<ResolveInfo> queryVirtualActivities(Intent probe, String resolvedMimeType, int flags) {
+        return MetaPackageManager.queryIntentActivities(probe, resolvedMimeType, flags);
+    }
+
+    /** Consistent eligibility policy for externally sourced callback targets. */
+    public static boolean isEligibleHandler(ActivityInfo info) {
+        return info != null
+                && GameLoginRouter.GAME.equals(info.packageName)
+                && info.enabled
+                && info.exported
+                && info.name != null
+                && !info.name.isEmpty();
+    }
+
     /** Registers lifecycle tracking inside the virtual game process (idempotent). */
-    public static void ensureInstalled() {
-        Application app = resolveGuestApplication();
-        if (app == null) return;
-        guestApplication = app;
-        if (installed.compareAndSet(false, true)) {
+    public static boolean ensureInstalled() {
+        synchronized (LOCK) {
+            if (lifecycleRegistered && guestApplication != null) return true;
+            Application app = resolveGuestApplication();
+            if (app == null) return false;
             try {
                 app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                     @Override
-                    public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                        remember(activity);
-                    }
+                    public void onActivityCreated(Activity activity, Bundle savedInstanceState) { }
 
                     @Override
                     public void onActivityStarted(Activity activity) {
-                        remember(activity);
+                        if (isGameActivity(activity)) {
+                            startedActivity = new WeakReference<>(activity);
+                        }
                     }
 
                     @Override
                     public void onActivityResumed(Activity activity) {
-                        remember(activity);
+                        if (isGameActivity(activity)) {
+                            resumedActivity = new WeakReference<>(activity);
+                            startedActivity = new WeakReference<>(activity);
+                        }
                     }
 
                     @Override
-                    public void onActivityPaused(Activity activity) { }
+                    public void onActivityPaused(Activity activity) {
+                        clearIfMatch(resumedActivity, activity, true);
+                    }
 
                     @Override
-                    public void onActivityStopped(Activity activity) { }
+                    public void onActivityStopped(Activity activity) {
+                        clearIfMatch(resumedActivity, activity, true);
+                        clearIfMatch(startedActivity, activity, false);
+                    }
 
                     @Override
                     public void onActivitySaveInstanceState(Activity activity, Bundle outState) { }
 
                     @Override
                     public void onActivityDestroyed(Activity activity) {
-                        Activity current = topGameActivity.get();
-                        if (current == activity) topGameActivity = new WeakReference<>(null);
+                        clearIfMatch(resumedActivity, activity, true);
+                        clearIfMatch(startedActivity, activity, false);
                     }
                 });
+                guestApplication = app;
+                lifecycleRegistered = true;
+                return true;
             } catch (RuntimeException ignored) {
-                installed.set(false);
+                lifecycleRegistered = false;
+                guestApplication = null;
                 Log.w(TAG, "Guest lifecycle tracking unavailable");
+                return false;
             }
         }
     }
 
+    private static void clearIfMatch(WeakReference<Activity> ref, Activity target, boolean isResumed) {
+        if (target != null && ref.get() == target) {
+            if (isResumed) resumedActivity = new WeakReference<>(null);
+            else startedActivity = new WeakReference<>(null);
+        }
+    }
+
+    private static boolean isGameActivity(Activity activity) {
+        return activity != null && GameLoginRouter.GAME.equals(activity.getPackageName());
+    }
+
     /** Returns the same-UID Binder stub when running inside the virtual game process. */
     public static IBinder getBinder() {
-        ensureInstalled();
-        if (guestApplication == null) return null;
+        if (!ensureInstalled()) return null;
         IBinder existing = bridgeBinder;
         if (existing != null) return existing;
-        synchronized (GameWebCallbackBridge.class) {
+        synchronized (LOCK) {
             if (bridgeBinder == null) {
                 bridgeBinder = new Stub();
             }
@@ -139,16 +181,9 @@ public final class GameWebCallbackBridge {
         }
     }
 
-    private static void remember(Activity activity) {
-        if (activity == null) return;
-        String pkg = activity.getPackageName();
-        if (GameLoginRouter.GAME.equals(pkg)) {
-            topGameActivity = new WeakReference<>(activity);
-        }
-    }
-
     private static Application resolveGuestApplication() {
-        if (guestApplication != null) return guestApplication;
+        Application cached = guestApplication;
+        if (cached != null) return cached;
         try {
             Class<?> at = Class.forName("android.app.ActivityThread");
             Method current = at.getMethod("currentApplication");
@@ -161,6 +196,18 @@ public final class GameWebCallbackBridge {
             }
         } catch (Throwable ignored) {
             // Unavailable on non-game processes or unusual ROM stubs.
+        }
+        return null;
+    }
+
+    private static Activity activeForegroundActivity() {
+        Activity resumed = resumedActivity.get();
+        if (resumed != null && !resumed.isFinishing() && !resumed.isDestroyed()) {
+            return resumed;
+        }
+        Activity started = startedActivity.get();
+        if (started != null && !started.isFinishing() && !started.isDestroyed()) {
+            return started;
         }
         return null;
     }
@@ -196,9 +243,9 @@ public final class GameWebCallbackBridge {
         if (compPkg != null && !compPkg.isEmpty() && !GameLoginRouter.GAME.equals(compPkg)) {
             return STATUS_NO_HANDLER;
         }
-        Activity activity = topGameActivity.get();
+        Activity activity = activeForegroundActivity();
         Application app = resolveGuestApplication();
-        Context ctx = (activity != null && !activity.isFinishing() && !activity.isDestroyed()) ? activity : app;
+        Context ctx = activity != null ? activity : app;
         if (ctx == null) return STATUS_UNAVAILABLE;
 
         Uri uri = Uri.parse(uriText);
@@ -218,7 +265,7 @@ public final class GameWebCallbackBridge {
                 | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         try {
             ctx.startActivity(callback);
-            Log.i(TAG, "Callback launched inside guest process");
+            Log.i(TAG, "Callback dispatched inside guest process");
             return ctx == activity ? STATUS_ACTIVITY : STATUS_APP;
         } catch (RuntimeException ignored) {
             Log.w(TAG, "Guest in-process callback launch failed");
@@ -231,12 +278,13 @@ public final class GameWebCallbackBridge {
         if (explicit != null && GameLoginRouter.GAME.equals(explicit.getPackageName())) {
             try {
                 ActivityInfo info = pm.getActivityInfo(explicit, 0);
-                if (info != null && info.enabled && GameLoginRouter.GAME.equals(info.packageName)) {
+                if (isEligibleHandler(info)) {
                     return explicit;
                 }
             } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
                 // Fall through to intent resolution.
             }
+            return null;
         }
         Intent[] probes = new Intent[]{
                 new Intent(Intent.ACTION_VIEW, uri).setPackage(GameLoginRouter.GAME)
@@ -246,22 +294,26 @@ public final class GameWebCallbackBridge {
                         .addCategory(Intent.CATEGORY_DEFAULT),
                 new Intent(Intent.ACTION_VIEW, uri).setPackage(GameLoginRouter.GAME)
         };
-        for (Intent probe : probes) {
-            try {
-                List<ResolveInfo> list = pm.queryIntentActivities(probe, 0);
-                ComponentName picked = pickGameActivity(list);
-                if (picked != null) return picked;
-            } catch (RuntimeException ignored) {
-                // Try the next probe or MetaPackageManager.
+        int[] flagOrder = new int[]{PackageManager.MATCH_DEFAULT_ONLY, 0};
+        for (int flags : flagOrder) {
+            for (Intent probe : probes) {
+                try {
+                    List<ResolveInfo> list = pm.queryIntentActivities(probe, flags);
+                    ComponentName picked = pickEligibleActivity(list);
+                    if (picked != null) return picked;
+                } catch (RuntimeException ignored) {
+                    // Try the next probe or virtual backend.
+                }
             }
-        }
-        for (Intent probe : probes) {
-            try {
-                List<ResolveInfo> list = MetaPackageManager.queryIntentActivities(probe, GameLoginRouter.USER, 0);
-                ComponentName picked = pickGameActivity(list);
-                if (picked != null) return picked;
-            } catch (RuntimeException ignored) {
-                // Try the next probe.
+            for (Intent probe : probes) {
+                try {
+                    // Untyped URI: pass null MIME type (NOT GameLoginRouter.USER).
+                    List<ResolveInfo> list = queryVirtualActivities(probe, null, flags);
+                    ComponentName picked = pickEligibleActivity(list);
+                    if (picked != null) return picked;
+                } catch (RuntimeException ignored) {
+                    // Try the next probe.
+                }
             }
         }
         // Only fall back to bare resolveActivityInfo for non-HTTPS schemes;
@@ -270,8 +322,7 @@ public final class GameWebCallbackBridge {
             for (Intent probe : probes) {
                 try {
                     ActivityInfo info = MetaPackageManager.resolveActivityInfo(probe);
-                    if (info != null && GameLoginRouter.GAME.equals(info.packageName)
-                            && info.enabled && info.name != null) {
+                    if (isEligibleHandler(info)) {
                         return new ComponentName(info.packageName, info.name);
                     }
                 } catch (RuntimeException ignored) {
@@ -282,19 +333,16 @@ public final class GameWebCallbackBridge {
         return null;
     }
 
-    private static ComponentName pickGameActivity(List<ResolveInfo> list) {
+    private static ComponentName pickEligibleActivity(List<ResolveInfo> list) {
         if (list == null) return null;
-        ActivityInfo fallback = null;
         for (ResolveInfo resolve : list) {
-            if (resolve == null || resolve.activityInfo == null) continue;
+            if (resolve == null) continue;
             ActivityInfo info = resolve.activityInfo;
-            if (!GameLoginRouter.GAME.equals(info.packageName) || !info.enabled || info.name == null) continue;
-            if (info.exported) {
+            if (isEligibleHandler(info)) {
                 return new ComponentName(info.packageName, info.name);
             }
-            if (fallback == null) fallback = info;
         }
-        return fallback == null ? null : new ComponentName(fallback.packageName, fallback.name);
+        return null;
     }
 
     private static void copySafeExtras(Bundle source, Intent target) {
