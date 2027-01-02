@@ -457,12 +457,19 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         String summary = GameWebPolicy.callbackSummary(data.toString());
 
         // Primary path: invoke our same-UID Binder bridge INSIDE the virtual
-        // game's live process so startActivity executes directly inside the
+        // game's live process so callbacks execute directly inside the
         // container's task/process boundary with no host-to-virtual drop.
         int bridgeStatus = -1;
         if (guestBridge != null) {
             Bundle safeExtras = toPrimitiveBundle(candidate);
             bridgeStatus = GameWebCallbackBridge.deliver(guestBridge, data, component, safeExtras, false);
+            if (bridgeStatus == GameWebCallbackBridge.STATUS_DIRECT_DELIVERED) {
+                Log.i(TAG, "OAuth return delivered directly to waiting activity");
+                GameWebTrace.append(this, "cb:" + summary + ":bs=" + bridgeStatus + ":via=bridge");
+                markReturned("bridge", summary);
+                if (!isFinishing() && !isDestroyed()) finish();
+                return true;
+            }
             if (bridgeStatus == GameWebCallbackBridge.STATUS_ACTIVITY || bridgeStatus == GameWebCallbackBridge.STATUS_APP) {
                 Log.i(TAG, "OAuth return delivered in guest process");
                 GameWebTrace.append(this, "cb:" + summary + ":bs=" + bridgeStatus + ":via=bridge");

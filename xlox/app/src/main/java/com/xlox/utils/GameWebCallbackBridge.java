@@ -43,6 +43,7 @@ public final class GameWebCallbackBridge {
     public static final int STATUS_APP = 2;
     public static final int STATUS_NO_HANDLER = 3;
     public static final int STATUS_FAILED = 4;
+    public static final int STATUS_DIRECT_DELIVERED = 5;
 
     private static final Object LOCK = new Object();
     private static boolean lifecycleRegistered;
@@ -187,7 +188,7 @@ public final class GameWebCallbackBridge {
         }
         traceEventsLeft--;
         GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
-                kind + ":" + activity.getClass().getSimpleName());
+                kind + ":" + activity.getClass().getSimpleName() + ":t=" + activity.getTaskId());
     }
 
     private static void clearIfMatch(WeakReference<Activity> ref, Activity target, boolean isResumed) {
@@ -324,11 +325,25 @@ public final class GameWebCallbackBridge {
         int dot = shortClass.lastIndexOf('.');
         if (dot >= 0 && dot + 1 < shortClass.length()) shortClass = shortClass.substring(dot + 1);
         String ctxLabel = taskActivity != null ? taskActivity.getClass().getSimpleName() : "App";
+        int ctxTid = taskActivity != null ? taskActivity.getTaskId() : -1;
         traceUntilMs = System.currentTimeMillis() + 5000L;
         traceEventsLeft = 6;
         GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
-                "tgt:" + shortClass + ":ctx=" + ctxLabel + ":ctm=" + (hasCtm ? 1 : 0)
+                "tgt:" + shortClass + ":ctx=" + ctxLabel + ":t=" + ctxTid + ":ctm=" + (hasCtm ? 1 : 0)
                         + (keys.isEmpty() ? "" : ":k=" + keys));
+
+        // When the waiting CustomTabMainActivity is alive inside the virtual
+        // game process, launching CustomTabActivity across Mundo's stub slots
+        // creates an orphan duplicate CustomTabMainActivity with no caller.
+        // Deliver the verified callback Intent straight to the waiting instance's
+        // onNewIntent() so it returns RESULT_OK to its original parent Activity.
+        if (isFb) {
+            Activity ctm = findAliveTaskActivity("CustomTabMainActivity");
+            if (ctm != null && "com.facebook.CustomTabMainActivity".equals(ctm.getClass().getName())
+                    && deliverToCustomTabMainActivity(ctm, uri, uriText)) {
+                return STATUS_DIRECT_DELIVERED;
+            }
+        }
 
         Intent callback = new Intent(Intent.ACTION_VIEW, uri);
         callback.setPackage(GameLoginRouter.GAME);
@@ -365,6 +380,83 @@ public final class GameWebCallbackBridge {
             Log.w(TAG, "Guest in-process callback launch failed");
             return STATUS_FAILED;
         }
+    }
+
+    private static boolean deliverToCustomTabMainActivity(final Activity ctm, final Uri uri, final String uriText) {
+        final Class<?> ctmClass = ctm.getClass();
+        final String refreshAction = readStaticString(ctmClass, "REFRESH_ACTION",
+                "CustomTabMainActivity.action_refresh");
+        final String extraUrlKey = readStaticString(ctmClass, "EXTRA_URL",
+                "CustomTabMainActivity.extra_url");
+        String redirectFallback = "CustomTabActivity.action_customTabRedirect";
+        try {
+            ClassLoader cl = ctmClass.getClassLoader();
+            if (cl != null) {
+                Class<?> ctClass = cl.loadClass("com.facebook.CustomTabActivity");
+                redirectFallback = readStaticString(ctClass, "CUSTOM_TAB_REDIRECT_ACTION", redirectFallback);
+            }
+        } catch (Throwable ignored) {
+            // Keep default constant string.
+        }
+        final String redirectAction = redirectFallback;
+
+        final boolean[] accepted = {false};
+        final String[] usedAction = {"none"};
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        ctm.runOnUiThread(() -> {
+            try {
+                if (ctm.isFinishing() || ctm.isDestroyed()) return;
+                android.app.Instrumentation inst = new android.app.Instrumentation();
+                String[] actions = new String[]{refreshAction, redirectAction};
+                String[] tags = new String[]{"ref", "red"};
+                for (int i = 0; i < actions.length; i++) {
+                    Intent reply = new Intent(actions[i]);
+                    reply.setPackage(GameLoginRouter.GAME);
+                    reply.setComponent(new ComponentName(GameLoginRouter.GAME, ctmClass.getName()));
+                    reply.setData(uri);
+                    reply.putExtra(extraUrlKey, uriText);
+                    inst.callActivityOnNewIntent(ctm, reply);
+                    if (ctm.isFinishing()) {
+                        accepted[0] = true;
+                        usedAction[0] = tags[i];
+                        break;
+                    }
+                }
+            } catch (Throwable err) {
+                GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                        "ctmEx:" + err.getClass().getSimpleName());
+                Log.w(TAG, "Direct waiting-activity delivery unavailable");
+            } finally {
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await(1500L, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                "ctmFin=" + (accepted[0] ? 1 : 0) + ":act=" + usedAction[0]);
+        return accepted[0];
+    }
+
+    private static String readStaticString(Class<?> cls, String fieldName, String fallback) {
+        try {
+            Object val = cls.getField(fieldName).get(null);
+            if (val instanceof String && !((String) val).isEmpty()) return (String) val;
+        } catch (Throwable ignored) {
+            // Try Kotlin Companion below.
+        }
+        try {
+            Object companion = cls.getField("Companion").get(null);
+            if (companion != null) {
+                Object val = companion.getClass().getField(fieldName).get(companion);
+                if (val instanceof String && !((String) val).isEmpty()) return (String) val;
+            }
+        } catch (Throwable ignored) {
+            // Fall back to standard SDK constant string.
+        }
+        return fallback;
     }
 
     private static ComponentName resolveInGuest(Context ctx, Uri uri, ComponentName explicit, boolean requireMatchOnly) {
