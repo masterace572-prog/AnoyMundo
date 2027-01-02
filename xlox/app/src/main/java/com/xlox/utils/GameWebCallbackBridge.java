@@ -49,6 +49,7 @@ public final class GameWebCallbackBridge {
     private static volatile Application guestApplication;
     private static volatile WeakReference<Activity> resumedActivity = new WeakReference<>(null);
     private static volatile WeakReference<Activity> startedActivity = new WeakReference<>(null);
+    private static final java.util.List<WeakReference<Activity>> aliveTaskActivities = new java.util.ArrayList<>();
     private static volatile IBinder bridgeBinder;
     private static volatile long traceUntilMs;
     private static volatile int traceEventsLeft;
@@ -84,6 +85,12 @@ public final class GameWebCallbackBridge {
                 app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                     @Override
                     public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                        if (isGameActivity(activity)) {
+                            synchronized (LOCK) {
+                                pruneDeadActivitiesLocked();
+                                aliveTaskActivities.add(new WeakReference<>(activity));
+                            }
+                        }
                         traceLifecycle("cr", activity);
                     }
 
@@ -121,6 +128,16 @@ public final class GameWebCallbackBridge {
                     public void onActivityDestroyed(Activity activity) {
                         clearIfMatch(resumedActivity, activity, true);
                         clearIfMatch(startedActivity, activity, false);
+                        if (activity != null) {
+                            synchronized (LOCK) {
+                                for (int i = aliveTaskActivities.size() - 1; i >= 0; i--) {
+                                    Activity existing = aliveTaskActivities.get(i).get();
+                                    if (existing == null || existing == activity) {
+                                        aliveTaskActivities.remove(i);
+                                    }
+                                }
+                            }
+                        }
                     }
                 });
                 guestApplication = app;
@@ -132,6 +149,33 @@ public final class GameWebCallbackBridge {
                 Log.w(TAG, "Guest lifecycle tracking unavailable");
                 return false;
             }
+        }
+    }
+
+    private static void pruneDeadActivitiesLocked() {
+        for (int i = aliveTaskActivities.size() - 1; i >= 0; i--) {
+            Activity a = aliveTaskActivities.get(i).get();
+            if (a == null || a.isFinishing() || a.isDestroyed()) {
+                aliveTaskActivities.remove(i);
+            }
+        }
+    }
+
+    private static Activity findAliveTaskActivity(String preferredSimpleName) {
+        synchronized (LOCK) {
+            pruneDeadActivitiesLocked();
+            if (preferredSimpleName != null && !preferredSimpleName.isEmpty()) {
+                for (int i = aliveTaskActivities.size() - 1; i >= 0; i--) {
+                    Activity a = aliveTaskActivities.get(i).get();
+                    if (a != null && preferredSimpleName.equals(a.getClass().getSimpleName())) {
+                        return a;
+                    }
+                }
+            }
+            if (!aliveTaskActivities.isEmpty()) {
+                return aliveTaskActivities.get(aliveTaskActivities.size() - 1).get();
+            }
+            return null;
         }
     }
 
@@ -259,12 +303,17 @@ public final class GameWebCallbackBridge {
         if (compPkg != null && !compPkg.isEmpty() && !GameLoginRouter.GAME.equals(compPkg)) {
             return STATUS_NO_HANDLER;
         }
-        Activity activity = activeForegroundActivity();
+        Uri uri = Uri.parse(uriText);
+        boolean isFb = "fbconnect".equalsIgnoreCase(uri.getScheme());
+        Activity taskActivity = activeForegroundActivity();
+        if (taskActivity == null) {
+            taskActivity = findAliveTaskActivity(isFb ? "CustomTabMainActivity" : null);
+        }
+        boolean hasCtm = findAliveTaskActivity("CustomTabMainActivity") != null;
         Application app = resolveGuestApplication();
-        Context ctx = activity != null ? activity : app;
+        Context ctx = taskActivity != null ? taskActivity : app;
         if (ctx == null) return STATUS_UNAVAILABLE;
 
-        Uri uri = Uri.parse(uriText);
         ComponentName explicit = (compPkg != null && !compPkg.isEmpty() && compCls != null && !compCls.isEmpty())
                 ? new ComponentName(compPkg, compCls) : null;
         ComponentName target = resolveInGuest(ctx, uri, explicit, requireMatchOnly);
@@ -274,10 +323,12 @@ public final class GameWebCallbackBridge {
         String shortClass = target.getClassName();
         int dot = shortClass.lastIndexOf('.');
         if (dot >= 0 && dot + 1 < shortClass.length()) shortClass = shortClass.substring(dot + 1);
+        String ctxLabel = taskActivity != null ? taskActivity.getClass().getSimpleName() : "App";
         traceUntilMs = System.currentTimeMillis() + 5000L;
         traceEventsLeft = 6;
         GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
-                "tgt:" + shortClass + (keys.isEmpty() ? "" : ":k=" + keys));
+                "tgt:" + shortClass + ":ctx=" + ctxLabel + ":ctm=" + (hasCtm ? 1 : 0)
+                        + (keys.isEmpty() ? "" : ":k=" + keys));
 
         Intent callback = new Intent(Intent.ACTION_VIEW, uri);
         callback.setPackage(GameLoginRouter.GAME);
@@ -285,14 +336,30 @@ public final class GameWebCallbackBridge {
         callback.addCategory(Intent.CATEGORY_DEFAULT);
         callback.addCategory(Intent.CATEGORY_BROWSABLE);
         copySafeExtras(extras, callback);
-        callback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                | Intent.FLAG_ACTIVITY_SINGLE_TOP
-                | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (taskActivity != null) {
+            // Same-task launch: keeps the waiting CustomTabMainActivity / provider login
+            // activity at the root of the task so onNewIntent() + RESULT_OK deliver instead
+            // of spawning an orphaned duplicate Activity with no callingActivity.
+            callback.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        } else {
+            callback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        }
         try {
             ctx.startActivity(callback);
             Log.i(TAG, "Callback dispatched inside guest process");
-            return ctx == activity ? STATUS_ACTIVITY : STATUS_APP;
+            return taskActivity != null ? STATUS_ACTIVITY : STATUS_APP;
         } catch (RuntimeException e) {
+            if (taskActivity != null && app != null) {
+                try {
+                    callback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    app.startActivity(callback);
+                    return STATUS_APP;
+                } catch (RuntimeException fallbackErr) {
+                    GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
+                            "ex:" + fallbackErr.getClass().getSimpleName());
+                    return STATUS_FAILED;
+                }
+            }
             GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
                     "ex:" + e.getClass().getSimpleName());
             Log.w(TAG, "Guest in-process callback launch failed");
