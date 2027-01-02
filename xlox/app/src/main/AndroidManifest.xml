@@ -166,15 +166,19 @@
             android:taskAffinity="com.xlox.webauth"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Provider returns are owned by the compiled core: the AAR's
-             FBLoginAbility alias targets MundoIntermediary, which resolves
-             the guest handler and delivers the callback with the engine's
-             internal stub wrapper. Never retarget this alias to app code:
-             the generic virtual-launch path drops OAuth callback
-             transactions and the game reports a login failure. Only merge
-             the schemes the AAR alias lacks (Facebook iTop returns). -->
-        <activity-alias
-            android:name="top.bienvenido.mundo.FBLoginAbility">
+        <!-- AAR-owned provider returns stay on MundoIntermediary untouched
+             (fbconnect, imobile1450, tencent1106545419). Non-AAR schemes used
+             by real Custom Tab logins (X/Twitter iTOP, Discord, Google) are
+             handled by GameAuthReturnActivity below because MundoIntermediary
+             drops bare non-fbconnect ACTION_VIEW intents without EXTRA_INTENT. -->
+        <activity
+            android:name=".GameAuthReturnActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:noHistory="true"
+            android:taskAffinity="com.xlox.webauth"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -194,7 +198,7 @@
                 <data android:scheme="twitterkit" />
                 <data android:scheme="com.pubg.imobile" />
             </intent-filter>
-        </activity-alias>
+        </activity>
 
     </application>
 

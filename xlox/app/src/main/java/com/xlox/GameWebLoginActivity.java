@@ -60,6 +60,8 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private static boolean webViewPrepared;
 
     private WebView web;
+    private View externalPanel;
+    private View navBar;
     private TextView origin;
     private View errorRow;
     private TextView error;
@@ -70,6 +72,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     private IBinder guestBridge;
     private String initialUrl;
     private String lastTraceHost;
+    private boolean inAppLoaded;
     private boolean returned;
     private int fallbackLoads;
 
@@ -92,27 +95,35 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         navBack = findViewById(R.id.gameWebBack);
         navForward = findViewById(R.id.gameWebForward);
         progress = findViewById(R.id.gameWebProgress);
+        externalPanel = findViewById(R.id.gameWebExternalPanel);
+        navBar = findViewById(R.id.gameWebNavBar);
         web = findViewById(R.id.gameWebView);
 
         findViewById(R.id.gameWebClose).setOnClickListener(v -> closeToGame());
         returnButton.setOnClickListener(v -> closeToGame());
         findViewById(R.id.gameWebReload).setOnClickListener(v -> {
-            if (web != null) {
+            if (web != null && inAppLoaded) {
                 hideError();
                 web.reload();
+            } else if (GameWebPolicy.isHttps(initialUrl)) {
+                openExternally();
             }
         });
         findViewById(R.id.gameWebRetry).setOnClickListener(v -> {
-            if (web != null) {
+            if (web != null && inAppLoaded) {
                 hideError();
                 if (web.getUrl() != null && !web.getUrl().isEmpty() && !"about:blank".equals(web.getUrl())) {
                     web.reload();
                 } else if (GameWebPolicy.isHttps(initialUrl)) {
                     web.loadUrl(initialUrl);
                 }
+            } else if (GameWebPolicy.isHttps(initialUrl)) {
+                startInAppLogin();
             }
         });
         findViewById(R.id.gameWebOpenChrome).setOnClickListener(v -> openExternally());
+        findViewById(R.id.gameWebExternalOpen).setOnClickListener(v -> openExternally());
+        findViewById(R.id.gameWebTryInApp).setOnClickListener(v -> startInAppLogin());
         navBack.setOnClickListener(v -> {
             if (web != null && web.canGoBack()) web.goBack();
         });
@@ -126,7 +137,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (web != null && web.canGoBack()) web.goBack();
+                if (inAppLoaded && web != null && web.canGoBack()) web.goBack();
                 else closeToGame();
             }
         });
@@ -147,11 +158,38 @@ public final class GameWebLoginActivity extends AppCompatActivity {
                 guestBridge = null;
             }
         }
+        GameWebCallbackBridge.rememberPendingHostBridge(guestBridge);
         origin.setText(GameWebPolicy.origin(url));
         String startHost = GameWebPolicy.hostOnly(url);
         lastTraceHost = startHost;
         GameWebTrace.append(this, "open:" + startHost + ":b=" + (guestBridge != null ? 1 : 0));
-        web.loadUrl(url);
+        if (GameWebPolicy.preferExternalBrowser(url)) {
+            showExternalPanel();
+            if (!openInCustomTab(url)) {
+                GameWebTrace.append(this, "ext:nowv=0");
+                startInAppLogin();
+            }
+            return;
+        }
+        startInAppLogin();
+    }
+
+    private void showExternalPanel() {
+        inAppLoaded = false;
+        if (externalPanel != null) externalPanel.setVisibility(View.VISIBLE);
+        if (web != null) web.setVisibility(View.GONE);
+        if (navBar != null) navBar.setVisibility(View.GONE);
+        if (progress != null) progress.setVisibility(View.INVISIBLE);
+    }
+
+    private void startInAppLogin() {
+        if (!GameWebPolicy.isHttps(initialUrl) || web == null) return;
+        inAppLoaded = true;
+        hideError();
+        if (externalPanel != null) externalPanel.setVisibility(View.GONE);
+        web.setVisibility(View.VISIBLE);
+        if (navBar != null) navBar.setVisibility(View.VISIBLE);
+        web.loadUrl(initialUrl);
     }
 
     private static synchronized void prepareWebView() {
@@ -354,18 +392,68 @@ public final class GameWebLoginActivity extends AppCompatActivity {
         }
     }
 
-    /** Explicit user-initiated fallback for passkeys/2FA; never called automatically. */
+    /** Opens sign-in in a real Custom Tab (preferring Chrome) while keeping the guest bridge ready. */
     private void openExternally() {
-        String current = web != null ? web.getUrl() : initialUrl;
+        String current = inAppLoaded && web != null ? web.getUrl() : initialUrl;
         String target = GameWebPolicy.isHttps(current) ? current : initialUrl;
         if (!GameWebPolicy.isHttps(target)) return;
-        try {
-            Intent external = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
-            external.addCategory(Intent.CATEGORY_BROWSABLE);
-            external.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(external);
-        } catch (ActivityNotFoundException | SecurityException ignored) {
+        GameWebCallbackBridge.rememberPendingHostBridge(guestBridge);
+        if (!openInCustomTab(target)) {
             showError(R.string.game_web_failed);
+        }
+    }
+
+    private boolean openInCustomTab(String target) {
+        if (!GameWebPolicy.isHttps(target)) return false;
+        String ctPkg = resolveCustomTabPackage();
+        Intent external = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
+        external.addCategory(Intent.CATEGORY_BROWSABLE);
+        if (ctPkg != null) {
+            external.setPackage(ctPkg);
+            Bundle session = new Bundle();
+            session.putBinder("android.support.customtabs.extra.SESSION", null);
+            external.putExtras(session);
+            external.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1);
+            external.putExtra("android.support.customtabs.extra.SHARE_MENU_ITEM", false);
+        } else {
+            external.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        try {
+            GameWebTrace.append(this, "ext:" + GameWebPolicy.hostOnly(target) + ":ct=" + (ctPkg != null ? 1 : 0));
+            startActivity(external);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException firstErr) {
+            if (ctPkg != null) {
+                try {
+                    Intent plain = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
+                    plain.addCategory(Intent.CATEGORY_BROWSABLE);
+                    plain.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    GameWebTrace.append(this, "ext:" + GameWebPolicy.hostOnly(target) + ":ct=0");
+                    startActivity(plain);
+                    return true;
+                } catch (ActivityNotFoundException | SecurityException ignored) {
+                    return false;
+                }
+            }
+            return false;
+        }
+    }
+
+    private String resolveCustomTabPackage() {
+        try {
+            Intent service = new Intent("android.support.customtabs.action.CustomTabsService");
+            List<ResolveInfo> providers = getPackageManager().queryIntentServices(service, 0);
+            if (providers == null || providers.isEmpty()) return null;
+            String first = null;
+            for (ResolveInfo info : providers) {
+                if (info == null || info.serviceInfo == null || info.serviceInfo.packageName == null) continue;
+                String pkg = info.serviceInfo.packageName;
+                if ("com.android.chrome".equals(pkg)) return pkg;
+                if (first == null) first = pkg;
+            }
+            return first;
+        } catch (RuntimeException ignored) {
+            return null;
         }
     }
 
@@ -647,6 +735,7 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     }
 
     private void closeToGame() {
+        GameWebCallbackBridge.clearPendingHostBridge();
         try {
             if (MetaActivityManager.isAppRunning(GameLoginRouter.GAME, GameLoginRouter.USER)) {
                 MetaActivityManager.launchActivityExistingAppProcess(GameLoginRouter.GAME, GameLoginRouter.USER);
@@ -667,6 +756,11 @@ public final class GameWebLoginActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (GameWebCallbackBridge.consumeExternalReturnHandled()) {
+            returned = true;
+            if (!isFinishing() && !isDestroyed()) finish();
+            return;
+        }
         if (web != null) web.onResume();
     }
 

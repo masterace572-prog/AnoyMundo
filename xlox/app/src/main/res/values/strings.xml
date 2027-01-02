@@ -242,6 +242,8 @@
     <string name="game_web_reload">Reload</string>
     <string name="game_web_retry">Retry</string>
     <string name="game_web_chrome">Open in browser</string>
+    <string name="game_web_browser_hint">Finish sign-in in your browser to return to the game.</string>
+    <string name="game_web_try_in_app">Try in-app instead</string>
     <string name="game_web_returning">Returning to game…</string>
     <string name="game_web_failed">The login page couldn\'t load. Check your connection and retry.</string>
     <string name="game_web_return_failed">Couldn\'t return this login to the virtual game. Go back and try again.</string>

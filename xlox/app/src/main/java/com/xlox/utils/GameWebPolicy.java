@@ -43,6 +43,35 @@ public final class GameWebPolicy {
         return pkg != null && BROWSER_PACKAGES.contains(pkg.toLowerCase(java.util.Locale.US));
     }
 
+    private static final java.util.Set<String> EXTERNAL_RETURN_SCHEMES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "itopfacebook", "itopfacebook1450",
+            "itoptwitter", "itoptwitter1450",
+            "itopx", "itopx1450",
+            "itopdiscord", "itopdiscord1450",
+            "itopgoogle", "itopgoogle1450",
+            "itop1450", "twittersdk", "twitterkit",
+            "com.pubg.imobile"
+    ));
+
+    /**
+     * Providers such as X/Twitter (including iTOP's globh.com broker) and Google
+     * reject or restrict password sign-in inside embedded WebViews; open them in
+     * a real Custom Tab instead. Facebook stays in the verified in-app WebView.
+     */
+    public static boolean preferExternalBrowser(String value) {
+        if (!isHttps(value)) return false;
+        String host = hostOnly(value);
+        return matchesHost(host, "globh.com")
+                || matchesHost(host, "twitter.com")
+                || matchesHost(host, "x.com")
+                || "accounts.google.com".equals(host);
+    }
+
+    /** Exact allowlist for schemes handled by GameAuthReturnActivity (non-AAR schemes). */
+    public static boolean isExternalReturnScheme(String scheme) {
+        return scheme != null && EXTERNAL_RETURN_SCHEMES.contains(scheme.toLowerCase(java.util.Locale.US));
+    }
+
     /** Only authentication entry URLs, not news/store/ordinary game links. Values of tokens are never read. */
     public static boolean isAuthenticationEntry(String value) {
         if (!isHttps(value)) return false;

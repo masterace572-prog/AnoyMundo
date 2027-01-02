@@ -42,8 +42,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertNotIn('checkAnoyReleaseAarMetadata', gradle)
         for value in ('minSdk 21', 'targetSdk 28', 'compileSdk 36'):
             self.assertIn(value, gradle)
-        self.assertIn('versionCode 77', gradle)
-        self.assertIn("versionName '4.5.7'", gradle)
+        self.assertIn('versionCode 78', gradle)
+        self.assertIn("versionName '4.5.8'", gradle)
 
     def test_mundo_engine_is_the_unmodified_original(self):
         # Clean-stable policy: the bundled engine is the original,
@@ -57,9 +57,9 @@ class AndroidWiring(unittest.TestCase):
 
     def test_facebook_login_is_cloned_inside_the_loader(self):
         # Web sign-in (Facebook, X/Twitter, Discord, iTOP, Google) opens in
-        # the loader's contained WebView and delivers callbacks through the
-        # same-UID guest process bridge first, then MundoIntermediary, with
-        # MetaActivityManager.launchIntent retained as fallback.
+        # the loader's contained WebView or real Custom Tab and delivers
+        # callbacks through the same-UID guest process bridge first, then
+        # MundoIntermediary / MetaActivityManager.launchIntent fallback.
         app = ET.parse(MANIFEST).getroot().find('application')
         names = [e.get(ANDROID + 'name') for e in app]
         self.assertNotIn('.ProviderLoginCatcherActivity', names)
@@ -77,6 +77,8 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('onActivityStopped(', bridge)
         self.assertIn('info.exported', bridge)
         self.assertNotIn('ActivityInfo fallback = null;', bridge)
+        self.assertIn('rememberPendingHostBridge(', bridge)
+        self.assertIn('getPendingHostBridge()', bridge)
         routing = (JAVA / 'utils/GameWebRouting.java').read_text()
         self.assertIn('customTab && GameLoginRouter.VIEW.equals(web.getAction()) && GameWebPolicy.isHttps(dataString)', routing)
         browser = (JAVA / 'GameWebLoginActivity.java').read_text()
@@ -94,12 +96,24 @@ class AndroidWiring(unittest.TestCase):
         self.assertIn('onCloseWindow(', browser)
         self.assertIn('CookieManager.getInstance().flush()', browser)
         self.assertIn('GameWebTrace.append(', browser)
+        self.assertIn('preferExternalBrowser(', browser)
+        self.assertIn('openInCustomTab(', browser)
+        ext_ret = (JAVA / 'GameAuthReturnActivity.java').read_text()
+        self.assertIn('isExternalReturnScheme(', ext_ret)
+        self.assertIn('GameWebCallbackBridge.deliver(', ext_ret)
+        self.assertNotIn('FLAG_GRANT_', ext_ret)
+        self.assertNotIn('URI_ALLOW_UNSAFE', ext_ret)
+        for line in ext_ret.splitlines():
+            if 'Log.' in line:
+                self.assertNotRegex(line, r'\b(url|value|candidate|data|parsed|ignored|fallback)\b')
         self.assertFalse((JAVA / 'utils/ProviderLoginBinderProxy.java').exists())
         self.assertFalse((JAVA / 'utils/ProviderLoginInstrumentation.java').exists())
         self.assertFalse((JAVA / 'ProviderLoginCatcherActivity.java').exists())
         policy = (JAVA / 'utils/GameWebPolicy.java').read_text()
         self.assertIn('isBrowserPackage', policy)
         self.assertIn('isGameHttpsCallback', policy)
+        self.assertIn('preferExternalBrowser', policy)
+        self.assertIn('isExternalReturnScheme', policy)
         self.assertIn('twitter.com', policy)
         self.assertIn('discord.com', policy)
         self.assertIn('intlgame.com', policy)
@@ -132,15 +146,22 @@ class AndroidWiring(unittest.TestCase):
 
     def test_core_owns_provider_returns_via_the_aar_alias(self):
         app = ET.parse(MANIFEST).getroot().find('application')
-        alias = next(e for e in app.findall('activity-alias')
-                     if e.get(ANDROID + 'name') == 'top.bienvenido.mundo.FBLoginAbility')
-        # No retarget: the compiled core (MundoIntermediary) owns delivery,
-        # so the generic virtual-launch path cannot drop OAuth transactions.
-        self.assertIsNone(alias.get(ANDROID + 'targetActivity'))
-        self.assertNotIn('targetActivity', alias.get(TOOLS + 'replace', ''))
-        own_schemes = {e.get(ANDROID + 'scheme') for e in alias.findall('.//data')}
-        self.assertTrue({'itopfacebook', 'itopfacebook1450', 'itoptwitter', 'itopx', 'itopdiscord',
-                         'itopgoogle', 'twittersdk', 'twitterkit'} <= own_schemes)
+        aliases = [e for e in app.findall('activity-alias')
+                   if e.get(ANDROID + 'name') == 'top.bienvenido.mundo.FBLoginAbility']
+        # AAR-owned alias stays completely untouched (merged from the AAR).
+        self.assertEqual(aliases, [])
+        ext = next(e for e in app.findall('activity')
+                   if e.get(ANDROID + 'name') == '.GameAuthReturnActivity')
+        self.assertEqual(ext.get(ANDROID + 'exported'), 'true')
+        self.assertEqual(ext.get(ANDROID + 'noHistory'), 'true')
+        self.assertEqual(ext.get(ANDROID + 'excludeFromRecents'), 'true')
+        own_schemes = {e.get(ANDROID + 'scheme') for e in ext.findall('.//data')}
+        self.assertTrue({'itopfacebook', 'itopfacebook1450', 'itoptwitter', 'itoptwitter1450',
+                         'itopx', 'itopx1450', 'itopdiscord', 'itopdiscord1450',
+                         'itopgoogle', 'itopgoogle1450', 'itop1450',
+                         'twittersdk', 'twitterkit', 'com.pubg.imobile'} <= own_schemes)
+        for aar_scheme in ('fbconnect', 'imobile1450', 'tencent1106545419'):
+            self.assertNotIn(aar_scheme, own_schemes)
         for aar_name in ('mundo-release-lv10_patched.aar',):
             with ZipFile(ROOT / 'app/libs' / aar_name) as aar:
                 old = ET.fromstring(aar.read('AndroidManifest.xml')).find('application')
@@ -158,7 +179,7 @@ class AndroidWiring(unittest.TestCase):
         self.assertFalse((JAVA / 'GameLoginCallbackActivity.java').exists())
 
     def test_compiled_manifest_parser_requires_core_owned_routes(self):
-        alias = '    E: activity-alias (line=20)\n      A: android:name(0x01010003)="top.bienvenido.mundo.FBLoginAbility"\n      A: android:targetActivity(0x01010202)="top.bienvenido.mundo.manifest.MundoIntermediary"\n      E: intent-filter (line=21)\n        E: data (line=22)\n          A: android:scheme(0x01010027)="fbconnect"\n        E: data (line=23)\n          A: android:scheme(0x01010027)="imobile1450"\n        E: data (line=24)\n          A: android:scheme(0x01010027)="tencent1106545419"\n        E: data (line=25)\n          A: android:scheme(0x01010027)="itopfacebook"\n'
+        alias = '    E: activity-alias (line=20)\n      A: android:name(0x01010003)="top.bienvenido.mundo.FBLoginAbility"\n      A: android:targetActivity(0x01010202)="top.bienvenido.mundo.manifest.MundoIntermediary"\n      E: intent-filter (line=21)\n        E: data (line=22)\n          A: android:scheme(0x01010027)="fbconnect"\n        E: data (line=23)\n          A: android:scheme(0x01010027)="imobile1450"\n        E: data (line=24)\n          A: android:scheme(0x01010027)="tencent1106545419"\n'
         verify_compiled_manifest(alias)
         bridge = '    E: activity (line=10)\n      A: android:name(0x01010003)="com.xlox.GameLoginCallbackActivity"\n'
         for invalid in (alias + alias, alias + bridge,

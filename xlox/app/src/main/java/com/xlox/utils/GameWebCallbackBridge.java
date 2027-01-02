@@ -46,12 +46,16 @@ public final class GameWebCallbackBridge {
     public static final int STATUS_DIRECT_DELIVERED = 5;
 
     private static final Object LOCK = new Object();
+    private static final long PENDING_BRIDGE_TTL_MS = 15L * 60L * 1000L;
     private static boolean lifecycleRegistered;
     private static volatile Application guestApplication;
     private static volatile WeakReference<Activity> resumedActivity = new WeakReference<>(null);
     private static volatile WeakReference<Activity> startedActivity = new WeakReference<>(null);
     private static final java.util.List<WeakReference<Activity>> aliveTaskActivities = new java.util.ArrayList<>();
     private static volatile IBinder bridgeBinder;
+    private static volatile IBinder pendingHostBridge;
+    private static volatile long pendingHostBridgeAtMs;
+    private static volatile boolean externalReturnHandled;
     private static volatile long traceUntilMs;
     private static volatile int traceEventsLeft;
 
@@ -180,6 +184,24 @@ public final class GameWebCallbackBridge {
         }
     }
 
+    private static String aliveStackSummary() {
+        StringBuilder sb = new StringBuilder();
+        synchronized (LOCK) {
+            pruneDeadActivitiesLocked();
+            java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+            for (int i = aliveTaskActivities.size() - 1; i >= 0 && seen.size() < 4; i--) {
+                Activity a = aliveTaskActivities.get(i).get();
+                if (a != null) seen.add(a.getClass().getSimpleName());
+            }
+            for (String name : seen) {
+                if (sb.length() + name.length() + 1 > 60) break;
+                if (sb.length() > 0) sb.append(',');
+                sb.append(name);
+            }
+        }
+        return sb.toString();
+    }
+
     private static void traceLifecycle(String kind, Activity activity) {
         if (activity == null || traceEventsLeft <= 0) return;
         if (System.currentTimeMillis() > traceUntilMs) {
@@ -212,6 +234,58 @@ public final class GameWebCallbackBridge {
                 bridgeBinder = new Stub();
             }
             return bridgeBinder;
+        }
+    }
+
+    /** Host-side in-memory handoff so an external Custom Tab return can reach the live guest bridge. */
+    public static void rememberPendingHostBridge(IBinder binder) {
+        synchronized (LOCK) {
+            externalReturnHandled = false;
+            if (binder != null && binder.isBinderAlive()) {
+                pendingHostBridge = binder;
+                pendingHostBridgeAtMs = System.currentTimeMillis();
+            } else {
+                pendingHostBridge = null;
+                pendingHostBridgeAtMs = 0L;
+            }
+        }
+    }
+
+    /** Returns the live pending guest bridge if still alive and within TTL; otherwise clears and returns null. */
+    public static IBinder getPendingHostBridge() {
+        synchronized (LOCK) {
+            IBinder binder = pendingHostBridge;
+            long at = pendingHostBridgeAtMs;
+            if (binder == null || !binder.isBinderAlive()
+                    || at <= 0L || (System.currentTimeMillis() - at) > PENDING_BRIDGE_TTL_MS) {
+                pendingHostBridge = null;
+                pendingHostBridgeAtMs = 0L;
+                return null;
+            }
+            return binder;
+        }
+    }
+
+    public static void clearPendingHostBridge() {
+        synchronized (LOCK) {
+            pendingHostBridge = null;
+            pendingHostBridgeAtMs = 0L;
+        }
+    }
+
+    public static void markExternalReturnHandled() {
+        synchronized (LOCK) {
+            pendingHostBridge = null;
+            pendingHostBridgeAtMs = 0L;
+            externalReturnHandled = true;
+        }
+    }
+
+    public static boolean consumeExternalReturnHandled() {
+        synchronized (LOCK) {
+            boolean done = externalReturnHandled;
+            externalReturnHandled = false;
+            return done;
         }
     }
 
@@ -326,10 +400,12 @@ public final class GameWebCallbackBridge {
         if (dot >= 0 && dot + 1 < shortClass.length()) shortClass = shortClass.substring(dot + 1);
         String ctxLabel = taskActivity != null ? taskActivity.getClass().getSimpleName() : "App";
         int ctxTid = taskActivity != null ? taskActivity.getTaskId() : -1;
+        String stack = aliveStackSummary();
         traceUntilMs = System.currentTimeMillis() + 5000L;
         traceEventsLeft = 6;
         GameWebTrace.append(net_62v.external.MetaCore.getHostContext(),
                 "tgt:" + shortClass + ":ctx=" + ctxLabel + ":t=" + ctxTid + ":ctm=" + (hasCtm ? 1 : 0)
+                        + (stack.isEmpty() ? "" : ":st=" + stack)
                         + (keys.isEmpty() ? "" : ":k=" + keys));
 
         // When the waiting CustomTabMainActivity is alive inside the virtual
